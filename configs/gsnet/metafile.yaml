@@ -42,8 +42,8 @@ models:
       - {provenance: reported, collision_filter: false, source: "paper", AP: {seen: 65.70, similar: 53.75, novel: 23.98}}
       - {provenance: reported, collision_filter: true, source: "paper", AP: {seen: 67.12, similar: 54.81, novel: 24.31}}
       # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test`, scored by GraspNet1BEvaluator, at a commit that predates
-      # the published history (055f1e5 is the first published commit that holds the records).
+      # through `grasppanda test` at commit 0cad739, scored by GraspNet1BEvaluator. The record replaces
+      # one of 2026-10-13, measured before the published history, and repeats its numbers.
       # Above the paper by 3.13 / 6.60 / 1.22 AP (off) and 4.11 / 7.48 / 2.11 (on); see
       # README.md, "Results", for what is known about the gap.
       - provenance: reproduced
@@ -66,8 +66,9 @@ models:
     weights: *realsense_weights
     results:
       # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test`, scored by GraspClutter6DEvaluator, at a commit that predates
-      # the published history (055f1e5 is the first published commit that holds the records).
+      # through `grasppanda test` at commit 0cad739, scored by GraspClutter6DEvaluator. The record
+      # replaces one of 2026-10-13, measured before the published history: the same numbers but
+      # AP0.4 with the filter, 20.04 then.
       # The GraspClutter6D paper has no GSNet row, so nothing is reported to compare with.
       - provenance: reproduced
         collision_filter: false
@@ -84,4 +85,4 @@ models:
         inputs: "workspace crop: the image rectangle around the ground-truth segmentation, the crop of the official GraspClutter6D tool (gt_assisted: workspace)"
         AP: {test: 26.87}
         AP0.8: {test: 33.00}
-        AP0.4: {test: 20.04}
+        AP0.4: {test: 20.05}

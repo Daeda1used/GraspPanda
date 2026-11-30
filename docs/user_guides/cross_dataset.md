@@ -296,7 +296,7 @@ D435; the last column is the AP of the GraspClutter6D paper where it has a row. 
 |---|---|---|---|
 | GraspNet-baseline | 8.70 / 10.35 / 6.97 | 17.14 / 20.60 / 12.87 | 17.95 |
 | GraspNet-baseline, trained here | 7.44 / 8.87 / 5.99 | 14.09 / 16.90 / 10.73 | — |
-| GSNet, trained here | 25.58 / 31.38 / 19.42 | 26.87 / 33.00 / 20.04 | — |
+| GSNet, trained here | 25.58 / 31.38 / 19.42 | 26.87 / 33.00 / 20.05 | — |
 | Scale-Balanced-Grasp | 21.76 / 26.48 / 16.45 | 22.69 / 27.59 / 17.00 | 22.69 |
 | Scale-Balanced-Grasp, trained here | 21.90 / 26.54 / 16.30 | 22.75 / 27.61 / 16.64 | — |
 | EconomicGrasp | 21.69 / 26.64 / 15.79 | 22.25 / 27.30 / 16.06 | 21.67 |

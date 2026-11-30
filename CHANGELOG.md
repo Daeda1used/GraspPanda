@@ -379,7 +379,7 @@ Classes now count levels, and every method lists the options of each of its slot
   GraspNet-1Billion test split 68.83 / 60.35 / 25.20 AP without and 71.23 / 62.29 / 26.42
   with the collision filter, against 65.70 / 53.75 / 23.98 and 67.12 / 54.81 / 24.31 in the
   paper; on the whole GraspClutter6D test split 25.58 / 31.38 / 19.42 and 26.87 / 33.00 /
-  20.04 (AP / AP0.8 / AP0.4). It is one training run with one seed, above the paper by
+  20.05 (AP / AP0.8 / AP0.4). It is one training run with one seed, above the paper by
   more than the 1 AP of the admission gate, and the gap is not explained;
   `configs/gsnet/README.md` says what is known about it.
 - Its weights are not published yet. A weights entry of `source: grasppanda` may have
@@ -655,10 +655,11 @@ Classes now count levels, and every method lists the options of each of its slot
   states what is published and what was found, and that the 1 cm and 30 degrees of the
   config were chosen with whole-test-split scores known.
 - Twelve result records (the authors' checkpoints of EconomicGrasp and FineGrasp, and
-  GSNet's first training) were measured before the first published commit, at commits
-  that are not part of the published history. Each record now says so and names the first
-  published commit that holds it (`71bc5a0` or `055f1e5`); the READMEs and metafiles no
-  longer cite the unpublished hashes.
+  GSNet's first training) had been measured before the first published commit, at commits
+  that are not part of the published history. Their checkpoints were scored again at the
+  published commit `0cad739`, and the new records repeat every number but one: GSNet on
+  GraspClutter6D with the collision filter, AP0.4 20.05 where it was 20.04. Each record
+  keeps one line with what the earlier one held; no page cites an unpublished hash.
 - The digests of the authors' checkpoints of GraspNet-baseline and Scale-Balanced-Grasp
   were compared with downloads of 2026-11-29 and are those recorded. Scale-Balanced-Grasp's
   pages now say where the file lies in the authors' folder.

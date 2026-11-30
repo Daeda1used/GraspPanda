@@ -48,14 +48,16 @@ It was trained with `grasppanda train gsnet/gsnet_sunet14_g1b-realsense_10e`, th
 of the config unchanged: 10 epochs over the 25,600 RealSense frames of the training
 scenes, batch size 4, Adam at 1e-3 decayed by 0.95 per epoch, seed 0, one GPU, about 3.4
 hours. The checkpoint of epoch 10 (SHA-256 `829ad72d130d…`, in full in the metafile) was
-scored through `grasppanda test`: `off` is the prediction as emitted (variant `raw`), `on`
-adds the reference's model-free collision filter (variant `cd`). The result records hold
-the per-scene values, the config hash and the hash of the weights.
+scored through `grasppanda test` at commit `0cad739`: `off` is the prediction as emitted
+(variant `raw`), `on` adds the reference's model-free collision filter (variant `cd`). The
+result records hold the per-scene values, the config hash and the hashes of code and
+weights.
 
-Both ran before the first published commit (`44667c0`), on 2026-10-12 and 2026-10-13, at
-commits that are not part of the published history: the code of this training and of
-its scoring cannot be checked out. `055f1e5` is the first published commit that holds the
-records. The two later trainings below ran at published commits.
+The training ran on 2026-10-12, before the first published commit (`44667c0`), at a commit
+that is not part of the published history: its code cannot be checked out. Its checkpoint
+was first scored the day after, at such a commit too; the records are those of scoring it
+again at `0cad739`, and they repeat every number of this table. The two later trainings
+below ran at published commits.
 
 What is known: this implementation equals the public reference stage by stage, including
 every loss term of a recorded training batch (see *Equivalence with the reference code*
@@ -88,12 +90,12 @@ the spread between trainings. Other seeds were not trained.
 The same model on the whole GraspClutter6D test split (235 scenes, 3,055 frames of the
 RealSense D435), protocol `graspclutter6d-sv-v1`, config
 [gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e](gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml),
-scored before the published history (`055f1e5` first holds the records). Percent.
+scored at commit `0cad739`. Percent.
 
 | Collision filter | AP | AP0.8 | AP0.4 | Provenance |
 |---|---|---|---|---|
 | off | 25.58 | 31.38 | 19.42 | reproduced ([record](records/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e_reproduced_test_raw.json)) |
-| on | 26.87 | 33.00 | 20.04 | reproduced ([record](records/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e_reproduced_test_cd.json)) |
+| on | 26.87 | 33.00 | 20.05 | reproduced ([record](records/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e_reproduced_test_cd.json)) |
 
 The GraspClutter6D paper reports no GSNet number, so there is nothing to compare with.
 

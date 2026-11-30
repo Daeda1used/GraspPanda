@@ -52,8 +52,8 @@ models:
         source: "paper (arXiv 2507.05978), Table I, 'FineGrasp + CD'; the same row is in the README of the upstream project and on the model card, which names this weight file"
         AP: {seen: 73.71, similar: 64.56, novel: 28.14}
       # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test`, scored by GraspNet1BEvaluator, at a commit that predates
-      # the published history (71bc5a0 is the first published commit that holds the records).
+      # through `grasppanda test` at commit 0cad739, scored by GraspNet1BEvaluator. The record replaces
+      # one of 2026-10-13, measured before the published history, and repeats its numbers.
       # Every split is within 0.11 AP of the reported value, with and without the filter.
       - provenance: author-ckpt
         collision_filter: false

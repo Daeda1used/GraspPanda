@@ -48,9 +48,8 @@ segmentation, as in the reference (`gt_assisted: workspace`).
 | | RealSense | on | 73.69 | 64.62 | 28.18 | author-ckpt ([record](records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json)) |
 | | RealSense | on | 72.43 | 61.87 | 26.94 | reproduced ([record](records/finegrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json)) |
 
-`reported`: Table I of the paper. `author-ckpt`: the weight file its model card names,
-converted and run through `grasppanda test` at an unpublished commit (records:
-`71bc5a0`), one run, seed 0.
+`reported` is Table I of the paper. `author-ckpt` is the weight file its model card names,
+converted and run through `grasppanda test` at commit `0cad739`, one run with seed 0.
 **Measured minus reported**: −0.11 / −0.03 / +0.02 AP without the collision filter and
 −0.02 / +0.06 / +0.04 AP with it.
 

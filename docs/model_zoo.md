@@ -173,7 +173,7 @@ collision filter nor the checkpoints, so it stands beside no measured number.
 | GraspNet-baseline | on | — | 17.14 / 20.60 / 12.87 | 14.09 / 16.90 / 10.73 |
 | GraspNet-baseline | not stated | 17.95 / 21.54 / 13.53 | — | — |
 | GSNet | off | — | — | 25.58 / 31.38 / 19.42 |
-| GSNet | on | — | — | 26.87 / 33.00 / 20.04 |
+| GSNet | on | — | — | 26.87 / 33.00 / 20.05 |
 | Scale-Balanced-Grasp | off | — | 21.76 / 26.48 / 16.45 | 21.90 / 26.54 / 16.30 |
 | Scale-Balanced-Grasp | on | — | 22.69 / 27.59 / 17.00 | 22.75 / 27.61 / 16.64 |
 | Scale-Balanced-Grasp | not stated | 22.69 / 27.57 / 16.95 | — | — |
