@@ -27,6 +27,8 @@ python -m tools.convert_checkpoint checkpoint-rs.tar sbg_realsense.pth \
     --source-format scale-balanced-grasp --camera realsense
 ```
 
+**Before you use it:** In the authors' folder the file is `log_full_model/checkpoint.tar`; save it as `checkpoint-rs.tar`.
+
 ??? note "Licence, checksum and what the converter writes"
 
     - **Licence**: as the upstream repository (MIT file; derived from non-commercial code)

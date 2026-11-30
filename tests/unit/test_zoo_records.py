@@ -190,3 +190,45 @@ def test_the_rows_of_one_kind_of_a_model_are_one_per_variant_from_one_run():
                     assert records[0][key] == records[1][key], (*where, key)
                 assert records[0]["weights"]["sha256"] == records[1]["weights"]["sha256"], where
                 assert records[0]["code"]["commit"] == records[1]["code"]["commit"], where
+
+
+#: Records measured before the first published commit, by the published commit that first
+#: held them. Their own commit cannot be checked out, and each record says so.
+BEFORE_PUBLICATION = {
+    "71bc5a0": [
+        "economicgrasp/records/economicgrasp_sunet14_g1b-kinect_10e_author-ckpt_test",
+        "economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test",
+        "economicgrasp/records/economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e_author-ckpt_test",
+        "finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test",
+    ],
+    "055f1e5": [
+        "gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test",
+        "gsnet/records/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e_reproduced_test",
+    ],
+}
+
+
+def test_a_record_of_an_unpublished_commit_says_so_and_names_where_it_was_published():
+    """A record may cite a commit that is not part of the published history only with a
+    note that says so and names the first published commit that holds the record; the
+    method's README and metafile name that commit as well."""
+    noted = {}
+    for path in sorted((REPO / "configs").glob("*/*/*.json")):
+        code = json.loads(path.read_text(encoding="utf-8")).get("code")
+        if isinstance(code, dict) and "note" in code:
+            noted[path.relative_to(REPO / "configs").as_posix()] = code["note"]
+    expected = {
+        f"{stem}_{variant}.json": first
+        for first, stems in BEFORE_PUBLICATION.items()
+        for stem in stems
+        for variant in ("raw", "cd")
+    }
+    assert set(noted) == set(expected)
+    for name, first in expected.items():
+        assert noted[name] == (
+            "This commit predates the published history and is not part of it. The first "
+            f"published commit that holds this record is {first}."
+        ), name
+        folder = REPO / "configs" / name.split("/")[0]
+        for page in ("README.md", "metafile.yaml"):
+            assert first in (folder / page).read_text(encoding="utf-8"), (name, page)

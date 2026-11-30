@@ -32,8 +32,8 @@ models:
       note: "Not published yet: trained on GraspNet-1Billion (CC BY-NC-SA 4.0); whether and where these weights are published has not been decided."
     author_weights: &realsense_author_weights
       # The authors' checkpoint-rs.tar, converted with `convert` (the command of README.md).
-      # The digest is that of the copy the parity tests ran on (dated 2020-12-22); it has
-      # not been compared with a fresh download of the link (the host refused it).
+      # The digest is that of the copy the parity tests ran on (dated 2020-12-22) and of
+      # a download of the link on 2026-11-29 (12,468,415 bytes).
       url: https://drive.google.com/file/d/1hd0G8LN6tRpi4742XOTEisbTXNZ-1jmk/view?usp=sharing
       sha256: 60680087c61cba2b6791614fef1519071e294f6dcaf99b3f581bb95f7c51a868
       license: GraspNet-Baseline Software License Agreement (non-commercial research use only)

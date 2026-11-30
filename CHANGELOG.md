@@ -642,6 +642,26 @@ Classes now count levels, and every method lists the options of each of its slot
   differ from the labels generated here; `tools/hggd_label_fit.py --released` measures the
   loss of weights on them. A config section that may be written in one of two forms is now
   checked and filled as the form its keys name.
+- The label files HGGD's authors publish were compared with the labels generated here,
+  grasp by grasp, on 160 frames of ten training scenes
+  (`configs/hggd/diagnostics/released_labels.json`, and `released_labels_kinect.json`).
+  They hold 457 labels a frame over the training split, against 127 at the released
+  converter's 2 cm and 60 degrees and 410 at the 1 cm and 30 degrees of HGGD's config, and
+  they are not what the released converter writes: only grasps annotated 4 to 10 cm wide,
+  a stored width that follows the shift of the centre, and a suppression at 1 cm and 60
+  degrees applied before the centres are refined. Neither density generated here
+  reproduces them, and it is not proven that the authors' checkpoint was trained on them.
+  HGGD's README said that the labels behind the checkpoint were not published; it now
+  states what is published and what was found, and that the 1 cm and 30 degrees of the
+  config were chosen with whole-test-split scores known.
+- Twelve result records (the authors' checkpoints of EconomicGrasp and FineGrasp, and
+  GSNet's first training) were measured before the first published commit, at commits
+  that are not part of the published history. Each record now says so and names the first
+  published commit that holds it (`71bc5a0` or `055f1e5`); the READMEs and metafiles no
+  longer cite the unpublished hashes.
+- The digests of the authors' checkpoints of GraspNet-baseline and Scale-Balanced-Grasp
+  were compared with downloads of 2026-11-29 and are those recorded. Scale-Balanced-Grasp's
+  pages now say where the file lies in the authors' folder.
 - EconomicGrasp was trained from scratch on one RTX 3090 with the recipe of its config:
   69.34 / 61.41 / 26.21 AP without and 71.05 / 62.54 / 26.81 with the collision filter,
   within 0.22 AP of the authors' checkpoint on seen and similar and 1.0 AP above it on

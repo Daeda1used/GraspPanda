@@ -91,17 +91,57 @@ other model's does not:
 Training loss on 160 frames of ten training scenes, the weights frozen:
 `python -m tools.hggd_label_fit`, [record](diagnostics/label_fit.json) with every setting
 tried. So the checkpoint was trained on denser labels than the released converter writes.
-Which ones is not published; the reference loader's cap on the labels of an image,
-`--grasp-count`, defaults to 5000, where the released converter leaves about 130.
+The authors publish label files, denser as well (*The label files the authors publish*,
+below); that the checkpoint was trained on them is not proven. The reference loader's cap
+on the labels of an image, `--grasp-count`, defaults to 5000, where the released converter
+leaves about 130.
 
 **What confirmed it.** With nothing changed but the suppression, 1 cm and 30° gains
 +9.82 and +8.31 AP on seen scenes on RealSense, without the filter and with it, and
 +9.35 and +8.31 on Kinect; on RealSense it lands on the checkpoint. Without any suppression
 HGGD ends +4.04 AP from the checkpoint on seen scenes and −0.53 on novel, without the
-filter. So the config sets 1 cm and 30°. To train on the converter's labels as released:
+filter. So the config sets 1 cm and 30°: a choice made with these test-split scores
+known. To train on the converter's labels as released:
 `--opts data.train.dataset.view_grasps.nms_distance=0.02 data.train.dataset.view_grasps.nms_angle=60.0`.
 [`projects/hggd_labels`](../../projects/hggd_labels/) holds every training, its sweep file
 and the records.
+
+</details>
+
+<details markdown="1"><summary>The label files the authors publish</summary>
+
+The authors publish per-view label files beside the checkpoints (`dataset_realsense.7z`,
+`dataset_kinect.7z`), one per frame of all 190 scenes. On 160 frames of ten training
+scenes they were compared with the labels generated here, grasp by grasp:
+`python -m tools.hggd_label_compare`, [record](diagnostics/released_labels.json); the table
+is in
+[`projects/hggd_labels`](../../projects/hggd_labels/README.md#the-label-files-the-authors-publish).
+
+- **Density.** 457 labels a frame over the training split, against 127 at the converter's
+  2 cm and 60° and 410 at this config's 1 cm and 30°.
+- **Width.** They hold grasps annotated 4 to 10 cm wide, where the converter takes 3 to
+  15 cm, and store the annotated width less twice the shift of the centre along the
+  closing axis: 2.1 cm from the annotated width at the median, 4.9 cm at most.
+- **Suppression.** At 1 cm and 60° on the annotated points, before the centres are
+  refined; afterwards two labels lie as close as 0.05 mm. The converter suppresses the
+  refined centres.
+- **Not what the released converter writes**, at any setting, and neither density
+  generated here reproduces them. All but 8 of 77,089 released labels are annotated
+  grasps that pass the converter's filters.
+- **The checkpoint fits them best, which is no proof that it was trained on them.** Its
+  training loss on them is 1.46, against 1.85 on this config's labels
+  ([record](diagnostics/label_fit_released.json)); the released training script reads a
+  folder named like the converter's output, not like the archive's.
+
+Import them once and replace the label section; the project's README has the digests:
+
+```bash
+LABELS='data.train.dataset.view_grasps={_delete_: true, source: legacy_import, reference_sha256: <digest>}'
+grasppanda prepare graspnet1b --view-grasps --import-legacy \
+    --view-grasps-dir <the folder with 6d_dataset> \
+    --config hggd/hggd_r34w8_g1b-realsense_15e --opts "$LABELS"
+grasppanda train hggd/hggd_r34w8_g1b-realsense_15e --opts "$LABELS"
+```
 
 </details>
 

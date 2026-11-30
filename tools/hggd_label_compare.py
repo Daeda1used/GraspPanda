@@ -10,7 +10,10 @@ released converter does. This tool compares the two on training frames, grasp by
 ``--released`` is the directory that holds ``6d_dataset``; each ``--density`` is a
 suppression setting (metres, degrees) whose labels were built with ``grasppanda prepare``.
 The frames are every ``--frame-step``-th frame of the scenes of ``--split`` (default: the
-ten ``val_dev`` scenes, which are training scenes).
+ten ``val_dev`` scenes, which are training scenes). ``--reference-sha256`` names the
+release as imported (``view_grasps.source: legacy_import``); with it the record also
+holds the labels a frame over the whole training split, read from the manifests of the
+imported asset and of each density.
 
 How a label is recognised. A per-view label holds a pixel, a depth, three angles and a
 width. The angles are a function of the grasp frame alone, and the converter moves a
@@ -401,6 +404,55 @@ def scene_tally(job: tuple[Any, ...]) -> tuple[int, int, dict[str, list[np.ndarr
     return scene, len(frames), tally.values
 
 
+def labels_a_frame(shards: Mapping[str, Mapping[str, Any]], scenes: Sequence[int]) -> float | None:
+    """Labels a frame over ``scenes``, from the shard records of a view-grasp asset.
+
+    ``None`` when the asset lacks one of the scenes: a mean over some of them would not be
+    the number of the split.
+    """
+    names = [f"scene_{scene:04d}" for scene in scenes]
+    if not names or any(name not in shards for name in names):
+        return None
+    grasps = sum(int(shards[name]["grasps"]) for name in names)
+    frames = sum(int(shards[name]["frames"]) for name in names)
+    return round(grasps / frames, 3)
+
+
+def training_split(
+    camera: str, densities: Sequence[tuple[float, float]], digest: str | None, root: str | None
+) -> dict[str, Any]:
+    """Labels a frame over all training scenes, per asset that is complete for them."""
+    from grasppanda.datasets.assets import Asset
+    from grasppanda.datasets.graspnet1b import GraspNet1B
+    from grasppanda.datasets.view_grasps import ViewGraspConfig, ViewGraspImport, ViewGrasps
+
+    dataset = GraspNet1B(
+        camera=camera,
+        split="train",
+        root=root,
+        preprocess=[{"type": "DepthToCloud"}, {"type": "NoWorkspace"}],
+        transforms=[],
+        object_labels=False,
+        check_assets=False,
+    )
+    scenes = dataset.scenes()
+    labels_hash = dataset.label_store.asset.spec.hash
+
+    def counted(config: Any) -> float | None:
+        asset = Asset(ViewGrasps.spec(dataset.name, camera, config, labels_hash))
+        return labels_a_frame(asset.shards(), scenes) if asset.exists() else None
+
+    found: dict[str, Any] = {"frames": len(dataset), "generated": []}
+    if digest:
+        found["released"] = counted(ViewGraspImport("legacy_import", digest))
+    for distance, angle in densities:
+        config = ViewGraspConfig(nms_distance=distance, nms_angle=angle)
+        found["generated"].append(
+            {"nms_distance": distance, "nms_angle": angle, "labels": counted(config)}
+        )
+    return found
+
+
 def summary(tally: Tally, densities: Sequence[tuple[float, float]], frames: int) -> dict[str, Any]:
     """The record: per set of labels, and between sets."""
 
@@ -488,6 +540,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--split", default="val_dev", help="a split of training scenes")
     parser.add_argument("--frame-step", type=int, default=16)
     parser.add_argument("--root", help="dataset directory (default: resolved as in configs)")
+    parser.add_argument(
+        "--reference-sha256",
+        metavar="DIGEST",
+        help="the release as imported: adds the labels a frame over the whole training split",
+    )
     parser.add_argument("--workers", type=int, default=4, help="processes, one scene each")
     parser.add_argument("--threads", type=int, default=1, help="threads of each process")
     parser.add_argument("--json", type=Path, help="write the record here")
@@ -523,6 +580,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "frame_step": args.frame_step,
         "frames": done,
         **summary(tally, args.density, done),
+        "training_split": training_split(
+            args.camera, args.density, args.reference_sha256, args.root
+        ),
     }
     text = json.dumps(record, indent=2)
     if args.json:

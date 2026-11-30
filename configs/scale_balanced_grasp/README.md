@@ -123,8 +123,9 @@ without the filter (`docs/user_guides/cross_dataset.md`).
 ## Weights
 
 GraspPanda publishes no weights for this method yet; for those trained here that is not
-decided (the training data is CC BY-NC-SA 4.0). Download the authors' `checkpoint-rs.tar`
-(link and SHA-256 in the [metafile](metafile.yaml)) and convert it once:
+decided (the training data is CC BY-NC-SA 4.0). Download the authors' checkpoint
+(`log_full_model/checkpoint.tar` in their folder; link and SHA-256 in the
+[metafile](metafile.yaml)), save it as `checkpoint-rs.tar` and convert it once:
 
 ```bash
 python -m tools.convert_checkpoint checkpoint-rs.tar sbg_realsense.pth \

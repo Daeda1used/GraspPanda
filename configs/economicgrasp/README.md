@@ -86,8 +86,9 @@ lie further apart than GSNet's three (0.36 / 0.37 AP). The mean of the three is
 lies inside their range on every split. The training loss over the last epoch is 2.98 in
 all three. Other seeds were not trained.
 
-**The gap to the published table.** The checkpoints were scored at commit `ccb8704`
-(Kinect) and `4bc5333` (RealSense).
+**The gap to the published table.** The checkpoints were scored on 2026-10-12 (Kinect)
+and 2026-10-13 (RealSense), at commits that predate the published history; `71bc5a0` is
+the first published commit that holds their records.
 
 The `reported` numbers are those of the upstream README. Neither it nor the paper says
 whether a collision filter was applied; the shipped test command leaves it off, and the

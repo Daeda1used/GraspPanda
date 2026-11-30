@@ -139,3 +139,61 @@ def test_released_labels_are_read_from_the_asset_their_digest_names():
         resolve_config_path(tool.CONFIG), tool.released_overrides("0" * 64, "val_dev", 16)
     )
     assert digits.select("data.train.dataset.view_grasps.reference_sha256") == "0" * 64
+
+
+def test_the_pages_of_hggd_state_the_recorded_fit_on_the_released_labels():
+    """The table of the label project and the sentence of HGGD's README are those of
+    ``configs/hggd/diagnostics/label_fit_released.json``; on the two densities the record
+    repeats what ``label_fit.json`` holds for the authors' checkpoint."""
+    path = REPO / "configs/hggd/diagnostics/label_fit_released.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    assert record["config"] == tool.CONFIG
+    assert (record["split"], record["frame_step"]) == ("val_dev", 16)
+    released = next(row for row in record["rows"] if "released" in row)
+    by_density = {
+        (row["nms_distance"], row["nms_angle"]): row
+        for row in record["rows"]
+        if "released" not in row
+    }
+    converter, zoo = by_density[0.02, 60.0], by_density[0.01, 30.0]
+    assert all(row["frames"] == 160 for row in record["rows"])
+    earlier = json.loads(
+        (REPO / "configs/hggd/diagnostics/label_fit.json").read_text(encoding="utf-8")
+    )
+    for row in earlier["rows"]:
+        key = (row["nms_distance"], row["nms_angle"])
+        if key in by_density:
+            assert by_density[key]["weights"]["authors"] == row["weights"]["authors"], key
+            assert by_density[key]["labels"] == row["labels"]
+    project = (REPO / "projects/hggd_labels/README.md").read_text(encoding="utf-8")
+    assert f"reference_sha256: {released['released']}" in project
+    table = table_under(project, "**The authors' checkpoint fits them best.**")
+    assert [cells[0] for cells in table] == [
+        "`converter`",
+        "1 cm, 30°: the model zoo's row",
+        "the released files",
+    ]
+    for cells, row in zip(table, (converter, zoo, released), strict=True):
+        assert cells[1:] == [
+            f"{row['labels']:.0f}",
+            f"{row['positive']:.0f}",
+            f"{row['weights']['authors']['loss']:.2f}",
+            f"{row['weights']['zoo']['loss']:.2f}",
+        ], cells[0]
+    # what the pages conclude: the checkpoint's loss is lowest on the released files, term by term
+    authors = {name: row["weights"]["authors"] for name, row in (("r", released), ("z", zoo))}
+    assert all(authors["r"][term] < authors["z"][term] for term in authors["r"])
+    assert all(
+        released["weights"]["authors"]["loss"] < row["weights"]["authors"]["loss"]
+        for row in earlier["rows"]
+    )
+    flat = " ".join(project.split())
+    assert (
+        f"({authors['r']['loss/offsets']:.3f}, against {authors['z']['loss/offsets']:.3f} on the "
+        "model zoo's labels)" in flat
+    )
+    page = " ".join((REPO / "configs/hggd/README.md").read_text(encoding="utf-8").split())
+    assert (
+        f"training loss on them is {authors['r']['loss']:.2f}, against {authors['z']['loss']:.2f} "
+        "on this config's labels" in page
+    )

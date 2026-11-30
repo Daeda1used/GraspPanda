@@ -155,7 +155,8 @@ iteration; before, an iteration waited for the loader and for the copy to the de
     average 20 to 30 during the runs), the label store on a network file system and in the
     page cache, four workers, 24 batches after 16 of warm-up, the first eight scenes of the
     training split. Cells are best / median over three repeats. `before` is the code
-    before this change (commit `ccb8704`), run right before or after; `dense` and
+    before this change (a commit that predates the published history), run right before
+    or after; `dense` and
     `deferred` are the two storages on the current code.
 
     **GraspNet-baseline**, batch 2

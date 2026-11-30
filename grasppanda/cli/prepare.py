@@ -605,7 +605,8 @@ def _import_view_grasps(args: argparse.Namespace, node: dict[str, Any], dataset:
     frames = dataset.manifest.frames
     workers = max(1, min(args.workers, len(every)))
     digests: dict[int, bytes] = {}
-    with _progress(len(every), "scene hashed") as bar:
+    print(f"  the digest of the label files of all {len(every)} scenes:")
+    with _progress(len(every), "scene") as bar:
         if workers == 1:
             for scene in every:
                 digests[scene] = _released_scene(root, scene, frames)[1]
@@ -663,12 +664,15 @@ def _view_grasps(args: argparse.Namespace, cls: Any) -> int:
         )
     dataset = DATASETS.build(node)
     imported = isinstance(dataset.view_grasp_config, ViewGraspImport)
-    if imported != bool(args.import_legacy):
+    if imported and not args.import_legacy:
         raise SystemExit(
             "the `view_grasps` section of the config names released label files (`source: "
             "legacy_import`): pass --import-legacy --view-grasps-dir <those files>"
-            if imported
-            else "--view-grasps --import-legacy needs a config whose `view_grasps` section is "
+        )
+    # --import-legacy may be meant for another asset of the same call
+    if args.import_legacy and not imported and not (args.graspness or args.scale_statistic):
+        raise SystemExit(
+            "--view-grasps --import-legacy needs a config whose `view_grasps` section is "
             "`{source: legacy_import, reference_sha256: <digest of the released files>}`; "
             "this one holds the parameters of the generator"
         )

@@ -30,7 +30,8 @@ models:
         source: "upstream README, Results table. Neither the table nor the paper states the collision filter; the shipped test command leaves it off."
         AP: {seen: 62.59, similar: 51.73, novel: 19.54}
       # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit ccb8704, scored by GraspNet1BEvaluator.
+      # through `grasppanda test`, scored by GraspNet1BEvaluator, at a commit that predates
+      # the published history (71bc5a0 is the first published commit that holds the records).
       # Seen is 1.12 AP above the reported value; see README.md, "Results", for what is
       # known about the gap.
       - provenance: author-ckpt
@@ -76,7 +77,8 @@ models:
         source: "upstream README, Results table. Neither the table nor the paper states the collision filter; the shipped test command leaves it off."
         AP: {seen: 68.21, similar: 61.19, novel: 25.48}
       # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 4bc5333, scored by GraspNet1BEvaluator.
+      # through `grasppanda test`, scored by GraspNet1BEvaluator, at a commit that predates
+      # the published history (71bc5a0 is the first published commit that holds the records).
       - provenance: author-ckpt
         collision_filter: false
         evaluator: GraspNet1BEvaluator
@@ -121,7 +123,8 @@ models:
         AP0.8: {test: 26.62}
         AP0.4: {test: 15.90}
       # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test` at commit 4bc5333, scored by GraspClutter6DEvaluator.
+      # through `grasppanda test`, scored by GraspClutter6DEvaluator, at a commit that predates
+      # the published history (71bc5a0 is the first published commit that holds the records).
       - provenance: author-ckpt
         collision_filter: false
         evaluator: GraspClutter6DEvaluator

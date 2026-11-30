@@ -1,0 +1,109 @@
+{
+  "about": "Training loss of HGGD weights on training frames whose per-view labels were suppressed at the given distance (metres) and angle (degrees), by tools/hggd_label_fit.py: no gradient, batch-norm on its running statistics, anchors fixed. Counts are per frame: labels, (cell, angle class) entries with a label, and those that are positives of the angle loss.",
+  "config": "hggd/hggd_r34w8_g1b-realsense_15e",
+  "split": "val_dev",
+  "frame_step": 16,
+  "rows": [
+    {
+      "nms_distance": 0.02,
+      "nms_angle": 60.0,
+      "weights": {
+        "authors": {
+          "loss/heatmap": 1.2932,
+          "loss/angle": 1.983,
+          "loss/offsets": 0.19,
+          "loss/anchor": 0.5375,
+          "loss/anchor_offset": 0.1449,
+          "loss": 4.1485
+        },
+        "trained": {
+          "loss/heatmap": 1.0003,
+          "loss/angle": 0.4113,
+          "loss/offsets": 0.1768,
+          "loss/anchor": 0.4161,
+          "loss/anchor_offset": 0.1471,
+          "loss": 2.1516
+        },
+        "zoo": {
+          "loss/heatmap": 1.154,
+          "loss/angle": 1.2522,
+          "loss/offsets": 0.165,
+          "loss/anchor": 0.5792,
+          "loss/anchor_offset": 0.1421,
+          "loss": 3.2925
+        }
+      },
+      "frames": 160,
+      "labels": 131.23,
+      "supervised": 124.16,
+      "positive": 6.67
+    },
+    {
+      "nms_distance": 0.01,
+      "nms_angle": 30.0,
+      "weights": {
+        "authors": {
+          "loss/heatmap": 0.8993,
+          "loss/angle": 0.3773,
+          "loss/offsets": 0.1783,
+          "loss/anchor": 0.2632,
+          "loss/anchor_offset": 0.1341,
+          "loss": 1.8522
+        },
+        "trained": {
+          "loss/heatmap": 0.9064,
+          "loss/angle": 0.5242,
+          "loss/offsets": 0.1722,
+          "loss/anchor": 0.3548,
+          "loss/anchor_offset": 0.1391,
+          "loss": 2.0967
+        },
+        "zoo": {
+          "loss/heatmap": 0.7407,
+          "loss/angle": 0.2684,
+          "loss/offsets": 0.1574,
+          "loss/anchor": 0.2434,
+          "loss/anchor_offset": 0.1281,
+          "loss": 1.538
+        }
+      },
+      "frames": 160,
+      "labels": 419.21,
+      "supervised": 333.6,
+      "positive": 65.72
+    },
+    {
+      "released": "03c9e9a1d2b36f49ee1ed96308c70b31b4ff838a6b659ea39f8dd8a7606901c9",
+      "weights": {
+        "authors": {
+          "loss/heatmap": 0.7028,
+          "loss/angle": 0.2325,
+          "loss/offsets": 0.1484,
+          "loss/anchor": 0.2453,
+          "loss/anchor_offset": 0.1265,
+          "loss": 1.4556
+        },
+        "trained": {
+          "loss/heatmap": 0.9212,
+          "loss/angle": 0.5578,
+          "loss/offsets": 0.1736,
+          "loss/anchor": 0.3526,
+          "loss/anchor_offset": 0.1404,
+          "loss": 2.1455
+        },
+        "zoo": {
+          "loss/heatmap": 0.82,
+          "loss/angle": 0.2922,
+          "loss/offsets": 0.1601,
+          "loss/anchor": 0.2707,
+          "loss/anchor_offset": 0.1278,
+          "loss": 1.6708
+        }
+      },
+      "frames": 160,
+      "labels": 481.81,
+      "supervised": 318.54,
+      "positive": 95.81
+    }
+  ]
+}

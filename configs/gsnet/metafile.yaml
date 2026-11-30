@@ -18,7 +18,8 @@ models:
     camera: realsense
     weights: &realsense_weights
       # Trained here from scratch: `grasppanda train gsnet/gsnet_sunet14_g1b-realsense_10e`
-      # at commit 0125baa, the recipe of that config unchanged (10 epochs, batch size 4,
+      # at a commit that predates the published history (the first published commit is
+      # 44667c0), the recipe of that config unchanged (10 epochs, batch size 4,
       # Adam at 1e-3 decayed by 0.95 per epoch, seed 0, one GPU, about 3.4 hours), on the
       # 25,600 RealSense frames of the training scenes; the file is the checkpoint of
       # epoch 10 (184,478,814 bytes). One training run with one seed.
@@ -41,7 +42,8 @@ models:
       - {provenance: reported, collision_filter: false, source: "paper", AP: {seen: 65.70, similar: 53.75, novel: 23.98}}
       - {provenance: reported, collision_filter: true, source: "paper", AP: {seen: 67.12, similar: 54.81, novel: 24.31}}
       # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 4bc5333, scored by GraspNet1BEvaluator.
+      # through `grasppanda test`, scored by GraspNet1BEvaluator, at a commit that predates
+      # the published history (055f1e5 is the first published commit that holds the records).
       # Above the paper by 3.13 / 6.60 / 1.22 AP (off) and 4.11 / 7.48 / 2.11 (on); see
       # README.md, "Results", for what is known about the gap.
       - provenance: reproduced
@@ -64,7 +66,8 @@ models:
     weights: *realsense_weights
     results:
       # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test` at commit 4bc5333, scored by GraspClutter6DEvaluator.
+      # through `grasppanda test`, scored by GraspClutter6DEvaluator, at a commit that predates
+      # the published history (055f1e5 is the first published commit that holds the records).
       # The GraspClutter6D paper has no GSNet row, so nothing is reported to compare with.
       - provenance: reproduced
         collision_filter: false

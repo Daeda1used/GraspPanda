@@ -1,0 +1,387 @@
+{
+  "about": "Per-view grasp labels of HGGD on training frames, by tools/hggd_label_compare.py: the label files the authors publish (`released`) beside the labels generated here at a suppression distance (metres) and angle (degrees). A label is identified with the annotated grasp of the dense labels that has its angles and whose closing line passes through its centre. Lengths are metres, angles degrees, counts are per frame unless they are totals over the frames.",
+  "camera": "realsense",
+  "split": "val_dev",
+  "frame_step": 16,
+  "frames": 160,
+  "released": {
+    "labels": 481.81,
+    "fewest": 211,
+    "most": 762,
+    "total": 77089,
+    "identified": 77081,
+    "farthest_from_closing_line": 2.861495256933867e-16,
+    "best_score_share": 0.5778,
+    "annotated_width": [
+      0.04,
+      0.1
+    ],
+    "width_is_annotated_share": 0.2101,
+    "width_is_annotated_less_twice_shift_share": 0.9999,
+    "width_from_annotated": {
+      "p50": 0.020785,
+      "p95": 0.040066,
+      "p99": 0.042966,
+      "p100": 0.048929
+    },
+    "shift_along_closing_axis": {
+      "p50": 0.010392,
+      "p95": 0.020033,
+      "p99": 0.021483,
+      "p100": 0.024465
+    },
+    "largest_angle_difference": 0.010954547841287828,
+    "largest_height_difference_relative": 2.1146676165706424e-06,
+    "close_pairs": {
+      "stored_centres": {
+        "0.005": {
+          "pairs": 319.51,
+          "least_angle": 0.0
+        },
+        "0.0075": {
+          "pairs": 688.48,
+          "least_angle": 0.0
+        },
+        "0.01": {
+          "pairs": 1240.46,
+          "least_angle": 0.0
+        },
+        "0.0125": {
+          "pairs": 1837.86,
+          "least_angle": 0.0
+        },
+        "0.015": {
+          "pairs": 2486.1,
+          "least_angle": 0.0
+        },
+        "0.02": {
+          "pairs": 3981.59,
+          "least_angle": 0.0
+        },
+        "0.025": {
+          "pairs": 5654.24,
+          "least_angle": 0.0
+        },
+        "0.03": {
+          "pairs": 7381.98,
+          "least_angle": 0.0
+        },
+        "nearest_pair_within_30_degrees": 5e-05,
+        "nearest_pair_within_60_degrees": 5e-05
+      },
+      "annotated_centres": {
+        "0.005": {
+          "pairs": 148.58,
+          "least_angle": 60.0
+        },
+        "0.0075": {
+          "pairs": 292.79,
+          "least_angle": 60.0
+        },
+        "0.01": {
+          "pairs": 477.45,
+          "least_angle": 60.0
+        },
+        "0.0125": {
+          "pairs": 1117.29,
+          "least_angle": 0.0
+        },
+        "0.015": {
+          "pairs": 1673.87,
+          "least_angle": 0.0
+        },
+        "0.02": {
+          "pairs": 2920.81,
+          "least_angle": 0.0
+        },
+        "0.025": {
+          "pairs": 4410.08,
+          "least_angle": 0.0
+        },
+        "0.03": {
+          "pairs": 6079.12,
+          "least_angle": 0.0
+        },
+        "nearest_pair_within_30_degrees": 0.01,
+        "nearest_pair_within_60_degrees": 0.01
+      }
+    }
+  },
+  "generated": [
+    {
+      "nms_distance": 0.02,
+      "nms_angle": 60.0,
+      "labels": 131.23,
+      "fewest": 73,
+      "most": 188,
+      "total": 20997,
+      "identified": 20997,
+      "farthest_from_closing_line": 9.245085442628938e-17,
+      "best_score_share": 0.6144,
+      "annotated_width": [
+        0.03,
+        0.1499
+      ],
+      "width_is_annotated_share": 0.9999,
+      "width_is_annotated_less_twice_shift_share": 0.0001,
+      "width_from_annotated": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "p100": 2e-06
+      },
+      "shift_along_closing_axis": {
+        "p50": 0.00894,
+        "p95": 0.026676,
+        "p99": 0.030891,
+        "p100": 0.034917
+      },
+      "largest_angle_difference": 0.0011146014951814557,
+      "largest_height_difference_relative": 2.1644087274674817e-06,
+      "close_pairs": {
+        "stored_centres": {
+          "0.005": {
+            "pairs": 10.3,
+            "least_angle": 60.0
+          },
+          "0.0075": {
+            "pairs": 22.11,
+            "least_angle": 60.0
+          },
+          "0.01": {
+            "pairs": 37.42,
+            "least_angle": 60.0
+          },
+          "0.0125": {
+            "pairs": 55.03,
+            "least_angle": 60.0
+          },
+          "0.015": {
+            "pairs": 78.12,
+            "least_angle": 60.0
+          },
+          "0.02": {
+            "pairs": 138.66,
+            "least_angle": 60.0
+          },
+          "0.025": {
+            "pairs": 258.02,
+            "least_angle": 0.0
+          },
+          "0.03": {
+            "pairs": 356.04,
+            "least_angle": 0.0
+          },
+          "nearest_pair_within_30_degrees": 0.02,
+          "nearest_pair_within_60_degrees": 0.02
+        },
+        "annotated_centres": {
+          "0.005": {
+            "pairs": 8.88,
+            "least_angle": 0.0
+          },
+          "0.0075": {
+            "pairs": 20.27,
+            "least_angle": 0.0
+          },
+          "0.01": {
+            "pairs": 36.29,
+            "least_angle": 0.0
+          },
+          "0.0125": {
+            "pairs": 54.93,
+            "least_angle": 0.0
+          },
+          "0.015": {
+            "pairs": 76.71,
+            "least_angle": 0.0
+          },
+          "0.02": {
+            "pairs": 134.13,
+            "least_angle": 0.0
+          },
+          "0.025": {
+            "pairs": 215.29,
+            "least_angle": 0.0
+          },
+          "0.03": {
+            "pairs": 302.01,
+            "least_angle": 0.0
+          },
+          "nearest_pair_within_30_degrees": 0.0,
+          "nearest_pair_within_60_degrees": 0.0
+        }
+      },
+      "shared_with_released": 22.52,
+      "shared_centre_distance": {
+        "p50": 0.000193,
+        "p95": 0.004227,
+        "p99": 0.005188,
+        "p100": 0.019067
+      },
+      "generated_again": {
+        "labels": 131.47,
+        "shared": 15.2,
+        "shared_centre_distance": {
+          "p50": 0.000128,
+          "p95": 0.001172,
+          "p99": 0.003146,
+          "p100": 0.026277
+        }
+      }
+    },
+    {
+      "nms_distance": 0.01,
+      "nms_angle": 30.0,
+      "labels": 419.21,
+      "fewest": 219,
+      "most": 641,
+      "total": 67074,
+      "identified": 67074,
+      "farthest_from_closing_line": 1.0614555220903729e-16,
+      "best_score_share": 0.4932,
+      "annotated_width": [
+        0.03,
+        0.1499
+      ],
+      "width_is_annotated_share": 0.9999,
+      "width_is_annotated_less_twice_shift_share": 0.0002,
+      "width_from_annotated": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "p100": 2e-06
+      },
+      "shift_along_closing_axis": {
+        "p50": 0.010596,
+        "p95": 0.027549,
+        "p99": 0.03169,
+        "p100": 0.034988
+      },
+      "largest_angle_difference": 0.0011146014951814557,
+      "largest_height_difference_relative": 2.418315910190927e-06,
+      "close_pairs": {
+        "stored_centres": {
+          "0.005": {
+            "pairs": 134.68,
+            "least_angle": 30.0
+          },
+          "0.0075": {
+            "pairs": 330.88,
+            "least_angle": 30.0
+          },
+          "0.01": {
+            "pairs": 623.76,
+            "least_angle": 30.0
+          },
+          "0.0125": {
+            "pairs": 1152.89,
+            "least_angle": 0.0
+          },
+          "0.015": {
+            "pairs": 1695.84,
+            "least_angle": 0.0
+          },
+          "0.02": {
+            "pairs": 2872.36,
+            "least_angle": 0.0
+          },
+          "0.025": {
+            "pairs": 4106.05,
+            "least_angle": 0.0
+          },
+          "0.03": {
+            "pairs": 5305.19,
+            "least_angle": 0.0
+          },
+          "nearest_pair_within_30_degrees": 0.01,
+          "nearest_pair_within_60_degrees": 1e-05
+        },
+        "annotated_centres": {
+          "0.005": {
+            "pairs": 126.97,
+            "least_angle": 0.0
+          },
+          "0.0075": {
+            "pairs": 297.28,
+            "least_angle": 0.0
+          },
+          "0.01": {
+            "pairs": 544.38,
+            "least_angle": 0.0
+          },
+          "0.0125": {
+            "pairs": 870.75,
+            "least_angle": 0.0
+          },
+          "0.015": {
+            "pairs": 1258.98,
+            "least_angle": 0.0
+          },
+          "0.02": {
+            "pairs": 2202.32,
+            "least_angle": 0.0
+          },
+          "0.025": {
+            "pairs": 3228.39,
+            "least_angle": 0.0
+          },
+          "0.03": {
+            "pairs": 4305.66,
+            "least_angle": 0.0
+          },
+          "nearest_pair_within_30_degrees": 0.0,
+          "nearest_pair_within_60_degrees": 0.0
+        }
+      },
+      "shared_with_released": 50.26,
+      "shared_centre_distance": {
+        "p50": 0.000157,
+        "p95": 0.004056,
+        "p99": 0.005067,
+        "p100": 0.016293
+      },
+      "generated_again": {
+        "labels": 418.52,
+        "shared": 61.77,
+        "shared_centre_distance": {
+          "p50": 0.000112,
+          "p95": 0.001135,
+          "p99": 0.003205,
+          "p100": 0.030894
+        }
+      }
+    }
+  ],
+  "same_grasp_centre": {
+    "released_from_generated": {
+      "p50": 0.000112,
+      "p95": 0.004028,
+      "p99": 0.004941,
+      "p100": 0.019679
+    },
+    "generated_from_generated_again": {
+      "p50": 7.8e-05,
+      "p95": 0.000686,
+      "p99": 0.001714,
+      "p100": 0.018732
+    }
+  },
+  "candidates": 15645.4,
+  "training_split": {
+    "frames": 25600,
+    "generated": [
+      {
+        "nms_distance": 0.02,
+        "nms_angle": 60.0,
+        "labels": 127.499
+      },
+      {
+        "nms_distance": 0.01,
+        "nms_angle": 30.0,
+        "labels": 410.092
+      }
+    ],
+    "released": 457.161
+  }
+}

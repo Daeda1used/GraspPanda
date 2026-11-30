@@ -31,14 +31,16 @@ models:
       source: grasppanda
       note: "Not published yet: trained on GraspNet-1Billion (CC BY-NC-SA 4.0); whether and where these weights are published has not been decided."
     author_weights: &realsense_author_weights
-      # The authors' checkpoint-rs.tar from the folder below, converted with `convert` (the
-      # command of README.md).
-      # The digest is that of the copy the parity tests ran on (dated 2023-01-05); it has
-      # not been compared with a fresh download.
+      # The authors' checkpoint from the folder below, where it is
+      # `log_full_model/checkpoint.tar`; saved as checkpoint-rs.tar and converted with
+      # `convert` (the command of README.md).
+      # The digest is that of the copy the parity tests ran on (dated 2023-01-05) and of a
+      # download from the folder on 2026-11-29 (19,107,817 bytes).
       url: https://drive.google.com/drive/folders/1Y2o0uAbhS6-yZhPkKMAAnL0tCpbiJfk0?usp=share_link
       sha256: ebf63c146a7dfd8ced4543b9b9e5b9506cff320bb4b8157cab0c78b3e6ce5aef
       license: as the upstream repository (MIT file; derived from non-commercial code)
       source: author
+      note: "In the authors' folder the file is `log_full_model/checkpoint.tar`; save it as `checkpoint-rs.tar`."
       convert: "python -m tools.convert_checkpoint checkpoint-rs.tar sbg_realsense.pth --source-format scale-balanced-grasp --camera realsense"
     results:
       # Quoted from Table 2 of the paper (arXiv 2212.05275); whether these rows use

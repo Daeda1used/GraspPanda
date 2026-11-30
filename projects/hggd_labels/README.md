@@ -73,9 +73,11 @@ unsuppressed labels at 49.62 and 58.04; on the converter's labels it is at 32.65
 
 **What it does not say.** One training per row: HGGD has not been trained twice from one
 config here, and two other methods moved by 1.12 and 1.75 AP when they were. Whether 1 cm
-and 30° are the labels the checkpoint was trained on is not known either; they are the
-ones a commented line of the released converter writes, and the checkpoint fits them
-better than the converter's.
+and 30° are the labels the checkpoint was trained on is not known either; they take the
+values of a line the released converter has commented out, and the checkpoint fits them
+better than the converter's. And the density of the config was chosen with the
+whole-test-split numbers of this page known: the model zoo's row is not blind to the test
+split.
 
 ## On Kinect
 
@@ -120,6 +122,101 @@ the RealSense D435), as AP / AP0.8 / AP0.4:
 **On another dataset the labels matter far less.** 1 cm and 30° gain +1.24 AP over the
 converter's labels without the collision filter and −0.31 with it, and both trainings end
 within 1.29 AP of the checkpoint.
+
+## The label files the authors publish
+
+HGGD's authors publish per-view label files for both cameras in the folder of the
+checkpoints ([metafile](../../configs/hggd/metafile.yaml)): one file per frame of all 190
+scenes, 48,640 per camera, dated December 2022 inside the archives. The released converter
+was published in September 2025.
+
+| Archive | Bytes | SHA-256 | Digest of the label files |
+|---|---|---|---|
+| `dataset_realsense.7z` | 1,208,634,206 | `c311dde51510d448041af06e92a82ae6f5cade873287a95fbd23bd7d1d5c90ae` | `03c9e9a1d2b36f49ee1ed96308c70b31b4ff838a6b659ea39f8dd8a7606901c9` |
+| `dataset_kinect.7z` | 1,293,546,275 | `8f82b44367c14f9e6a7a4d011745ba5842dd537008861a3fd8ca3876c0614772` | `568c57e0dcb721cd195700f5dfa9e2e5fd9abca5e9e1e28e431510e685ce8743` |
+
+Sizes and SHA-256 are those of a download on 2026-11-29, every member extracted; the
+folder states no checksum. The digest is what names a release in a config: the SHA-256
+over the SHA-256 of every label file, scene by scene and frame by frame
+(`grasppanda.datasets.view_grasps.released_tree_digest`).
+
+**Compared grasp by grasp.** On 160 frames of ten training scenes
+(`python -m tools.hggd_label_compare`,
+[record](../../configs/hggd/diagnostics/released_labels.json); Kinect:
+[record](../../configs/hggd/diagnostics/released_labels_kinect.json)). A per-view label is
+recognised as the annotated grasp that has its angles on its object and whose closing
+line passes through its centre. All but 8 of the 77,089 released labels are such grasps,
+their centres on the line to 3e-16 m, and each passes the converter's filters.
+
+| | Released files | Generated: `converter` | Generated: the model zoo's row |
+|---|---|---|---|
+| Labels a frame, on the 160 frames | 482 | 131 | 419 |
+| Labels a frame, on the training split | 457 | 127 | 410 |
+| Width of the annotated grasps | 4.0 to 10.0 cm | 3.0 to 15.0 cm | 3.0 to 15.0 cm |
+| Labels whose stored width is the annotated one | 21 % | 100 % | 100 % |
+| Nearest two labels rotated by less than 60°, annotated points | 1.00 cm | 0 | 0 |
+| Nearest two labels rotated by less than 60°, stored centres | 0.05 mm | 2.00 cm | 0.01 mm |
+| Nearest two labels rotated by less than 30°, stored centres | 0.05 mm | 2.00 cm | 1.00 cm |
+| Grasps shared with the released files, a frame | | 23 | 50 |
+| Grasps shared with the same labels of another seed, a frame | | 15 | 62 |
+
+**The released files are not what the released converter writes.**
+
+- *Which grasps.* Only grasps annotated 4 to 10 cm wide, where the converter takes 3 to
+  15 cm.
+- *Width.* The stored width is the annotated width less twice the shift of the centre
+  along the closing axis, for 99.99 % of the labels: 2.1 cm from the annotated width at the
+  median, 4.0 cm at the 95th percentile, 4.9 cm at most, narrower or wider by the
+  direction of the shift. The converter computes a refined width and stores the annotated
+  one.
+- *Suppression.* No two released labels within 1 cm of each other on the annotated points
+  are rotated by less than 60°, and on the stored centres labels lie 0.05 mm apart: they
+  were suppressed at 1 cm and 60° before the centres were refined. The converter
+  suppresses the refined centres at 2 cm and 60°; a line it has commented out suppresses
+  before the refinement, at 1 cm and 30°. The model zoo's labels take the values of that
+  line and apply them after it.
+- *Centre.* For one grasp, the released centre and the centre generated here are 0.11 mm
+  apart at the median and 4.0 mm at the 95th percentile, where two generations with
+  another draw of model points are 0.08 and 0.69 mm apart.
+
+**Neither density generated here reproduces them.** The labels of the model zoo's row
+share 50 grasps a frame with the released files, and 62 with themselves when generated
+with another seed: the suppression visits equal scores in random order, so which grasps
+survive does not tell two label sets apart. The width window, the stored width and the
+suppression do. On Kinect the same holds: 519 released labels a frame against 140 and
+450, the same widths and the same suppression.
+
+**The authors' checkpoint fits them best.** On the same 160 frames, with the weights
+frozen (`python -m tools.hggd_label_fit --released <digest>`,
+[record](../../configs/hggd/diagnostics/label_fit_released.json)):
+
+| Labels | Labels a frame | Positives a frame | Loss, authors' checkpoint | Loss, the model zoo's row |
+|---|---|---|---|---|
+| `converter` | 131 | 7 | 4.15 | 3.29 |
+| 1 cm, 30°: the model zoo's row | 419 | 66 | 1.85 | 1.54 |
+| the released files | 482 | 96 | 1.46 | 1.67 |
+
+Every term of the checkpoint's loss is lowest on the released files, the offsets that
+hold the width among them (0.148, against 0.178 on the model zoo's labels).
+
+**Whether the authors' checkpoint was trained on them is still not proven.** The released
+training script reads `--dataset-path '/data/realsense'`, the folder name the converter
+writes to; the test script reads `/data/6dto2drefine_realsense`, the folder name inside
+the archive.
+
+**Training on them.** The files are imported once, and a config names them by their
+digest in place of the generator's parameters; no dense labels are needed:
+
+```bash
+LABELS='data.train.dataset.view_grasps={_delete_: true, source: legacy_import, reference_sha256: 03c9e9a1d2b36f49ee1ed96308c70b31b4ff838a6b659ea39f8dd8a7606901c9}'
+grasppanda prepare graspnet1b --view-grasps --import-legacy \
+    --view-grasps-dir <the folder 6dto2drefine_realsense of the archive> \
+    --config hggd/hggd_r34w8_g1b-realsense_15e --opts "$LABELS"
+grasppanda train hggd/hggd_r34w8_g1b-realsense_15e --opts "$LABELS"
+```
+
+The import checks the digest over every scene and refuses other files; the asset is marked
+`legacy-import`, its generator unknown.
 
 Records: [`records/`](records/), and HGGD's
 [records](../../configs/hggd/records/) for the authors' checkpoint and the model zoo's row.
