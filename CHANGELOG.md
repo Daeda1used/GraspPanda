@@ -28,6 +28,7 @@ of this history. Each line below has its full account in [In detail](#in-detail)
 - **`runtime.gpu_memory_fraction`** caps what a run or a probe takes of its GPU, so two runs can share a 24 GB card.
 - **Experiments as sweep files.** `projects/encoder_comparison` trains four scene encoders under GSNet; `projects/finegrasp_ablation` switches FineGrasp's three changes on one at a time under EconomicGrasp; `projects/hggd_labels` trains HGGD on three densities of labels. No code beside the file. First results on the whole test split: SpUNet is within a seed of the encoder GSNet ships; PTv3 under GSNet's unchanged recipe is 10.4 AP lower on seen scenes and under-trained, 4.6 under the recipe it is trained with elsewhere and 3.8 under EconomicGrasp; LitePT is 14.2 AP lower, 9.5 under that recipe; GSNet's encoder gains GraspNet-baseline 0.5 to 1.7 AP; of FineGrasp's changes, none shows a gain alone, the normals and the four-radius crop a loss, read against EconomicGrasp trained three times. [How good does it become?](https://daeda1used.github.io/GraspPanda/advanced_guides/trained_swaps/) sets them beside the short checks.
 - **FineGrasp on GraspClutter6D, and the camera distance it knows.** Its encoder reads the coordinates of every point: as published the authors' weights score 12.56 AP on the whole test split, and 24.39 AP once `CoordinateFeatures.median_depth` moves the depth of the features to the training distance.
+- **HGGD's released label files** can be trained on.
 
 ### Changed
 
@@ -630,6 +631,17 @@ Classes now count levels, and every method lists the options of each of its slot
   every loss term (its anchor offset stayed flat on the converter's labels). In level 2 its
   seeds lie closer together, so the tolerance tightens from 1.55 to 1.35: 15 of 37 image
   encoders train on a par with HGGD's own (24 before) and 19 of 27 recipe presets (12).
+- HGGD's authors publish per-view label files for GraspNet-1Billion. A `view_grasps`
+  section can name such a release by a digest of its files instead of giving the
+  generator's parameters (`source: legacy_import`, `reference_sha256`). `grasppanda prepare
+  --view-grasps --import-legacy --view-grasps-dir <files>` checks the digest over every
+  scene of the dataset, refuses any other files, and copies the labels into the asset
+  store value for value (the depth in metres); the asset is marked `legacy-import`, and a
+  config that reads nothing else needs no dense labels. `tools/hggd_label_compare.py`
+  identifies each released label with the annotated grasp it is and reports how the files
+  differ from the labels generated here; `tools/hggd_label_fit.py --released` measures the
+  loss of weights on them. A config section that may be written in one of two forms is now
+  checked and filled as the form its keys name.
 - EconomicGrasp was trained from scratch on one RTX 3090 with the recipe of its config:
   69.34 / 61.41 / 26.21 AP without and 71.05 / 62.54 / 26.81 with the collision filter,
   within 0.22 AP of the authors' checkpoint on seen and similar and 1.0 AP above it on

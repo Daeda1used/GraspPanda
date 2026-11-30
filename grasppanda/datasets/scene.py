@@ -45,7 +45,7 @@ from .labels import GRASPNET_LABEL_GRID, GraspLabelStore, LabelGrid, StoredGrasp
 from .manifest import SplitManifest
 from .scale_statistic import ScaleStatisticConfig, ScaleStatisticStore
 from .tolerance import GraspToleranceStore, ToleranceConfig
-from .view_grasps import ViewGraspConfig, ViewGrasps
+from .view_grasps import ViewGraspConfig, ViewGraspImport, ViewGrasps, view_grasp_section
 from .view_grasps import scene_shard as view_grasp_shard
 
 __all__ = ["GraspSceneDataset", "read_image"]
@@ -124,7 +124,9 @@ class GraspSceneDataset(BaseDataset):
             A method trained on another label asset turns this off; ``objects`` is then
             empty and the grasp-label store is not needed.
         view_grasps: Which per-view grasp labels to serve as
-            ``supervision.extras["view_grasps"]``; ``None`` serves none.
+            ``supervision.extras["view_grasps"]``; ``None`` serves none. Either the
+            parameters of the generator, or ``source: legacy_import`` with the digest of
+            released label files (see :mod:`grasppanda.datasets.view_grasps`).
         seed: ``None`` draws the randomness of each sample from PyTorch's generator, so
             it changes every epoch and follows ``torch.manual_seed``. An integer makes
             every frame's sample a fixed function of the seed and the frame.
@@ -161,7 +163,7 @@ class GraspSceneDataset(BaseDataset):
         compact_labels: CompactLabelConfig | dict[str, Any] | None = None,
         images: Sequence[str] = (),
         object_labels: bool = True,
-        view_grasps: ViewGraspConfig | dict[str, Any] | None = None,
+        view_grasps: ViewGraspConfig | ViewGraspImport | dict[str, Any] | None = None,
         tolerance: ToleranceConfig | dict[str, Any] | None = None,
         scale_statistic: ScaleStatisticConfig | dict[str, Any] | None = None,
     ) -> None:
@@ -225,7 +227,7 @@ class GraspSceneDataset(BaseDataset):
         for problem in self._compact_problems(compact_labels, load_labels, self.transforms):
             raise ContractError(f"{who}: {problem}")
         if isinstance(view_grasps, dict):
-            view_grasps = ViewGraspConfig(**view_grasps)
+            view_grasps = view_grasp_section(view_grasps)
         self.view_grasp_config = view_grasps
         self.tolerance_config = tolerance
         self.label_store: GraspLabelStore | None = None
@@ -326,7 +328,7 @@ class GraspSceneDataset(BaseDataset):
             problems.append("`view_grasps` is a label and needs `load_labels: true`.")
         if isinstance(view_grasps, dict):
             try:
-                view_grasps = ViewGraspConfig(**view_grasps)
+                view_grasps = view_grasp_section(view_grasps)
             except (ContractError, TypeError) as error:
                 problems.append(str(error))
         if isinstance(view_grasps, ViewGraspConfig) and view_grasps.poses not in cls.pose_sources:
@@ -565,11 +567,13 @@ class GraspSceneDataset(BaseDataset):
                 self.object_ids(scenes), scenes, build=f"grasppanda prepare {self.name} --labels"
             )
         if self.view_grasps is not None:
+            imported = isinstance(self.view_grasp_config, ViewGraspImport)
+            flag = " --import-legacy --view-grasps-dir <released label files>" if imported else ""
             self.view_grasps.asset.require(
                 [view_grasp_shard(scene) for scene in scenes],
-                build=f"grasppanda prepare {self.name} --view-grasps --camera {self.camera} "
-                f"--split {self.split}   (add --config <file> when the `view_grasps` settings "
-                "differ from the shipped base config)",
+                build=f"grasppanda prepare {self.name} --view-grasps{flag} --camera "
+                f"{self.camera} --split {self.split}   (add --config <file> when the "
+                "`view_grasps` settings differ from the shipped base config)",
             )
         if isinstance(self.graspness, GraspnessMaps):
             assert self.graspness_config is not None

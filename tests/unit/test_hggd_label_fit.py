@@ -112,3 +112,30 @@ def test_the_readme_of_hggd_states_the_recorded_label_fit():
     assert authors == sorted(authors, reverse=True) and authors[-1] < authors[0] / 2
     assert trained[0] < authors[0] / 1.5 and authors[-1] < trained[-1]
     assert max(trained) - min(trained) < 0.25
+
+
+def test_released_labels_are_read_from_the_asset_their_digest_names():
+    """`--released` reads the shipped config with the label section replaced, the frames in
+    the same order and the model as for a density."""
+    from grasppanda.config import Config, resolve_config_path
+
+    digest = "0123456789abcdef" * 4
+    changed = Config.load(
+        resolve_config_path(tool.CONFIG), tool.released_overrides(digest, "val_dev", 16)
+    )
+    assert changed.select("data.train.dataset.view_grasps") == {
+        "source": "legacy_import",
+        "reference_sha256": digest,
+    }
+    density = Config.load(
+        resolve_config_path(tool.CONFIG), tool.overrides(0.01, 30.0, "val_dev", 16)
+    )
+    ours, theirs = changed.resolved(), density.resolved()
+    del ours["data"]["train"]["dataset"]["view_grasps"]
+    del theirs["data"]["train"]["dataset"]["view_grasps"]
+    assert ours == theirs
+    # a digest of digits only is still a string in the section
+    digits = Config.load(
+        resolve_config_path(tool.CONFIG), tool.released_overrides("0" * 64, "val_dev", 16)
+    )
+    assert digits.select("data.train.dataset.view_grasps.reference_sha256") == "0" * 64

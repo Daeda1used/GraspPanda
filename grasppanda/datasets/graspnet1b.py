@@ -39,7 +39,7 @@ from .manifest import SplitManifest
 from .scale_statistic import ScaleStatisticConfig
 from .scene import GraspSceneDataset, read_image
 from .tolerance import ToleranceConfig
-from .view_grasps import ViewGraspConfig
+from .view_grasps import ViewGraspConfig, ViewGraspImport
 
 __all__ = ["GraspNet1B", "check_tree", "quaternion_to_matrix"]
 
@@ -106,7 +106,7 @@ class GraspNet1B(GraspSceneDataset):
         compact_labels: CompactLabelConfig | None = None,
         images: list[Literal["rgb", "depth"]] | None = None,
         object_labels: bool = True,
-        view_grasps: ViewGraspConfig | None = None,
+        view_grasps: ViewGraspConfig | ViewGraspImport | None = None,
         tolerance: ToleranceConfig | None = None,
         scale_statistic: ScaleStatisticConfig | None = None,
     ) -> None:

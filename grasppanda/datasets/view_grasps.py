@@ -71,13 +71,23 @@ as the GraspNet API does, which differs from the exact lattice of
 choices replayed, the placed grasps and the survivors of the suppression are identical
 to the reference's and the stored values agree to rounding of the last bits
 (``tests/integration/test_hggd_labels.py``).
+
+A second source, ``source: legacy_import``. The authors of HGGD publish label files of
+this form for both cameras of GraspNet-1Billion. :class:`ViewGraspImport` names such a
+release by a digest of its files, ``grasppanda prepare <dataset> --view-grasps
+--import-legacy --view-grasps-dir <release>`` copies it into the asset store value for
+value, and a dataset serves it like the labels generated here. Its generator is unknown:
+the files are not what the released converter writes (``configs/hggd/README.md``), so the
+asset is marked ``legacy-import``.
 """
 
 from __future__ import annotations
 
+import hashlib
 import math
+import os
 import zipfile
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -95,24 +105,32 @@ __all__ = [
     "COLUMNS",
     "FIELDS",
     "REFERENCE_INTRINSICS",
+    "RELEASED_ARRAYS",
     "Draws",
     "GraspSet",
     "SceneGrasps",
     "SceneModels",
     "SeededDraws",
     "ViewGraspConfig",
+    "ViewGraspImport",
     "ViewGraspTrace",
     "ViewGrasps",
     "camera_grasps",
     "frame_view_grasps",
     "generate_view_grasps",
     "grasp_rectangles",
+    "import_released_view_grasps",
+    "read_released_labels",
     "reference_views",
     "refine_centers",
+    "released_label_file",
+    "released_scene_digests",
+    "released_tree_digest",
     "scene_grasps",
     "scene_models",
     "scene_shard",
     "suppress",
+    "view_grasp_section",
 ]
 
 #: Arrays of one frame, all with one row per grasp:
@@ -137,6 +155,22 @@ COLUMNS = ("u", "v", "depth", "theta", "gamma", "beta", "width", "height", "scor
 REFERENCE_INTRINSICS: dict[str, tuple[float, float, float, float]] = {
     "realsense": (927.17, 927.37, 651.32, 349.62),
     "kinect": (631.55, 631.21, 638.43, 366.50),
+}
+
+#: Arrays of a released label file (HGGD's layout: one ``.npz`` per frame), by field of
+#: :data:`FIELDS`: the name of the array and the factor from its unit to the unit here.
+#: The files also hold ``opens_2d``, the jaw pixel, which follows from centre, angle and
+#: width and is not read.
+RELEASED_ARRAYS: dict[str, tuple[str, float]] = {
+    "centers": ("centers_2d", 1.0),
+    "depth": ("center_z_depths", 1e-3),  # the files hold millimetres
+    "theta": ("thetas_rad", 1.0),
+    "gamma": ("gammas_rad", 1.0),
+    "beta": ("betas_rad", 1.0),
+    "width": ("widths_2d", 1.0),
+    "height": ("heights_2d", 1.0),
+    "score": ("scores_from_6d", 1.0),
+    "object_id": ("object_ids", 1.0),
 }
 
 #: GraspNet convention: the score of a label grasp is this minus its friction coefficient.
@@ -244,6 +278,80 @@ class ViewGraspConfig:
             problems.append(f"dtype must be 'float64' or 'float32', got {self.dtype!r}")
         if problems:
             raise ContractError("view_grasps: " + "; ".join(problems))
+
+
+@dataclass(frozen=True)
+class ViewGraspImport:
+    """Per-view grasp labels that are imported from released files, not generated here.
+
+    The other form of a dataset's ``view_grasps`` section::
+
+        view_grasps:
+          source: legacy_import
+          reference_sha256: <64 hex digits>
+
+    Attributes:
+        source: ``legacy_import``. The key tells the two forms of the section apart; a
+            section without it is a :class:`ViewGraspConfig`.
+        reference_sha256: Which release is meant: the digest of its label files as
+            :func:`released_tree_digest` computes it. The import refuses any other tree,
+            and the digest is the identity of the asset.
+    """
+
+    source: Literal["legacy_import"]
+    reference_sha256: str
+
+    def __post_init__(self) -> None:
+        problems = []
+        if self.source != "legacy_import":
+            problems.append(f"source must be 'legacy_import', got {self.source!r}")
+        digest = self.reference_sha256
+        if (
+            not isinstance(digest, str)
+            or len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+        ):
+            problems.append(
+                "reference_sha256 must be the 64 lower-case hex digits that name the released "
+                f"label files, got {digest!r}"
+            )
+        if problems:
+            raise ContractError("view_grasps: " + "; ".join(problems))
+
+
+def view_grasp_section(
+    section: Mapping[str, Any] | ViewGraspConfig | ViewGraspImport,
+) -> ViewGraspConfig | ViewGraspImport:
+    """The configuration that a ``view_grasps`` section of a dataset describes.
+
+    A mapping with ``source: legacy_import`` is a :class:`ViewGraspImport`; any other is a
+    :class:`ViewGraspConfig`, the parameters of the generator. The two do not mix: released
+    files are served as they are, so a generator parameter beside ``source: legacy_import``
+    is an error, not a setting that is quietly ignored.
+    """
+    if not isinstance(section, Mapping):
+        return section
+    source = section.get("source")
+    if source is None:
+        return ViewGraspConfig(**section)
+    if source != "legacy_import":
+        raise ContractError(
+            f"view_grasps: source is {source!r}; the only source to name is 'legacy_import' "
+            "(released label files). Labels generated here take no `source` key."
+        )
+    foreign = sorted(set(section) - {entry.name for entry in fields(ViewGraspImport)})
+    if foreign:
+        raise ContractError(
+            f"view_grasps: {', '.join(foreign)} belong to the generator, but `source: "
+            "legacy_import` serves released label files as they are. Remove them (a section "
+            "that inherits them is replaced with `_delete_: true`)."
+        )
+    if "reference_sha256" not in section:
+        raise ContractError(
+            "view_grasps: `source: legacy_import` needs `reference_sha256`, the digest that "
+            "names the released label files (the method's README lists it)"
+        )
+    return ViewGraspImport(**section)
 
 
 # ------------------------------------------------------------------------------ choices
@@ -915,8 +1023,38 @@ class ViewGrasps:
         self.asset = asset
 
     @staticmethod
-    def spec(dataset: str, camera: str, config: ViewGraspConfig, labels_hash: str) -> AssetSpec:
-        """The asset a dataset configured this way reads."""
+    def spec(
+        dataset: str, camera: str, config: ViewGraspConfig | ViewGraspImport, labels_hash: str
+    ) -> AssetSpec:
+        """The asset a dataset configured this way reads.
+
+        Labels generated here are identified by the generator's parameters and by the
+        dense labels they are derived from (``labels_hash``); imported ones by the digest
+        of the released files alone.
+        """
+        if isinstance(config, ViewGraspImport):
+            return AssetSpec(
+                dataset=dataset,
+                kind=ViewGrasps.KIND,
+                generator="unknown (released label files)",
+                version=ViewGrasps.VERSION,
+                parameters={
+                    "camera": camera,
+                    "reference_sha256": config.reference_sha256,
+                    "dtype": "float64",
+                },
+                inputs={"dataset": dataset},
+                provenance="legacy-import",
+                about={
+                    "layout": "scene_<id>.npz, one (L, 10) array per frame named by frame id; "
+                    "an empty array is a frame without labels",
+                    "columns": ", ".join(COLUMNS),
+                    "content": "the arrays of the released files, value for value; the depth "
+                    "is converted from millimetres to metres",
+                    "reference_sha256": "digest of the released label files of every scene "
+                    "and frame of the dataset (datasets.view_grasps.released_tree_digest)",
+                },
+            )
         about = {
             "layout": "scene_<id>.npz, one (L, 10) array per frame named by frame id; an "
             "empty array is a frame without labels",
@@ -974,7 +1112,7 @@ class ViewGrasps:
             if written != count:
                 raise AssetError(f"scene {scene}: wrote {written} frames, expected {count}")
 
-    def mark_complete(self, scene: int, record: dict[str, int]) -> None:
+    def mark_complete(self, scene: int, record: Mapping[str, Any]) -> None:
         """Record a written scene, with what its generation reported, in the manifest."""
         file = self.shard_file(scene)
         if not file.is_file():
@@ -1187,4 +1325,121 @@ def generate_view_grasps(
                 progress(key)
 
     store.write_scene(scene, frames(), len(keys))
+    return record
+
+
+# ------------------------------------------------------------------- released files
+
+
+def released_label_file(root: str | os.PathLike[str], scene: int, frame: int) -> Path:
+    """The label file of one frame in a released tree (HGGD's layout).
+
+    ``root`` is the directory that holds ``6d_dataset``; scene and frame ids are written
+    without leading zeros.
+    """
+    return Path(root) / "6d_dataset" / f"scene_{scene}" / "grasp_labels" / f"{frame}_view.npz"
+
+
+def read_released_labels(file: str | os.PathLike[str]) -> dict[str, np.ndarray]:
+    """The labels of a released file as ``{field: array}`` in the units of :data:`FIELDS`.
+
+    Every value is the file's (float64; ``object_id`` int64), except the depth, which the
+    files hold in millimetres. A file that lacks an array, or whose arrays disagree on
+    the number of grasps, is an error.
+    """
+    file = Path(file)
+    if not file.is_file():
+        raise AssetError(f"released view grasps: {file} does not exist")
+    try:
+        with np.load(file, allow_pickle=False) as archive:
+            missing = [name for name, _ in RELEASED_ARRAYS.values() if name not in archive.files]
+            if missing:
+                raise AssetError(
+                    f"{file} is not a released view-grasp file: it lacks {', '.join(missing)}"
+                )
+            arrays = {
+                field: np.asarray(archive[name]) for field, (name, _) in RELEASED_ARRAYS.items()
+            }
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        raise AssetError(f"{file} cannot be read as a released view-grasp file: {error}") from error
+    count = len(arrays["score"])
+    labels: dict[str, np.ndarray] = {}
+    for field, (name, factor) in RELEASED_ARRAYS.items():
+        values = arrays[field]
+        expected = (count, 2) if field == "centers" else (count,)
+        if values.shape != expected:
+            raise AssetError(
+                f"{file}: `{name}` has shape {values.shape} for {count} grasps, expected {expected}"
+            )
+        if field == "object_id":
+            labels[field] = values.astype(np.int64)
+        else:
+            values = values.astype(np.float64)
+            labels[field] = values if factor == 1.0 else values * factor
+    return labels
+
+
+def released_scene_digests(
+    root: str | os.PathLike[str], scene: int, frames: Sequence[int]
+) -> bytes:
+    """The SHA-256 digests (32 bytes each) of a scene's released files, in frame order."""
+    parts = []
+    for frame in frames:
+        file = released_label_file(root, scene, frame)
+        if not file.is_file():
+            raise AssetError(
+                f"released view grasps: {file} does not exist; the tree under {root} is not a "
+                "complete release (it must hold 6d_dataset/scene_<id>/grasp_labels/"
+                "<frame>_view.npz for every scene and frame of the dataset)"
+            )
+        parts.append(hashlib.sha256(file.read_bytes()).digest())
+    return b"".join(parts)
+
+
+def released_tree_digest(scene_digests: Mapping[int, bytes]) -> str:
+    """The digest that names a release, from the digests of its scenes.
+
+    It is the SHA-256 of the concatenated SHA-256 digests of every label file, scene by
+    scene in ascending id and frame by frame: a function of the bytes of the files and of
+    nothing else, so that two copies of one release agree on it.
+
+    Args:
+        scene_digests: Per scene, what :func:`released_scene_digests` returned.
+    """
+    whole = hashlib.sha256()
+    for scene in sorted(scene_digests):
+        whole.update(scene_digests[scene])
+    return whole.hexdigest()
+
+
+def import_released_view_grasps(
+    root: str | os.PathLike[str],
+    store: ViewGrasps,
+    scene: int,
+    frames: Sequence[int],
+) -> dict[str, Any]:
+    """Copy the released labels of one scene into the asset store.
+
+    Rows with a non-finite value cannot be stored; they are dropped and counted, as the
+    generator does for a grasp without a pixel.
+
+    Returns:
+        The shard record (frames, labels kept, rows dropped and the SHA-256 of the
+        scene's file digests) for :meth:`ViewGrasps.mark_complete`, which the caller
+        invokes.
+    """
+    record: dict[str, Any] = {"frames": len(frames), "grasps": 0, "degenerate": 0}
+
+    def labelled() -> Iterator[tuple[int, dict[str, np.ndarray]]]:
+        for frame in frames:
+            labels = read_released_labels(released_label_file(root, scene, frame))
+            finite = np.isfinite(_pack(labels, "float64", finite=False)).all(axis=1)
+            record["grasps"] += int(finite.sum())
+            record["degenerate"] += int((~finite).sum())
+            yield frame, {name: values[finite] for name, values in labels.items()}
+
+    store.write_scene(scene, labelled(), len(frames))
+    record["source_sha256"] = hashlib.sha256(
+        released_scene_digests(root, scene, frames)
+    ).hexdigest()
     return record

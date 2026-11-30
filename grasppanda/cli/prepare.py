@@ -66,7 +66,8 @@ def register(commands: Any) -> None:
     parser.add_argument(
         "--import-legacy",
         action="store_true",
-        help="with --graspness: import upstream-format files instead of generating",
+        help="with --graspness: import upstream-format files instead of generating; with "
+        "--view-grasps: import the released label files named by --view-grasps-dir",
     )
     parser.add_argument(
         "--compact-labels",
@@ -78,7 +79,14 @@ def register(commands: Any) -> None:
         "--view-grasps",
         action="store_true",
         help="generate per-view grasp labels (needs a --config whose dataset has a "
-        "`view_grasps` section: HGGD)",
+        "`view_grasps` section: HGGD); with --import-legacy, import released label files "
+        "for a section with `source: legacy_import`",
+    )
+    parser.add_argument(
+        "--view-grasps-dir",
+        metavar="PATH",
+        help="released per-view label files to import as view grasps: the directory that "
+        "holds 6d_dataset/",
     )
     parser.add_argument(
         "--tolerance",
@@ -284,12 +292,30 @@ def _check(args: argparse.Namespace, cls: Any) -> int:
         missing = dataset.label_store.missing(objects, scenes)
         total = len(objects) + len(scenes)
         where = f"{camera} · {dataset.split} · {len(scenes)} scenes"
-        report = _ok if not missing else _bad
+        # Imported view grasps are the one label asset that is not derived from the dense
+        # labels; a config that reads nothing else has no use for the store.
+        views = dataset.view_grasps
+        unread = (
+            views is not None
+            and views.asset.spec.provenance == "legacy-import"
+            and not dataset.object_labels
+            and all(
+                asset is None
+                for asset in (
+                    dataset.graspness,
+                    dataset.compact_labels,
+                    dataset.tolerance,
+                    dataset.scale_statistic,
+                )
+            )
+        )
+        report = _ok if not missing or unread else _bad
         report(
             f"{where}: grasp labels {total - len(missing)}/{total} shards "
             f"({dataset.label_store.asset.spec.hash})"
+            + (", which this config does not read" if unread else "")
         )
-        if missing:
+        if missing and not unread:
             lacks(f"--labels{config}")
         maps = dataset.graspness
         if maps is not None and hasattr(maps, "asset"):
@@ -333,7 +359,11 @@ def _check(args: argparse.Namespace, cls: Any) -> int:
                 f"({views.asset.spec.hash})"
             )
             if lacking:
-                lacks(f"--view-grasps --camera {camera}{config}")
+                imported = views.asset.spec.provenance == "legacy-import"
+                source = (
+                    " --import-legacy --view-grasps-dir <released label files>" if imported else ""
+                )
+                lacks(f"--view-grasps{source} --camera {camera}{config}")
         if dataset.tolerance is not None:
             absent = dataset.tolerance.missing(objects)
             report = _ok if not absent else _bad
@@ -525,8 +555,105 @@ def _view_grasps_scene(
     return scene, record
 
 
+def _released_scene(root: str, scene: int, frames: Sequence[int]) -> tuple[int, bytes]:
+    """Digests of one scene's released label files. Runs in a worker process."""
+    from grasppanda.datasets.view_grasps import released_scene_digests
+
+    return scene, released_scene_digests(root, scene, frames)
+
+
+def _import_scene(
+    node: dict[str, Any],
+    root: str,
+    scene: int,
+    imports: Sequence[tuple[str, str | None]] = (),
+) -> tuple[int, dict[str, Any]]:
+    """Import one scene. Runs in a worker process; writes the shard file only."""
+    from grasppanda.config.validate import import_custom
+    from grasppanda.datasets.view_grasps import import_released_view_grasps
+
+    for entry, declared_in in imports:  # a fresh process has not seen out-of-tree components
+        import_custom(entry, declared_in)
+    dataset = DATASETS.build(node)
+    frames = dataset.manifest.frames
+    return scene, import_released_view_grasps(root, dataset.view_grasps, scene, frames)
+
+
+def _import_view_grasps(args: argparse.Namespace, node: dict[str, Any], dataset: Any) -> int:
+    """Copy released label files into the asset the config names by their digest."""
+    from grasppanda.datasets.assets import AssetError
+    from grasppanda.datasets.view_grasps import released_tree_digest, scene_shard
+
+    if not args.view_grasps_dir:
+        raise SystemExit("--view-grasps --import-legacy needs --view-grasps-dir")
+    root = args.view_grasps_dir
+    scenes = _scenes(args, dataset)
+    store = dataset.view_grasps
+    wanted = dataset.view_grasp_config.reference_sha256
+    present = set(store.asset.shards()) if store.asset.exists() else set()
+    pending = [scene for scene in scenes if scene_shard(scene) not in present]
+    print(f"view-grasp asset: {store.asset.path} ({store.asset.spec.provenance})")
+    print(
+        f"  {dataset.camera} · {len(scenes) - len(pending)} of {len(scenes)} scenes already present"
+    )
+    if not pending:
+        _ok("nothing to do")
+        return 0
+    # The digest names the release, so it covers every scene of the dataset, whatever part
+    # of it is imported now.
+    every = dataset.manifest.all_scenes()
+    frames = dataset.manifest.frames
+    workers = max(1, min(args.workers, len(every)))
+    digests: dict[int, bytes] = {}
+    with _progress(len(every), "scene hashed") as bar:
+        if workers == 1:
+            for scene in every:
+                digests[scene] = _released_scene(root, scene, frames)[1]
+                bar.update(1)
+        else:
+            with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+                jobs = [pool.submit(_released_scene, root, scene, frames) for scene in every]
+                for job in as_completed(jobs):
+                    scene, digest = job.result()
+                    digests[scene] = digest
+                    bar.update(1)
+    found = released_tree_digest(digests)
+    if found != wanted:
+        raise AssetError(
+            f"the label files under {root} have the digest {found}, but the configuration "
+            f"names the release {wanted} ({len(every)} scenes of {len(frames)} frames, "
+            f"{dataset.camera}). These are other files: another camera, another release, or "
+            "a changed copy."
+        )
+    store.asset.create()  # only once the files are known to be the release
+    grasps = dropped = 0
+    workers = max(1, min(args.workers, len(pending)))
+    with _progress(len(pending), "scene") as bar:
+        if workers == 1:
+            for scene in pending:
+                _, record = _import_scene(node, root, scene)
+                store.mark_complete(scene, record)
+                grasps, dropped = grasps + record["grasps"], dropped + record["degenerate"]
+                bar.update(1)
+        else:
+            # Workers only write shard files; this process alone updates the manifest.
+            imports = _custom_imports(args)
+            with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+                jobs = [pool.submit(_import_scene, node, root, scene, imports) for scene in pending]
+                for job in as_completed(jobs):
+                    scene, record = job.result()
+                    store.mark_complete(scene, record)
+                    grasps, dropped = grasps + record["grasps"], dropped + record["degenerate"]
+                    bar.update(1)
+    _ok(
+        f"{len(pending)} scenes imported, {grasps} grasp labels ({dropped} rows without a "
+        "finite value dropped); the files have the digest the configuration names"
+    )
+    return 0
+
+
 def _view_grasps(args: argparse.Namespace, cls: Any) -> int:
-    from grasppanda.datasets.view_grasps import scene_shard
+    from grasppanda.datasets.view_grasps import ViewGraspImport, scene_shard
 
     node = _node(args, cls, args.camera)
     if node.get("view_grasps") is None:
@@ -535,6 +662,18 @@ def _view_grasps(args: argparse.Namespace, cls: Any) -> int:
             "for it; name a config that has one with --config"
         )
     dataset = DATASETS.build(node)
+    imported = isinstance(dataset.view_grasp_config, ViewGraspImport)
+    if imported != bool(args.import_legacy):
+        raise SystemExit(
+            "the `view_grasps` section of the config names released label files (`source: "
+            "legacy_import`): pass --import-legacy --view-grasps-dir <those files>"
+            if imported
+            else "--view-grasps --import-legacy needs a config whose `view_grasps` section is "
+            "`{source: legacy_import, reference_sha256: <digest of the released files>}`; "
+            "this one holds the parameters of the generator"
+        )
+    if imported:
+        return _import_view_grasps(args, node, dataset)
     scenes = _scenes(args, dataset)
     store = dataset.view_grasps
     dataset.label_store.require(
@@ -708,8 +847,11 @@ def run(args: argparse.Namespace) -> int:
         (args.tolerance, _tolerance),
         (args.scale_statistic, _scale_statistic),
     )
-    if args.import_legacy and not (args.graspness or args.scale_statistic):
-        print("--import-legacy goes with --graspness or --scale-statistic", file=sys.stderr)
+    if args.import_legacy and not (args.graspness or args.scale_statistic or args.view_grasps):
+        print(
+            "--import-legacy goes with --graspness, --view-grasps or --scale-statistic",
+            file=sys.stderr,
+        )
         return 2
     if not any(selected for selected, _ in actions):
         print(

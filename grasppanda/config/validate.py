@@ -21,7 +21,7 @@ import inspect
 import sys
 import types
 import typing
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, Union
 
@@ -194,11 +194,36 @@ def _check_union(value: Any, annotation: Any, path: KeyPath, ctx: _Context) -> N
         and (typing.get_origin(candidate) is Cfg or dataclasses.is_dataclass(candidate))
     ]
     if structural:
-        ctx.issues.extend(structural[0].issues)
+        form = _mapping_form(value, [candidate for candidate, _ in trials])
+        meant = [trial for candidate, trial in trials if candidate is form]
+        ctx.issues.extend((meant or structural)[0].issues)
     elif len(trials) == 1:
         ctx.issues.extend(trials[0][1].issues)
     else:
         ctx.add(path, f"expected {_describe(annotation)}, got {_show(value)}.")
+
+
+def _mapping_form(value: Any, candidates: Sequence[Any]) -> Any | None:
+    """Of several dataclasses a mapping may be written as, the one it means.
+
+    That is the first which requires a key the mapping holds, else the first which
+    requires none. ``None`` when there are not two dataclasses to choose from.
+    """
+    forms = [candidate for candidate in candidates if dataclasses.is_dataclass(candidate)]
+    if len(forms) < 2 or not isinstance(value, Mapping):
+        return None
+
+    def required(form: Any) -> set[str]:
+        return {
+            spec.name
+            for spec in dataclasses.fields(form)
+            if spec.default is dataclasses.MISSING and spec.default_factory is dataclasses.MISSING
+        }
+
+    for form in forms:
+        if required(form) & set(value):
+            return form
+    return next((form for form in forms if not required(form)), forms[0])
 
 
 def _check_dataclass(value: Any, cls: Any, path: KeyPath, ctx: _Context) -> None:
@@ -323,13 +348,17 @@ def _plain(value: Any) -> Any:
 def _fill(value: Any, annotation: Any, library: bool = True) -> Any:
     origin = typing.get_origin(annotation)
     if origin in (Union, types.UnionType):
-        if value is None:
-            return None
-        for candidate in typing.get_args(annotation):
-            structural = typing.get_origin(candidate) is Cfg or dataclasses.is_dataclass(candidate)
-            if isinstance(value, Mapping) and structural:
-                return _fill(value, candidate, library)
-        return value
+        if value is None or not isinstance(value, Mapping):
+            return value
+        structural = [
+            candidate
+            for candidate in typing.get_args(annotation)
+            if typing.get_origin(candidate) is Cfg or dataclasses.is_dataclass(candidate)
+        ]
+        if not structural:
+            return value
+        # A mapping that may be written in one of several forms is filled as the one it means.
+        return _fill(value, _mapping_form(value, structural) or structural[0], library)
     if dataclasses.is_dataclass(annotation) and isinstance(value, Mapping):
         hints = _hints(annotation)
         out = dict(value)

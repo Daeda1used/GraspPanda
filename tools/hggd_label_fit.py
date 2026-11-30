@@ -16,6 +16,10 @@ set of weights the training loss on them.
         --weights authors=hggd_realsense.pth --weights trained=epoch_0015.pth \\
         --json label_fit.json
 
+``--released <digest>`` adds the label files the authors publish, imported with
+``grasppanda prepare graspnet1b --view-grasps --import-legacy`` under that digest
+(``configs/hggd/README.md``), as one more row.
+
 The losses are those of ``HGGD.loss`` with the weights frozen: no gradient, batch-norm on
 its running statistics, the rotation anchors of the weights left where they are. The
 frames are every ``--frame-step``-th frame of the scenes of ``--split`` (default: the ten
@@ -28,7 +32,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +95,15 @@ def measure(model: nn.Module, batches: Iterable[Any]) -> dict[str, float]:
     return result
 
 
+def released_overrides(digest: str, split: str, frame_step: int) -> list[str]:
+    """The shipped config on imported label files, read in order and with fixed anchors."""
+    section = f"{{_delete_: true, source: legacy_import, reference_sha256: '{digest}'}}"
+    return [
+        f"data.train.dataset.view_grasps={section}",
+        *overrides(0.0, 0.0, split, frame_step)[2:],
+    ]
+
+
 def overrides(distance: float, angle: float, split: str, frame_step: int) -> list[str]:
     """The shipped config with other labels, read in order and with fixed anchors."""
     return [
@@ -111,19 +124,28 @@ def run(
     split: str,
     frame_step: int,
     device: str,
+    released: Sequence[str] = (),
 ) -> dict[str, Any]:
     from grasppanda.config import Config, resolve_config_path
     from grasppanda.engine.builders import build_dataset, build_model, build_train_loader
     from grasppanda.engine.checkpoint import load_weights
 
     rows = []
-    for distance, angle in densities:
-        config = Config.load(
-            resolve_config_path(CONFIG), overrides(distance, angle, split, frame_step)
+    sets: list[tuple[dict[str, Any], list[str]]] = [
+        (
+            {"nms_distance": distance, "nms_angle": angle},
+            overrides(distance, angle, split, frame_step),
         )
+        for distance, angle in densities
+    ]
+    sets += [
+        ({"released": digest}, released_overrides(digest, split, frame_step)) for digest in released
+    ]
+    for labels, changes in sets:
+        config = Config.load(resolve_config_path(CONFIG), changes)
         cfg = config.resolved()
         loader = build_train_loader(cfg, build_dataset(cfg, "train"), rank=0, world_size=1)
-        row: dict[str, Any] = {"nms_distance": distance, "nms_angle": angle, "weights": {}}
+        row: dict[str, Any] = {**labels, "weights": {}}
         for name, path in weights.items():
             torch.manual_seed(0)
             model = build_model(cfg).to(device)
@@ -171,9 +193,16 @@ def main(argv: list[str] | None = None) -> int:
         "--density",
         type=pair,
         action="append",
-        required=True,
+        default=[],
         metavar="DISTANCE,ANGLE",
-        help="suppression of the labels, metres and degrees (repeat; the shipped one is 0.02,60)",
+        help="suppression of the labels, metres and degrees (repeat; the shipped one is 0.01,30)",
+    )
+    parser.add_argument(
+        "--released",
+        action="append",
+        default=[],
+        metavar="DIGEST",
+        help="released label files, imported under this reference_sha256 (repeat)",
     )
     parser.add_argument(
         "--weights",
@@ -188,12 +217,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--json", type=Path, help="write the record here")
     args = parser.parse_args(argv)
+    if not args.density and not args.released:
+        parser.error("name the labels: --density DISTANCE,ANGLE or --released DIGEST")
     record = run(
         args.density,
         dict(args.weights),
         split=args.split,
         frame_step=args.frame_step,
         device=args.device,
+        released=args.released,
     )
     if args.json:
         args.json.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
