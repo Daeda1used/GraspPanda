@@ -191,7 +191,11 @@ yet; every method runs from its authors' weights.
 - [Design](https://daeda1used.github.io/GraspPanda/design/ARCHITECTURE/) ·
   [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-**Status:** alpha. Next: the weights trained here, and a release on PyPI.
+**Status:** alpha. Next: the weights trained here, and a release on PyPI. Under way:
+grasping beyond parallel-jaw detection in clutter (suction, dexterous hands, object-level
+grasp generation, clutter removal in simulation, planar and language-conditioned grasping,
+depth restoration for transparent objects), each method first run from its authors' code
+and checked against its paper.
 
 ## Citation
 
