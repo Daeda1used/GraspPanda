@@ -5,16 +5,21 @@ repos:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+  # The patches of reproductions/ carry upstream code as their context: it stays byte-exact,
+  # so neither the spelling check nor the whitespace fixers touch them.
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.3
     hooks:
       - id: codespell
         additional_dependencies: [tomli]
+        exclude: ^reproductions/.*\.patch$
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
       - id: end-of-file-fixer
+        exclude: ^reproductions/.*\.patch$
       - id: trailing-whitespace
+        exclude: ^reproductions/.*\.patch$
       - id: check-yaml
         exclude: ^mkdocs\.yml$
       - id: check-added-large-files

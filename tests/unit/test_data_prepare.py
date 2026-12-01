@@ -39,8 +39,7 @@ def config(tree, tmp_path):  # noqa: F811
 def test_prepare_is_a_registered_command(capsys):
     assert main([]) == 0
     out = capsys.readouterr().out
-    assert "prepare" in out.split("planned commands")[0]
-    assert "prepare" not in out.split("planned commands")[1]
+    assert "prepare" in out.split("documentation:")[0]
 
 
 def test_check_labels_graspness_then_train(tree, config, capsys):  # noqa: F811

@@ -1,17 +1,17 @@
 name: Question
-description: Ask how to do something with GraspPanda
+description: Ask about the use of GraspPanda.
 labels: [question]
 body:
   - type: textarea
     id: question
     attributes:
       label: Question
-      description: What you want to do, what you tried, and what happened instead.
+      description: The goal, the commands that were run and their output.
     validations:
       required: true
   - type: textarea
-    id: env
+    id: environment
     attributes:
       label: Environment
-      description: The output of `grasppanda env`, if the question is about running something.
+      description: Output of `grasppanda env`, for a question about running a command.
       render: text

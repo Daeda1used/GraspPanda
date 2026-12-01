@@ -1,20 +1,57 @@
 GraspPanda
 Copyright 2026 The GraspPanda Contributors
 
-This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+This product is licensed under the Apache License, Version 2.0 (see LICENSE). The files under
+reproductions/ that are named below follow other licenses.
 
-The grasp detection methods and the benchmark evaluators in this repository are written
-from the cited papers and from behavioural study of the reference implementations; no
-source file of those repositories is copied. Licences of upstream repositories, datasets
+Library
+
+The grasp detection methods and the benchmark evaluators of the grasppanda package are written
+from the cited papers and from the observed behavior of the reference implementations. No
+source file of those repositories is copied. The licenses of upstream repositories, datasets
 and released weights are recorded per method in configs/<method>/metafile.yaml.
 
-Some components are adapted from third-party code under the MIT, BSD or Apache-2.0
-licence. Each such file keeps the upstream copyright notice; THIRD_PARTY_NOTICES.md lists
-them with repository, commit and licence. Components that bridge to an optional library
-(their status is "bridge") contain none of that library's code; a bridge that also adapts
-source from a research repository is listed there for that source. Image-encoder bridges
-can fetch pretrained weights through their library; those weights carry the licence of
-their authors (some are non-commercial) and are not part of this software.
+Some components are adapted from third-party code under the MIT, BSD or Apache-2.0 license.
+Each of these files keeps the upstream copyright notice. THIRD_PARTY_NOTICES.md lists them
+with repository, commit and license.
 
-GraspNet-1Billion (CC BY-NC-SA 4.0) and GraspClutter6D (CC BY-SA 4.0) are datasets of
-their respective authors and are not distributed with this software.
+Components with the status "bridge" call an optional library and contain no code of that
+library. A bridge that also adapts source from a research repository is listed in
+THIRD_PARTY_NOTICES.md for that source. Image-encoder bridges can download pretrained weights
+through their library. Those weights carry the license of their authors, which for some
+weights allows non-commercial use only, and are not part of this software.
+
+GraspNet-1Billion (CC BY-NC-SA 4.0) and GraspClutter6D (CC BY-SA 4.0) are datasets of their
+respective authors and are not distributed with this software.
+
+Reproductions (reproductions/)
+
+The following files are part of this software and are licensed under the Apache License,
+Version 2.0, unless a file states another license at its top:
+
+  - reproductions/common.sh
+  - the README.md files under reproductions/
+  - in each reproductions/<family>/<method>/ folder: run.sh, results.json and the helper
+    files written for the run
+
+Each code.patch modifies an upstream project at the commit named in the results.json of the
+same folder. It contains lines of that project and is provided under the license of that
+project. The Apache License, Version 2.0 does not apply to it.
+
+A helper file adapted from upstream code states this at its top and follows the upstream
+license. reproductions/parallel_jaw/m2t2/g1b_dump.py is under the NVIDIA License in
+reproductions/parallel_jaw/m2t2/LICENSE-NVIDIA, which allows non-commercial use only.
+THIRD_PARTY_NOTICES.md lists these files.
+
+The run scripts clone the upstream repositories at pinned commits. The code of these
+repositories is not part of this software. THIRD_PARTY_NOTICES.md lists every repository that
+a reproduction clones, with its commit and license.
+
+Several of these repositories have no license file and grant no license to their code. The
+patches to them are provided for research reproduction only, and the rights in that code
+remain with its authors. Some repositories, and some of the code they derive from, allow
+non-commercial use only. The patches to them carry the same restriction.
+
+Datasets, released weights and Isaac Gym are not distributed with this software. The scripts
+download them from their sources or name the source of a manual download, as for Isaac Gym
+(https://developer.nvidia.com/isaac-gym). Each remains under the terms of its provider.

@@ -1,0 +1,57 @@
+name: Reproduction result
+description: Report a result of a reproduction script or a library config, with the value it is compared to.
+labels: [reproduction]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Method
+      description: Folder under `reproductions/`, or config under `configs/` with any `--opts`.
+      placeholder: reproductions/<family>/<method>
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: GraspPanda commit
+      description: Output of `git rev-parse HEAD`.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The complete commands, including environment variables that differ from the defaults.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values
+      description: The measured value and the value it is compared to. State the metric, the split, the camera and the collision-filter setting.
+      placeholder: |
+        Metric: <metric, split, camera, collision filter on or off>
+        Reference: <value> (<table of the paper, results.json or model zoo>)
+        Measured: <value>
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings that differ
+      description: Hardware, library versions, weights, data or options that differ from the README of the method.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: GPU model, and the output of `bash run.sh check` for a reproduction or of `grasppanda env` for the library.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The evaluation output or the result record.
+      render: text

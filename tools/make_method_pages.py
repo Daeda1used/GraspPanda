@@ -2532,7 +2532,7 @@ def third_party_code() -> tuple[tuple[str, tuple[str, ...], str], ...]:
     for section in re.split(r"^## ", NOTICES.read_text(encoding="utf-8"), flags=re.M)[1:]:
         repository = re.search(r"^- Repository: (\S+)", section, re.M)
         commit = re.search(r"^- Commit: `([0-9a-f]+)`", section, re.M)
-        licence = re.search(r"^- Licence: (\S+)", section, re.M)
+        licence = re.search(r"^- License: (\S+)", section, re.M)
         if not (repository and commit and licence):
             continue
         url = repository.group(1)

@@ -1,7 +1,7 @@
 name: release
 
-# Publishing is driven by the tag, and the version comes from the tag (hatch-vcs),
-# so PyPI can never lag behind a GitHub release.
+# A tag v* builds the package and publishes it to PyPI. hatch-vcs derives the version from
+# the tag.
 on:
   push:
     tags: ["v*"]
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      id-token: write            # PyPI trusted publishing; no API token is stored
+      id-token: write            # PyPI trusted publishing, without a stored API token
     steps:
       - uses: actions/download-artifact@v4
         with:

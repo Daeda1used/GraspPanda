@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "grasppanda"
 dynamic = ["version"]
-description = "A toolbox for 6-DoF grasp detection in clutter: swappable components, faithful ports, one pinned evaluation."
+description = "An open-source toolbox and benchmark for robotic grasping"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -13,9 +13,19 @@ license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "GraspPanda Contributors" }]
 keywords = [
     "robotics",
-    "grasping",
+    "robotic grasping",
     "grasp detection",
-    "6-DoF",
+    "6-DoF grasping",
+    "parallel-jaw grasping",
+    "clutter removal",
+    "grasp generation",
+    "suction grasping",
+    "dexterous grasping",
+    "planar grasping",
+    "language-conditioned grasping",
+    "depth restoration",
+    "benchmark",
+    "reproducibility",
     "point cloud",
     "GraspNet-1Billion",
     "GraspClutter6D",
@@ -24,12 +34,17 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Environment :: GPU :: NVIDIA CUDA",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = ["torch>=2.1", "numpy>=1.26", "scipy>=1.11", "pyyaml>=6.0", "pillow>=10", "tqdm>=4.66"]
 
@@ -140,6 +155,9 @@ markers = [
 line-length = 100
 target-version = "py310"
 extend-exclude = ["grasppanda/_version.py", "*.md"]
+# The helpers of reproductions/ run in the environments of their methods, the oldest with
+# Python 3.8: the fixes and the formatting of `pre-commit` keep to that version.
+per-file-target-version = { "reproductions/**/*.py" = "py38" }
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
@@ -160,5 +178,7 @@ ignore = [
 known-first-party = ["grasppanda"]
 
 [tool.codespell]
-skip = "*.svg,*.png,*.lock,.venv,site,work_dirs,./*/research,*/research/*"
-ignore-words-list = "ot,nd,fpr,mor"
+# The patches of reproductions/ carry upstream code as their context, which stays byte-exact.
+skip = "*.svg,*.png,*.lock,.venv,site,work_dirs,reproductions/*.patch,./reproductions/*.patch"
+# nam, patten: surnames in the BibTeX of reproductions/; thirdparty: a folder of CADGrasp's code.
+ignore-words-list = "ot,nd,fpr,mor,nam,patten,thirdparty"

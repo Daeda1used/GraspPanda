@@ -52,7 +52,7 @@ def test_every_page_has_a_kind_and_holds_its_budget():
         )
 
 
-def test_what_a_reader_sees_is_counted_apart_from_what_is_folded():
+def test_what_a_reader_sees_is_counted_apart_from_what_is_folded(monkeypatch):
     """The rules of the count: folds (`???`, `<details>`) and later content tabs count in
     the totals only; an open fold (`???+`, `<details open>`) and the first tab are seen;
     table headers are no rows; code is no words, and only a visible block is measured."""
@@ -96,4 +96,5 @@ def test_what_a_reader_sees_is_counted_apart_from_what_is_folded():
     # `More` in the summary line is inside the closed <details>, so it is hidden too.
     assert (counted.total_words, counted.total_rows) == (10 + 3 + 3 + 1 + 2, 2)
     assert counted.longest_code == 2
-    assert tool.over("home", counted) == ["visible rows 1 > 0"]
+    monkeypatch.setitem(tool.BUDGETS, "no-rows", (300, 0, 600, 10))
+    assert tool.over("no-rows", counted) == ["visible rows 1 > 0"]

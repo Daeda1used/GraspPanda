@@ -1,27 +1,42 @@
 name: Bug report
-description: Something does not work as documented
+description: Report an error or a behavior that differs from the documentation.
 labels: [bug]
 body:
-  - type: textarea
-    id: what
+  - type: checkboxes
+    id: checks
     attributes:
-      label: What happened
-      description: What you did, what you expected, what you got. Include the full error message.
+      label: Checks
+      options:
+        - label: The existing issues do not cover this bug.
+          required: true
+        - label: The bug occurs on the current `main` branch.
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Observed behavior and expected behavior.
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
-      label: How to reproduce
-      description: The exact command and config. For config problems, paste the output of `grasppanda print-config <config>`.
+      label: Steps to reproduce
+      description: The complete command and the config. For a config error, add the output of `grasppanda print-config <config> --check`.
       render: shell
     validations:
       required: true
   - type: textarea
-    id: env
+    id: log
+    attributes:
+      label: Error message
+      description: The complete traceback or log output.
+      render: text
+  - type: textarea
+    id: environment
     attributes:
       label: Environment
-      description: Paste the output of `grasppanda env`.
+      description: Output of `grasppanda env`.
       render: text
     validations:
       required: true

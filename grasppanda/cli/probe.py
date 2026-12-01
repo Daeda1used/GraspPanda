@@ -107,7 +107,7 @@ def _at_least(minimum: int) -> Any:
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "probe",
-        help="train a few iterations on real frames and predict: does this config run?",
+        help="train a few iterations on dataset frames, predict, and report a verdict",
         description=(
             "Build the detector, train a few iterations on real frames, predict, and report\n"
             "one verdict: runs, runs-empty, runs-unstable, fails, refused or wired."

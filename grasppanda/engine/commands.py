@@ -17,6 +17,7 @@ from torch import nn
 
 from grasppanda import __version__
 from grasppanda.config import Config
+from grasppanda.datasets.assets import AssetError
 from grasppanda.registry import BuildError
 from grasppanda.structures import ContractError
 from grasppanda.utils.console import banner, style
@@ -35,7 +36,7 @@ from .trainer import Trainer
 __all__ = ["infer", "launch", "test", "train"]
 
 #: Failures with a message the user can act on; anything else is a bug and keeps its traceback.
-_EXPECTED = (EngineError, BuildError, ContractError, MissingDependencyError)
+_EXPECTED = (EngineError, BuildError, ContractError, MissingDependencyError, AssetError)
 
 
 def launch(command: Callable[[Config], Any], config: Config) -> int:

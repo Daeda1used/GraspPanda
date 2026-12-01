@@ -1,16 +1,33 @@
 cff-version: 1.2.0
-message: "If you use GraspPanda in your research, please cite it as below."
-title: "GraspPanda: A Toolbox for 6-DoF Grasp Detection in Clutter"
+message: "To cite GraspPanda, use the metadata of this file."
+title: "GraspPanda: An open-source toolbox and benchmark for robotic grasping"
+abstract: >-
+  GraspPanda is an open-source toolbox and benchmark for robotic grasping, in PyTorch. It
+  provides a library for 6-DoF grasp detection in clutter with a model zoo on
+  GraspNet-1Billion and GraspClutter6D, and reproduction scripts that run the official
+  implementations of published methods in seven task families.
 type: software
 authors:
-  - name: "The GraspPanda Contributors"
+  - name: "GraspPanda Contributors"
 license: Apache-2.0
 repository-code: "https://github.com/Daeda1used/GraspPanda"
 url: "https://daeda1used.github.io/GraspPanda"
 keywords:
-  - grasp detection
   - robotic grasping
+  - grasp detection
   - 6-DoF grasping
+  - parallel-jaw grasping
+  - clutter removal
+  - grasp generation
+  - suction grasping
+  - dexterous grasping
+  - planar grasping
+  - language-conditioned grasping
+  - depth restoration
+  - benchmark
+  - reproducibility
   - point cloud
   - GraspNet-1Billion
+  - GraspClutter6D
+  - PyTorch
 date-released: "2026-10-12"

@@ -754,7 +754,7 @@ def _plot_comparison(first: Loaded, second: Loaded, numbers: dict[str, Any], pat
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "analyze",
-        help="say where the AP of a result comes from; compare two results scene by scene",
+        help="break down the AP of a result and compare two results scene by scene",
         description=(
             "Read result records and report precision per friction threshold, split, scene and "
             "object, grasp counts through the post-processing chain, and coverage. Needs no "

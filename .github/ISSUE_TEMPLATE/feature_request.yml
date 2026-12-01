@@ -1,17 +1,34 @@
-name: Feature or method request
-description: Propose a feature, a method to reproduce, or a dataset to support
+name: Feature request
+description: Propose a feature, a method for the library, a reproduction or a dataset.
 labels: [enhancement]
 body:
-  - type: textarea
-    id: what
+  - type: dropdown
+    id: kind
     attributes:
-      label: What and why
-      description: What you would like and which problem it solves. For a method, link the paper and the reference code, and state its licence.
+      label: Type
+      options:
+        - Library feature
+        - Method for the library
+        - Reproduction of a published method
+        - Dataset
+        - Documentation
     validations:
       required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The feature and the use case it serves.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: For a method or a dataset, the paper, the official implementation and its license.
   - type: checkboxes
-    id: help
+    id: contribution
     attributes:
       label: Contribution
       options:
-        - label: I can work on this.
+        - label: Willing to submit a pull request.

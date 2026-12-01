@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Read the FAQ first
-    url: https://daeda1used.github.io/GraspPanda/faq/
-    about: Which dataset, which GPU, why a number differs from a paper, and other common questions.
+  - name: Documentation
+    url: https://daeda1used.github.io/GraspPanda/
+    about: Installation, guides, model zoo and reproduction tables.
+  - name: Security vulnerability
+    url: https://github.com/Daeda1used/GraspPanda/security/advisories/new
+    about: Report a vulnerability through GitHub private vulnerability reporting.

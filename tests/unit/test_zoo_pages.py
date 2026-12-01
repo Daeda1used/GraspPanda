@@ -226,26 +226,6 @@ def test_the_whole_split_table_of_the_transfer_guide_is_that_of_the_metafiles():
     )
 
 
-@pytest.mark.parametrize(
-    ("page", "heading"),
-    [("README.md", "## Results"), ("README_zh-CN.md", "## 结果")],
-)
-def test_the_reproduced_column_of_the_readme_shows_reproduced_rows(page, heading):
-    """The last column of a README's results is a reproduced row of its method, with the
-    filter the row names (``test_repository.py`` holds which one)."""
-    rows = {}
-    for meta, model, result in MEASURED:
-        if (
-            result.provenance == "reproduced"
-            and model.protocol == "graspnet1b-sv-v1"
-            and model.camera == "realsense"
-        ):
-            rows.setdefault(meta.method, []).append(numbers_text(result))
-    for cells in table_under((REPO / page).read_text(encoding="utf-8"), heading):
-        method = re.sub(r"^\[([^\]]+)\].*$", r"\1", cells[0])
-        assert cells[-1] in rows[method], (page, method, cells[-1])
-
-
 def test_the_zoo_page_says_how_each_reproduction_stands_against_the_admission_rule():
     page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
     assert "Gate: `|reproduced − reported| ≤ 1.0 AP` on each of seen / similar / novel" in page

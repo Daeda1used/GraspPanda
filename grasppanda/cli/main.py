@@ -29,14 +29,17 @@ from . import (
 
 __all__ = ["main"]
 
-#: Commands of the design that are not implemented yet, with the milestone that brings them.
-PLANNED = (("profile", "parameters, FLOPs and per-stage latency", "M3"),)
+#: Commands that are announced and not implemented, as (name, summary, version).
+PLANNED: tuple = ()
 
 
 def _epilog() -> str:
-    lines = ["planned commands (not available yet):"]
-    lines += [f"  {name:<14}{summary} ({milestone})" for name, summary, milestone in PLANNED]
-    lines += ["", "docs: https://daeda1used.github.io/GraspPanda"]
+    lines = []
+    if PLANNED:
+        lines += ["planned commands:"]
+        lines += [f"  {name:<14}{summary} ({version})" for name, summary, version in PLANNED]
+        lines += [""]
+    lines += ["documentation: https://daeda1used.github.io/GraspPanda"]
     return "\n".join(lines)
 
 

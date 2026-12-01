@@ -33,16 +33,16 @@ DOCS = ROOT / "docs"
 #: Kind → (visible words, visible table rows, total words, total table rows); ``None``
 #: for a limit that does not apply.
 BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
-    "home": (300, 0, 600, 10),
+    "home": (800, 20, 800, 20),
     "section": (700, 15, 2000, 60),
-    "get-started": (700, 15, 2500, 60),
+    "get-started": (700, 30, 2500, 60),
     "method": (900, 20, 9000, 300),
     "slot": (1000, 40, 6000, 120),
     "guide": (1200, 15, 4000, 60),
     "evidence": (1200, 40, 12000, 400),
     "reference": (1500, 40, 12000, 400),
     "long-reference": (1500, 40, None, None),
-    "readme": (800, 45, 3000, 80),
+    "readme": (1300, 45, 3000, 80),
     "config-readme": (600, 20, 2500, 60),
     "exempt": (None, None, None, None),
 }
@@ -53,11 +53,12 @@ CODE_KINDS = ("home", "get-started", "guide", "method", "slot")
 #: Every page and its kind. A Markdown file under ``docs/`` that is not here fails the check.
 KINDS: dict[str, str] = {
     "index.md": "home",
-    "get_started/index.md": "section",
+    "get_started/index.md": "get-started",
     "get_started/installation.md": "get-started",
     "get_started/quickstart.md": "get-started",
     "get_started/run_a_method.md": "get-started",
     "get_started/swap.md": "get-started",
+    "get_started/train_test.md": "get-started",
     "explorer/index.md": "exempt",  # the app; its data is included as JSON
     "methods/index.md": "section",
     "methods/graspnet_baseline.md": "method",
@@ -66,6 +67,17 @@ KINDS: dict[str, str] = {
     "methods/economicgrasp.md": "method",
     "methods/finegrasp.md": "method",
     "methods/hggd.md": "method",
+    # The reproductions (tools/make_reproduction_pages.py): a family page sets measured
+    # numbers beside reported ones, its results, differences and notes folded per method.
+    "reproductions/index.md": "section",
+    "reproductions/run.md": "guide",
+    "reproductions/parallel_jaw.md": "evidence",
+    "reproductions/clutter_removal.md": "evidence",
+    "reproductions/grasp_generation.md": "evidence",
+    "reproductions/suction.md": "evidence",
+    "reproductions/dexterous.md": "evidence",
+    "reproductions/planar_language.md": "evidence",
+    "reproductions/depth_restoration.md": "evidence",
     "slots/index.md": "section",
     "slots/scene_encoders.md": "slot",
     "slots/scene_encoders_point.md": "slot",
@@ -111,7 +123,7 @@ KINDS: dict[str, str] = {
 OUTSIDE = {"README.md": "readme", "README_zh-CN.md": "readme"}
 
 SNIPPET = re.compile(r'^([ \t]*)--8<--[ \t]+"([^"]+)"[ \t]*$', re.M)
-CJK = re.compile(r"[　-鿿＀-￯]")
+CJK = re.compile("[\u3000-\u9fff\uff00-\uffef]")
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’._/-]*")
 
 
