@@ -4,7 +4,7 @@
 # a 0.02 m grid and six input channels and do not fit this configuration: it trains from
 # scratch.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * grid_size. It is the encoder's unit of length. The class default, 0.02 m, is for
 #   ScanNet rooms; 0.005 m is the grid of GSNet, EconomicGrasp and FineGrasp, so under them
 #   both encoders see the same voxels (about 11 000 for a 15 000-point frame, more for the

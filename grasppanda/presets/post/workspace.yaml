@@ -6,7 +6,7 @@
 # Use: `--post workspace` with grasppanda test, infer or demo; `--set post=workspace` with
 # grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * z: [0.2, 1.0] m is the working range of a RealSense D435 over a table; x and y are not
 #   limited here. Set all three for a bin.
 # * transform: not set. Give the 4x4 hand-eye calibration (nested lists or a file) to state the

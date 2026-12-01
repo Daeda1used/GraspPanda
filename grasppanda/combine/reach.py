@@ -53,24 +53,24 @@ __all__ = [
 #: Refusal kind (``grasppanda.config.REFUSAL_KINDS``) → the words a page uses for it.
 REFUSAL_WORDS = {
     "structural": "incompatible by design",
-    "not-implemented": "not supported yet",
-    "fixed-by-compose": "needs a setting compose adds",
-    "not-a-combination": "needs a preset's settings",
-    "policy": "needs your consent",
+    "not-implemented": "not supported",
+    "fixed-by-compose": "requires a setting that compose adds",
+    "not-a-combination": "requires the settings of a preset",
+    "policy": "requires consent",
 }
 #: A level-1 verdict that did not run → its words.
 VERDICT_WORDS = {
     "fails": "fails",
-    "runs-unstable": "unstable twice in the short probe",
+    "runs-unstable": "unstable in two probes",
 }
 #: Why a level is undecided (``levels.UNDECIDED``) → the words a page uses for it.
 UNDECIDED_WORDS = {
     NOT_CHECKED: "not checked by the current judge",
-    NOT_REPEATED: "unstable once, not repeated",
-    CONSENT: "needs your consent (remote code)",
-    NOT_A_COMBINATION: "needs a preset's settings",
-    NOT_PROBED: "not probed yet",
-    BELOW_REFERENCE: "the method as shipped does not reach it in a short run either",
+    NOT_REPEATED: "unstable in one probe, not repeated",
+    CONSENT: "requires consent (remote code)",
+    NOT_A_COMBINATION: "requires the settings of a preset",
+    NOT_PROBED: "not probed",
+    BELOW_REFERENCE: "not reached by the unmodified method config",
 }
 #: Level-2 outcome → its tone; the worst outcome of an option sets the tone of its chip.
 LEVEL2_TONE = {
@@ -144,14 +144,14 @@ class Reach:
     @property
     def fraction(self) -> str:
         """``3/5``; ``HGGD ✓`` / ``HGGD ✗`` / ``HGGD ?`` for an option of one method;
-        ``own only`` when every method it applies to ships it; ``not measured``."""
+        ``default only`` when every method it applies to ships it; ``not measured``."""
         swaps = self.swaps
         if self.note and not self.applies:
             return "no record"
         if not self.applies:
             return "not measured"
         if not swaps:
-            return "own only"
+            return "default only"
         if len(swaps) == 1 and len(self.applies) == 1:
             name = swaps[0]
             mark = "✓" if self.reached else "✗" if self.missed else "?"
@@ -173,13 +173,13 @@ class Reach:
 
     @property
     def tail(self) -> str:
-        """The methods the fraction leaves out and why: ``own in EconomicGrasp, FineGrasp;
-        not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)``."""
+        """The methods the fraction leaves out and why: ``default of EconomicGrasp,
+        FineGrasp; not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)``."""
         if self.note and not self.applies:
             return self.note
         parts = [self.note] if self.note else []
         if self.own:
-            parts.append(f"own in {_join(self.own)}")
+            parts.append(f"default of {_join(self.own)}")
         swaps = self.swaps
         groups: dict[str, list[str]] = {}
         for name, words in self.missed.items():
@@ -225,10 +225,10 @@ class Reach:
 
 #: Why the grid has no cell for an option (``options.Option.reason``) → the words of a page.
 NO_CELL_WORDS = {
-    "an encoder adapter": "an adapter: compose inserts it where the next stage needs it, so "
-    "it is measured inside the cells it was inserted in",
+    "an encoder adapter": "an adapter: compose inserts it where the next stage requires it; "
+    "its records are those of the combinations that contain it",
     "a wrapper around the method's encoder (point painting)": "point painting: a wrapper "
-    "written into a config by hand (compose does not write it); no probe record",
+    "that a config sets by hand; no probe record",
 }
 
 
@@ -461,8 +461,8 @@ class Level2:
 
 #: Why a level-2 cell is left out of the comparison.
 LEVEL2_EXCLUDED = {
-    "runs": "the swap did not run at level 1",
-    "schedule": "it trained on a schedule of its own, not on that of the method as shipped",
+    "runs": "the probe did not complete",
+    "schedule": "the option sets its own schedule",
 }
 
 

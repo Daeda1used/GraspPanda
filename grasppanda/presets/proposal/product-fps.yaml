@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * graspness_threshold: 0.1 now cuts the product, a soft version of GSNet's rule: a point of
 #   uncertain objectness needs more graspness to pass.
 # * num_seeds: 1024; the groupers of the seed-based methods gather among these seeds.

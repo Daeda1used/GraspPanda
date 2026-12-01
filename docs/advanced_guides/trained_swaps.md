@@ -1,11 +1,11 @@
 ---
-title: How good does it become?
+title: Trained combinations
 ---
 
-# How good does it become?
+# Trained combinations
 
 A swap that [runs](measured_combinations.md) and
-[trains like the shipped component](learns_like_reference.md) has not shown one point of AP.
+[passes the training check](learns_like_reference.md) has not shown one point of AP.
 Here a few are trained to the end of their recipe and scored on the whole GraspNet-1Billion
 test split, as the [model zoo](../model_zoo.md) scores a method. It is the one check that
 measures what a swap is worth, and so the one that says what the two cheaper checks are
@@ -99,7 +99,7 @@ PointNet++ and nothing else changed, under GraspNet-baseline's recipe. The first
 
 <div class="gp-figures" markdown>
 
-| Swap | [Does it run?](measured_combinations.md) | [Trains like shipped?](learns_like_reference.md) | Trained in full: seen, filter off |
+| Swap | [Measured combinations](measured_combinations.md) | [Training comparison](learns_like_reference.md) | Trained in full: seen, filter off |
 |---|---|---|---|
 | `spunet` | runs | on a par | −0.62 AP, within a seed |
 | `ptv3` | runs | on a par | −10.39 AP; −4.56 under one-cycle |

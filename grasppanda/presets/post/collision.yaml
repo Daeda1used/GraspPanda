@@ -10,7 +10,7 @@
 # Use: `--post collision` with grasppanda test, infer or demo; `--set post=collision` with
 # grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * voxel_size: 0.01 m and collision_threshold: 0.01 are the reference values; EconomicGrasp's
 #   test script uses a voxel of 0.005 m.
 # * approach_distance: 0.05 m of free space behind the gripper along its approach.

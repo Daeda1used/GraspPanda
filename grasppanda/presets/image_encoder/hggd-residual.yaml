@@ -1,11 +1,11 @@
-# HGGD's own image encoder, written out: the reference network as a slot value.
+# The image encoder of HGGD as a preset.
 #
 # ResNet-34 block layout at base width 8 on the four-channel `[depth, R, G, B]` image, trained
 # from scratch, followed by the reference decoder. Composing it gives the reference model,
 # parameter for parameter. Weights: none released for the encoder alone; the authors' HGGD
 # checkpoints convert with `tools/convert_checkpoint.py` and load into this model.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * base_width and blocks: the published network. Wider or deeper variants are yours to train;
 #   `model.encoder.base_width` and `model.encoder.blocks` must then stay at their defaults, they
 #   describe the same thing.

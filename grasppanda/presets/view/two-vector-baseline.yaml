@@ -4,7 +4,7 @@
 # The idea of Contact-GraspNet's parameterisation on seed features; none of its code is used
 # and its contact-point labels are not: targets come from the view labels.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * keep: baseline. The approach is what is left of the second vector after removing its
 #   component along the baseline, so an error of the baseline tilts the approach.
 # * frame_weight: 1.0 is untuned (squared Frobenius distance, at most 8). The frame loss

@@ -5,7 +5,7 @@
 # uses this network (Scale-Balanced-Grasp uses its attention layer inside PointNet++,
 # which is the PointNet2Transformer encoder). No weights were released: random init.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * nothing metric. With 20 000 points per frame the five stages hold 20 000 / 5 000 /
 #   1 250 / 312 / 78 points; the receptive field follows the density of the cloud, not a
 #   radius, so it changes with the number of points a method samples.

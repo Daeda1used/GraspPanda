@@ -36,14 +36,14 @@ BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
     "home": (800, 20, 800, 20),
     "section": (700, 15, 2000, 60),
     "get-started": (700, 30, 2500, 60),
-    "method": (900, 20, 9000, 300),
+    "method": (700, 24, 3000, 250),
     "slot": (1000, 40, 6000, 120),
-    "guide": (1200, 15, 4000, 60),
-    "evidence": (1200, 40, 12000, 400),
+    "guide": (2200, 90, 2400, 90),
+    "benchmark": (1200, 40, 12000, 400),
     "reference": (1500, 40, 12000, 400),
     "long-reference": (1500, 40, None, None),
     "readme": (1300, 45, 3000, 80),
-    "config-readme": (600, 20, 2500, 60),
+    "config-readme": (750, 24, 750, 24),
     "exempt": (None, None, None, None),
 }
 #: The longest visible code block of a guide, a method page or a slot page, in lines.
@@ -71,13 +71,13 @@ KINDS: dict[str, str] = {
     # numbers beside reported ones, its results, differences and notes folded per method.
     "reproductions/index.md": "section",
     "reproductions/run.md": "guide",
-    "reproductions/parallel_jaw.md": "evidence",
-    "reproductions/clutter_removal.md": "evidence",
-    "reproductions/grasp_generation.md": "evidence",
-    "reproductions/suction.md": "evidence",
-    "reproductions/dexterous.md": "evidence",
-    "reproductions/planar_language.md": "evidence",
-    "reproductions/depth_restoration.md": "evidence",
+    "reproductions/parallel_jaw.md": "benchmark",
+    "reproductions/clutter_removal.md": "benchmark",
+    "reproductions/grasp_generation.md": "benchmark",
+    "reproductions/suction.md": "benchmark",
+    "reproductions/dexterous.md": "benchmark",
+    "reproductions/planar_language.md": "benchmark",
+    "reproductions/depth_restoration.md": "benchmark",
     "slots/index.md": "section",
     "slots/scene_encoders.md": "slot",
     "slots/scene_encoders_point.md": "slot",
@@ -101,12 +101,12 @@ KINDS: dict[str, str] = {
     "user_guides/combinations.md": "guide",
     "advanced_guides/add_component.md": "guide",
     "evidence/index.md": "section",
-    "model_zoo.md": "evidence",
-    "advanced_guides/measured_combinations.md": "evidence",
-    "advanced_guides/learns_like_reference.md": "evidence",
-    "advanced_guides/trained_swaps.md": "evidence",
-    "advanced_guides/swapping.md": "evidence",
-    "model_zoo_backbones.md": "evidence",
+    "model_zoo.md": "benchmark",
+    "advanced_guides/measured_combinations.md": "benchmark",
+    "advanced_guides/learns_like_reference.md": "benchmark",
+    "advanced_guides/trained_swaps.md": "benchmark",
+    "advanced_guides/swapping.md": "benchmark",
+    "model_zoo_backbones.md": "benchmark",
     "components.md": "long-reference",
     "advanced_guides/data_flow.md": "reference",
     "advanced_guides/data_loading.md": "reference",
@@ -167,7 +167,7 @@ def count(text: str) -> Count:
     words_visible = words_total = 0.0
     fence = ""  # the fence of the open code block
     code_lines, code_visible = 0, True
-    folded: int | None = None  # the indent of the marker of the fold we are in
+    folded: int | None = None  # the indent of the marker of the current fold
     tabs: dict[int, int] = {}  # indent of a tab set → tabs seen in it
     details = 0  # depth of closed <details> blocks
     table_line = 0  # line number within the current table

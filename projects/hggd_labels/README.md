@@ -6,7 +6,7 @@ HGGD is trained on grasp labels that a converter thins first: of the grasps anno
 frame, its released converter keeps one per 2 cm and 60°. Trained here on those labels,
 HGGD ends 7 to 10 AP below its authors' checkpoint on seen scenes, and the checkpoint does
 not fit them: its training loss falls on denser labels
-([HGGD's README](../../configs/hggd/README.md#results-on-graspnet-1billion)). This project
+([HGGD's README](../../configs/hggd/README.md#results-and-models)). This project
 trains HGGD on labels of three densities and changes nothing else: model, recipe,
 evaluator and seed are those of the model zoo's row. No code is written for it: the sweep
 file is the experiment. What it found is why HGGD's config sets 1 cm and 30°.

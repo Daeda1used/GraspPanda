@@ -6,7 +6,7 @@
 # `in_channels: 4`.
 # No grasp result is claimed for this initialisation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * pretrained_mismatch: skip. One tensor does not come from the file: the stem kernel
 #   (the release reads colour and normal, 6 channels; the grasp methods feed 3 constant
 #   ones). With `in_channels: 6` and real colour and normal the load is strict.

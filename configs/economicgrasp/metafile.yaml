@@ -1,7 +1,8 @@
-# Machine-readable source of the EconomicGrasp zoo entries; validated by
-# grasppanda.hub.load_metafile. Reported numbers, the authors' checkpoints scored by this
-# toolbox on whole test splits (`author-ckpt`) and, for RealSense, the model trained here
-# from scratch (`reproduced`), each measured row with its result record.
+# Model zoo entries of EconomicGrasp, read by grasppanda.hub.load_metafile.
+#
+# `reported`: values of the paper or of the official implementation. `author-ckpt`: released
+# weights, converted and evaluated with `grasppanda test`. `reproduced`: weights trained with
+# `grasppanda train` and the config. Each measured row names its result record.
 method: EconomicGrasp
 title: "An Economic Framework for 6-DoF Grasp Detection"
 venue: ECCV 2024
@@ -17,8 +18,7 @@ models:
     protocol: graspnet1b-sv-v1
     camera: kinect
     weights:
-      # The authors' economicgrasp_kinect.tar of upstream release v1 (epoch 10), converted
-      # with `convert` (the command of README.md).
+      # Released weights `economicgrasp_kinect.tar` of the official implementation, release v1.
       url: https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_kinect.tar
       sha256: a47b717ad41870e9b34e85b1487de2a3f0f134ddc1a71a98a1b55bca7fc5804a
       license: "MIT (the repository vendors operator code derived from a non-commercial project); trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
@@ -27,12 +27,10 @@ models:
     results:
       - provenance: reported
         collision_filter: false
-        source: "upstream README, Results table. Neither the table nor the paper states the collision filter; the shipped test command leaves it off."
+        source: "README of the official implementation, Results table. The table and the paper do not state the collision filter. The test command of the official implementation leaves it off."
         AP: {seen: 62.59, similar: 51.73, novel: 19.54}
-      # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 0cad739, scored by GraspNet1BEvaluator.
-      # Seen is 1.12 AP above the reported value; see README.md, "Results", for what is
-      # known about the gap.
+      # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
+      # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: author-ckpt
         collision_filter: false
         evaluator: GraspNet1BEvaluator
@@ -50,20 +48,16 @@ models:
     protocol: graspnet1b-sv-v1
     camera: realsense
     weights: &realsense_weights
-      # Trained here from scratch: `grasppanda train economicgrasp/economicgrasp_sunet14_g1b-realsense_10e`
-      # at commit f2ab5ee, the recipe of that config unchanged (10 epochs, batch size 4,
-      # Adam at 1e-3 on a cosine evaluated once per epoch, seed 0, one RTX 3090,
-      # 17.0 hours), on the 25,600 RealSense frames of the training scenes; the
-      # file is the checkpoint of epoch 10 (189,288,052 bytes). One training run with one seed.
+      # Retrained weights: checkpoint of epoch 10 of
+      # `grasppanda train economicgrasp/economicgrasp_sunet14_g1b-realsense_10e`,
+      # seed 0 (189,288,052 bytes). Training time: 17.0 h on one RTX 3090.
       url: null
       sha256: 22f17fd571a258352632c1404a77e0f2245e6e7e73416acfde2b69f59ea80f39
       license: null
       source: grasppanda
-      note: "Not published yet: trained on GraspNet-1Billion (CC BY-NC-SA 4.0); whether and where these weights are published has not been decided."
+      note: "The retrained weights are not released."
     author_weights: &realsense_author_weights
-      # The authors' economicgrasp_realsense.tar of upstream release v1 (epoch 10), converted
-      # with `convert` (the command of README.md).
-      # The digest is that of the file that was converted for the records below.
+      # Released weights `economicgrasp_realsense.tar` of the official implementation, release v1.
       url: https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
       sha256: 33c99bf43d599bd259c53c090badd83771ca34b8bebdb4a27a9a45a80df32223
       license: "MIT (the repository vendors operator code derived from a non-commercial project); trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
@@ -72,10 +66,10 @@ models:
     results:
       - provenance: reported
         collision_filter: false
-        source: "upstream README, Results table. Neither the table nor the paper states the collision filter; the shipped test command leaves it off."
+        source: "README of the official implementation, Results table. The table and the paper do not state the collision filter. The test command of the official implementation leaves it off."
         AP: {seen: 68.21, similar: 61.19, novel: 25.48}
-      # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 0cad739, scored by GraspNet1BEvaluator.
+      # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
+      # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: author-ckpt
         collision_filter: false
         evaluator: GraspNet1BEvaluator
@@ -88,11 +82,8 @@ models:
         record: records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json
         inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
         AP: {seen: 70.83, similar: 62.56, novel: 25.80}
-      # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 7f22915, scored by GraspNet1BEvaluator.
-      # Within 0.22 AP of the authors' checkpoint on seen and similar, and 1.04 (off) and
-      # 1.01 (on) above it on novel. Against the reported row +1.13 / +0.22 / +0.73: on seen
-      # as far above it as the authors' checkpoint is (+1.07).
+      # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
+      # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: reproduced
         collision_filter: false
         evaluator: GraspNet1BEvaluator
@@ -105,7 +96,7 @@ models:
         record: records/economicgrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json
         inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
         AP: {seen: 71.05, similar: 62.54, novel: 26.81}
-  # Cross-dataset transfer: the RealSense weights above, scored on GraspClutter6D.
+  # The RealSense weights above, evaluated on GraspClutter6D.
   - name: economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e
     config: economicgrasp/economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml
     protocol: graspclutter6d-sv-v1
@@ -114,13 +105,13 @@ models:
     author_weights: *realsense_author_weights
     results:
       - provenance: reported
-        collision_filter: null    # the publication does not say
+        collision_filter: null    # not stated by the source
         source: "GraspClutter6D paper (arXiv 2504.06866 v3), Table IX, row 'EconomicGrasp': trained on GraspNet-1Billion, tested on GraspClutter6D with 'workspace-cropped inputs'. The paper does not say which checkpoint was scored."
         AP: {test: 21.67}
         AP0.8: {test: 26.62}
         AP0.4: {test: 15.90}
-      # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test` at commit 0cad739, scored by GraspClutter6DEvaluator.
+      # GraspClutter6D, complete test split (235 scenes, 3,055 frames), evaluated with
+      # `grasppanda test` and GraspClutter6DEvaluator.
       - provenance: author-ckpt
         collision_filter: false
         evaluator: GraspClutter6DEvaluator
@@ -137,9 +128,8 @@ models:
         AP: {test: 22.25}
         AP0.8: {test: 27.30}
         AP0.4: {test: 16.06}
-      # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test` at commit 7f22915, scored by GraspClutter6DEvaluator.
-      # Above the authors' checkpoint by 1.55 / 1.94 / 1.25 (off) and 1.47 / 1.86 / 1.14 (on).
+      # GraspClutter6D, complete test split (235 scenes, 3,055 frames), evaluated with
+      # `grasppanda test` and GraspClutter6DEvaluator.
       - provenance: reproduced
         collision_filter: false
         evaluator: GraspClutter6DEvaluator

@@ -6,7 +6,7 @@
 # of TemplateViewStage (`view.loss`). Refused for the scores of the GraspNet-baseline family,
 # whose targets reach ln 10.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * beta: 2.0, the exponent of |target - sigmoid|. 0 is the soft-target cross-entropy.
 # * the output becomes a logit. SWADHead decodes its score and GraspnessFPS compares its graspness
 #   with the threshold through the sigmoid; a value you read from the raw output yourself is a

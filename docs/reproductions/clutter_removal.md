@@ -19,7 +19,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 | [EquiGIGA, retrained, packed](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
 | [EquiGIGA, retrained, pile](#equigiga) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
 | [EquiIGD, released weights](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [EquiIGD, retrained](#equiigd) | <span class="gp-nowrap">arXiv 2025</span> | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
 | [GIGA](#giga) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
 | [GIGA, retrained](#giga-self) | <span class="gp-nowrap">RSS 2021</span> | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
 | [GIGA-Aff](#giga-aff) | <span class="gp-nowrap">RSS 2021</span> | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |
@@ -179,12 +179,12 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | packed | Grasp success rate (%) | 98.0 | pending |
-    | packed | Declutter rate (%) | 92.0 | pending |
-    | pile | Grasp success rate (%) | 79.5 | pending |
-    | pile | Declutter rate (%) | 77.0 | pending |
+    | packed | Grasp success rate (%) | 98.0 | 88.4 |
+    | packed | Declutter rate (%) | 92.0 | 93.7 |
+    | pile | Grasp success rate (%) | 79.5 | 68.0 |
+    | pile | Declutter rate (%) | 77.0 | 66.4 |
 
-    GPU: RTX 3090 · peak GPU memory: 9.4 GB · run time: evaluation 22 min for the released pile weights with `JOBS=2`, training 16.1 h for the pile model (12 epochs)
+    GPU: RTX 3090 · peak GPU memory: 9.4 GB · run time: evaluation 22 min for the released pile weights with `JOBS=2`, training 16.1 h for the pile model and 32.8 h for the packed model (12 epochs each)
 
 ??? note "Differences from the paper"
 
@@ -198,7 +198,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
     - Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of placed objects that are removed. Both are averaged over the seeds.
     - The repository contains released EquiIGD weights for pile scenes only, `checkpoints/full_equiigd_pile_dex_randview.pt`. They are evaluated with the fixed side view of the validation command.
-    - Population standard deviation over the 5 seeds, as grasp success rate / declutter rate: measured 1.4 / 3.2 on pile, reported 0.6 / 1.5 on packed and 1.3 / 1.1 on pile.
+    - Population standard deviation over the 5 seeds, as grasp success rate / declutter rate. Released weights: measured 1.4 / 3.2 on pile. Retrained weights: measured 1.9 / 0.8 on packed and 1.6 / 2.5 on pile. Reported: 0.6 / 1.5 on packed and 1.3 / 1.1 on pile.
     - GPU memory: 9.4 GB for training at batch size 128, 1.8 GB per evaluation job.
 
 ## GIGA {#giga}

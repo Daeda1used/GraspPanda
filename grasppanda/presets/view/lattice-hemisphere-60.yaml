@@ -3,7 +3,7 @@
 #
 # Only approaches that point away from the camera are candidates.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * hemisphere: true removes every approach with a component towards the camera; a grasp
 #   that reaches an object from behind can then not be predicted at all.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and

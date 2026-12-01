@@ -2,7 +2,7 @@
 #
 # Adapted from Pointcept's RandomShift. Refused for datasets that serve images.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * shift: metres in the camera frame, z along the view. Encoders with absolute coordinates as
 #   input see the scene at other places; relative ones are unaffected.
 transforms:

@@ -1,5 +1,5 @@
-# Adam at 1e-3 with the scene encoder at a tenth of the rate (it replaces the method's own
-# optimizer, e.g. FineGrasp's Adam at 8e-3).
+# Adam at 1e-3 with the scene encoder at a tenth of the rate (replaces the optimizer of
+# the method, e.g. Adam at 8e-3 for FineGrasp).
 #
 # For an encoder that starts from pretrained weights (`runtime.load_from` or the encoder's own
 # `pretrained` option) under freshly initialised stages. Seed-based methods only (HGGD has no
@@ -7,7 +7,7 @@
 #
 # Source: Pointcept's factor for the transformer blocks of PTv3.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr_multipliers: 0.1 is Pointcept's factor for the blocks of PTv3; a pattern is a dotted
 #   prefix of the parameter name or `re:<regular expression>`.
 # * optimizer: Adam at 1e-3 without weight decay, as GraspNet-baseline, GSNet,

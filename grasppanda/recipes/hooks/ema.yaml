@@ -3,7 +3,7 @@
 # torch.optim.swa_utils.AveragedModel behind EMAHook. Checkpoints hold both the trained weights
 # and the average (`ema`).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * decay: 0.999 averages over about 1000 optimizer steps; a run of a few thousand steps wants
 #   0.99 to 0.999, a long one 0.9999.
 # * evaluation.weights: `ema` scores the average during training and in `grasppanda test`; set

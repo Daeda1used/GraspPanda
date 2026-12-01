@@ -45,8 +45,8 @@ grasppanda infer $CFG --weights work_dirs/toy_train/demo/checkpoints/best.pth --
 predictions as the model emits them) and `centre` (the same predictions after
 `ToyCentreFilter`). The filter removes grasps, and the toy evaluator counts a missing
 grasp among the top ten as a failure, so `centre` scores lower: the point is that both
-numbers appear side by side, each with its own result record. See the
-[training and testing guide](../../docs/user_guides/train_test.md).
+numbers appear side by side, each with its own result record. See
+[Training and evaluation](../../docs/user_guides/train_test.md).
 
 ## From Python
 

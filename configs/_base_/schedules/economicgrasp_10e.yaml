@@ -1,22 +1,21 @@
-# Training recipe of the EconomicGrasp reference implementation
-# (iSEE-Laboratory/EconomicGrasp @ 7361bb6, train.py): Adam, lr 1e-3, no weight decay,
-# and a cosine that is evaluated once per epoch,
-#     lr(epoch) = lr * (1 + cos(pi * epoch / epochs)) / 2      (epoch counted from 0),
-# so the last epoch still trains at a small positive rate.
+# Training recipe of EconomicGrasp (iSEE-Laboratory/EconomicGrasp @ 7361bb6, train.py):
+# Adam, learning rate 1e-3, no weight decay, and a cosine evaluated once per epoch,
+#     lr(epoch) = lr * (1 + cos(pi * epoch / epochs)) / 2      (epoch counted from 0).
+# The last epoch trains at a positive learning rate.
 #
-# 10 epochs is what the command of the upstream README trains with, and the published
-# Kinect checkpoint is stored as epoch 10. The argparse default of train.py is 20, see
-# economicgrasp_20e.yaml; because the cosine spans the run, the two are different
-# schedules and not a longer and a shorter version of the same one.
-# options of this slot, measured: grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --list optimizer
+# 10 epochs is the setting of the training command in the official README, and the
+# released Kinect weights are stored as epoch 10. The argparse default of train.py is 20
+# epochs (economicgrasp_20e.yaml). The cosine spans the run, and the two files define
+# different schedules.
+# Options of this slot: grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --list optimizer
 optimizer:
   type: Adam
   lr: 1e-3
   weight_decay: 0.0
 
-# options of this slot, measured: grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --list schedule
+# Options of this slot: grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --list schedule
 scheduler:
-  type: CosineAnnealingLR       # T_max is the length of the run, filled in by the engine
+  type: CosineAnnealingLR       # T_max is the length of the run, set by the engine
   eta_min: 0.0
 
 train:

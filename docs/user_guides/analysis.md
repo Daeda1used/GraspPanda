@@ -1,15 +1,18 @@
-# Read an analysis
+# Result analysis
 
-**Goal:** see where the AP of an evaluation comes from (which grasps earn it, which lose
-it, and why), and whether two results really differ.
+`grasppanda analyze` reads the result records of an evaluation. It reports precision per
+friction threshold, split, scene and object, the grasp counts after each post-processing
+step, and the coverage of the split.
 
-**You need:** a run of `grasppanda test` ([Train and test](train_test.md)). `grasppanda
-analyze` reads its result records and nothing else: no dataset, no weights, no predictions.
+## Prerequisites
 
-## 1. Score a model
+A run directory of `grasppanda test` ([Training and evaluation](train_test.md)) or a record
+file. `analyze` requires no dataset, no weights and no prediction files.
 
-The example on this page scores the authors' GraspNet-baseline checkpoint on every 64th
-frame of the seen test scenes, 120 frames:
+## Example evaluation
+
+The example evaluates the released weights of GraspNet-baseline on every 64th frame of test
+seen, 120 frames.
 
 ```bash
 grasppanda test graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e \
@@ -18,19 +21,47 @@ grasppanda test graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e 
     runtime.work_dir=work_dirs/baseline runtime.run_id=test_seen_step64 evaluation.num_workers=4
 ```
 
-Any method and any split work the same way: `grasppanda test` writes one result record per
-post-processing variant into `<run>/results/`.
+`test` writes one result record per post-processing variant to `<run directory>/results/`.
 
-## 2. Analyze it
+## Report
 
 ```bash
 grasppanda analyze work_dirs/baseline --variant cd --objects 5 --plot work_dirs/baseline_cd.png
 ```
 
-The report has a header, then the AP taken apart by friction threshold, by cause, by scene,
-by object and through the post-processing chain. `--plot` draws it (Pillow only).
+<div class="gp-keys" markdown>
 
-??? note "The whole report of this run"
+| Part of the report | Content |
+|---|---|
+| Header | Protocol, dataset, split, camera, coverage, ground-truth-assisted inputs, post-processing chain, weights, code version, seed and metrics |
+| `extent` | The frames of the record compared with the frames of its split. A record of a part of a split is marked as a subset. |
+| Friction thresholds | The mean of each column of the precision table. AP is the mean over the six friction thresholds μ. |
+| Outcomes | The share of the AP of each frame by outcome of its ranks: earned, or lost to one of 4 causes. The columns sum to 1. |
+| By split, by scene | Mean precision of each split, and of the scenes with the lowest and the highest values |
+| By object | Percentage points of AP earned and lost by the grasps on each object. `success` is the earned share of an object. |
+| Grasps | The number of grasps after each step of the post-processing chain |
+
+</div>
+
+The AP of a frame is a weighted sum over its 50 ranks. Rank 1 holds about 9 % of the weight,
+and rank 50 holds 0.04 %.
+
+<div class="gp-keys" markdown>
+
+| Outcome of a rank | Condition |
+|---|---|
+| `earned` | The grasp is collision-free and force-closed at the friction threshold |
+| `lost: collision` | The gripper collides with the ground-truth models of the scene |
+| `lost: empty` | Too few points lie between the fingers |
+| `lost: no force closure` | The grasp is collision-free and not force-closed at the friction threshold |
+| `lost: unfilled ranks` | The frame has fewer than 50 grasps |
+
+</div>
+
+`grasppanda test` stores the outcomes and the grasp counts in the fields `breakdown` and
+`grasp_counts` of a record.
+
+??? example "Output"
 
     ```text
     work_dirs/baseline/test_seen_step64 · cd
@@ -97,71 +128,20 @@ by object and through the post-processing chain. `--plot` draws it (Pillow only)
     wrote work_dirs/baseline_cd.png
     ```
 
-## 3. Read the header first
-
-The first block is everything a number needs before it may be quoted: protocol, split and
-camera, how many frames were scored, which inputs were derived from ground truth, the
-post-processing chain, and the weights and code that produced it. **extent** compares the
-frames of the record with the split it names. This run scored every 64th frame, so it is a
-subset, and the report says so in capitals: its AP of 0.4867 is a measurement on 120
-frames, not the AP of GraspNet-baseline on the seen split.
-
-## 4. See where the precision comes from
-
-AP is the mean of a precision table with one column per friction threshold μ. The first
-table gives the mean of each column; their mean is the AP. Here a grasp that needs
-μ ≤ 0.2 is rare (0.18), and most of what can be earned is earned by μ ≤ 0.8.
-
-The second table attributes the AP. A frame's AP is a weighted sum over its 50 ranks: rank
-1 owns about 9 % of it, rank 50 owns 0.04 %. Every rank either earns its share, or loses it
-for exactly one reason: the gripper collides with the scene (checked against the
-ground-truth models), nothing is between the fingers, the grasp is free but not
-force-closed at this μ, or the rank was never filled. The columns add up to one. In this
-run 29 % of the AP is lost to collisions although the model-free collision filter ran.
-
-??? note "By object, by scene, and through the post-processing chain"
-
-    **By object** applies the same split to the object each ranked grasp belongs to. The
-    numbers are percentage points of AP: object 0 earns 3.07 points and loses 4.99 to
-    collisions, more than any other object. `success` is the share an object's ranks earned
-    of what they held. Object ids are the dataset's.
-
-    **By scene** lists the scenes at both ends. Scenes, not frames, are the unit to think
-    in: the four frames of a scene show the same objects.
-
-    **Grasps** follows the predictions through the post-processing chain. For a chain with
-    two steps each step has its own row. HGGD's `cd` variant on the same frames:
-
-    ```text
-    Grasps
-      stage                           grasps  per frame  removed by this step  left of the predicted
-      ──────────────────────────────  ──────  ─────────  ────────────────────  ─────────────────────
-      predicted                       53,917  449.3
-      after ModelFreeCollisionFilter  25,908  215.9      51.9 %                48.1 %
-      after GraspNMS                  7,954   66.3       69.3 %                14.8 %
-      frames with an empty prediction: 0
-    ```
-
-    The split by cause and object and the per-step counts are stored in the record by
-    `grasppanda test` (fields `breakdown` and `grasp_counts`). Records written before these
-    fields existed are read as before; the report then gives the total the chain removed,
-    from the grasp counts of the run's records, and says that the rest is not recorded.
-
-## 5. Compare two results
+## Comparison of two results
 
 ```bash
 grasppanda analyze --compare work_dirs/baseline:cd work_dirs/sbg:cd --scenes 5 \
     --plot work_dirs/baseline_vs_sbg.png
 ```
 
-`A:cd` picks a variant of a run; `--variant` picks one for both. The two records must share
-protocol and dataset. Whatever else differs between them (split, cameras,
-ground-truth-assisted inputs, post-processing, weights, code) is listed under `differs`, so
-that a difference in the numbers is not credited to the wrong cause. The summary pairs
-scenes: a bootstrap interval of the mean difference and a sign test, both with a scene as
-one observation.
+`--compare A B` reports B − A per scene. The two records share protocol and dataset. The
+line `differs` lists the other differences between the records: split, cameras,
+ground-truth-assisted inputs, post-processing, weights and code. The paired summary gives a
+bootstrap interval of the mean difference and a sign test, with one scene as one
+observation.
 
-??? note "GraspNet-baseline against Scale-Balanced-Grasp on these 120 frames"
+??? example "Output for GraspNet-baseline and Scale-Balanced-Grasp on the 120 frames"
 
     ```text
     A  work_dirs/baseline/test_seen_step64 · cd
@@ -184,25 +164,15 @@ one observation.
     realsense/scene_0111  0.3347  0.5298  +0.1951
     ```
 
-    On this subset Scale-Balanced-Grasp is ahead in all 30 scenes. Both are the authors'
-    checkpoints scored on 120 frames; the statement is about these 120 frames.
+## Committed records {#6-read-a-record-of-this-repository}
 
-    `--plot` draws the report: for one record the precision per friction threshold, the
-    share earned and lost, and every scene; for a comparison the difference of every scene
-    around zero.
-
-## 6. Read a record of this repository
-
-The record behind every measured number of the [model zoo](../model_zoo.md) is committed,
-and reads the same way by its file. Nothing has to be downloaded or scored:
+The result record of each measured value of the [model zoo](../model_zoo.md) is a file in
+`configs/<method>/records/`. `analyze` reads a record file directly.
 
 ```bash
 grasppanda analyze \
     configs/gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_cd.json
 ```
-
-*By split* then has a row for seen, similar and novel. Its `mean` is the AP the zoo prints;
-the columns μ≤0.8 and μ≤0.4 are the AP0.8 and AP0.4 a paper prints beside it.
 
 ```text
 By split
@@ -214,9 +184,22 @@ test_novel    30/30   7680    0.2642  0.0365  0.1403  0.2451  0.3311  0.3940  0.
 test          90/90   23040   0.5331  0.1686  0.4380  0.5775  0.6416  0.6759  0.6972
 ```
 
-`--compare` takes two such files and says in how many of the 90 scenes one model is ahead.
+The column `mean` is the AP of the model zoo as a fraction. The columns μ≤0.8 and μ≤0.4 are
+AP0.8 and AP0.4. `--compare` accepts two record files.
 
-## Next
+## Reference
 
-- [Model zoo](../model_zoo.md): whole-split results of every method, with their records.
-- [Cross-dataset evaluation](cross_dataset.md): the same weights on GraspClutter6D.
+<div class="gp-keys" markdown>
+
+| Argument | Effect |
+|---|---|
+| `RUN` | Run directory, `results` directory or record file. `RUN:<variant>` selects a variant, as in `work_dirs/baseline:cd`. |
+| `--compare A B` | Reports B − A per scene with a paired summary |
+| `--variant NAME` | Reads this post-processing variant |
+| `--scenes N` | Number of scenes listed at each end. `0` lists all scenes. |
+| `--objects N` | Number of objects listed. The default is 10, and `0` lists all objects. |
+| `--plot FILE` | Writes a `.png` chart with Pillow. For one record: precision per friction threshold, earned and lost shares, and each scene. For a comparison: the difference of each scene. |
+
+</div>
+
+Precisions are fractions in `[0, 1]`. Papers print them multiplied by 100.

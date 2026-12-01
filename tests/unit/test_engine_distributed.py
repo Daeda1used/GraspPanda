@@ -1,7 +1,6 @@
 """Distributed runs: rank detection, data sharding, and a real two-process run on CPU.
 
-What cannot be tested here is stated in ``docs/user_guides/train_test.md``: several GPUs,
-the NCCL backend and synchronised batch norm.
+Not covered: several GPUs, the NCCL backend and synchronized batch normalization.
 """
 
 from __future__ import annotations

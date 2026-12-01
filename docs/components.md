@@ -12,12 +12,12 @@ grasppanda components PTv3               # one class: options, configs, fits
 grasppanda components --json             # for scripts
 ```
 
-Which class can replace which: [Swap rules](advanced_guides/swapping.md). What was measured for every option under every method: [Does it run?](advanced_guides/measured_combinations.md).
+Which class can replace which: [Composition rules](advanced_guides/swapping.md). What was measured for every option under every method: [Measured combinations](advanced_guides/measured_combinations.md).
 
 ??? note "How to read the tables"
 
     - **Contract columns** (between the name and the status) are the class attributes the config checker compares before anything is built. Each registry explains its own.
-    - **Status** is what has been proven. `tested`: unit tests on CPU cover the class's contract and behaviour; for the stages of a ported method, the method's README says how it was compared with the reference implementation. `weights-verified`: additionally, weights released by the authors load strictly and the outputs match the official implementation; the measured difference is on [Encoders checked against their authors' code](model_zoo_backbones.md). `bridge`: an adapter around a library installed as an optional extra; the library's own code runs, and the tests here cover the adapter (contract, shapes, gradients), not the library. `—`: the class declares no status. No status is a claim about grasp-detection accuracy.
+    - **Status** is what has been proven. `tested`: unit tests on CPU cover the class's contract and behaviour; for the stages of a ported method, the method's README says how it was compared with the reference implementation. `weights-verified`: additionally, weights released by the authors load strictly and the outputs match the official implementation; the measured difference is on [Encoder verification](model_zoo_backbones.md). `bridge`: an adapter around a library installed as an optional extra; the library's own code runs, and the tests here cover the adapter (contract, shapes, gradients), not the library. `—`: the class declares no status. No status is a claim about grasp-detection accuracy.
     - **Source** is the paper, method or library the class implements, and where the code comes from: written for GraspPanda from the paper and the behaviour of the reference code (the ported methods; licences and commits of the references are in the method READMEs), a bridge to a library, or adapted from permissively licensed code (listed in `THIRD_PARTY_NOTICES.md`).
     - **Needs** lists optional dependencies (`pip install -e ".[...]"`).
     - **Shipped configs** are the runnable configs under `configs/` whose resolved tree names the class.

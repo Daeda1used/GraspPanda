@@ -3,7 +3,7 @@
 # The shape Pointcept trains PTv3 with (pct_start 0.05, div_factor 10, final_div_factor 1000). The
 # engine fills in the length of the run.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * max_lr: OneCycleLR replaces the optimizer's `lr` by this peak; keep the two equal. With
 #   ParamGroups it is scaled per group.
 # * cycle_momentum: off, because it would overwrite the optimizer's betas or momentum and fails

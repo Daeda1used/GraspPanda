@@ -5,7 +5,7 @@
 # selection runs over the batch, since a loss does not see frame boundaries. Any element-wise loss
 # can be mined: replace the inner `loss`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * fraction: 0.25 of the supervised elements is kept. Contact-GraspNet (ICRA 2021) back-
 #   propagates the k = 512 points with the largest errors; a share is used here because a loss
 #   does not know the number of points of a frame.

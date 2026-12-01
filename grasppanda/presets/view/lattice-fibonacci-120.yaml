@@ -3,7 +3,7 @@
 # Each of the 120 views is supervised with the graspness of its nearest label view, so 180
 # label columns are never read.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * num_views: 120. Any size works; the output layer has one unit per view. More than 300
 #   adds no label information.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and

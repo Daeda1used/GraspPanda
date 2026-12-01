@@ -5,7 +5,7 @@
 # Seed-based methods only (HGGD has no scene encoder; compose refuses it there). It does not
 # load weights: set `runtime.load_from` or the encoder's own pretrained option.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * layer_decay: 0.75; see `--show optimizer=layer-decay`.
 # * FreezeHook.epochs: 1 of 10, so that the new stages settle before the encoder moves.
 # * EMAHook.decay and evaluation.weights: see `--show hooks=ema`.

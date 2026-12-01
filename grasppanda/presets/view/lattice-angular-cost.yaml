@@ -4,7 +4,7 @@
 # A wrong view costs (1 - cos)/2 of its angle to the best view, so a neighbour of the best
 # view is nearly free and the opposite view costs 1. `metric/view_error_deg` is logged.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * angular_weight: 1.0 is untuned. Set the weight of `loss` to 0 to train with the angular
 #   cost alone, as RGB Matters' `Class_Loss` does.
 # * train_selection: argmax, as for every classification target.

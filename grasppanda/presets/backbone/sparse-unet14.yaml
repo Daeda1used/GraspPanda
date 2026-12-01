@@ -4,7 +4,7 @@
 # preset is their own backbone. Under a method written for a sub-sampling encoder
 # (GraspNet-baseline, Scale-Balanced-Grasp) compose wraps it in FurthestPointSubsample.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * voxel_size: 0.005 m, the grid the three reference methods train at. It is the
 #   encoder's unit of length: four stride-2 stages make the coarsest voxel 16 x the grid,
 #   8 cm here. GSNet feeds 15 000 points per frame, the other methods 20 000.

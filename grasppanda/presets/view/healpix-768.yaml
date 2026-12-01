@@ -3,7 +3,7 @@
 #
 # Neighbouring views share a label view, so the targets are piecewise constant.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * nside: 8. The output layer has 768 units.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the

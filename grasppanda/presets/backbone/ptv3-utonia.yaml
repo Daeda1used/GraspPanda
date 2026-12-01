@@ -6,7 +6,7 @@
 # is CC BY-NC 4.0 (docs/model_zoo_backbones.md; trap 2 of
 # docs/advanced_guides/swapping.md).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * size: 3-3-3-12-3 blocks, 54 to 576 channels, 137.3 M parameters. Reduce `enc_depths`
 #   and `enc_channels` (multiples of 6 per attention head, which the rotary embedding
 #   needs) before training on a single GPU.

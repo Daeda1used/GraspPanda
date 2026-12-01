@@ -7,7 +7,7 @@
 # (ICRA 2022); no AP is claimed for it. The classification end of the comparison with `decoupled-
 # grid-regression`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * width_bins: 16. The decoded width is a bin centre, so the resolution is 6.7 mm for a 0.1 m
 #   gripper; `decoupled-grid-bins` decodes between bins.
 # * width_loss weight: 1, a cross-entropy of order ln 16 at the start.

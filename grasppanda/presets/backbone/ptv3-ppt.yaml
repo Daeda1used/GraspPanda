@@ -6,7 +6,7 @@
 # other sets are dropped). Fetch the file first: the error of a missing file prints the
 # command. No grasp result is claimed for this initialisation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * pretrained_condition: 0 takes the normalisation statistics of ScanNet (real RGB-D
 #   scans), 1 those of S3DIS, 2 those of Structured3D (synthetic). None of them is a
 #   table-top; batch norms re-estimate their statistics while training.

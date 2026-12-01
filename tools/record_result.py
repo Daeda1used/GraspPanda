@@ -1,41 +1,38 @@
-"""Put the result records of a whole-split evaluation into the model zoo.
+"""Copy the result records of a complete-split evaluation to the model zoo.
 
-    python -m tools.record_result <run directory> --method <configs directory name>
+    python -m tools.record_result <run directory> --method <folder under configs/>
 
-``<run directory>`` is what ``grasppanda test`` wrote (``run.json``, ``git.json``,
-``results/<variant>.json``), or the work directory above it when that holds one run with
-result records. The tool
+``<run directory>`` is the run directory of ``grasppanda test`` (``run.json``, ``git.json``,
+``results/<variant>.json``) or a work directory that holds one run with result records.
+The tool
 
-1. **checks the run**: every variant scored every frame of the whole test split of its
-   protocol; the code was committed and clean; the weights were hashed and loaded
-   without a mismatch; the variants agree on everything but their post-processing; and
-   the weights are those the metafile lists (for a converted checkpoint: the file it
-   was converted from, read from the note ``tools/convert_checkpoint.py`` leaves in it);
-2. **copies each record** to
-   ``configs/<method>/records/<model>_<provenance>_<split>_<variant>.json``, unchanged
-   but for the paths of this machine: a path below a directory named by a
-   ``GRASPPANDA_*`` environment variable is written with the name of the variable
-   (``$GRASPPANDA_CACHE/...``), and a record in which another absolute path is left is
-   refused;
-3. **prints the rows** for ``configs/<method>/metafile.yaml``, with the numbers computed
-   from the per-scene values of the records, and says whether the metafile states them.
+1. **checks the run**. Each variant evaluated every frame of the complete test split of its
+   protocol. The run started from a git commit without uncommitted changes. The weights
+   were hashed and loaded with no missing and no unexpected key. The variants differ only
+   in their post-processing. The SHA-256 of the evaluated weights equals the weights entry
+   of the metafile. For converted released weights, the SHA-256 of the source file that
+   ``tools/convert_checkpoint.py`` stores in the converted file is compared.
+2. **writes each record** to
+   ``configs/<method>/records/<model>_<provenance>_<split>_<variant>.json``. A path under
+   a folder named by a ``GRASPPANDA_*`` environment variable is written with the name of
+   the variable (``$GRASPPANDA_CACHE/...``). A record that holds another absolute path is
+   refused.
+3. **prints the rows** for ``configs/<method>/metafile.yaml``, computed from the per-scene
+   values of the records, and reports whether the metafile states them.
 
-The metafile itself is edited by hand: its rows stand next to reported numbers and
-comments that a tool should not rewrite, and a weights entry needs a link and a licence
-that no run knows. Running the tool again changes nothing; once the rows are pasted it
-ends with ``the metafile states these rows``.
+The metafile is edited by hand. A second run with the same input changes no file and ends
+with ``the metafile states these rows``.
 
-A row is ``author-ckpt`` when the model's weights entry in the metafile has ``source:
-author`` and ``reproduced`` when it has ``source: grasppanda``. Without a weights entry,
-say which it is with ``--provenance``; the entry to add is printed with the rows.
+A row is ``author-ckpt`` when the weights entry of the model has ``source: author`` and
+``reproduced`` when it has ``source: grasppanda``. Without a weights entry,
+``--provenance`` selects the kind, and the entry to add is printed with the rows.
 
-The weights that were evaluated are tied to that entry. Weights trained by this project
-are the evaluated file itself: the two hashes must be equal. Until they are published,
-their entry has ``url: null`` and a ``note`` saying so (``grasppanda.hub.metafile``).
-The authors' file was converted first, so the hashes differ, and the tie is the note the
-converter leaves in the converted file (``source_sha256``); the tool therefore reads the
-weights file at the path the record names. If that file is gone, the run is refused unless
-``--allow-unverified-weights`` is given, and the output then says ``NOT VERIFIED``.
+Retrained weights are the evaluated file, and the two SHA-256 values are equal. An entry
+without a download link has ``url: null`` and a ``note`` (``grasppanda.hub.metafile``).
+Released weights are converted before the evaluation, and the converted file stores the
+SHA-256 of its source file (``source_sha256``). The tool reads the weights file at the path
+that the record names. If that file no longer exists, the run is refused unless
+``--allow-unverified-weights`` is given, and the output then contains ``NOT VERIFIED``.
 """
 
 from __future__ import annotations
@@ -65,10 +62,10 @@ from grasppanda.hub import (
 
 REPO = Path(__file__).resolve().parents[1]
 
-#: What ``inputs`` says for each name a record lists under ``gt_assisted``.
+#: The text of ``inputs`` for each name that a record lists under ``gt_assisted``.
 GT_ASSISTED = {"workspace": "workspace crop from the ground-truth segmentation"}
 _DATASETS = {"graspnet1b": "GraspNet-1Billion", "graspclutter6d": "GraspClutter6D"}
-#: Fields of a record this tool reads beside the ones it checks one by one.
+#: Fields of a record that the tool reads in addition to the fields it checks.
 _FIELDS = ("variant", "dataset", "per_scene", "postprocessing", "gt_assisted", "evaluator")
 #: An absolute path inside a string: ``/a/b``, ``~/a``, ``C:/a`` or a ``file://`` URL.
 #: Not the rest of ``$NAME/a/b``, of a relative path or of a web address.
@@ -76,20 +73,20 @@ _ABSOLUTE = re.compile(r"(?<![\w$}./~\\-])(?:~|[A-Za-z]:)?[/\\][\w.+~-]+[/\\]|fi
 
 
 class RecordError(ValueError):
-    """A run cannot be recorded; the message lists every reason."""
+    """A run cannot be recorded. The message lists every reason."""
 
 
 @dataclass(frozen=True)
 class WholeSplit:
-    """The test split a headline number of one protocol covers.
+    """The test split of a protocol and the metrics of its model zoo rows.
 
     Attributes:
         split: Name of the split in a record.
         frames_per_scene: Frames every scene of the split has, per camera.
         scene_count: Scenes of the split.
-        scenes: Scenes of every split a zoo row names, or ``None`` when the row has one
-            split and the dataset tree alone lists its scenes.
-        metrics: The numbers a zoo row of the protocol states.
+        scenes: Scenes of each split of a model zoo row, or ``None`` when the row has one
+            split and the dataset tree lists its scenes.
+        metrics: The metrics of a model zoo row of the protocol.
     """
 
     split: str
@@ -100,7 +97,7 @@ class WholeSplit:
 
 
 def whole_split(protocol: str) -> WholeSplit:
-    """What "the whole test split" means under ``protocol``."""
+    """The complete test split of ``protocol``."""
     if protocol == "graspnet1b-sv-v1":
         manifest = SplitManifest.load("graspnet1b")
         test = manifest.split("test")
@@ -109,7 +106,7 @@ def whole_split(protocol: str) -> WholeSplit:
     if protocol == "graspclutter6d-sv-v1":
         # 235 scenes x 13 views; the scene ids are listed by the dataset's own split file.
         return WholeSplit("test", 13, 235, None, ("AP", "AP0.8", "AP0.4"))
-    raise RecordError(f"no zoo row is defined for protocol '{protocol}'")
+    raise RecordError(f"no model zoo row is defined for protocol '{protocol}'")
 
 
 def _by_scene(record: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
@@ -119,11 +116,11 @@ def _by_scene(record: Mapping[str, Any]) -> dict[int, dict[str, Any]]:
 
 
 def headline(record: Mapping[str, Any]) -> dict[str, dict[str, float]]:
-    """The numbers of a record's zoo row, in percent: ``{"AP": {split: value}, ...}``.
+    """The values of the model zoo row of a record, in percent: ``{"AP": {split: value}, ...}``.
 
-    ``AP`` of a split is the mean over its scenes of the per-scene mean precision.
-    Every scene of a whole split has the same number of frames, so this is the mean
-    over the frames. ``AP0.8`` and ``AP0.4`` are the same mean of the friction column
+    ``AP`` of a split is the mean over its scenes of the per-scene mean precision. Each
+    scene of a complete split has the same number of frames, and the value equals the mean
+    over the frames. ``AP0.8`` and ``AP0.4`` are the same mean of the friction column that
     the evaluator reports under that name.
     """
     whole = whole_split(record["protocol"])
@@ -156,7 +153,7 @@ def collision_filter(record: Mapping[str, Any]) -> bool:
 
 @dataclass
 class Run:
-    """A run of ``grasppanda test``: its snapshot files and the records it wrote."""
+    """A run of ``grasppanda test``: its snapshot files and its result records."""
 
     directory: Path
     info: dict[str, Any]
@@ -169,7 +166,7 @@ class Run:
 
     @property
     def config(self) -> str:
-        """``<directory>/<file>`` of the run's config, as a metafile names it."""
+        """``<directory>/<file>`` of the config of the run, as in a metafile."""
         return "/".join(Path(str(self.info.get("config", ""))).parts[-2:])
 
 
@@ -246,7 +243,7 @@ def _record_problems(variant: str, record: Mapping[str, Any]) -> list[str]:
         problem(str(error))
         return found
     if record.get("split") != whole.split:
-        problem(f"split '{record.get('split')}' is not the whole test split ('{whole.split}')")
+        problem(f"split '{record.get('split')}' is not the complete test split ('{whole.split}')")
     if len(record.get("cameras") or []) != 1:
         problem(f"one camera per row; the record has {record.get('cameras')}")
     scenes = _by_scene(record)
@@ -285,7 +282,7 @@ def _record_problems(variant: str, record: Mapping[str, Any]) -> list[str]:
 
 
 def problems(run: Run) -> list[str]:
-    """Every reason why ``run`` cannot back a zoo row; empty when it can."""
+    """The reasons why ``run`` does not qualify for a model zoo row. Empty when it does."""
     found = [
         text for name, record in run.records.items() for text in _record_problems(name, record)
     ]
@@ -382,12 +379,12 @@ def absolute_paths(value: Any, where: str = "") -> list[str]:
 
 
 def conversion_note(path: Path) -> dict[str, Any] | None:
-    """The note of ``tools/convert_checkpoint.py`` inside a weights file, or ``None``."""
+    """The conversion note of ``tools/convert_checkpoint.py`` in a weights file, or ``None``."""
     import torch
 
     try:
         content = torch.load(path, map_location="cpu", weights_only=True)
-    except Exception:  # not a file this toolbox wrote; nothing can be read from it
+    except Exception:  # not a GraspPanda checkpoint
         return None
     note = content.get("meta") if isinstance(content, dict) else None
     return dict(note) if isinstance(note, dict) and note.get("source_sha256") else None
@@ -395,14 +392,14 @@ def conversion_note(path: Path) -> dict[str, Any] | None:
 
 @dataclass
 class WeightsCheck:
-    """What is known about the weights of a run, and what follows for its rows."""
+    """The result of the weights check of a run."""
 
     provenance: str | None
     problems: list[str]
     notes: list[str]
-    #: The released file a converted checkpoint came from (``source_file``, ``source_sha256``, ...).
+    #: The source of a converted checkpoint (``source_file``, ``source_sha256``, ...).
     note: dict[str, Any] | None = None
-    #: The weights entry of the metafile the evaluated weights belong to, if any.
+    #: The weights entry of the metafile that matches the evaluated weights, if any.
     entry: Weights | None = None
 
 
@@ -413,25 +410,24 @@ def check_weights(
     provenance: str | None,
     allow_unverified: bool = False,
 ) -> WeightsCheck:
-    """Decide the provenance of the rows and tie the evaluated weights to the metafile.
+    """Determine the provenance of the rows and match the evaluated weights with the metafile.
 
-    The authors' file and the converted file that was evaluated have different hashes;
-    what ties them is the note the converter leaves in the converted file. When that
-    file is gone the tie cannot be checked, which is a refusal unless ``allow_unverified``.
+    Released weights and the converted file that was evaluated have different SHA-256
+    values. The conversion note in the converted file links the two. When the converted
+    file no longer exists, the run is refused unless ``allow_unverified`` is set.
 
     Args:
         run: The run.
-        models: Every model of the method's metafile.
-        model: The model of the run's config, or ``None`` when the metafile does not
-            list it. Of its entries (``weights``, ``author_weights``) the run belongs to
-            the one whose file was evaluated or converted into the evaluated file.
-            Without an entry of its own (a transfer config that is not listed yet), the
-            run takes the entry of another model of the method that names that file.
-        provenance: What the user said the weights are, or ``None``. It selects the
-            entry to compare with when the evaluated file is none of the model's, and it
-            is how weights trained here are recorded for a model that lists only the
-            authors' checkpoint so far.
-        allow_unverified: Accept an author checkpoint whose origin cannot be read.
+        models: The models of the metafile of the method.
+        model: The model of the config of the run, or ``None`` when the metafile does not
+            list it. The run belongs to the entry (``weights``, ``author_weights``) whose
+            file was evaluated or converted into the evaluated file. A model without a
+            matching entry takes the entry of another model of the method that names the
+            file.
+        provenance: The value of ``--provenance``, or ``None``. It selects the entry to
+            compare with when the evaluated file matches no entry of the model. It is
+            required for retrained weights of a model that lists only released weights.
+        allow_unverified: Accept released weights whose source cannot be read.
     """
     weights = run.first.get("weights") or {}
     evaluated = str(weights.get("sha256", ""))
@@ -444,9 +440,9 @@ def check_weights(
     own = [w for w in ((model.weights, model.author_weights) if model else ()) if w is not None]
     entry = next((w for w in own if w.sha256 in origin), None)
     if entry is None and own:
-        # None of the model's files: compare with the entry of the kind the user named
-        # (its first entry without one). Weights trained here for a model that lists
-        # only the authors' checkpoint have no entry yet.
+        # No entry of the model matches: compare with the entry of the kind given by
+        # --provenance (the first entry without it). Retrained weights of a model that
+        # lists only released weights have no entry.
         wanted = WEIGHT_SOURCES.get(str(provenance))
         entry = next((w for w in own if wanted is None or w.source == wanted), None)
     elif entry is None:
@@ -473,14 +469,14 @@ def check_weights(
         if own and provenance == "reproduced" and check.note is not None:
             check.problems.append(
                 f"the evaluated weights were converted from {check.note.get('source_file')}: "
-                "a released checkpoint, not weights trained here"
+                "these are released weights, and --provenance reproduced requires retrained weights"
             )
         if provenance is None:
             check.problems.append(
-                "the metafile has no weights entry for these weights: say what they are "
-                "with --provenance author-ckpt (the authors' released file, converted) or "
-                "--provenance reproduced (trained here); the entry to add is printed with "
-                "the rows"
+                "the metafile has no weights entry for these weights: pass "
+                "--provenance author-ckpt (released weights, converted) or "
+                "--provenance reproduced (retrained weights); the entry to add is printed "
+                "with the rows"
             )
         return check
     implied = {source: name for name, source in WEIGHT_SOURCES.items()}.get(entry.source)
@@ -496,14 +492,14 @@ def check_weights(
     if implied == "reproduced":
         if evaluated != entry.sha256:
             check.problems.append(
-                f"the evaluated weights (sha256 {evaluated}) are not the released file of "
-                f"the metafile ({entry.sha256})"
+                f"the evaluated weights (sha256 {evaluated}) are not the file of the "
+                f"metafile entry ({entry.sha256})"
             )
         elif entry.published:
-            check.notes.append("the evaluated weights are the released file of the metafile")
+            check.notes.append("the evaluated weights are the file of the metafile entry")
         else:
             check.notes.append(
-                "the evaluated weights are the file of the metafile's entry, not published yet"
+                "the evaluated weights are the file of the metafile entry, which has no url"
             )
     elif check.note is not None and check.note["source_sha256"] != entry.sha256:
         check.problems.append(
@@ -518,7 +514,7 @@ def check_weights(
     elif readable:
         check.problems.append(
             "the evaluated weights carry no note of tools/convert_checkpoint.py, so they "
-            "are not a converted copy of the authors' file the metafile lists"
+            "are not a converted copy of the released weights of the metafile"
         )
     return check
 
@@ -532,8 +528,8 @@ def record_stem(model: str, provenance: str, split: str) -> str:
 
 
 def inputs_text(gt_assisted: Sequence[str]) -> str:
-    """The ``inputs`` of a row: what was derived from ground truth, ending with the
-    names as the record lists them."""
+    """The ``inputs`` of a row: the inputs derived from ground truth, followed by the
+    names of the record."""
     if not gt_assisted:
         return "nothing derived from ground truth (gt_assisted: none)"
     described = "; ".join(
@@ -551,10 +547,9 @@ def rows_yaml(run: Run, provenance: str, stem: str) -> str:
     first = run.first
     whole = whole_split(first["protocol"])
     lines = [
-        f"      # {_DATASETS.get(first['dataset'], first['dataset'])}, the whole test split "
-        f"({whole.scene_count} scenes, {first['requested']:,} frames)",
-        f"      # through `grasppanda test` at commit {first['code']['commit'][:7]}, scored by "
-        f"{first['evaluator']['type']}.",
+        f"      # {_DATASETS.get(first['dataset'], first['dataset'])}, complete test split "
+        f"({whole.scene_count} scenes, {first['requested']:,} frames), evaluated with",
+        f"      # `grasppanda test` and {first['evaluator']['type']}.",
     ]
     for variant, record in run.records.items():
         steps = [str(step.get("type")) for step in record["postprocessing"]]
@@ -576,8 +571,8 @@ def rows_yaml(run: Run, provenance: str, stem: str) -> str:
 def weights_yaml(
     run: Run, provenance: str, note: Mapping[str, Any] | None, entry: Weights | None = None
 ) -> str:
-    """The weights entry of a model whose metafile entry has none: the entry of the
-    model the weights belong to, or one to complete by hand."""
+    """The weights entry for a model without one: the entry of the model that lists the
+    weights, or a template to complete."""
     lines = ["    weights:"]
     if entry is not None:
         lines += [
@@ -590,23 +585,23 @@ def weights_yaml(
             lines.append(f"      note: {json.dumps(entry.note, ensure_ascii=False)}")
         return "\n".join(lines) + "\n"
     if provenance == "author-ckpt":
-        name = note.get("source_file") if note else "<the released file>"
+        name = note.get("source_file") if note else "<released file>"
         digest = note["source_sha256"] if note else "<sha256 of the released file>"
         if note:
             lines.append(
                 f"      # {name}, converted with tools/convert_checkpoint.py "
                 f"(--source-format {note.get('source_format')})"
             )
-        lines += [f"      url: <where the authors publish {name}>", f"      sha256: {digest}"]
+        lines += [f"      url: <download link of {name}>", f"      sha256: {digest}"]
     else:
         lines += [
-            "      # Until the checkpoint is published: url: null, license: null and a note",
-            '      #   note: "Not published yet: <why>."',
-            "      url: <where this project publishes the checkpoint>",
+            "      # Without a download link: url: null, license: null and",
+            '      #   note: "The retrained weights are not released."',
+            "      url: <download link of the checkpoint>",
             f"      sha256: {run.first['weights']['sha256']}",
         ]
     lines += [
-        "      license: <the licence of the weights>",
+        "      license: <license of the weights>",
         f"      source: {WEIGHT_SOURCES[provenance]}",
     ]
     return "\n".join(lines) + "\n"
@@ -615,8 +610,8 @@ def weights_yaml(
 def metafile_state(
     run: Run, model: ModelEntry | None, provenance: str, stem: str
 ) -> tuple[bool, str]:
-    """Whether the metafile states the rows of the run: ``(ok, sentence)``; ``ok`` is false
-    only when the metafile states other numbers for one of the records."""
+    """Whether the metafile states the rows of the run, as ``(ok, sentence)``. ``ok`` is
+    false only when the metafile states other values for one of the records."""
     stated = {result.record: result for result in model.results} if model else {}
     present, different = 0, []
     for variant, record in run.records.items():
@@ -642,11 +637,11 @@ def metafile_state(
 def write_records(
     run: Run, directory: Path, stem: str, roots: Sequence[tuple[str, str]], force: bool
 ) -> list[str]:
-    """Write the records without machine paths; returns one line per file.
+    """Write the records without machine paths and return one line per file.
 
     Raises:
-        RecordError: An absolute path is left in a record, or a file with other content
-            exists and ``force`` is not set. Nothing is written then.
+        RecordError: A record holds an absolute path, or a file with other content exists
+            and ``force`` is not set. No file is written in either case.
     """
     texts: dict[Path, str] = {}
     paths, conflicts = [], []
@@ -680,27 +675,29 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("run", type=Path, help="run directory of `grasppanda test`")
-    parser.add_argument("--method", required=True, help="directory below configs/, e.g. gsnet")
+    parser.add_argument("--method", required=True, help="folder under configs/, e.g. gsnet")
     parser.add_argument(
         "--name",
-        help="stem of the record files in place of the systematic "
-        "<model>_<provenance>_<split> (to which _<variant>.json is appended); "
-        "tests/unit/test_zoo_records.py lists every record that is named otherwise",
+        help="stem of the record files (default: <model>_<provenance>_<split>); "
+        "_<variant>.json is appended, and tests/unit/test_zoo_records.py lists each record "
+        "with another stem",
     )
     parser.add_argument(
         "--provenance",
         choices=sorted(WEIGHT_SOURCES),
-        help="needed only while the metafile has no weights entry for the model",
+        help="kind of the weights; required when the metafile has no weights entry for the model",
     )
     parser.add_argument("--variants", nargs="+", help="variants to record (default: all)")
     parser.add_argument(
         "--allow-unverified-weights",
         action="store_true",
-        help="record although the evaluated weights file is gone and cannot be tied to the "
-        "authors' file of the metafile",
+        help="record a run whose evaluated weights file no longer exists and cannot be "
+        "compared with the released weights of the metafile",
     )
     parser.add_argument("--force", action="store_true", help="replace record files that differ")
-    parser.add_argument("--dry-run", action="store_true", help="check and print, write nothing")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="run the checks and print the rows; write no file"
+    )
     parser.add_argument(
         "--configs", type=Path, default=REPO / "configs", help="configs directory (for tests)"
     )
@@ -715,7 +712,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if found or weights.problems:
             raise RecordError(
-                f"{run.directory} cannot back a zoo row:\n  "
+                f"{run.directory} does not qualify for a model zoo row:\n  "
                 + "\n  ".join(found + weights.problems)
             )
         provenance = str(weights.provenance)
@@ -750,9 +747,9 @@ def main(argv: list[str] | None = None) -> int:
         print(weights_yaml(run, provenance, weights.note, weights.entry), end="")
         if model is not None and model.weights is not None and weights.entry is None:
             print(
-                "      # The model lists the authors' checkpoint as `weights:` so far. Rename that\n"
-                "      # entry to `author_weights:` and put this one in its place: `reproduced`\n"
-                "      # rows are measured with `weights`, `author-ckpt` rows with `author_weights`."
+                "      # The model lists released weights as `weights:`. Rename that entry to\n"
+                "      # `author_weights:` and add this entry as `weights:`. `reproduced` rows\n"
+                "      # use `weights`, and `author-ckpt` rows use `author_weights`."
             )
     if model is None:
         print("    results:")

@@ -781,12 +781,6 @@ def test_what_the_ablation_says_is_computed_from_its_records():
     together = [ablation_ap(run) for run in trainings_of("all")]
     alone = [ablation_ap(run) for run in trainings_of("multi-scale")]
     assert all(min(ours) > max(theirs) for ours, theirs in zip(zip(*together), zip(*alone)))
-    # FineGrasp's own README draws the conclusion from the same records
-    finegrasp = " ".join((REPO / "configs/finegrasp/README.md").read_text(encoding="utf-8").split())
-    assert (
-        f"under EconomicGrasp's the model ends {min(below['all']):.1f} to "
-        f"{max(below['all']):.1f} AP below the checkpoint" in finegrasp
-    ), "over its two trainings"
 
 
 def test_the_evidence_page_shows_the_ablation_of_the_project():
@@ -1012,23 +1006,6 @@ def test_what_the_label_project_says_is_computed_from_its_records():
         f"moved by {moved[0]:.2f} and {moved[1]:.2f} AP",
     ):
         assert sentence in readme, sentence
-    # HGGD's README and the model zoo state the same result from the same records
-    hggd = " ".join((REPO / "configs/hggd/README.md").read_text(encoding="utf-8").split())
-    zoo = " ".join((REPO / "docs/model_zoo.md").read_text(encoding="utf-8").split())
-    for sentence in (
-        f"{slashed(dense[:3])} AP without the filter, {slashed(dense[3:])} with it",
-        f"HGGD ended {slashed(sparse[:3])} AP from the checkpoint on RealSense without the filter",
-        f"1 cm and 30° gains {signed(gained[0])} and {signed(gained[3])} AP on seen scenes on "
-        "RealSense",
-        f"HGGD ends {signed(full[0])} AP from the checkpoint on seen scenes and {signed(full[2])} "
-        "on novel",
-    ):
-        assert sentence in hggd, sentence
-    assert (
-        f"HGGD ends {slashed(dense[:3])} AP from the checkpoint without the filter and "
-        f"{slashed(dense[3:])} with it" in zoo
-    )
-    assert f"trained on them ends 7 to {-sparse[0]:.0f} AP below it on seen" in zoo
 
 
 #: Row of the Kinect table → stem of its two records, as for RealSense.
@@ -1108,10 +1085,6 @@ def test_the_label_project_on_kinect_prints_and_says_what_its_records_hold():
         f"that is {slashed(from_repository)} AP with the filter",
     ):
         assert sentence in flat, sentence
-    # HGGD's README and the model zoo state the Kinect trainings from the same records
-    hggd = " ".join((REPO / "configs/hggd/README.md").read_text(encoding="utf-8").split())
-    assert f"and {slashed(sparse[:3])} on Kinect" in hggd
-    assert f"and {signed(gained[0])} and {signed(gained[3])} on Kinect" in hggd
 
 
 def test_the_pages_state_what_trainings_from_one_seed_differ_by():
@@ -1128,15 +1101,6 @@ def test_the_pages_state_what_trainings_from_one_seed_differ_by():
         f"Trained three times from one config and seed, GSNet moved by up to "
         f"{spread(gsnet):.2f} AP and EconomicGrasp by up to {spread(economic):.2f}" in page
     )
-    zoo = " ".join((REPO / "docs/model_zoo.md").read_text(encoding="utf-8").split())
-    assert (
-        f"GSNet's three lie within {spread(gsnet):.2f} AP of one another on every split, "
-        f"EconomicGrasp's within {spread(economic):.2f}" in zoo
-    )
-    readme = " ".join(
-        (REPO / "configs/economicgrasp/README.md").read_text(encoding="utf-8").split()
-    )
-    assert f"it moves by up to {spread(economic):.2f} AP" in readme
 
 
 #: Row of the GraspClutter6D table → stem of its two records, as on GraspNet-1Billion.

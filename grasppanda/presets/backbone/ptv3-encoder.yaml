@@ -7,7 +7,7 @@
 # `pretrained_mismatch: skip` to start from the encoder half of a released model.
 # No grasp result is claimed for this arrangement.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * concat_stages: null concatenates all five stages, 992 channels (32 + 64 + 128 + 256
 #   + 512); proposal, view stage and grouper are built that wide. 1 keeps the coarsest
 #   stage alone (512 channels, one feature per 16 x 16 x 16 voxels, copied to its points).

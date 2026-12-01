@@ -6,7 +6,7 @@
 # "L" size, 32 output channels. No grasp result with this encoder is published;
 # no AP is claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius: 0.04 m doubling per stage in place of the room value 0.1 m. By analogy with
 #   the first radius of the GraspNet-baseline PointNet++.
 # * block_nsample: 8, fixed in the official code. With sum aggregation a ball with fewer

@@ -6,7 +6,7 @@
 # (`sonata`, `concerto-base-origin`: the Concerto model of the paper).
 # No grasp result is claimed for this initialisation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * pretrained_mismatch: skip. One tensor does not come from the file: the stem (the
 #   release reads coordinates, colour and normal, 9 channels; the grasp methods feed 3
 #   constant ones). With `in_channels: 9` and that input the load is strict.

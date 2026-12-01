@@ -5,7 +5,7 @@
 # own backbone. Under a method whose proposal scores every scene point compose wraps it
 # in FeaturePropagation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * npoints, radii, nsamples: 2048 then 1024 points with balls of 0.04 and 0.1 m, the
 #   reference values. `npoints[1]` is the number of seeds of a method that takes the
 #   subsample as its seed set (`model.proposal.num_seeds`). There is no feature

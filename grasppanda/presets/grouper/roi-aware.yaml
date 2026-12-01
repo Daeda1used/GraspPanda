@@ -5,12 +5,12 @@
 # 2020; adapted from OpenPCDet, Apache-2.0). A linear layer per cell stands in for the
 # sparse convolutions of Part-A2.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius / hmin / hmax: the box; grid_size: cells per side. With 1024 seeds per frame
 #   most of the 64 cells are empty; a coarser grid (2 or 3) is denser.
 # * nsample: seeds of a box that are pooled, the first in index order.
 # * fc_channels: the last width is the width the head bundle is built for (256).
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: RoIAwareGroup

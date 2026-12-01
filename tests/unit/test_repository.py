@@ -170,9 +170,9 @@ def test_the_pipeline_figure_draws_both_families_from_the_slots_of_the_methods(c
 
 
 def gate() -> float:
-    """The AP gate of the model zoo, as its page states it."""
-    match = re.search(r"Gate: `\|reproduced − reported\| ≤ ([\d.]+) AP`", text("docs/model_zoo.md"))
-    assert match, "docs/model_zoo.md no longer states the gate"
+    """The tolerance of the reproduction criterion of the model zoo page, in AP."""
+    match = re.search(r"`\|Measured − Reported\| ≤ ([\d.]+) AP`", text("docs/model_zoo.md"))
+    assert match, "docs/model_zoo.md does not state the reproduction criterion"
     return float(match.group(1))
 
 

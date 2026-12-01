@@ -1,5 +1,5 @@
 {
-  "about": "Measured runs of the section 'Run <method> in five minutes' of docs/methods/<method>.md. tools/make_method_pages.py writes that section from this file, the metafile of the method and the config. Each run names the weights entry of the metafile it used ('weights' or 'author_weights'). Each measurement holds the date ('measured_on'), the hardware, the SHA-256 of the loaded weights file and, where recorded, the commit. Wall times cover the whole command, from the start of the process to the last file written. AP is in percent on test seen of GraspNet-1Billion (RealSense), every 64th frame. tests/unit/test_method_quickstart.py compares this file with the metafiles and the configs.",
+  "about": "Measured runs of the Quick start commands of docs/methods/<method>.md. 'hardware' maps an id to the GPU model ('gpu') and to the software versions ('details'). Each run names the weights entry of the metafile that it used ('weights' or 'author_weights'). Each measurement holds the date ('measured_on'), the hardware id, the SHA-256 of the loaded weights file and, where recorded, the commit. 'wall_s' is the run time of the whole command in seconds. 'AP' is in percent on every 64th frame of test seen of GraspNet-1Billion (RealSense).",
   "hardware": {
     "gpu-a": {
       "gpu": "one RTX 3090",

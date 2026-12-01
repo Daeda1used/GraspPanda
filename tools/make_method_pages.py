@@ -1,52 +1,24 @@
-"""Generate the method pages: one per method, the methods overview, and the chooser.
+"""Generate the method pages, the methods overview and the generated blocks of the component pages.
 
-``docs/methods/<method>.md`` is a short page in four parts:
+Outputs:
 
-* the head: the family, the venue, what the method reads, that it equals its reference
-  code (the parity test of :data:`PARITY`) and the status of its numbers (from the
-  provenance of the metafile rows: trained here, released weights scored here, or
-  reported only), then one sentence of what it predicts from what. Who wrote the
-  reference code and released the checkpoint is read from ``upstream`` of the metafile
-  (:func:`upstream_words`): the authors, or a third-party implementation (GSNet's);
-* *Run <method> in five minutes*: the weights, the demo on the example scene, the same
-  from Python, in the browser and on a camera image, and a first number on the benchmark.
-  The facts come from the metafile (``configs/<method>/metafile.yaml``: weights, licence,
-  ``convert``, the whole-split rows), from the config (the pipeline and the
-  post-processing) and from ``docs/methods/five_minutes.json`` (the measured runs);
-  what was printed, the hardware and the checksums are folded;
-* *Numbers*: at most four whole-split rows of the shipped config, with their provenance;
-* *The options of every slot*: one summary table (per slot: what the config check accepts,
-  what it refuses, and how many of the options tried as a swap ran under this method,
-  counted as *Does it run?* counts them), then one fold per slot with every option, where
-  it runs (:func:`tools.docs_chips.reach_chip`),
-  whether it trains like the component each method ships
-  (:func:`tools.docs_chips.level2_chip`) and what happened under this method, a refusal
-  with the reason of its record. The lists come from :mod:`grasppanda.combine.options`, the
-  module behind ``grasppanda compose <method config> --list``, so the page, the command and
-  the explorer list the same options; the options counted are those of
-  :func:`tools.docs_chips.options_of`.
+* ``docs/methods/<method>.md``: description, links, "Quick start" (weights, demo, Python
+  API, evaluation), "Results", "Configs", "Component options", "Notes", "Related pages";
+* ``docs/methods/index.md`` and ``docs/includes/choose_method.md``: the methods overview
+  and its requirements table;
+* the blocks between HTML comment markers in ``docs/slots/*.md``: the chips under the
+  title, the usage commands and the option tables.
 
-How the port differs from its reference is read from the fold of the same name in
-``configs/<method>/README.md``, so it is written once. ``docs/methods/index.md`` puts the
-every method side by side (cards by family, a method × capability table computed from the
-configs and the metafiles), and ``docs/includes/choose_method.md`` is the table that helps
-a reader choose, with the measured demo times of ``five_minutes.json`` (included by the
-overview and by Get started).
-Nothing measured is typed into this generator.
+Sources: ``configs/<method>/metafile.yaml`` (weights, licenses, results), the configs
+(pipelines, post-processing), ``docs/methods/five_minutes.json`` (measured runs of the
+quick-start commands), :mod:`grasppanda.combine.options` (the options that
+``grasppanda compose <config> --list`` prints), :mod:`grasppanda.combine.reach` (probe and
+training-check results) and ``mkdocs.yml`` (a link to a page uses its navigation label).
 
-The slot pages (``docs/slots/``) are written by hand around generated regions, written here
-too: the chips under the title, "Use it" (the slot under every method that has it, with an
-option that ran there) and "Options" (one row per option: where it runs and how it learns,
-from :mod:`grasppanda.combine.reach` through ``tools/docs_chips.py``).
+Usage::
 
-    python -m tools.make_method_pages           # rewrite
-    python -m tools.make_method_pages --check   # exit 1 and name what is stale
-
-``tests/unit/test_method_options.py`` runs the check, so a stale page fails CI;
-``tests/unit/test_method_quickstart.py`` parses every command of the five-minute sections
-against the metafile and the command line, runs the demo, its camera variant and the
-Python block on a toy detector of the method's family, and holds the measured runs to the
-metafiles (:data:`TESTED`).
+    python -m tools.make_method_pages           # write the files
+    python -m tools.make_method_pages --check   # exit 1 and list the stale files
 """
 
 from __future__ import annotations
@@ -72,23 +44,23 @@ REPO = Path(__file__).resolve().parents[1]
 PAGES = REPO / "docs" / "methods"
 SLOT_PAGES = REPO / "docs" / "slots"
 MEASURED = REPO / "docs" / "advanced_guides" / "measured_combinations.json"
-#: The measured runs of the five-minute sections.
+#: Measured runs of the quick-start commands.
 FIVE_MINUTES = PAGES / "five_minutes.json"
-#: The overview of the methods and the chooser it shares with Get started.
+#: The methods overview and the requirements table it includes.
 INDEX = PAGES / "index.md"
 CHOOSER = REPO / "docs" / "includes" / "choose_method.md"
-#: Where a page links a file of the repository.
+MKDOCS = REPO / "mkdocs.yml"
+#: Prefix of a link to a file of the repository.
 GITHUB = "https://github.com/Daeda1used/GraspPanda/blob/main"
-#: The explorer, from a page one level below ``docs/`` (raw HTML: the site uses directory
-#: URLs, and a fragment of the app is no anchor MkDocs could check).
+#: The explorer, from a page one level below ``docs/``. Raw HTML, because MkDocs does not
+#: resolve a fragment of the application.
 EXPLORER = "../../explorer/"
-#: The probe caveat, one per page (``docs/includes/caveat_probe.md``).
+#: The include that defines a probe, once per component page.
 CAVEAT_SNIPPET = '--8<-- "docs/includes/caveat_probe.md"'
-#: The level-2 page, whose title is the text of a link to it.
-LEVEL2_PAGE = REPO / "docs" / "advanced_guides" / "learns_like_reference.md"
+#: First line of every generated file.
+GENERATED = "<!-- Generated by tools/make_method_pages.py. Do not edit. -->"
 
-#: The parity test that holds each method to its reference code, stage by stage, with the
-#: same weights loaded into both: the evidence behind "equal to the reference".
+#: Method → the test that compares its stages with the implementation named in the metafile.
 PARITY = {
     "GraspNet-baseline": "tests/integration/test_baseline_parity.py",
     "GSNet": "tests/integration/test_gsnet_parity.py",
@@ -97,102 +69,72 @@ PARITY = {
     "FineGrasp": "tests/integration/test_finegrasp_parity.py",
     "HGGD": "tests/integration/test_hggd_parity.py",
 }
-#: What each method predicts from what: one sentence for its page, one line for its card.
+#: Method → (input of the model, description for the method page, summary for the overview).
 WHAT = {
     "GraspNet-baseline": (
-        "From the point cloud of a depth image, it keeps 1024 PointNet++ seeds, scores 300 "
-        "approach views per seed and predicts score, in-plane angle, width and tolerance at "
-        "four depths along the best one.",
-        "The baseline released with GraspNet-1Billion: PointNet++ seeds, 300 views, four depths.",
+        "the point cloud of a depth image",
+        "PointNet++ extracts features for 1024 seed points. For each seed the network scores "
+        "300 approach views and predicts grasp score, in-plane angle, width and tolerance at "
+        "four depths along the selected view.",
+        "PointNet++ seeds, 300 approach views, four depths per view.",
     ),
     "GSNet": (
-        "From the point cloud of a depth image, it scores the graspness of every point, keeps "
-        "1024 seeds where it is high, picks one of 300 approach views per seed and regresses "
-        "score and width over a grid of angles and depths.",
+        "the point cloud of a depth image",
+        "It predicts a graspness score for every point, samples 1024 seed points with high "
+        "graspness, selects one of 300 approach views per seed and regresses grasp score and "
+        "width over a grid of in-plane angles and depths.",
         "Graspness-guided seeds on a sparse U-Net, one of 300 views, a grid of angles and depths.",
     ),
     "Scale-Balanced-Grasp": (
-        "From the point cloud of a depth image, it predicts grasps as GraspNet-baseline does, "
-        "with point-transformer layers, crops at four radii and loss weights that favour "
-        "rare grasp widths.",
-        "Small grasps not drowned out: four crop radii and width-balanced losses.",
+        "the point cloud of a depth image",
+        "The architecture follows GraspNet-baseline and adds point-transformer layers to the "
+        "encoder, crops at four radii and loss weights that increase for rare grasp widths.",
+        "GraspNet-baseline with point-transformer layers, four crop radii and width-balanced "
+        "losses.",
     ),
     "EconomicGrasp": (
-        "From the point cloud of a depth image, it picks graspness-guided seeds and one of 300 "
-        "views, then classifies angle, depth and quality with interacting task tokens, "
-        "trained on one compact label per point and view.",
-        "One compact label per point and view; a head that classifies angle, depth and quality.",
+        "the point cloud of a depth image",
+        "It samples seed points by graspness, selects one of 300 approach views per seed and "
+        "classifies in-plane angle, depth and grasp quality with a head of interacting task "
+        "tokens. Training uses one compact label per point and view.",
+        "Compact labels per point and view, a head that classifies angle, depth and quality.",
     ),
     "FineGrasp": (
-        "From the point cloud of a depth image and its surface normals, it predicts grasps as "
-        "EconomicGrasp does, with graspness normalised within every object and crops at four "
-        "radii fused by attention.",
+        "the point cloud of a depth image and its surface normals",
+        "The architecture follows EconomicGrasp, with graspness normalized per object and "
+        "crops at four radii fused by attention.",
         "Surface normals as input, graspness per object, four crop radii fused by attention.",
     ),
     "HGGD": (
-        "From an RGB-D image, it predicts a heat-map of grasp centres in 2-D, lifts each peak "
-        "to 3-D and completes the grasp with a PointNet over a ball of scene points.",
-        "A 2-D heat-map of grasp centres, completed in 3-D by a PointNet over local regions.",
+        "an RGB-D image",
+        "A 2-D network predicts a heatmap of grasp centers. Each peak is lifted to 3-D, and a "
+        "PointNet over a ball of scene points completes the grasp.",
+        "A 2-D heatmap of grasp centers, completed in 3-D by a PointNet over local regions.",
     ),
 }
-#: The host of a checkpoint, by the network location of its link.
+#: Network location of a download link → the name of the host.
 HOSTS = {
     "drive.google.com": "Google Drive",
     "github.com": "GitHub",
     "huggingface.co": "Hugging Face",
     "cloud.tsinghua.edu.cn": "Tsinghua Cloud",
 }
-#: Camera and dataset names as the configs spell them → as the pages do.
+#: Camera and dataset names of the configs → the names used on the pages.
 CAMERAS = {"realsense": "RealSense", "kinect": "Kinect", "realsense-d435": "RealSense D435"}
 DATASETS = {"GraspNet1B": "GraspNet-1Billion", "GraspClutter6D": "GraspClutter6D"}
-#: The licence of the GraspNet-1Billion data and labels, which every checkpoint trained on.
-G1B_LICENCE = "CC BY-NC-SA 4.0"
-#: The README fold whose text a method page shows as "How this port differs from the reference".
-DIFFERENCES = "How this port differs from the reference"
-#: Provenance of a metafile row → the words of a method page, and the order of its rows
-#: (``author-ckpt``: the released weights, named per method by :func:`upstream_words`).
-PROVENANCE_WORDS = {
-    "reported": "reported",
-    "author-ckpt": "{short}, scored here",
-    "reproduced": "trained here",
+#: License of the GraspNet-1Billion data and labels.
+G1B_LICENSE = "CC BY-NC-SA 4.0"
+#: ``provenance`` of a metafile row → (the "Result" cell, the "Weights" cell), in row order.
+PROVENANCE_CELLS = {
+    "reported": ("Reported", "—"),
+    "author-ckpt": ("Measured", "released"),
+    "reproduced": ("Measured", "retrained"),
 }
 FILTER_WORDS = {False: "off", True: "on", None: "not stated"}
-#: The admission gate of the zoo: AP between a model trained here and the reported number.
-GATE = 1.0
-#: The same, short, for the table of a method page.
-SHORT_PROVENANCE = {
-    "reported": "reported",
-    "author-ckpt": "{short}",
-    "reproduced": "trained here",
-}
-#: The words of ``upstream.license`` in a metafile that mark a reference implementation not
-#: written by the paper's authors (GSNet's graspness_unofficial: "a third-party
-#: implementation, there is no official training code").
+#: The word in ``upstream.license`` of a metafile that marks an implementation which is not
+#: by the authors of the paper.
 THIRD_PARTY = "third-party"
-#: What ``tests/unit/test_method_quickstart.py`` does with the commands of a five-minute
-#: section, as a page says it.
-TESTED = (
-    f"A [test]({GITHUB}/tests/unit/test_method_quickstart.py) parses each command and runs the "
-    "demo and the Python code on a toy detector of the method's family."
-)
-#: Slot → its title on the page.
-TITLES = {
-    "image_encoder": "Image encoder",
-    "backbone": "Scene encoder",
-    "proposal": "Seed proposal",
-    "view": "View",
-    "assigner": "Assigner",
-    "grouper": "Grouper",
-    "head": "Head bundle",
-    "loss": "Losses",
-    "post": "Post-processing",
-    "optimizer": "Optimizer",
-    "schedule": "Schedule",
-    "hooks": "Hooks",
-    "augment": "Augmentation",
-    "recipe": "Whole recipe",
-}
-#: Slot → the slot page that explains its options.
+#: Slot → the component page that lists its options (stem under ``docs/slots/``).
 SLOT_PAGE = {
     "image_encoder": "image_encoders",
     "backbone": "scene_encoders",
@@ -209,7 +151,7 @@ SLOT_PAGE = {
     "augment": "recipe",
     "recipe": "recipe",
 }
-#: The slot pages that get the generated regions, with the slots they explain.
+#: Component page → the slots it documents.
 SLOT_PAGE_SLOTS = {
     "image_encoders": ("image_encoder",),
     "scene_encoders": ("backbone",),
@@ -226,13 +168,21 @@ SLOT_PAGE_SLOTS = {
 }
 BEGIN = "<!-- method-options:begin (generated by tools/make_method_pages.py; do not edit) -->"
 END = "<!-- method-options:end -->"
-#: Marks of a level in a table.
+#: Marks of a probe level in a table.
 MARKS = {YES: "✓", NO: "✗"}
-VERDICT_MARKS = {"runs": "✓", "runs-empty": "∅", "runs-unstable": "≈", "fails": "!"}
+#: Column header of the probe results; :data:`tools.docs_chips.LEVEL2_HEADER` is the header
+#: of the training check.
+PROBE_HEADER = "Probe"
+#: Slot without a training check (``grasppanda.combine.reach.LEVEL2_NONE``) → the reason.
+NO_TRAINING_CHECK = {
+    "post": "Post-processing options do not change the training.",
+    "schedule": "Schedule options are not compared, because the check runs at a constant "
+    "learning rate.",
+}
 
 
 def _docs_tool() -> Any:
-    """``tools/make_combination_docs.py``: the table helpers and the level definitions."""
+    """``tools/make_combination_docs.py``, loaded by file name (``tools/`` is no package)."""
     name = "make_combination_docs"
     if name in sys.modules:
         return sys.modules[name]
@@ -245,8 +195,7 @@ def _docs_tool() -> Any:
 
 
 def chips() -> Any:
-    """``tools/docs_chips.py``, the shared vocabulary of the pages (loaded by its file:
-    ``tools/`` is no package)."""
+    """``tools/docs_chips.py``, loaded by file name (``tools/`` is no package)."""
     name = "docs_chips"
     if name in sys.modules:
         return sys.modules[name]
@@ -259,7 +208,7 @@ def chips() -> Any:
 
 
 def page_of(method: str) -> str:
-    """The stem of a method's page: the directory of its config."""
+    """The stem of a method page: the folder of the method config."""
     return option_lists.methods()[method].split("/")[0]
 
 
@@ -268,12 +217,11 @@ def anchor(slot: str) -> str:
 
 
 def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
-    """A Markdown table; a pipe inside a cell is escaped."""
-
-    def line(cells: list[str]) -> str:
-        return "| " + " | ".join(cell.replace("|", "\\|") for cell in cells) + " |"
-
-    return [line(headers), "|" + "---|" * len(headers), *(line(row) for row in rows)]
+    return [
+        "| " + " | ".join(headers) + " |",
+        "|" + "---|" * len(headers),
+        *["| " + " | ".join(row) + " |" for row in rows],
+    ]
 
 
 def _indent(lines: list[str], by: str = "    ") -> list[str]:
@@ -281,22 +229,66 @@ def _indent(lines: list[str], by: str = "    ") -> list[str]:
 
 
 def _fold(title: str, body: list[str]) -> list[str]:
-    """A closed fold (``??? note``) around ``body``."""
+    """A collapsed block (``??? note``) around ``body``."""
     return [f'??? note "{title}"', "", *_indent(body), ""]
 
 
 def _raw(lines: list[str]) -> list[str]:
-    """Search leaves a raw table out (it lands on the prose instead)."""
+    """``lines`` excluded from the site search (long tables)."""
     return ["<div data-search-exclude markdown>", "", *lines, "", "</div>"]
 
 
+def _matrix(lines: list[str], kind: str = "") -> list[str]:
+    """A table that scrolls horizontally on a narrow screen (``gp-matrix`` in ``extra.css``).
+    ``kind`` adds a class."""
+    classes = " ".join(["gp-matrix", *([kind] if kind else [])])
+    return [f'<div class="{classes}" markdown>', "", *lines, "", "</div>"]
+
+
 def _name(text: str) -> str:
-    """A name in code that does not break inside a narrow table column."""
+    """A name in code that does not wrap inside a table cell."""
     return f'<code class="gp-nowrap">{html.escape(text)}</code>'
 
 
-def _readme(method: str) -> str:
-    return f"{GITHUB}/configs/{page_of(method)}/README.md"
+def _names(names: list[str]) -> str:
+    """``a``, ``a and b``, ``a, b and c``."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _sentence_case(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+@functools.cache
+def nav_labels() -> dict[str, str]:
+    """Page (relative to ``docs/``) → its navigation label in ``mkdocs.yml``. A page without
+    a label of its own (the index of a section) and a page labeled ``Overview`` take the
+    label of their section."""
+    lines = MKDOCS.read_text(encoding="utf-8").split("\nnav:\n", 1)[1].splitlines()
+    labels: dict[str, str] = {}
+    sections: list[tuple[int, str]] = []
+    for line in lines:
+        if line and not line.startswith((" ", "-")):
+            break  # the next top-level key of the file
+        found = re.match(r"^(\s*)- (.+?)\s*$", line)
+        if not found:
+            continue
+        indent, rest = len(found.group(1)), found.group(2)
+        while sections and sections[-1][0] >= indent:
+            sections.pop()
+        if rest.endswith(":"):
+            sections.append((indent, rest[:-1]))
+            continue
+        label, _, path = rest.rpartition(": ")
+        if not label or label == "Overview":
+            label = sections[-1][1]
+        labels[path.strip()] = label
+    return labels
+
+
+def page_link(page: str, fragment: str = "", prefix: str = "../") -> str:
+    """A link to ``page`` (relative to ``docs/``) whose text is its navigation label."""
+    return f"[{nav_labels()[page]}]({prefix}{page}{fragment})"
 
 
 def _top_level(text: str, separator: str = ";") -> str:
@@ -310,8 +302,8 @@ def _top_level(text: str, separator: str = ";") -> str:
     return text.strip()
 
 
-def licence_short(text: str) -> str:
-    """A licence in a word or three, for a narrow table; the full text goes in its tooltip."""
+def license_short(text: str) -> str:
+    """A license in a few words, for a narrow table column."""
     lower = text.lower()
     restricted = "non-commercial" in lower
     if lower.startswith("mit") or "mit file" in lower:
@@ -322,7 +314,7 @@ def licence_short(text: str) -> str:
 
 
 def host_of(url: str) -> str:
-    """Where a checkpoint is downloaded from, in words (``Google Drive``)."""
+    """The host of a download link (``Google Drive``)."""
     parts = urlsplit(url)
     host = HOSTS.get(parts.netloc, parts.netloc)
     return host + (" release" if host == "GitHub" and "/releases/" in parts.path else "")
@@ -333,136 +325,29 @@ def metafile_of(method: str) -> Metafile:
     return next(meta for meta in load_metafiles() if meta.method == method)
 
 
-@functools.cache
-def upstream_words(method: str) -> dict[str, str]:
-    """Who wrote a method's reference code and released the checkpoint a user downloads,
-    in the words of a page, from ``upstream`` of the metafile: the authors, or a
-    third-party implementation (:data:`THIRD_PARTY` in its licence).
-
-    Keys: ``code`` (the reference code), ``weights`` (the released checkpoint, said in
-    full), ``checkpoint`` (the same, short, once the page has said whose it is),
-    ``short`` (for a chip or a table label), ``repository`` (``owner/name``) and
-    ``third_party`` (``"yes"`` or ``""``).
-    """
-    upstream = metafile_of(method).upstream
-    repository = upstream.get("repository", "")
-    if THIRD_PARTY in upstream.get("license", "").lower():
-        name = repository.split("/")[-1] or "the reference repository"
-        where = f"the reference implementation ({name}, third-party)"
-        return {
-            "code": where,
-            "weights": f"the checkpoint of {where}",
-            "checkpoint": "the released checkpoint",
-            "short": "released weights",
-            "repository": repository,
-            "third_party": "yes",
-        }
-    return {
-        "code": "the authors' code",
-        "weights": "the authors' checkpoint",
-        "checkpoint": "the authors' checkpoint",
-        "short": "authors' weights",
-        "repository": repository,
-        "third_party": "",
-    }
+def third_party(method: str) -> bool:
+    """Whether the metafile marks the implementation as not by the authors of the paper
+    (:data:`THIRD_PARTY` in ``upstream.license``)."""
+    return THIRD_PARTY in metafile_of(method).upstream.get("license", "").lower()
 
 
-def provenance_words(method: str, provenance: str, short: bool = False) -> str:
-    """A row's provenance in the words of a method page (the released weights per method)."""
-    text = (SHORT_PROVENANCE if short else PROVENANCE_WORDS)[provenance]
-    return text.format(short=upstream_words(method)["short"])
-
-
-def numbers_status(method: str) -> list[tuple[str, str, str]]:
-    """The status of a method's numbers, from the provenance of its metafile rows: per
-    kind of weights that was scored here, the chip text, its tone and what it means."""
-    found = {result.provenance for model in metafile_of(method).models for result in model.results}
-    status = []
-    if "author-ckpt" in found:
-        words = upstream_words(method)
-        meaning = f"{words['weights']}, converted and scored on whole test splits"
-        if "reproduced" not in found:
-            meaning += "; nothing trained here yet"
-        status.append((f"{words['short']} scored here", "ok", meaning))
-    if "reproduced" in found:
-        meaning = "a model trained by GraspPanda, scored on whole test splits"
-        within = within_gate(method)
-        if within:
-            status.append(
-                ("reproduced ✓", "ok", f"{meaning}: within {GATE:g} AP of the reported numbers")
-            )
-        else:
-            if within is False:
-                meaning += f"; not within {GATE:g} AP of the reported numbers"
-            status.append(("trained here", "", meaning))
-    return status or [
-        ("reported only", "muted", "only the numbers of the paper; nothing scored here")
-    ]
-
-
-def within_gate(method: str) -> bool | None:
-    """Whether every row trained here is within :data:`GATE` AP of the reported row with
-    the same collision filter, on every split; ``None`` where no such pair exists."""
-    pairs = [
-        (measured, reported)
-        for model in metafile_of(method).models
-        for measured in model.results
-        if measured.provenance == "reproduced"
-        for reported in model.results
-        if reported.provenance == "reported"
-        and reported.collision_filter is measured.collision_filter
-    ]
-    if not pairs:
-        return None
-    return all(
-        abs(measured.ap[split] - reported.ap[split]) <= GATE
-        for measured, reported in pairs
-        for split in measured.ap
-    )
-
-
-def equal_chip(method: str) -> str:
-    """The chip *equal to the reference ✓*, backed by the method's parity test."""
-    test = PARITY[method]
-    if not (REPO / test).is_file():
-        raise FileNotFoundError(f"{method}: the parity test {test} is missing")
-    return chips().chip(
-        "equal to the reference ✓",
-        "ok",
-        f"stage by stage against {upstream_words(method)['code']}, the same weights loaded "
-        f"into both: {test}",
-    )
-
-
-def head_chips(method: str) -> str:
-    """The chips under a method's title: family, venue, input, parity, numbers."""
-    dc = chips()
-    info = dc.method(method)
-    if info.inputs != ("RGB-D" if pipeline_facts(info.config)["rgb"] else "depth"):
-        raise ValueError(f"{method}: docs_chips says {info.inputs}, the config says otherwise")
-    family = dc.FAMILY_NAMES[info.family]
-    items = [
-        dc.chip(family, "", f"{family}: {', '.join(_family_members(info.family))}"),
-        dc.chip(info.venue, "", info.title),
-        dc.chip(f"{info.inputs} input"),
-        equal_chip(method),
-        *(dc.chip(*status) for status in numbers_status(method)),
-    ]
-    return '<div class="gp-chips">' + " ".join(items) + "</div>"
-
-
-def _family_members(family: str) -> list[str]:
-    return [info.name for info in chips().methods() if info.family == family]
+def implementation(method: str) -> str:
+    """The implementation that the released weights and the parity test belong to, as a
+    noun phrase: ``the official implementation`` or the repository of a third-party one."""
+    if third_party(method):
+        return f"`{metafile_of(method).upstream.get('repository', '')}`"
+    return "the official implementation"
 
 
 def paper_link(method: str) -> str:
-    """The paper: the metafile's link, else the first link of the method's README."""
-    paper = metafile_of(method).paper
-    if not paper:
-        readme = (REPO / "configs" / page_of(method) / "README.md").read_text(encoding="utf-8")
-        found = re.search(r"^> \[[^\]]+\]\((https?://[^)]+)\)", readme, re.M)
-        paper = found.group(1) if found else ""
-    return paper
+    """The paper: ``paper`` of the metafile, else the link of the README of the config
+    folder whose text is the title of the paper."""
+    meta = metafile_of(method)
+    if meta.paper:
+        return meta.paper
+    readme = (REPO / "configs" / page_of(method) / "README.md").read_text(encoding="utf-8")
+    found = re.search(r"\[" + re.escape(meta.title) + r"\]\((https?://[^)\s]+)\)", readme)
+    return found.group(1) if found else ""
 
 
 def links_line(method: str) -> str:
@@ -475,93 +360,59 @@ def links_line(method: str) -> str:
         parts.append(f"[Paper]({paper})")
     if repository:
         tree = f"https://github.com/{repository}" + (f"/tree/{commit}" if commit else "")
-        third = " (third-party)" if upstream_words(method)["third_party"] else ""
-        parts.append(f"[Reference code{third}]({tree})")
-    parts.append(f"[Configs, results and notes]({_readme(method)})")
+        label = "Unofficial implementation" if third_party(method) else "Official implementation"
+        parts.append(f"[{label}]({tree})" + (f" at `{commit[:7]}`" if commit else ""))
+    folder = f"{GITHUB.replace('/blob/', '/tree/')}/configs/{page_of(method)}"
+    parts.append(f"[Config folder]({folder})")
     return " · ".join(parts)
 
 
-# ----------------------------------------------------------------- the slots of a method
+def description(method: str) -> str:
+    """One paragraph: what the method predicts from which input."""
+    reads, text, _ = WHAT[method]
+    info = chips().method(method)
+    if info.inputs != ("RGB-D" if pipeline_facts(info.config)["rgb"] else "depth"):
+        raise ValueError(f"{method}: docs_chips gives {info.inputs}, which differs from the config")
+    return f"{method} ({info.venue}) predicts 6-DoF parallel-jaw grasps from {reads}. {text}"
+
+
+# ----------------------------------------------------------------- component options
 
 
 def _slot_key(slot: str) -> str:
-    """What follows ``--set`` for a slot."""
+    """The key of ``--set`` for a slot."""
     return "<stage>.<term>_loss" if slot == "loss" else slot
 
 
-def _shipped_short(found: option_lists.SlotListing) -> str:
-    """What the method ships in a slot, in a few words."""
+def _default_cell(found: option_lists.SlotListing) -> str:
+    """The component or preset that the method config has in a slot."""
     if found.shipped_option:
         return f"`{found.shipped_option}`"
     if found.slot == "loss":
-        return "its own losses"
+        return "defined in the config"
     if found.slot == "post":
         names = re.findall(r"\(the config has (.*)\)", found.shipped)
-        return f"variants {names[0]}" if names else "—"
+        if names:
+            return "variants " + ", ".join(f"`{name}`" for name in names[0].split(", "))
+        return "—"
     if found.slot in ("augment", "recipe"):
-        return "its own"
+        return "defined in the config"
     if found.slot == "image_encoder" and "built in" in found.shipped:
-        return "its built-in encoder"
+        return "built-in encoder"
     if found.shipped in ("", "none"):
         return found.shipped or "—"
     return ", ".join(f"`{name}`" for name in found.shipped.split(", "))
 
 
-#: A tail (who is left out, and why) at most this long stands under its chip in an options
-#: table of a method page; a longer one is listed below the table (a tooltip is not seen on a
-#: touch screen, and a long tail would squeeze the column that says what happened here).
-TAIL_IN_CELL = 60
-
-
-def _tailed(chip: str, tail: str) -> tuple[str, str]:
-    """A chip with its tail under it when the tail is short; else the chip and the tail."""
-    if not tail:
-        return chip, ""
-    if len(tail) <= TAIL_IN_CELL:
-        return f"{chip}<br><small>{tail}</small>", ""
-    return chip, tail
-
-
-@functools.cache
-def _reach_cell(slot: str, name: str) -> tuple[str, str]:
-    """Where an option runs: the chip (its tail as the tooltip, a short tail under it), and
-    a tail too long for the cell (``""`` when there is none)."""
-    dc = chips()
-    return _tailed(dc.reach_chip(slot, name), dc.reach(slot, name).tail)
-
-
-@functools.cache
-def _level2_cell(slot: str, name: str) -> tuple[str, str]:
-    """Whether an option trains like the component each method ships, as
-    :func:`_reach_cell` says where it runs."""
-    dc = chips()
-    found = dc.level2(slot, name)
-    if found.none:
-        return "—", ""
-    return _tailed(dc.level2_chip(slot, name), found.tail)
-
-
-def _chip_cells(slot: str, name: str, long: list[str]) -> list[str]:
-    """The *Runs* and *Trains like shipped* cells of option ``name``; a tail too long for
-    its cell goes to ``long``, the list below the table."""
-    runs, runs_tail = _reach_cell(slot, name)
-    second, second_tail = _level2_cell(slot, name)
-    if runs_tail:
-        long.append(f"`{name}`, runs: {runs_tail}.")
-    if second_tail:
-        long.append(f"`{name}`, {chips().LEVEL2_NAME}: {second_tail}.")
-    return [runs, second]
-
-
 def _sentence(text: str) -> str:
-    """The first sentence of a message: up to a full stop or a semicolon before a space."""
+    """The first sentence of a message: up to a period or a semicolon before a space."""
     found = re.match(r"(.+?[.;])(?:\s|$)", text.strip(), re.S)
     return " ".join((found.group(1) if found else text).split()).rstrip(";.") + "."
 
 
 def _requires(method: str, option: option_lists.Option) -> list[str]:
-    """What a recipe preset needs in the same request that ``method`` has no slot for
-    (``grid.RECIPE_REQUIRES``: ``ptv3-adamw-onecycle`` needs ``backbone=ptv3``)."""
+    """The requests a recipe preset needs in the same command for which ``method`` has no
+    slot (``grid.RECIPE_REQUIRES``)."""
     from grasppanda.combine.grid import RECIPE_REQUIRES
 
     needed = RECIPE_REQUIRES.get(f"{option.slot}/{option.name}", ())
@@ -570,71 +421,69 @@ def _requires(method: str, option: option_lists.Option) -> list[str]:
 
 
 def refusal_text(method: str, entry: option_lists.Entry) -> str:
-    """Why an option does not fit a method: the kind of the refusal, then the first sentence
-    of the record's first message (all of it when the option waits for consent: it says how
-    to give it; for an option the grid has no cell for, the reason of the listing), and the
-    lift when the record names one."""
+    """The refusal of an option: its kind, then the first sentence of the first message of
+    the record. A refusal of kind ``policy`` prints the complete message, which names the
+    setting that accepts the option."""
     words = reaching.REFUSAL_WORDS.get(entry.kind, "")
     lead = words if entry.kind == "policy" else (f"refused ({words})" if words else "refused")
     messages = [part["message"] for part in entry.refusal if part.get("message")]
     missing = _requires(method, entry.option)
-    if messages and entry.kind == "policy":  # the whole message: it says how to consent
+    if messages and entry.kind == "policy":
         why = " ".join(messages[0].split())
     elif messages:
         why = _sentence(messages[0])
     elif missing:
         needed = ", ".join(f"`--set {item}`" for item in missing)
         slots = ", ".join(f"`{item.partition('=')[0]}`" for item in missing)
-        why = f"it needs {needed} in the same request, and {method} has no slot {slots}."
+        why = f"requires {needed} in the same command, and {method} has no slot {slots}."
     else:
         why = _sentence(entry.reason) if entry.reason else ""
     text = f"{lead}: {why}" if why else lead
     lifts = [part["lift"] for part in entry.refusal if part.get("lift")]
     if lifts:
-        text += " Lift: " + " ".join(_sentence(lift) for lift in lifts)
+        text += " " + " ".join(_sentence(lift) for lift in lifts)
     return text
 
 
-#: What *Under <method>* says of a level the method as shipped does not reach either
-#: (``levels.BELOW_REFERENCE``), as the explorer says "reference misses it too"; why stands
-#: once under the table (:func:`as_shipped_notes`).
-AS_SHIPPED = "{level} ? (as shipped)"
+#: The probe cell of a level that the unmodified method config does not reach either
+#: (``levels.BELOW_REFERENCE``). :func:`unreached_notes` gives the reason in the column
+#: definitions.
+UNREACHED = "{level} n/a"
+#: The probe cell of the option that the method config has.
+DEFAULT = "default"
 
 
-def as_shipped_notes(
-    method: str, rows: list[list[str]], records: option_lists.Measured
-) -> list[str]:
-    """Under a table whose last column says :data:`AS_SHIPPED` of a level: why the method as
-    shipped does not reach it (its reference record), once, not in every row."""
+def unreached_notes(method: str, cells: list[str], records: option_lists.Measured) -> list[str]:
+    """One sentence per level that a probe cell of ``cells`` marks :data:`UNREACHED`: the
+    reason of the record of the unmodified method config."""
     reference = records.reference(method)
     notes = []
     for level in ("learns", "predicts"):
-        mark = AS_SHIPPED.format(level=level)
-        if reference is None or not any(mark in row[-1] for row in rows):
+        mark = UNREACHED.format(level=level)
+        if reference is None or not any(mark in cell for cell in cells):
             continue
         why = "; ".join(records.levels(reference).why.get(level, [])[:2])
         notes.append(
-            f"*{mark}*: {method} as shipped does not reach *{level}* in a short run either"
-            + (f" ({why})" if why else "")
-            + f", so under {method} that level says nothing about an option."
+            f"`{mark}`: the probe of the unmodified config does not reach `{level}`"
+            + (f" ({why})." if why else ".")
         )
     return notes
 
 
 def _here(method: str, entry: option_lists.Entry, records: option_lists.Measured) -> str:
-    """What happened under this method: ``✓`` when every level was reached, else why; a
-    level the method as shipped does not reach either is undecided, :data:`AS_SHIPPED`
-    (``predicts ? (as shipped)``, as the explorer says "reference misses it too"; why is
-    said once under the table); for a refusal, the reason (:func:`refusal_text`)."""
+    """The probe cell of an option under ``method``: ``✓`` when the probe reached every
+    level, :data:`DEFAULT` for the option of the method config, the levels not reached with
+    the reasons of the record, :data:`UNREACHED` for a level the unmodified config does not
+    reach either, or the refusal (:func:`refusal_text`)."""
     option = entry.option
     if entry.status == "does not fit":
         return refusal_text(method, entry)
     if entry.status == option_lists.NOT_PROBED:
         key = option.presets[0] if option.presets else option.name
-        if reaching.reach(option.slot, key, records=records).note:
-            return "no record"  # no cell anywhere: the tail of *Runs* says why
-        return "no record: " + (entry.reason or "not probed yet")
-    parts = ["shipped"] if entry.shipped else []
+        if reaching.reach(option.slot, key, records=records).note or not entry.reason:
+            return "no record"
+        return "no record: " + entry.reason
+    parts = [DEFAULT] if entry.shipped else []
     levels = entry.levels
     if levels is not None:
         runs = levels.states.get("runs")
@@ -654,18 +503,27 @@ def _here(method: str, entry: option_lists.Entry, records: option_lists.Measured
                     parts.append(f"{level} {MARKS[NO]}" + (f": {why}" if why else ""))
                     missed = True
                 elif state == BELOW_REFERENCE and not (entry.shipped or missed):
-                    # the option shipped is the method as shipped; after a level missed,
-                    # the row already says why it has no ✓
-                    parts.append(AS_SHIPPED.format(level=level))
+                    parts.append(UNREACHED.format(level=level))
                 elif state not in (YES, BELOW_REFERENCE):
                     parts.append(f"{level} ? ({reaching.UNDECIDED_WORDS.get(state, state)})")
     return "; ".join(parts) or MARKS[YES]
 
 
+def training_cell(method: str, slot: str, name: str) -> str:
+    """The training-check outcome of option ``name`` under ``method``: the outcome of
+    :func:`grasppanda.combine.reach.level2`, ``not compared`` for a comparison that the
+    records exclude, ``—`` without a comparison."""
+    found = chips().level2(slot, name)
+    if method in found.outcomes:
+        outcome = found.outcomes[method]
+        return reaching.LEVEL2_WORDS.get(outcome, outcome)
+    return "not compared" if method in found.excluded else "—"
+
+
 def counted(found: option_lists.SlotListing) -> list[option_lists.Entry]:
-    """The entries of a listing that are options (:func:`tools.docs_chips.options_of`): the
-    adapters compose inserts and the point-painting wrappers are not. A loss entry is one
-    preset (or a set of them) on one term (or several): every one is counted."""
+    """The entries of a listing that are options (:func:`tools.docs_chips.options_of`).
+    Adapters and point-painting wrappers are excluded. Every loss entry counts: one preset
+    or a set of presets on one term or on several."""
     if found.slot == "loss":
         return list(found.entries)
     names = set(chips().options_of(found.slot))
@@ -673,10 +531,9 @@ def counted(found: option_lists.SlotListing) -> list[option_lists.Entry]:
 
 
 def tally(entries: list[option_lists.Entry]) -> dict[str, list[option_lists.Entry]]:
-    """The entries of a slot by what the config check said under the method: ``composes``
-    (accepted), ``refused``, ``consent`` (held back until the user accepts code it
-    downloads: neither accepted nor refused), ``none`` (no record). What ran is counted by
-    :func:`runs_here`, as *Does it run?* counts it."""
+    """The entries of a slot by the result of the config check under the method:
+    ``composes`` (accepted), ``refused``, ``consent`` (requires a setting that accepts
+    downloaded code) and ``none`` (no record)."""
     found: dict[str, list[option_lists.Entry]] = {
         key: [] for key in ("composes", "refused", "consent", "none")
     }
@@ -690,30 +547,30 @@ def tally(entries: list[option_lists.Entry]) -> dict[str, list[option_lists.Entr
     return found
 
 
+def _has_training_check(slot: str) -> bool:
+    if set(reaching.LEVEL2_NONE) != set(NO_TRAINING_CHECK):
+        raise ValueError("NO_TRAINING_CHECK does not cover grasppanda.combine.reach.LEVEL2_NONE")
+    return slot not in NO_TRAINING_CHECK
+
+
 def _option_rows(
-    method: str,
-    entries: list[option_lists.Entry],
-    records: option_lists.Measured,
-    long: list[str],
+    method: str, entries: list[option_lists.Entry], records: option_lists.Measured
 ) -> list[list[str]]:
     rows = []
     for entry in entries:
         option = entry.option
-        rows.append(
-            [
-                _name(option.name),
-                *_chip_cells(option.slot, option.name, long),
-                _here(method, entry, records),
-            ]
-        )
+        row = [_name(option.name), _here(method, entry, records)]
+        if _has_training_check(option.slot):
+            row.append(training_cell(method, option.slot, option.name))
+        rows.append(row)
     return rows
 
 
 def _loss_rows(
-    method: str, found: option_lists.SlotListing, records: option_lists.Measured, long: list[str]
+    method: str, found: option_lists.SlotListing, records: option_lists.Measured
 ) -> tuple[list[list[str]], list[str], list[str]]:
-    """One row per loss preset, with the terms it replaced under this method; the cells
-    that replace several terms at once, summed up; and the presets listed."""
+    """One row per loss preset with the terms it replaced under ``method``, a note on the
+    entries that replace several terms in one command, and the presets listed."""
     terms: dict[str, dict[str, list[str]]] = {}
     joint = []
     for entry in found.entries:
@@ -735,8 +592,8 @@ def _loss_rows(
         rows.append(
             [
                 _name(preset),
-                *_chip_cells("loss", preset, long),
-                here or "only in a set of several losses",
+                here or "probed in a set of several presets",
+                training_cell(method, "loss", preset),
             ]
         )
     notes = []
@@ -746,16 +603,16 @@ def _loss_rows(
         )
         names = ", ".join("`" + entry.option.name.split("@")[0] + "`" for entry in joint)
         notes.append(
-            f"Also probed under {method}: {len(joint)} cells that replace several terms at once "
-            f"({names}); {ran} of them run."
+            f"Sets of presets that replace several terms in one command: {names}. "
+            f"Probes completed: {ran} of {len(joint)}."
         )
     return rows, notes, list(terms)
 
 
-def _loss_not_tried(method: str, listed: list[str]) -> list[str]:
-    """Why the loss presets not listed under ``method`` were not tried there: the kinds of
-    term they fit, of which the method has none (``grid.loss_terms``). A preset measured
-    elsewhere (``grid.LOSS_NOT_PROBED``) is explained by the notes of the listing."""
+def _loss_not_listed(method: str, listed: list[str]) -> list[str]:
+    """The loss presets without a row under ``method``, with the kinds of term they accept
+    (``grid.loss_terms``). Presets of ``grid.LOSS_NOT_PROBED`` are covered by the notes of
+    the listing."""
     from grasppanda.combine.grid import LOSS_NOT_PROBED, loss_terms
     from grasppanda.combine.presets import LOSS_SLOT, presets
     from grasppanda.models.losses.terms import accepted_terms
@@ -774,30 +631,11 @@ def _loss_not_tried(method: str, listed: list[str]) -> list[str]:
     for accepted, names in groups.items():
         fits = " or ".join(f"`{kind}`" for kind in accepted) or "no"
         notes.append(
-            f"Not tried under {method}: {', '.join(f'`{name}`' for name in names)} "
-            f"{'fits' if len(names) == 1 else 'fit'} {fits} terms only, and {method} has "
-            f"none (its terms are of kind {', '.join(f'`{kind}`' for kind in kinds)})."
+            f"Not listed: {', '.join(f'`{name}`' for name in names)} "
+            f"({'accepts' if len(names) == 1 else 'accept'} {fits} terms). The terms of "
+            f"{method} are of kind {', '.join(f'`{kind}`' for kind in kinds)}."
         )
     return notes
-
-
-def _not_counted(found: option_lists.SlotListing) -> list[str]:
-    """The entries of a listing that are no options (adapters, point painting), with why."""
-    listed = {id(entry) for entry in counted(found)}
-    others = [entry for entry in found.entries if id(entry) not in listed]
-    if not others:
-        return []
-    dc = chips()
-    lines = ["Not counted as options (no probe of their own):", ""]
-    for entry in others:
-        tail = dc.reach(found.slot, entry.option.name).tail
-        lines.append(f"- `{entry.option.name}`: {tail or entry.reason}.")
-    return ["\n".join(lines)]  # one note of several lines (slot_body splits it)
-
-
-def _options_word(count: int, total: int, word: str = "options") -> str:
-    """``47 options``, or ``19 of 20 presets`` when the method lists fewer than there are."""
-    return f"{count} {word}" if count == total else f"{count} of {total} {word}"
 
 
 def slot_body(
@@ -805,104 +643,87 @@ def slot_body(
     found: option_lists.SlotListing,
     records: option_lists.Measured,
     titled: bool = False,
-) -> tuple[list[str], str]:
-    """The options of one slot: every option, where it runs, how it trains, and what
-    happened under this method; and how many there are (``docs_chips.option_count``). The
-    anchor ``#<slot>`` is the paragraph above the table (a fold opens when a link points
-    into it)."""
+) -> tuple[list[str], list[str]]:
+    """The options of one slot under ``method``: the ``--set`` key, the component page and
+    one table row per option; and the probe cells of the table. The paragraph above the
+    table carries the anchor ``#<slot>`` (a fold opens when a link points into it)."""
     dc = chips()
     slot = found.slot
-    title = dc.SLOT_TITLES[slot]
-    notes = list(found.notes)
-    total = dc.option_count(slot)
-    long: list[str] = []
     if slot == "loss":
-        rows, joint, listed = _loss_rows(method, found, records, long)
-        notes = joint + _loss_not_tried(method, listed) + notes
-        what = _options_word(len(rows), total, "presets")
+        rows, joint, listed = _loss_rows(method, found, records)
+        notes = joint + _loss_not_listed(method, listed)
     else:
-        rows = _option_rows(method, counted(found), records, long)
-        notes = _not_counted(found) + notes
-        what = _options_word(len(rows), total)
-    if long:
-        notes.insert(0, "\n".join(["Who is left out, and why:", "", *(f"- {t}" for t in long)]))
-    notes = as_shipped_notes(method, rows, records) + notes
-    none = dc.level2(slot, "").none
-    if none:
-        notes.append(f"*{dc.LEVEL2_HEADER}*: — ({none}).")
-    head = ["Option", "Runs", dc.LEVEL2_HEADER, f"Under {method}"]
+        rows = _option_rows(method, counted(found), records)
+        notes = []
+    head = ["Option", PROBE_HEADER]
+    if _has_training_check(slot):
+        head.append(dc.LEVEL2_HEADER)
     body = [
-        (f"**{title}**, {what}: " if titled else "")
-        + f"`--set {_slot_key(slot)}=<option>`. What each option is: the "
-        f"[{title.lower()} page](../{dc.SLOT_PAGES[slot]}).",
+        (f"**{dc.SLOT_TITLES[slot]}** · " if titled else "")
+        + f"`--set {_slot_key(slot)}=<option>` · {page_link(dc.SLOT_PAGES[slot])}",
         f"{{: #{anchor(slot)} }}",
         "",
-        *_matrix(_table(head, rows)),  # narrow padding: the table fits in its fold
+        *_matrix(_table(head, rows)),
     ]
-    for note in notes:
-        body += ["", *note.split("\n")]
-    return body, what
-
-
-def _matrix(lines: list[str], kind: str = "") -> list[str]:
-    """A wide table that may scroll on its own (``gp-matrix`` in ``extra.css``); ``kind``
-    adds a class (``gp-slots``: the slot summary, whose columns 3-4 give way on a phone)."""
-    classes = " ".join(["gp-matrix", *([kind] if kind else [])])
-    return [f'<div class="{classes}" markdown>', "", *lines, "", "</div>"]
+    if notes:
+        body += ["", *(f"- {note}" for note in notes)]
+    return body, [row[1] for row in rows]
 
 
 def runs_here(method: str, slot: str, records: option_lists.Measured) -> str:
-    """The options of ``slot`` that ran under ``method``, out of those tried there as a swap,
-    counted as *Does it run?* counts them (:func:`grasppanda.combine.reach.reach`): the
-    option the method ships is its own and not counted, a refusal stays in the denominator,
-    a loss preset is one option."""
+    """The replacement options of ``slot`` whose probe completed under ``method``, out of
+    those with a probe or refusal record there (:func:`grasppanda.combine.reach.reach`).
+    The option of the method config is not counted, a refusal counts in the denominator
+    and a loss preset is one option."""
     tried = reached = 0
     for name in chips().options_of(slot):
         found = reaching.reach(slot, name, "runs", records=records)
         if method in found.swaps:
             tried += 1
             reached += method in found.reached
-    return f"{reached}/{tried}" if tried else "own only"
+    return f"{reached}/{tried}" if tried else "—"
 
 
-def refused_unprobed(
-    method: str, found: option_lists.SlotListing, records: option_lists.Measured
-) -> list[str]:
-    """The options of a listing that the config check refuses under ``method`` with no
-    record there (the grid has no cell for them under it): *Runs here* does not count them,
-    as *Does it run?* does not."""
-    names = []
-    for entry in counted(found):
-        if entry.status != "does not fit":
-            continue
-        option = entry.option
-        key = option.presets[0] if found.slot == "loss" and option.presets else option.name
-        if method not in reaching.reach(found.slot, key, "runs", records=records).applies:
-            names.append(f"`{key}`")
-    return names
-
-
-def _names(names: list[str]) -> str:
-    """``a``, ``a and b``, ``a, b and c``."""
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
-def level2_needs(records: option_lists.Measured) -> str:
-    """Why a swap can miss *learns* and still train like shipped, with the iterations of
-    the probes (level 1: the reference cells; level 2: ``learns_like_reference.json``)."""
-    first = records.reference(chips().methods()[0].name)["iterations"]
-    about = json.loads(reaching.level2_file().read_text(encoding="utf-8"))["about"]
-    second = about["settings"]["iterations"]
-    return (
-        f"Level 2 needs *runs*, not *learns*: a term flat after {first} iterations can fall "
-        f"by {second}."
+def column_definitions(method: str, slots: list[str], unreached: list[str]) -> list[str]:
+    """The definitions of the columns of the summary table and of the slot tables.
+    ``unreached`` are the sentences of :func:`unreached_notes`."""
+    dc = chips()
+    rows = [
+        ["Default", f"Component or preset of the config of {method}."],
+        [
+            "Accepted",
+            "Options that `grasppanda compose` accepts for the config, the default included. "
+            "`requires consent`: options that load downloaded code and require "
+            "`accept_remote_code`. `no record`: options without a record.",
+        ],
+        ["Refused", "Options that `grasppanda compose` refuses for the config."],
+        [
+            f"{PROBE_HEADER} (summary)",
+            "Replacement options whose probe completed, out of the replacement options with "
+            "a probe or refusal record."
+            + (" A loss preset counts once." if "loss" in slots else ""),
+        ],
+        [
+            f"{PROBE_HEADER} (slot tables)",
+            f"`{MARKS[YES]}`: the probe reached the levels `runs`, `learns` and `predicts`. "
+            f"`{DEFAULT}`: the option of the config. Otherwise the levels not reached with "
+            f"the recorded reason, or the refusal of `grasppanda compose`. One probe is "
+            f"{dc.measured_on(1)}." + "".join(f" {note}" for note in unreached),
+        ],
+        [
+            dc.LEVEL2_HEADER,
+            f"Outcome of the comparison with the default component. `on a par`: "
+            f"{dc.LEVEL2_MEANING}. `not compared`: the probe did not complete, or the option "
+            f"sets its own schedule. One check is {dc.measured_on(2)}. "
+            + " ".join(NO_TRAINING_CHECK[slot] for slot in slots if slot in NO_TRAINING_CHECK),
+        ],
+    ]
+    links = (
+        f"Levels and refusal kinds: {page_link('evidence/index.md')}. Records: "
+        f"{page_link('advanced_guides/measured_combinations.md', '#measured-classes')}, "
+        f"{page_link('advanced_guides/learns_like_reference.md')}."
     )
-
-
-def level2_title() -> str:
-    """The title of the level-2 page (its first heading): the text of every link to it."""
-    text = LEVEL2_PAGE.read_text(encoding="utf-8")
-    return next(line[2:].strip() for line in text.splitlines() if line.startswith("# "))
+    return [*_matrix(_table(["Column", "Definition"], rows)), "", links]
 
 
 def slots_section(
@@ -911,154 +732,80 @@ def slots_section(
     dc = chips()
     config = option_lists.methods()[method]
     rows = []
-    unrecorded: list[str] = []
-    unprobed: list[str] = []
     for found in listings:
         counts = tally(counted(found))
-        unprobed += refused_unprobed(method, found, records)
-        unrecorded += [
-            f"`{(entry.option.presets or (entry.option.name,))[0]}`" for entry in counts["none"]
-        ]
-        composes = str(len(counts["composes"])) + "".join(
+        accepted = str(len(counts["composes"])) + "".join(
             f" · {len(counts[key])} {words}"
-            for key, words in (("consent", "needs consent"), ("none", "no record"))
+            for key, words in (("consent", "requires consent"), ("none", "no record"))
             if counts[key]
         )
-        label = f"[{dc.SLOT_TITLES[found.slot]}](#{anchor(found.slot)})"
         explorer = f"{EXPLORER}#m={quote(method)}&amp;grid={found.slot}"
         rows.append(
             [
-                label,
-                _shipped_short(found),
-                composes,
+                f"[{dc.SLOT_TITLES[found.slot]}](#{anchor(found.slot)})",
+                _default_cell(found),
+                accepted,
                 str(len(counts["refused"])),
                 runs_here(method, found.slot, records),
-                f'<a href="{explorer}">compare</a>',
+                f'<a href="{explorer}">open</a>',
             ]
         )
-    unrecorded = list(dict.fromkeys(unrecorded))
-    fits = f"Every option that fits {method}"
-    every = (
-        f"{fits}, except {_names(unrecorded)}, was composed under it"
-        if unrecorded
-        else f"{fits} was composed under it"
-    )
-    unprobed = list(dict.fromkeys(unprobed))
-    losses = any(found.slot == "loss" for found in listings)
-    not_counted = (
-        f" Not counted either: {_names(unprobed)}, refused under {method} with no probe record."
-        if unprobed
-        else ""
-    )
-    measured = [
-        "Swap one option in with a single line, or list the options of a slot:",
+    lines = [
+        "## Component options {#the-slots}",
         "",
         "```bash",
-        *_wrapped(f"grasppanda compose {config} --set <slot>=<option> -o swap.yaml", ("--set",)),
         f"grasppanda compose {config} --list <slot>",
+        *_wrapped(f"grasppanda compose {config} --set <slot>=<option> -o <file>.yaml", ("--set",)),
         "```",
         "",
-        "The summary table:",
-        "",
-        f"- **Composes**: the options the config check accepts under {method}, the one it "
-        "ships included. *needs consent*: an option it holds back until you accept the code "
-        "it downloads (the row says how), neither accepted nor refused. *no record*: never "
-        "composed; the row says why.",
-        f"- **Refused**: the options the config check refuses under {method}; each row gives "
-        "the first sentence of the reason."
-        + (
-            " For losses, both columns count the terms (or sets of terms) a preset was tried on."
-            if losses
-            else ""
-        ),
-        f"- **Runs here**: the swaps whose probe trained on real frames under {method} "
-        "without an error, out of every option tried there as a swap: a refusal counts, the "
-        "option the method ships does not"
-        + (", and a loss preset is one option." if losses else ".")
-        + f"{not_counted} "
-        "[Does it run?](../advanced_guides/measured_combinations.md#the-answer) counts the "
-        "same way.",
-        "",
-        "The lists of each slot:",
-        "",
-        "- **Runs**: the methods under which the swap trained on real frames without an "
-        "error, out of every method it is a swap under; the methods that ship the option are "
-        "*own* and not counted. Who is left out, and why, stands under the chip, or below the "
-        f"table when it is long. Measured: {dc.measured_on(1)}.",
-        f"- **{dc.LEVEL2_HEADER}**: {dc.LEVEL2_MEANING}, out of the methods it was compared "
-        "under; a method under which the swap did not run, or where it trained on a schedule "
-        f"of its own, is named and not counted. {level2_needs(records)} Measured: "
-        f"{dc.measured_on(2)}.",
-        f"- **Under {method}**: ✓ when it reached every level here; "
-        f"*{AS_SHIPPED.format(level='level')}* when {method} as shipped does not reach that "
-        "level either (a note below the table says why), so the level says nothing about "
-        "the option; else the level it missed and why (*composes*, *runs*, *learns*, "
-        "*predicts*), or why it was refused.",
-        "",
-        "The levels, the refusal kinds and the thresholds: "
-        "[How we measure](../evidence/index.md); every record: "
-        "[Does it run?](../advanced_guides/measured_combinations.md#measured-classes); every "
-        f"comparison at level 2: [{level2_title()}](../advanced_guides/learns_like_reference.md).",
-    ]
-    lines = [
-        "## The options of every slot {#the-slots}",
-        "",
-        f"{every}; those accepted were probed on real frames; the others say why.",
-        "",
-        CAVEAT_SNIPPET,
-        "",
         *_matrix(
-            _table(["Slot", "Shipped", "Composes", "Refused", "Runs here", "Explorer"], rows),
-            "gp-slots",  # on a phone, Composes and Refused (columns 3-4) give way
+            _table(["Slot", "Default", "Accepted", "Refused", PROBE_HEADER, "Explorer"], rows),
+            "gp-slots",  # on a narrow screen the stylesheet hides columns 3 and 4
         ),
         "",
     ]
-    # The slots of the training recipe share one page and one fold.
+    # The slots of the training recipe share one component page and one fold.
     recipe = [found for found in listings if dc.SLOT_PAGES[found.slot] == dc.SLOT_PAGES["recipe"]]
+    cells: list[str] = []
     for found in listings:
         if found not in recipe:
-            body, what = slot_body(method, found, records)
-            lines += _fold(f"{dc.SLOT_TITLES[found.slot]}: {what}", _raw(body))
+            body, probe = slot_body(method, found, records)
+            cells += probe
+            lines += _fold(dc.SLOT_TITLES[found.slot], _raw(body))
     if recipe:
-        body: list[str] = []
+        body = []
         for found in recipe:
-            part, _ = slot_body(method, found, records, titled=True)
-            for line in part:  # a note of the method as shipped, once per fold
-                if line.startswith("*") and line in body and "? (as shipped)*:" in line:
-                    if body[-1] == "":
-                        body.pop()  # the blank line before the note
-                    continue
-                body.append(line)
-            body.append("")
-        listed = sum(len(counted(found)) for found in recipe)
-        what = _options_word(listed, sum(dc.option_count(found.slot) for found in recipe))
-        slots = ", ".join(dc.SLOT_TITLES[found.slot].lower() for found in recipe)
-        lines += _fold(f"Training recipe: {what} ({slots})", _raw(body[:-1]))
-    lines += _fold("How to swap, and how to read these lists", measured)
+            part, probe = slot_body(method, found, records, titled=True)
+            cells += probe
+            body += [*part, ""]
+        lines += _fold(nav_labels()[dc.SLOT_PAGES["recipe"]], _raw(body[:-1]))
+    lines += _fold(
+        "Column definitions",
+        column_definitions(
+            method,
+            [found.slot for found in listings],
+            unreached_notes(method, cells, records),
+        ),
+    )
     return lines
 
 
-# --------------------------------------------------------- run it in five minutes
+# ------------------------------------------------------------------------ quick start
 
-#: The anchor of the first section of a method page.
+#: The id of the section "Quick start" (other pages and the config READMEs link it).
 RUN_ANCHOR = "run-in-five-minutes"
-#: The box of the camera frame the camera example keeps (metres): the example scene's objects.
+#: The box of the camera frame that the image-file command keeps (meters): the objects of
+#: the example scene.
 CAMERA_BOX = "-0.25 -0.2 0.35 0.25 0.2 0.8"
-#: What a row's provenance means, as the pages say it (``{weights}``: the released
-#: checkpoint, named per method by :func:`upstream_words`).
-PROVENANCE_TEXT = {
-    "author-ckpt": "{weights}, evaluated by GraspPanda",
-    "reproduced": "trained and evaluated by GraspPanda",
-}
 
 
 def five_minutes() -> dict[str, Any]:
-    """The measured runs of the five-minute sections (``docs/methods/five_minutes.json``)."""
+    """The measured runs of the quick-start commands (``docs/methods/five_minutes.json``)."""
     return json.loads(FIVE_MINUTES.read_text(encoding="utf-8"))
 
 
 def zoo_entry(method: str) -> tuple[Metafile, ModelEntry]:
-    """The metafile and the model entry of a method's config."""
+    """The metafile and the model entry of the config of a method."""
     config = option_lists.methods()[method] + ".yaml"
     for metafile in load_metafiles():
         for model in metafile.models:
@@ -1068,7 +815,8 @@ def zoo_entry(method: str) -> tuple[Metafile, ModelEntry]:
 
 
 def weights_of(model: ModelEntry, entry: str) -> Weights:
-    """The weights entry of a model a measured run names (``weights`` or ``author_weights``)."""
+    """The weights entry of a model that a measured run names (``weights`` or
+    ``author_weights``)."""
     found = getattr(model, entry)
     if found is None:
         raise LookupError(f"the model {model.name} has no {entry} entry")
@@ -1076,12 +824,12 @@ def weights_of(model: ModelEntry, entry: str) -> Weights:
 
 
 def downloadable(model: ModelEntry) -> Weights:
-    """The weights a user can get for the model: the released checkpoint, to be converted."""
+    """The released weights of a model, which a user downloads and converts."""
     if model.weights is not None and model.weights.source == "author":
         return model.weights
     if model.author_weights is not None:
         return model.author_weights
-    raise LookupError(f"the model {model.name} lists no checkpoint a user can download")
+    raise LookupError(f"the model {model.name} lists no released weights")
 
 
 def provenance_of(weights: Weights) -> str:
@@ -1090,7 +838,8 @@ def provenance_of(weights: Weights) -> str:
 
 @functools.cache
 def pipeline_facts(config: str) -> dict[str, Any]:
-    """What the test pipeline of a config asks of an input, and its collision-filter chain."""
+    """The inputs that the test pipeline of a config requires and its collision-filter
+    chain."""
     from grasppanda.registry import TRANSFORMS
 
     resolved = Config.load(config).resolved()
@@ -1105,7 +854,7 @@ def pipeline_facts(config: str) -> dict[str, Any]:
         [],
     )
     return {
-        # the workspace is cropped around a segmentation: the example scene's mask stands in
+        # the workspace crop reads a segmentation mask
         "mask": any(getattr(cls, "uses_ground_truth", False) for cls in providers),
         "rgb": "rgb" in (node.get("images") or ()),
         "chain": chain,
@@ -1118,14 +867,14 @@ def pipeline_facts(config: str) -> dict[str, Any]:
     }
 
 
-#: The longest line of a command block, in characters: wider lines scroll on a page.
+#: The longest line of a command block, in characters.
 WIDTH = 84
 
 
 def _wrapped(command: str, breaks: tuple[str, ...]) -> list[str]:
-    """A command as shell lines: a new continuation line before each word of ``breaks``,
-    and before a word that would make a line wider than :data:`WIDTH` (never between an
-    option and its value)."""
+    """A command as shell lines: a continuation line starts before each word of ``breaks``
+    and before a word that would exceed :data:`WIDTH`, never between an option and its
+    value."""
     lines: list[list[str]] = [[]]
     for word in command.split(" "):
         width = len(" ".join([*lines[-1], word])) + (4 if len(lines) > 1 else 0) + 2
@@ -1142,7 +891,7 @@ def demo_command(config: str, weights: str) -> str:
 
 
 def camera_command(config: str, weights: str, facts: dict[str, Any]) -> str:
-    """The demo on the files the example run wrote, as if a camera had taken them."""
+    """The demo on the image files that the example run writes."""
     out = f"{facts['out']}/example"
     command = f"grasppanda demo {config} --weights {weights} --depth {out}/depth.png"
     command += f" --intrinsics {out}/intrinsics.txt"
@@ -1163,16 +912,12 @@ def subset_command(config: str, weights: str, test: dict[str, Any]) -> str:
     return f"grasppanda test {config} --weights {weights} --opts {' '.join(opts)}"
 
 
-def explore_command() -> str:
-    return "grasppanda explore --weights-dir ~/grasppanda_weights"
-
-
 def python_snippet(config: str, weights: str, facts: dict[str, Any]) -> list[str]:
-    """The Python route: the demo's pipeline on the demo's scene, in six statements."""
+    """The pipeline of the demo on the example scene, through the Python API."""
     inputs = ["depth=scene.depth", "intrinsics=scene.intrinsics", "depth_scale=scene.depth_scale"]
     if facts["rgb"]:
         inputs.append("rgb=scene.rgb")
-    if facts["mask"]:  # the box around the mask is built in the table frame
+    if facts["mask"]:  # the box around the mask is defined in the table frame
         inputs += ["mask=scene.mask", "table_from_camera=scene.table_from_camera"]
     inputs.append("collision_filter=True")
     call, line = [], "   "
@@ -1205,24 +950,15 @@ def _when(measured: dict[str, Any], hardware: dict[str, Any]) -> str:
     return hardware[measured["hardware"]]["gpu"]
 
 
-def _counts(demo: dict[str, Any]) -> str:
-    """``1024 predicted, 725 left after ModelFreeCollisionFilter`` (each step of the chain)."""
-    steps = demo["after"]
-    text = f"{demo['predicted']} grasps predicted, "
-    if len(steps) == 1:
-        return text + f"{steps[0][1]} left after {steps[0][0]}"
-    return text + "then " + " → ".join(f"{count} after {name}" for name, count in steps)
-
-
 def _kept(demo: dict[str, Any]) -> int:
     return demo["after"][-1][1] if demo["after"] else demo["predicted"]
 
 
-def _cloud(demo: dict[str, Any]) -> str:
-    text = f"{demo['points']:,} points to the model"
-    if demo["workspace_points"]:
-        text += f", sampled from {demo['workspace_points']:,} in the workspace"
-    return text
+def _counts(demo: dict[str, Any]) -> str:
+    """``1024 grasps predicted, 725 after `ModelFreeCollisionFilter``` (every step of the
+    chain)."""
+    steps = ", ".join(f"{count} after `{name}`" for name, count in demo["after"])
+    return f"{demo['predicted']} grasps predicted" + (f", {steps}" if steps else "")
 
 
 def _whole_split(model: ModelEntry, provenance: str, collision: bool) -> Result | None:
@@ -1238,174 +974,56 @@ def _whole_split(model: ModelEntry, provenance: str, collision: bool) -> Result 
     )
 
 
-def _weights_label(method: str, weights: Weights) -> str:
-    """The weights a measured run used, in the words of a page."""
-    if weights.source == "grasppanda":
-        return "the weights trained here (not published)"
-    return f"{upstream_words(method)['checkpoint']}, converted"
-
-
 def _shell(lines: list[str]) -> list[str]:
     return ["```bash", *lines, "```", ""]
 
 
-def _weights_step(method: str, model: ModelEntry, get: Weights) -> list[str]:
-    trained = model.weights if model.weights is not None and model.weights is not get else None
-    unpublished = trained is not None and trained.source == "grasppanda"
-    released = upstream_words(method)["weights"]
-    if unpublished:
-        lead = (
-            f"GraspPanda trained {method} once, but those weights are not published yet: the "
-            f"file to download is {released}."
-        )
-    else:
-        lead = (
-            f"GraspPanda publishes no weights for {method}: the file to download is "
-            f"{released}, under its licence."
-        )
+def _weights_step(model: ModelEntry, get: Weights) -> list[str]:
     lines = [
-        "### 1. Get the weights {#run-weights}",
+        "### Weights {#run-weights}",
         "",
-        f"{lead} Download [`{get.downloaded_name}`]({get.url}) ({host_of(get.url)}) and "
-        "convert it once, from the root of a GraspPanda checkout:",
+        f"Download the released weights [`{get.downloaded_name}`]({get.url}) from "
+        f"{host_of(get.url)} and convert them to a GraspPanda checkpoint:",
         "",
         *_shell(_wrapped(get.convert, ("--source-format",))),
+        f"- SHA-256 of the download: `{get.sha256}`",
+        f"- License: {get.license}",
+        f"- Output: `{get.converted_name}`. The conversion stops with a report if a tensor of "
+        "the file or of the model has no counterpart.",
+        "",
     ]
     if get.note:
-        lines += [f"**Before you use it:** {get.note}", ""]
-    details = [
-        f"- **Licence**: {get.license}",
-        f"- **SHA-256** of the download: `{get.sha256}`",
-        f"- **What the converter writes**: `{get.converted_name}`, every tensor of the downloaded "
-        "file under the name of the module that plays its role here, no value changed, with a "
-        "note of the file it came from. A tensor left over or missing stops the conversion "
-        "with a report; nothing is ever loaded partially. The converter is a tool of the "
-        "repository; it is not installed with the package.",
-    ]
-    if unpublished:
-        why = re.sub(r"(?i)^not published yet:\s*", "", trained.note)
-        details.append(
-            f"- **The weights trained here** (the `reproduced` rows of "
-            f"[the README]({_readme(method)})): {why}"
-        )
-    return [*lines, *_fold("Licence, checksum and what the converter writes", details)]
+        lines += [get.note, ""]
+    return lines
 
 
 def _demo_step(
-    method: str,
     config: str,
     get: Weights,
     facts: dict[str, Any],
     runs: list[dict[str, Any]],
     hardware: dict[str, Any],
-    model: ModelEntry,
 ) -> list[str]:
     file = get.converted_name
-    variant = facts["variant"]
-    chain = " then ".join(f"`{name}`" for name in facts["chain"])
     first = runs[0]["demo"][0]
-    lines = [
-        "### 2. Grasps on the example scene {#run-demo}",
+    if facts["rgb"]:
+        option = "`--rgb` passes the color image registered to the depth image"
+    else:
+        option = "`--workspace` crops the point cloud to a box of the camera frame, in meters"
+    return [
+        "### Demo {#run-demo}",
         "",
         *_shell(_wrapped(demo_command(config, file), ("--weights",))),
-        "`--example` is a synthetic table-top scene shipped with GraspPanda: no dataset, no "
-        f"download. **{first['wall_s']:.1f} s** for the whole command, {_kept(first)} grasps "
-        f"kept ({_when(first, hardware)}).",
+        "`--example` selects the synthetic table-top scene of the package.",
         "",
-    ]
-    details = [
-        "The command prints the config and its hash, how the weights loaded (every tensor "
-        "matched, none missing), the test pipeline, the cloud, how many grasps the model "
-        "predicted and how many the collision filter left (the config's variant "
-        f"`{variant}`: {chain}), and the ten best grasps. It writes into `{facts['out']}/`:",
+        f"- Output: `{facts['out']}/` with `grasps.npy`, `grasps.png`, `grasps.gif` and "
+        f"`example/` ({page_link('get_started/run_a_method.md', '#output')})",
+        f"- Result with the released weights: {_counts(first)}",
+        f"- Run time: {first['wall_s']:.1f} s on {_when(first, hardware)}",
         "",
-        "- `grasps.npy`: the grasps that are left, `(G, 17)` float32 in the GraspNet layout, "
-        "best first, camera frame, metres;",
-        "- `grasps.png` and `grasps.gif`: the cloud with the 30 best grasps, still and swinging "
-        "around the scene;",
-        "- `example/`: the scene as files (`depth.png`, `rgb.png`, `mask.png`, `intrinsics.txt`).",
+        "The same command on a depth image with camera intrinsics, with the files of "
+        "`example/` as input:",
         "",
-    ]
-    for run in runs:
-        weights = weights_of(model, run["weights"])
-        first, *again = run["demo"]
-        who = _weights_label(method, weights)
-        text = (
-            f"Measured with {who}: **{first['wall_s']:.1f} s** for the whole command; "
-            f"{_cloud(first)}; {_counts(first)} ({_when(first, hardware)})."
-        )
-        previous = first
-        for later in again:
-            same = later["predicted"] == first["predicted"] and later["after"] == first["after"]
-            where = (
-                f"On {_when(later, hardware)}"
-                if later["hardware"] != previous["hardware"]
-                else "In a repeated run on the same hardware"
-            )
-            previous = later
-            text += (
-                f" {where}: "
-                + ("the same counts" if same else _counts(later))
-                + f", {later['wall_s']:.1f} s."
-            )
-        details += [text, ""]
-    for run in runs:
-        for entry in run["python"]:
-            details += [
-                f"From Python (step 3): {entry['grasps']} grasps, {entry['wall_s']:.1f} s for the "
-                f"script ({_when(entry, hardware)}).",
-                "",
-            ]
-    return [*lines, *_fold("What it prints and writes, and every measured run", details)]
-
-
-def _anywhere_step(
-    method: str,
-    config: str,
-    get: Weights,
-    facts: dict[str, Any],
-    runs: list[dict[str, Any]],
-    hardware: dict[str, Any],
-) -> list[str]:
-    """Step 3: the same from Python, in the browser and on a camera image, as content tabs."""
-    file = get.converted_name
-    demo = runs[0]["demo"][0]
-    text = f"It runs the demo's pipeline on the demo's scene and returns its {_kept(demo)} grasps."
-    if facts["mask"]:
-        text += (
-            " `mask=` stands in for the segmentation the config crops the workspace with; on "
-            "your camera, pass a mask or `workspace=(xmin, ymin, zmin, xmax, ymax, zmax)` in "
-            "metres."
-        )
-    else:
-        text += f" {method} reads the colour image (`rgb=`) and takes no mask."
-    python = [
-        "```python",
-        *python_snippet(config, file, facts),
-        "```",
-        "",
-        text + " More: [From Python](../user_guides/inference.md#from-python).",
-    ]
-    browser = [
-        *_shell([f"# ~/grasppanda_weights: the folder that holds {file}", explore_command()]),
-        f"Open <http://127.0.0.1:8765/> and choose {method} in the **Run** tab: `{file}` is "
-        "chosen for you by its name. Keep the example scene or upload a depth image with its "
-        "intrinsics, and press *Run*: the page shows the picture, the best ten grasps, the "
-        "counts through the post-processing and the command that does the same in a terminal. "
-        "The server listens on your machine only and downloads nothing: "
-        "[Run in the browser](../user_guides/inference.md#run-in-the-browser).",
-    ]
-    if facts["rgb"]:
-        crop = (
-            f"{method} reads the colour image registered to the depth image (`--rgb`) and crops "
-            "no workspace."
-        )
-    else:
-        crop = (
-            f"{method} was trained on clouds cropped around the objects; on a camera image, "
-            "`--workspace` (a box in the camera frame, metres) or `--mask` does that crop."
-        )
-    camera = [
         *_shell(
             _wrapped(
                 camera_command(config, file, facts),
@@ -1419,180 +1037,79 @@ def _anywhere_step(
                 ),
             )
         ),
-        f"The scene files of step 2 stand in for a camera. {crop} Units, frames, the depth "
-        "scale and the intrinsics: [Your own camera](../user_guides/inference.md#your-own-camera).",
+        f"{option} ({page_link('user_guides/inference.md', '#your-own-camera')}).",
+        "",
     ]
+
+
+def _python_step(
+    config: str, get: Weights, facts: dict[str, Any], runs: list[dict[str, Any]]
+) -> list[str]:
+    demo = runs[0]["demo"][0]
+    text = (
+        f"The call runs the test pipeline of the config on the example scene and returns the "
+        f"{_kept(demo)} grasps of the demo as a `GraspGroup` in the camera frame, in meters "
+        f"({page_link('user_guides/inference.md', '#from-python')})."
+    )
+    if facts["mask"]:
+        text += (
+            " `mask` marks the object pixels for the workspace crop of the config. "
+            "`workspace=(xmin, ymin, zmin, xmax, ymax, zmax)` sets the crop as a box in meters."
+        )
     return [
-        "### 3. From Python, a browser or your camera {#run-anywhere}",
+        "### Python API {#run-anywhere}",
         "",
-        '=== "Python"',
+        "```python",
+        *python_snippet(config, get.converted_name, facts),
+        "```",
         "",
-        *_indent(python),
-        "",
-        '=== "Browser"',
-        "",
-        *_indent(browser),
-        "",
-        '=== "Your camera"',
-        "",
-        *_indent(camera),
+        text,
         "",
     ]
-
-
-def _elsewhere(
-    method: str,
-    model: ModelEntry,
-    runs: list[dict[str, Any]],
-    hardware: dict[str, Any],
-    variant: str,
-) -> str:
-    """The test repeated on other hardware or library versions (the measurements of a run
-    after its first): one sentence each, saying whether the number is the same."""
-    sentences = []
-    for run in runs:
-        first = run["test"][0]
-        label = _weights_label(method, weights_of(model, run["weights"]))
-        for other in run["test"][1:]:
-            gaps = [other["AP"][name] - first["AP"][name] for name in ("raw", variant)]
-            if all(abs(gap) < 0.005 for gap in gaps):
-                verdict = "the same to two decimals"
-            else:
-                shown = " and ".join(f"{gap:+.2f}".replace("-", "−") for gap in gaps)
-                verdict = f"{shown} AP from the first measurement"
-            which = f", with {label}" if len(runs) > 1 else ""
-            sentence = (
-                f"On {_when(other, hardware)}{which}: AP {other['AP']['raw']:.2f} and "
-                f"{other['AP'][variant]:.2f}, {verdict}."
-            )
-            sentences.append(sentence + (f" {other['note']}" if other.get("note") else ""))
-    if not sentences:
-        return ""
-    return "**The same test elsewhere.** " + " ".join(sentences)
 
 
 def _test_step(
-    method: str,
     config: str,
     get: Weights,
     facts: dict[str, Any],
-    model: ModelEntry,
     runs: list[dict[str, Any]],
     hardware: dict[str, Any],
+    in_zoo: bool = True,
 ) -> list[str]:
+    """The subsection "Evaluation". The AP of the subset is printed only for released
+    weights with a result in the model zoo (``in_zoo``)."""
     first = runs[0]["test"][0]
-    command = subset_command(config, get.converted_name, first)
     variant = facts["variant"]
-    rows, gaps = [], []
-    lead_gaps: list[float] = []
-    for index, run in enumerate(runs):
-        weights = weights_of(model, run["weights"])
-        provenance = provenance_of(weights)
-        test = run["test"][0]
-        for name, collision in (("raw", False), (variant, True)):
-            subset = test["AP"][name]
-            whole = _whole_split(model, provenance, collision)
-            if whole is None:
-                whole_text, gap = "not scored on the whole split", "—"
-            else:
-                value = whole.ap["seen"]
-                record = f"{GITHUB}/configs/{page_of(method)}/{whole.record}"
-                whole_text = f"{value:.2f} ([record]({record}))"
-                gaps.append(abs(subset - value))
-                if index == 0:
-                    lead_gaps.append(abs(subset - value))
-                gap = f"{subset - value:+.2f}".replace("-", "−")
-            label = f"{_weights_label(method, weights)}, `{provenance}`"
-            rows.append(
-                [
-                    label if name == "raw" else "",
-                    "on" if collision else "off",
-                    f"{subset:.2f}",
-                    whole_text,
-                    gap,
-                    f"{test['wall_s']:g} s" if name == "raw" else "",
-                ]
-            )
-    lead = runs[0]["test"][0]["AP"]
-    used = _weights_label(method, weights_of(model, runs[0]["weights"]))
-    measured = (
-        f"Measured with {used}: "
-        f"AP {lead['raw']:.2f} without the collision filter and {lead[variant]:.2f} with it"
+    split = first["split"].replace("_", " ")
+    result = (
+        [
+            f"- Result with the released weights: AP {first['AP']['raw']:.2f} (`raw`), "
+            f"{first['AP'][variant]:.2f} (`{variant}`)"
+        ]
+        if in_zoo
+        else []
     )
-    measured += (
-        f", within {max(lead_gaps):.2f} AP of the whole split."
-        if lead_gaps
-        else " (this file was not scored on the whole split)."
-    )
-    assisted = first["gt_assisted"]
-    inputs = (
-        "the workspace is cropped around the ground-truth segmentation "
-        f"(`gt_assisted: {', '.join(assisted)}`), as in the reference"
-        if assisted
-        else "no input is derived from ground truth (the config crops no workspace)"
-    )
-    shown = {provenance_of(weights_of(model, run["weights"])) for run in runs}
-    released = upstream_words(method)["weights"]
-    meanings = [
-        f"`{key}`, {text.format(weights=released)}"
-        for key, text in PROVENANCE_TEXT.items()
-        if key in shown
-    ]
-    text = f"Provenance: {'; '.join(meanings)}. Inputs: {inputs}. "
-    if gaps:
-        text += (
-            f"On these {first['frames']} frames the AP is within {max(gaps):.2f} AP of the "
-            "whole split, so the subset tells you quickly whether your installation gives "
-            "what the records say; it is not a benchmark number. "
-        )
-    where = sorted({_when(run["test"][0], hardware) for run in runs})
-    text += f"Measured on {'; '.join(where)}."
-    elsewhere = _elsewhere(method, model, runs, hardware, variant)
-    ran_on = [m["hardware"] for run in runs for m in (*run["demo"], *run["test"])]
-    details = [hardware[name]["details"] for name in dict.fromkeys(ran_on)]
-    body = [
-        "It prints AP, AP0.8 and AP0.4 for every variant of the config, `raw` (the "
-        f"predictions as they are) and `{variant}` (with the collision filter), and writes a "
-        "result record per variant into the run directory under `work_dirs/`. Testing needs "
-        "no derived asset; the evaluator extracts a cache from the dataset's object models the "
-        "first time it runs, which the times below do not include.",
-        "",
-        *_matrix(
-            _table(
-                [
-                    "Weights, provenance",
-                    "Collision filter",
-                    f"AP, {first['frames']} frames of {first['split']}",
-                    "AP, whole seen split",
-                    "Difference",
-                    "Wall time",
-                ],
-                rows,
-            )
-        ),
-        "",
-        text,
-        *(["", elsewhere] if elsewhere else []),
-        "",
-        "Hardware and software:",
-        "",
-        *(f"- {detail}" for detail in details),
-    ]
     return [
-        "### 4. A first number on the benchmark {#run-test}",
+        "### Evaluation {#run-test}",
         "",
-        "With GraspNet-1Billion on disk ([Datasets](../user_guides/datasets.md)), score every "
-        f"{first['frame_step']}th frame of the seen test scenes, {first['frames']} frames:",
+        f"The command requires GraspNet-1Billion ({page_link('user_guides/datasets.md')}) and "
+        f"evaluates every {first['frame_step']}th frame of {split}, {first['frames']} frames:",
         "",
-        *_shell(_wrapped(command, ("--weights", "--opts"))),
-        measured,
+        *_shell(
+            _wrapped(subset_command(config, get.converted_name, first), ("--weights", "--opts"))
+        ),
+        f"- Output: AP, AP0.8 and AP0.4 of the variants `raw` (collision filter off) and "
+        f"`{variant}` (collision filter on), and one result record per variant in the run "
+        "directory under `work_dirs/`",
+        *result,
+        f"- Run time: {first['wall_s']:g} s on {_when(first, hardware)}. The first evaluation "
+        "also builds a cache of the object models.",
         "",
-        *_fold("What it prints, and every measured run against the whole split", body),
     ]
 
 
 def run_section(method: str, data: dict[str, Any] | None = None) -> list[str]:
-    """The section *Run <method> in five minutes* of a method page."""
+    """The section "Quick start" of a method page."""
     data = data or five_minutes()
     entry = data["methods"][method]
     config = option_lists.methods()[method]
@@ -1600,156 +1117,93 @@ def run_section(method: str, data: dict[str, Any] | None = None) -> list[str]:
         raise ValueError(f"{FIVE_MINUTES.name} measured {entry['config']}, not {config}")
     _, model = zoo_entry(method)
     get = downloadable(model)
+    if weights_of(model, entry["runs"][0]["weights"]) is not get:
+        raise ValueError(f"{FIVE_MINUTES.name}: the first run of {method} is not of {get.url}")
     facts = pipeline_facts(config)
     hardware = data["hardware"]
     runs = entry["runs"]
+    in_zoo = any(result.provenance == "author-ckpt" for result in model.results)
     return [
-        f"## Run {method} in five minutes {{#{RUN_ANCHOR}}}",
+        f"## Quick start {{#{RUN_ANCHOR}}}",
         "",
-        f"Four steps from {upstream_words(method)['checkpoint']} to grasps. {TESTED}",
+        "Run the commands from the root of the repository. `tools/convert_checkpoint.py` is "
+        "not installed with the package.",
         "",
-        *_weights_step(method, model, get),
-        *_demo_step(method, config, get, facts, runs, hardware, model),
-        *_anywhere_step(method, config, get, facts, runs, hardware),
-        *_test_step(method, config, get, facts, model, runs, hardware),
+        *_weights_step(model, get),
+        *_demo_step(config, get, facts, runs, hardware),
+        *_python_step(config, get, facts, runs),
+        *_test_step(config, get, facts, runs, hardware, in_zoo),
     ]
 
 
-# ------------------------------------------------------------------------ the numbers
+# ---------------------------------------------------- results, configs, notes, links
 
 
-def _short_source(source: str) -> str:
-    """``paper`` of ``paper (arXiv 2212.05275), Table 2, "Ours"``."""
-    first = _top_level(_top_level(_top_level(source, ";"), ","), ".")
-    return re.sub(r"\s*\([^)]*\)", "", first).strip()
+def _reported_source(source: str) -> str:
+    """The first clause of ``source`` of a reported row: ``Paper (arXiv 2212.05275),
+    Table 2, "Ours"``."""
+    return _sentence_case(_top_level(_top_level(source, ";"), ".")) or "—"
 
 
-def numbers_section(method: str) -> list[str]:
-    """The whole-split rows of the shipped config (reported, the released weights, trained
-    here), and where they come from."""
+def result_rows(method: str) -> list[list[str]]:
+    """The rows of the results table: the entries of the method config in the metafile that
+    hold AP on test seen, similar and novel. Rows without a stated collision filter come
+    first, then filter off and on, each with reported before measured."""
     _, model = zoo_entry(method)
-    order = list(PROVENANCE_WORDS)
-    filters = [False, True, None]
+    order = list(PROVENANCE_CELLS)
+    filters = [None, False, True]
     results = sorted(
         (r for r in model.results if "seen" in r.ap),
-        key=lambda r: (order.index(r.provenance), filters.index(r.collision_filter)),
+        key=lambda r: (filters.index(r.collision_filter), order.index(r.provenance)),
     )
     rows = []
     for result in results:
-        label = provenance_words(method, result.provenance, short=True)
-        if result.provenance == "reported" and result.source:
-            label += f" ({_short_source(result.source)})"
-        record = f"{GITHUB}/configs/{page_of(method)}/{result.record}"
+        if result.provenance == "reported":
+            source = _reported_source(result.source or "")
+        else:
+            record = f"{GITHUB}/configs/{page_of(method)}/{result.record}"
+            source = f"[record]({record})" if result.record else "—"
         rows.append(
             [
-                label,
                 FILTER_WORDS[result.collision_filter],
+                *PROVENANCE_CELLS[result.provenance],
                 *(f"{result.ap[split]:.2f}" for split in ("seen", "similar", "novel")),
-                f"[record]({record})" if result.record else "—",
+                source,
             ]
         )
-    sources = list(
-        dict.fromkeys(r.source for r in results if r.provenance == "reported" and r.source)
-    )
-    inputs = sorted({r.inputs for r in results if r.provenance != "reported" and r.inputs})
-    status = "; ".join(f"{text}, {meaning}" for text, _, meaning in numbers_status(method))
-    body = [f"- **The status of these numbers**: {status}."]
-    if sources:
-        body.append("- **reported**: " + "; ".join(sources) + ".")
-    if any(r.provenance == "author-ckpt" for r in results):
-        body.append(
-            f"- **{provenance_words(method, 'author-ckpt')}**: "
-            f"{upstream_words(method)['weights']}, converted and run through `grasppanda test` "
-            "on every frame of the test split; the record holds the per-scene values, the "
-            "config hash and the hashes of code and weights."
-        )
-    if any(r.provenance == "reproduced" for r in results):
-        body.append(
-            f"- **{provenance_words(method, 'reproduced')}**: a model trained from scratch by "
-            "GraspPanda with the config's recipe, scored the same way."
-        )
-    if inputs:
-        body.append("- **Inputs**: " + "; ".join(inputs) + ".")
-    body.append(
-        "- Other cameras, GraspClutter6D and what is known about each gap: "
-        f"[the README]({_readme(method)}#results-on-graspnet-1billion); every method side by "
-        "side: [Model zoo](../model_zoo.md)."
-    )
+    return rows
+
+
+def results_section(method: str) -> list[str]:
+    _, model = zoo_entry(method)
+    metafile = f"{GITHUB}/configs/{page_of(method)}/metafile.yaml"
+    headers = [
+        "Collision filter",
+        "Result",
+        "Weights",
+        "Test seen",
+        "Test similar",
+        "Test novel",
+        "Source",
+    ]
     return [
-        "## Numbers",
+        "## Results",
         "",
-        f"GraspNet-1Billion, {CAMERAS.get(model.camera, model.camera)}, the whole test split: AP "
-        f"on seen / similar / novel, from the [metafile]({GITHUB}/configs/{page_of(method)}/"
-        "metafile.yaml).",
+        f"AP (%) on the test split of GraspNet-1Billion, "
+        f"{CAMERAS.get(model.camera, model.camera)}, for `{model.name}`. The values are read "
+        f"from [`metafile.yaml`]({metafile}).",
         "",
-        *_matrix(
-            _table(["Weights", "Collision filter", "Seen", "Similar", "Novel", "Record"], rows)
-        ),
+        *_matrix(_table(headers, result_rows(method))),
         "",
-        *_fold("Where these numbers come from", body),
+        f"Results of the other configs: {page_link('model_zoo.md')}.",
+        "",
     ]
-
-
-# -------------------------------------------------------------- differences and next
-
-
-def differences(method: str) -> list[str]:
-    """The fold *How this port differs from the reference* of the method's README, with its
-    relative links made absolute."""
-    readme = REPO / "configs" / page_of(method) / "README.md"
-    text = readme.read_text(encoding="utf-8")
-    pattern = (
-        r'<details markdown="1"><summary>' + re.escape(DIFFERENCES) + r"</summary>\n(.*?)</details>"
-    )
-    found = re.search(pattern, text, re.S)
-    if found is None:
-        raise ValueError(f"{readme.relative_to(REPO)} has no fold '{DIFFERENCES}'")
-    base = f"{GITHUB}/configs/{page_of(method)}/"
-
-    def absolute(match: re.Match[str]) -> str:
-        target = match.group(1)
-        if re.match(r"[a-z]+://", target):
-            return match.group(0)
-        if target.startswith("#"):
-            return f"]({_readme(method)}{target})"
-        parts: list[str] = []
-        for part in (base.split("/blob/main/")[1] + target).split("/"):
-            if part == "..":
-                parts.pop()
-            elif part and part != ".":
-                parts.append(part)
-        return f"]({GITHUB}/{'/'.join(parts)})"
-
-    body = re.sub(r"\]\(([^)]+)\)", absolute, found.group(1)).strip().splitlines()
-    body += [
-        "",
-        f"How it was checked, stage by stage: `{PARITY[method]}` and "
-        f"[the README]({_readme(method)}).",
-    ]
-    return _fold(DIFFERENCES, body)
-
-
-def next_section(method: str) -> list[str]:
-    return [
-        "## Next",
-        "",
-        f"- [Swap a component](../get_started/swap.md): change one slot of {method} with a "
-        "single line.",
-        f'- <a href="{EXPLORER}#m={quote(method)}">Open {method} in the explorer</a>: every '
-        "option of every slot, with what was measured.",
-        "- [All methods](index.md) side by side, and the [model zoo](../model_zoo.md).",
-    ]
-
-
-# ------------------------------------------------------------------- the overview
-
-#: The slots of a detector model, for the table of what each method ships.
-MODEL_SLOTS = ("image_encoder", "backbone", "proposal", "view", "assigner", "grouper", "head")
 
 
 @functools.cache
 def config_facts(folder: str) -> tuple[dict[str, Any], ...]:
-    """Every config of a method folder: the dataset and camera it trains and tests on."""
+    """Every config of a method folder with the dataset and camera of its training and of
+    its test section."""
     found = []
     for path in sorted((REPO / "configs" / folder).glob("*.yaml")):
         if path.name == "metafile.yaml":
@@ -1767,10 +1221,78 @@ def config_facts(folder: str) -> tuple[dict[str, Any], ...]:
     return tuple(found)
 
 
-def _words(count: int) -> str:
-    """A small count in words (``six``)."""
-    words = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
-    return words[count] if count < len(words) else str(count)
+def _data_cell(dataset: str, camera: str) -> str:
+    return f"{DATASETS.get(dataset, dataset)}, {CAMERAS.get(camera, camera)}"
+
+
+def configs_section(method: str) -> list[str]:
+    folder = page_of(method)
+    rows = [
+        [
+            f"[`{Path(facts['name']).name}`]({GITHUB}/configs/{facts['name']}.yaml)",
+            _data_cell(*facts["train"]),
+            _data_cell(*facts["test"]),
+        ]
+        for facts in sorted(
+            config_facts(folder), key=lambda facts: facts["name"] != option_lists.methods()[method]
+        )
+    ]
+    return [
+        "## Configs",
+        "",
+        *_matrix(_table(["Config", "Training data", "Test data"], rows)),
+        "",
+    ]
+
+
+def notes_section(method: str) -> list[str]:
+    """Facts that a user needs to run the method or to interpret its results."""
+    _, model = zoo_entry(method)
+    facts = pipeline_facts(option_lists.methods()[method])
+    test = PARITY[method]
+    if not (REPO / test).is_file():
+        raise FileNotFoundError(f"{method}: the parity test {test} is missing")
+    notes = []
+    retrained = model.weights
+    if retrained is not None and retrained.source == "grasppanda" and not retrained.url:
+        notes.append("The retrained weights are not released.")
+    if third_party(method):
+        notes.append(f"{_sentence_case(implementation(method))} is a third-party implementation.")
+    if facts["mask"]:
+        notes.append(
+            "The test pipeline crops the point cloud to the workspace with the segmentation "
+            "masks of the dataset (`gt_assisted: workspace`)."
+        )
+    else:
+        notes.append("The test pipeline reads no ground-truth input (`gt_assisted: none`).")
+    notes.append(
+        f"[`{test}`]({GITHUB}/{test}) compares the output of each stage with "
+        f"{implementation(method)}, with the same weights loaded into both."
+    )
+    return ["## Notes", "", *(f"- {note}" for note in notes), ""]
+
+
+def related_section(method: str) -> list[str]:
+    pages = (
+        "get_started/run_a_method.md",
+        "get_started/swap.md",
+        "user_guides/train_test.md",
+        "model_zoo.md",
+        "evidence/index.md",
+    )
+    return [
+        "## Related pages",
+        "",
+        *(f"- {page_link(page)}" for page in pages),
+        f'- <a href="{EXPLORER}#m={quote(method)}">{nav_labels()["explorer/index.md"]}</a>',
+        f"- [`configs/{page_of(method)}/README.md`]({GITHUB}/configs/{page_of(method)}/README.md)",
+    ]
+
+
+# ------------------------------------------------------------------- the overview
+
+#: The slots of a detector model, for the table of the components of each config.
+MODEL_SLOTS = ("image_encoder", "backbone", "proposal", "view", "assigner", "grouper", "head")
 
 
 def _cameras(names: Any) -> str:
@@ -1778,8 +1300,7 @@ def _cameras(names: Any) -> str:
 
 
 def capabilities(method: str) -> list[str]:
-    """A row of the method × capability table, from the metafile and the configs (the
-    measured demo time is the chooser's *Demo* column, included below the table)."""
+    """A row of the table of weights and configs, from the metafile and the configs."""
     info = chips().method(method)
     meta = metafile_of(method)
     trains = [m for m in meta.models if m.protocol.startswith("graspnet1b")]
@@ -1793,25 +1314,25 @@ def capabilities(method: str) -> list[str]:
     if trained:
         published = all(m.weights is not None and m.weights.published for m in trained)
         trained_text = _cameras(m.camera for m in trained)
-        trained_text += "" if published else ", not published"
+        trained_text += "" if published else " (not released)"
     configs = config_facts(info.folder)
     g1b, gc6d = "GraspNet1B", "GraspClutter6D"
     on_g1b = [c["train"][1] for c in configs if c["train"][0] == g1b and c["test"][0] == g1b]
     transfer = [c["train"][1] for c in configs if c["train"][0] == g1b and c["test"][0] == gc6d]
     on_gc6d = [c["train"][1] for c in configs if c["train"][0] == gc6d]
-    gc6d_text = [f"transfer from {_cameras(transfer)}"] if transfer else []
+    gc6d_text = [f"evaluation of {_cameras(transfer)} weights"] if transfer else []
     gc6d_text += ["training"] if on_gc6d else []
     return [
         f"[{method}]({info.folder}.md)",
         _cameras(author),
         trained_text,
         _cameras(on_g1b),
-        "; ".join(gc6d_text) or "—",
+        ", ".join(gc6d_text) or "—",
     ]
 
 
 def ships(records: option_lists.Measured) -> list[str]:
-    """The component each method's config puts in every model slot."""
+    """The component that each method config has in every model slot."""
     dc = chips()
     names = [info.name for info in dc.methods()]
     rows = []
@@ -1823,21 +1344,20 @@ def ships(records: option_lists.Measured) -> list[str]:
                 continue
             shipped = option_lists.slot_listing(name, slot, records).shipped
             if "built in" in shipped:
-                shipped = "built in"
+                shipped = "built-in"
             cells.append(f"`{shipped}`" if shipped and " " not in shipped else shipped or "—")
         rows.append([dc.SLOT_TITLES[slot], *cells])
     body = [
-        "The component each method's config puts in every slot of its model; — where the "
-        "method has no such slot.",
+        "`—`: the method has no such slot.",
         "{: #what-each-method-ships }",
         "",
         *_matrix(_table(["Slot", *names], rows)),
     ]
-    return _fold("What each method ships in each slot", _raw(body))
+    return _fold("Components of each method config", _raw(body))
 
 
 def config_extras(config: str) -> list[str]:
-    """The extras of ``pyproject.toml`` the components of a config need (by library)."""
+    """The extras of ``pyproject.toml`` that the components of a config require."""
     from grasppanda.config.validate import iter_components
 
     found: list[str] = []
@@ -1849,8 +1369,9 @@ def config_extras(config: str) -> list[str]:
 
 
 def chooser() -> str:
-    """``docs/includes/choose_method.md``: what each method reads and needs before its
-    five-minute run. Its links work from ``docs/methods/`` and ``docs/get_started/``."""
+    """``docs/includes/choose_method.md``: input, extra, weights host, license of the
+    released weights and demo run time of every method. Its links resolve from
+    ``docs/methods/`` and from ``docs/get_started/``."""
     from grasppanda.utils.imports import EXTRA_BUILDS
 
     dc = chips()
@@ -1859,13 +1380,11 @@ def chooser() -> str:
     hardware: list[str] = []
     extras: list[str] = []
     datasets: set[str] = set()
-    plain: list[str] = []  # the methods that need no extra install
     for info in dc.methods():
         _, model = zoo_entry(info.name)
         get = downloadable(model)
         needs = config_extras(info.config)
         extras += [extra for extra in needs if extra not in extras]
-        plain += [] if needs else [info.name]
         demo = data["methods"][info.name]["runs"][0]["demo"][0]
         gpu = data["hardware"][demo["hardware"]]["gpu"]
         hardware += [gpu] if gpu not in hardware else []
@@ -1878,44 +1397,36 @@ def chooser() -> str:
                 info.inputs,
                 ", ".join(f"`{extra}`" for extra in needs) or "none",
                 host_of(get.url),
-                f'<span title="{html.escape(get.license or "", quote=True)}">'
-                f"{licence_short(get.license or '—')}</span>",
-                f"{demo['wall_s']:.1f} s",  # a no-break space: the column is narrow
+                license_short(get.license or "—"),
+                f"{demo['wall_s']:.1f}\u00a0s",  # a no-break space: the column is narrow
             ]
-        )
-    colour = [info.name for info in dc.methods() if info.inputs == "RGB-D"]
-    first = f"{_names(plain)} {'needs' if len(plain) == 1 else 'need'} no extra install."
-    if colour:
-        first += (
-            f" {_names(colour)} {'reads' if len(colour) == 1 else 'read'} a colour image "
-            "registered to the depth image as well; the others read depth alone."
         )
     notes = []
     for extra in extras:
         builds = EXTRA_BUILDS.get(extra)
         if builds:
             notes.append(
-                f"*Extra*: `{extra}` is installed as the extra that matches your PyTorch: "
+                f"`{extra}` stands for the extra of the PyTorch build: "
                 + ", ".join(f"`{build}`" for build in builds)
                 + "."
             )
-    notes.append("*Licence*: hover for the full text; each method page states it in full.")
     notes.append(
-        f"*Demo* is the whole `grasppanda demo … --example` command, measured on "
-        f"{' or '.join(hardware)}; no run was timed on a CPU."
+        "`License` is the license of the released weights. Each method page gives the "
+        "complete terms."
+    )
+    notes.append(
+        "`Demo` is the run time of `grasppanda demo <config> --weights <file> --example "
+        f"--collision-filter` on {' or '.join(hardware)}."
     )
     if datasets == {"GraspNet1B"}:
         notes.append(
-            "Every checkpoint was trained on GraspNet-1Billion, whose data and labels are under "
-            f"{G1B_LICENCE}."
+            "The released weights are trained on GraspNet-1Billion, whose data and labels "
+            f"are licensed under {G1B_LICENSE}."
         )
     lines = [
-        "<!-- Generated by tools/make_method_pages.py from the configs, the metafiles and "
-        "five_minutes.json; do not edit. -->",
+        GENERATED,
         "",
-        first,
-        "",
-        *_matrix(_table(["Method", "Reads", "Extra", "Weights", "Licence", "Demo"], rows)),
+        *_matrix(_table(["Method", "Input", "Extra", "Weights", "License", "Demo"], rows)),
         "",
         *(f"- {note}" for note in notes),
     ]
@@ -1923,66 +1434,43 @@ def chooser() -> str:
 
 
 def index_page(records: option_lists.Measured) -> str:
-    """``docs/methods/index.md``: the methods by family, what each comes with, and the
-    chooser."""
+    """``docs/methods/index.md``: the methods, their weights and configs, the components of
+    each config and the requirements table."""
     dc = chips()
     every = dc.methods()
-    seed = [info for info in every if info.family == "seed-based"]
-    own = [info for info in every if info.family != "seed-based"]
-    third = [info.name for info in every if upstream_words(info.name)["third_party"]]
-    others = ""
-    if third:
-        repositories = [upstream_words(name)["repository"] for name in third]
-        links = ", ".join(f"[{repo}](https://github.com/{repo})" for repo in repositories)
-        others = (
-            f" For {_names(third)}, the reference code is a third-party implementation ({links})."
-        )
+    seed = [info.name for info in every if info.family == "seed-based"]
+    own = [info.name for info in every if info.family != "seed-based"]
+    methods = [
+        f"- [{info.name}]({info.folder}.md) ({info.venue}): {WHAT[info.name][2]}" for info in every
+    ]
     lines = [
         "---",
         "title: Methods",  # MkDocs takes no title from a heading below a comment
         "hide:",
-        "  - toc",  # the wide tables of this page take the room of the table of contents
+        "  - toc",  # the tables use the width of the table of contents
         "---",
         "",
-        "<!-- Generated by tools/make_method_pages.py from the metafiles, the configs and",
-        "     five_minutes.json. Do not edit by hand. -->",
+        GENERATED,
         "",
         "# Methods",
         "",
-        "Published methods, each ported stage by stage and "
-        "checked against its reference code, the same weights loaded into both."
-        f"{others} The seed-based ones share one skeleton and its "
-        f"slots; {', '.join(info.name for info in own)} reads RGB-D images and is a family of "
-        "its own.",
+        "The library contains the following methods for 6-DoF grasp detection. "
+        f"{_names(seed)} use the seed-based detector and its component slots. "
+        f"{_names(own)} {'is an image-based detector' if len(own) == 1 else 'are image-based'}"
+        " with an image encoder slot.",
         "",
-    ]
-    for family, members in (("seed-based", seed), ("own", own)):
-        title = dc.FAMILY_NAMES[family]
-        lines += [f"## {title}", "", '<div class="grid cards" markdown>', ""]
-        for info in members:
-            status = " ".join(dc.chip(*status) for status in numbers_status(info.name))
-            lines += [
-                f"-   **[{info.name}]({info.folder}.md)** · {info.venue} · {info.inputs}",
-                "",
-                "    ---",
-                "",
-                f"    {WHAT[info.name][1]}",
-                "",
-                f"    {equal_chip(info.name)} {status}",
-                "",
-            ]
-        lines += ["</div>", ""]
-    lines += [
-        "## What each method comes with",
+        *methods,
         "",
-        "Computed from the configs and the metafiles.",
+        "## Weights and configs",
+        "",
+        "The cells name the cameras of GraspNet-1Billion.",
         "",
         *_matrix(
             _table(
                 [
                     "Method",
                     "Released<br>weights",
-                    "Trained<br>here",
+                    "Retrained<br>weights",
                     "GraspNet-1Billion<br>configs",
                     "GraspClutter6D<br>configs",
                 ],
@@ -1991,10 +1479,9 @@ def index_page(records: option_lists.Measured) -> str:
         ),
         "",
         *ships(records),
-        "## Which one to run first",
+        "## Requirements",
         "",
-        "Every method page starts with a five-minute run from released weights.",
-        # no blank line: the include then starts with no indentation in every tool that reads it
+        # no blank line after the include: it then starts without indentation in every tool
         '--8<-- "docs/includes/choose_method.md"',
     ]
     return "\n".join(lines).rstrip() + "\n"
@@ -2004,64 +1491,58 @@ def page(method: str, records: option_lists.Measured) -> str:
     listings = option_lists.listing(method, records=records)
     lines = [
         "---",
-        "hide: [toc]",  # the option tables need the whole column, as on the slot pages
+        "hide: [toc]",  # the option tables use the width of the table of contents
         "---",
         "",
-        "<!-- Generated by tools/make_method_pages.py from the metafile, the config, the README,",
-        "     five_minutes.json, the presets, the grid, measured_combinations.json and",
-        "     learns_like_reference.json. Do not edit by hand. -->",
+        GENERATED,
         "",
         f"# {method}",
         "",
-        head_chips(method),
-        "",
-        WHAT[method][0],
+        description(method),
         "",
         links_line(method),
         "",
         *run_section(method),
-        *numbers_section(method),
+        *results_section(method),
+        *configs_section(method),
         *slots_section(method, listings, records),
-        *differences(method),
-        *next_section(method),
+        *notes_section(method),
+        *related_section(method),
     ]
     return "\n".join(lines).rstrip() + "\n"
 
 
-# ------------------------------------------------------------------- the slot pages
+# --------------------------------------------------------------- the component pages
 #
-# A slot page (docs/slots/<stem>.md) is written by hand around generated regions:
+# A component page (docs/slots/<stem>.md) holds generated blocks between HTML comment markers:
 #
-# * HEAD_BEGIN … HEAD_END, under the title: the methods the slot applies to, how a command
-#   names it, how many options the page lists;
-# * BEGIN … END, under "## Use it": the slot under every method that has it, one linked
-#   content tab per method with an option that ran there as a swap, and the link to each
-#   method's own list of the slot;
-# * OPTIONS_BEGIN … OPTIONS_END, under "## Options": one row per option with where it runs
-#   and how it learns (tools/docs_chips.py, which reads grasppanda.combine.reach), the probe
-#   caveat, and the link to the explorer;
-# * REACH_BEGIN … REACH_END, on the page of the image encoders: where point painting stands.
+# * HEAD_BEGIN … HEAD_END, under the title: the methods that have the slot, the key of
+#   ``--set`` and the number of options;
+# * BEGIN … END: the compose commands of the slot, one content tab per method that has it,
+#   and the links to the option tables of the method pages;
+# * OPTIONS_BEGIN … OPTIONS_END: one table row per option with its probe and training-check
+#   results (tools/docs_chips.py, which reads grasppanda.combine.reach), the column
+#   definitions, the sources and the link to the explorer;
+# * REACH_BEGIN … REACH_END, on the page of the image encoders: the record state of the
+#   point-painting wrappers.
 #
-# The options themselves are enumerated by make_combination_docs.slot_options, which the slot
-# index counts too. Nothing measured is typed into a slot page by hand.
+# The options are enumerated by make_combination_docs.slot_options.
 
-#: The marks of the chips under the title of a slot page.
+#: Markers of the block under the title of a component page.
 HEAD_BEGIN = "<!-- slot-head:begin (generated by tools/make_method_pages.py; do not edit) -->"
 HEAD_END = "<!-- slot-head:end -->"
-#: The marks of the "Options" region of a slot page.
+#: Markers of the option tables of a component page.
 OPTIONS_BEGIN = "<!-- slot-options:begin (generated by tools/make_method_pages.py; do not edit) -->"
 OPTIONS_END = "<!-- slot-options:end -->"
-#: The marks of a line that says where options of another slot stand (point painting on the
-#: page of the image encoders), and those options per page.
+#: Markers of a line on options of another slot (the point-painting wrappers on the page of
+#: the image encoders), and those options per page.
 REACH_BEGIN = "<!-- slot-reach:begin (generated by tools/make_method_pages.py; do not edit) -->"
 REACH_END = "<!-- slot-reach:end -->"
 REACH_LINES = {
     "image_encoders": (("backbone", "image-painted"), ("backbone", "image-painted-subsampled"))
 }
-#: The probe caveat: once per slot page, in its "Options" region.
-CAVEAT_SNIPPET = '--8<-- "docs/includes/caveat_probe.md"'
-#: The scene-encoder pages and the encoder types each documents. The overview
-#: (``scene_encoders``) lists the rest: the adapters compose inserts and point painting.
+#: Scene-encoder page → the encoder classes it documents. The overview (``scene_encoders``)
+#: lists the remaining entries: the adapters and the point-painting wrappers.
 ENCODER_PAGES = {
     "scene_encoders_point": (
         "ASSANet",
@@ -2094,22 +1575,22 @@ ENCODER_PAGES = {
         "Volt",
     ),
 }
-#: Slot → (title of a content tab, the component types of that kind). A slot with more than
-#: one kind on its page gets one tab per kind; a type no kind names goes to the tab "Other".
+#: Slot → (title of a content tab, the component classes of that kind). A page with several
+#: kinds has one tab per kind; a class that no kind names goes to the tab "Other".
 KINDS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "image_encoder": (
         ("timm", ("TimmImageEncoder",)),
         ("Hugging Face transformers", ("HFImageEncoder",)),
         ("torchvision", ("TorchvisionImageEncoder",)),
-        ("HGGD's own", ("HGGDResidualEncoder",)),
+        ("HGGD", ("HGGDResidualEncoder",)),
     ),
     "proposal": (
-        ("Score the points, then sample", ("ScoredSeeds", "GraspnessFPS")),
-        ("Sample without a score", ("SampledSeeds", "SubsampledSeeds")),
+        ("Scored sampling", ("ScoredSeeds", "GraspnessFPS")),
+        ("Sampling without a score", ("SampledSeeds", "SubsampledSeeds")),
     ),
     "view": (
         (
-            "Score a lattice of views",
+            "View lattices",
             (
                 "TemplateViewStage",
                 "LatticeViewStage",
@@ -2119,28 +1600,28 @@ KINDS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
             ),
         ),
         (
-            "Regress a direction or a frame",
+            "Direction and frame regression",
             ("DirectionViewStage", "TwoVectorViewStage", "RomaRotationViewStage"),
         ),
     ),
 }
-#: The kinds of a grouper follow the axes of its crop feature (``out_axes``): they decide
-#: which heads can read it.
+#: Axes of the crop feature of a grouper (``out_axes``) → the title of its tab. The axes
+#: determine which heads accept the grouper.
 GROUPER_KINDS = {
     ("seed", "channel"): "One feature per seed",
     ("seed", "depth", "channel"): "One feature per depth bin",
 }
-#: The kinds of a loss follow the kinds of term it accepts
-#: (``grasppanda.models.losses.terms``): (title of its tab, test on those kinds).
+#: (title of a tab, test on the kinds of term a loss accepts), from
+#: ``grasppanda.models.losses.terms``.
 LOSS_KINDS = (
-    ("For class terms", lambda kinds: "class" in kinds and "value" not in kinds),
-    ("For quality and value terms", lambda kinds: bool(kinds) and kinds <= {"unit", "value"}),
-    ("For bins, or any term", lambda kinds: True),
+    ("Class terms", lambda kinds: "class" in kinds and "value" not in kinds),
+    ("Quality and value terms", lambda kinds: bool(kinds) and kinds <= {"unit", "value"}),
+    ("Bin terms and all terms", lambda kinds: True),
 )
-#: Slot pages whose slots stand one under the other (else: one content tab per slot).
+#: Component pages that show the tables of their slots one below the other, without tabs.
 STACKED = ("head_loss",)
-#: Stem → the options the "Use it" example prefers. A method's example is the first of them
-#: that ran under it as a swap, else the first option of the page that did.
+#: Stem → the options preferred for the compose example. The example of a method is the
+#: first of them whose probe completed under it, else the first such option of the page.
 EXAMPLES = {
     "image_encoders": ("resnet34",),
     "scene_encoders": ("ptv3", "pointnext"),
@@ -2155,38 +1636,35 @@ EXAMPLES = {
     "post": ("nms", "top-k"),
     "recipe": ("adamw", "timm-lamb"),
 }
-#: A tail (who is left out, and why) at most this long stands in the table under its chip; a
-#: longer one is listed in the fold under the table (a tooltip is not seen on a touch screen).
+#: The longest detail text (excluded methods and reasons) that is printed in a table cell
+#: below its chip. A longer text goes to the fold "Method details".
 TAIL_INLINE = 60
-#: The attribute list that keeps a code span on one line (``attr_list``).
+#: Attribute list that keeps a code span on one line (``attr_list``).
 NOWRAP = "{ .gp-nowrap }"
-#: Slots whose options table says under each name the kinds of term the option fits.
+#: Slots whose option tables print the accepted kinds of term below the option name.
 TERM_KINDS_UNDER_NAME = ("loss",)
-#: The wrapper of every options table (``docs/stylesheets/extra.css``: on a phone the
-#: column "What it is", the second, gives way), and of a fold that holds a raw table
-#: (search lands on the prose instead).
+#: Wrapper of an option table (``docs/stylesheets/extra.css`` hides its second column on a
+#: narrow screen), and wrapper that excludes a table from the site search.
 OPTIONS_DIV = ('<div class="gp-options" markdown>', "</div>")
-#: Slot pages that say by hand where every option comes from, so no generated fold "Sources
-#: and extras" repeats it: the fold "Sources and licences" of the losses (each by name) and of
-#: the view (each stage by its class, which the option's description names); the image
-#: encoders (each library in the label of its tab, `hggd-residual` as HGGD's own).
+#: Component pages whose hand-written text gives the source of every option. They get no
+#: generated fold "Sources and extras".
 SOURCES_BY_HAND = ("image_encoders", "view", "losses")
 SEARCH_EXCLUDED_DIV = ("<div data-search-exclude markdown>", "</div>")
-#: The register of adapted third-party code: per upstream repository its URL, commit,
-#: licence and the files (classes) of this repository that adapt it.
+#: Third-party code in the repository: per upstream repository its URL, commit, license and
+#: the files and classes derived from it.
 NOTICES = REPO / "THIRD_PARTY_NOTICES.md"
-#: What the Code column says of an in-tree class the register does not list.
-WRITTEN_HERE = "written here"
+#: The "Code base" cell of a class that :data:`NOTICES` does not list.
+WRITTEN_HERE = "GraspPanda"
 
 
 def _chips() -> Any:
-    """``tools/docs_chips.py``, loaded once by ``make_combination_docs``."""
+    """``tools/docs_chips.py``, as ``make_combination_docs`` loads it."""
     return _docs_tool()._chips()
 
 
 def option_page(slot: str, name: str) -> str:
-    """The stem of the slot page that lists option ``name`` of ``slot``: for a scene encoder
-    the page of its kind, else the page of the slot."""
+    """The stem of the component page that lists option ``name`` of ``slot``: the page of
+    its encoder family for a scene encoder, else the page of the slot."""
     if slot != "backbone":
         return SLOT_PAGE[slot]
     found = next((o for o in _docs_tool().slot_options(slot) if o.name == name), None)
@@ -2202,7 +1680,7 @@ def _page_options(stem: str, slot: str) -> list[Any]:
 
 
 def _kind(slot: str, option: Any) -> str:
-    """The content tab of an option on its page."""
+    """The title of the content tab of an option."""
     if slot == "grouper":
         from grasppanda.models.detectors.seed_based import STAGE_REGISTRIES
 
@@ -2225,7 +1703,7 @@ def _plain(text: str) -> str:
 
 
 def _top_level_split(text: str, separator: str) -> list[str]:
-    """``text`` split at ``separator`` where it stands outside parentheses and code."""
+    """``text`` split at ``separator`` outside parentheses and code spans."""
     parts, depth, start, index, code = [], 0, 0, 0, False
     while index < len(text):
         depth += (text[index] == "(") - (text[index] == ")")
@@ -2244,8 +1722,8 @@ _AUTHORS = re.compile(r"\((?:[A-Z][\w'-]+)(?: [A-Z][\w'-]+)*(?: et al\.| and [A-
 
 
 def short_source(source: str) -> str:
-    """The catalogue's ``source`` of a component, short enough for a table cell: the first
-    work it names, with its venue (``PointNeXt (NeurIPS 2022)``)."""
+    """``source`` of a catalogue entry shortened for a table cell: the first paper it names,
+    with the venue (``PointNeXt (NeurIPS 2022)``)."""
     if not source or source == "?":
         return "—"
     parts = [part.strip() for part in _top_level_split(source, "; ") if part.strip()]
@@ -2255,18 +1733,18 @@ def short_source(source: str) -> str:
     for separator in (", adapted from ", ", layout of ", ", via ", ": "):
         first = _top_level_split(first, separator)[0]
     first = _AUTHORS.sub("(", first)
-    # A parenthesis without a number (a year, an arXiv id) is a gloss, not a citation.
+    # Parentheses without a number (a year, an arXiv id) hold no citation and are dropped.
     first = re.sub(r"\s*\([^()\d]*\)", "", first).strip().rstrip(",")
     if len(first.split()) > 10 and ")" in first:
         first = first[: first.index(")") + 1] + " …"
     if len(first.split()) > 12 and " (" in first:
         first = first[: first.index(" (")] + " …"
-    # A sentence starts with a capital; a bare module name (``torch``) stays as written.
+    # Sentence case, except for a bare module name (``torch``).
     return first[:1].upper() + first[1:] if " " in first else first
 
 
 def _term_kinds(option: Any) -> tuple[str, ...]:
-    """The kinds of loss term a loss preset fits (``grasppanda.models.losses.terms``)."""
+    """The kinds of loss term a loss preset accepts (``grasppanda.models.losses.terms``)."""
     from grasppanda.combine.presets import presets
     from grasppanda.models.losses.terms import accepted_terms
 
@@ -2280,7 +1758,8 @@ def _fits(option: Any) -> str:
 
 
 def _with_tail(chip: str, tail: str, lead: str = "") -> str:
-    """A chip, with ``lead`` under it (always) and its tail (when short enough)."""
+    """A chip with ``lead`` below it and, up to :data:`TAIL_INLINE` characters, its detail
+    text."""
     notes = [lead] if lead else []
     if tail and len(tail) <= TAIL_INLINE:
         notes.append(_plain(tail))
@@ -2288,12 +1767,11 @@ def _with_tail(chip: str, tail: str, lead: str = "") -> str:
 
 
 def _source_cell(option: Any, *, code: bool = True, full: bool = False) -> str:
-    """Where an option comes from, short (``PointNeXt (NeurIPS 2022) · extra `spconv```), or
-    as the catalogue says it (``full``, for a fold); ``code=False`` for a content tab's label,
-    which shows no code span and names only the extras the source does not already name
-    (``Hugging Face Transformers``)."""
+    """The source of an option: short (``PointNeXt (NeurIPS 2022) · extra `spconv```), or the
+    complete catalogue text (``full``). ``code=False`` gives the label of a content tab:
+    no code span, and only the extras that the source text does not name."""
     if full and option.source not in ("", "?"):
-        # A sentence starts with a capital; a bare module name (``torch``) stays as written.
+        # Sentence case, except for a bare module name (``torch``).
         whole = option.source.strip()
         source = _plain(whole[:1].upper() + whole[1:] if " " in whole else whole)
     else:
@@ -2302,23 +1780,23 @@ def _source_cell(option: Any, *, code: bool = True, full: bool = False) -> str:
         named = [extra for extra in option.extras if extra.lower() not in source.lower()]
         return f"{source} (extra {', '.join(named)})" if named else source
     if option.extras:
-        # A short name never breaks; a long one (`torch_geometric`) is kept on one line.
+        # A long name (`torch_geometric`) is kept on one line.
         names = [f"`{e}`" + (NOWRAP if len(e) > 8 else "") for e in option.extras]
         source += " · extra " + ", ".join(names)
     return source
 
 
 def _shared_source(options: list[Any]) -> str:
-    """The source every one of several options shares (for the label of their tab, so the
-    table does not repeat it on every row); ``""`` when they differ or are one."""
+    """The source that several options share, for the label of their tab; ``""`` for one
+    option or for different sources."""
     found = {_source_cell(option, code=False) for option in options}
     return found.pop() if len(options) > 1 and len(found) == 1 else ""
 
 
 def _only_under(slot: str, name: str) -> tuple[str, str]:
-    """``(short, why)`` for a recipe preset that applies to fewer methods than its slot
-    (``grasppanda.combine.grid.RECIPE_ENCODER_PRESETS``: the presets that name the scene
-    encoder, which compose refuses under a method without one); ``("", "")`` otherwise."""
+    """``(short, reason)`` for a recipe preset that applies to fewer methods than its slot
+    (``grasppanda.combine.grid.RECIPE_ENCODER_PRESETS``, the presets that configure the
+    scene encoder); ``("", "")`` otherwise."""
     from grasppanda.combine.grid import RECIPE_ENCODER_PRESETS, RECIPE_REQUIRES
 
     key = f"{slot}/{name}"
@@ -2333,48 +1811,38 @@ def _only_under(slot: str, name: str) -> tuple[str, str]:
     short = "seed-based only" if sorted(under) == sorted(seed) else f"not {', '.join(left)}"
     if key in RECIPE_REQUIRES:
         needs = " and ".join(f"`--set {request}`" for request in RECIPE_REQUIRES[key])
-        why = f"it needs {needs}, a slot {' and '.join(left)} does not have"
+        why = f"requires {needs}, a slot that {' and '.join(left)} does not have"
     else:
         why = "; ".join(option_lists.ENCODER_RECIPE_REASON.format(method=m) for m in left)
     return short, why
 
 
 def _inside(slot: str, name: str) -> str:
-    """For a loss preset measured inside a head bundle (``reach.LOSS_INSIDE``): where."""
+    """The head bundle in which a loss preset of ``reach.LOSS_INSIDE`` is probed."""
     if slot != "loss" or name not in reaching.LOSS_INSIDE:
         return ""
     head, _ = reaching.LOSS_INSIDE[name]
     return f"measured in `{head}`"
 
 
-def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
-    return [
-        "| " + " | ".join(headers) + " |",
-        "|" + "---|" * len(headers),
-        *["| " + " | ".join(row) + " |" for row in rows],
-    ]
-
-
 def _has_level2(slot: str, options: list[Any]) -> bool:
-    """Whether a table of ``options`` has a level-2 column: not for a slot without level 2
-    (``grasppanda.combine.reach.LEVEL2_NONE``), nor for options never compared."""
+    """Whether a table of ``options`` has a training-check column: false for a slot of
+    ``grasppanda.combine.reach.LEVEL2_NONE`` and for options without a comparison."""
     from grasppanda.combine.reach import LEVEL2_NONE
 
     chips = _chips()
     return slot not in LEVEL2_NONE and any(chips.level2(slot, o.name).outcomes for o in options)
 
 
-def options_table(slot: str, options: list[Any], long_tails: list[str]) -> list[str]:
-    """The options table of ``slot`` in its wrapper: option, what it is, where it runs,
-    whether it trains like shipped. The order of the columns is the one the stylesheet thins
-    on a phone; where an option comes from is in a fold (:func:`_origins`, :func:`_sources`).
-    A tail too long for its cell is appended to ``long_tails``."""
+def options_table(slot: str, options: list[Any], long_tails: list[list[str]]) -> list[str]:
+    """The option table of ``slot`` in its wrapper: option, description, probe, training
+    check. The stylesheet hides the second column on a narrow screen. A detail text longer
+    than :data:`TAIL_INLINE` is appended to ``long_tails``."""
     chips = _chips()
     learns = _has_level2(slot, options)
-    headers = ["Option", "What it is", "Runs", *([chips.LEVEL2_HEADER] if learns else [])]
+    headers = ["Option", "Description", PROBE_HEADER, *([chips.LEVEL2_HEADER] if learns else [])]
     rows = []
     for option in options:
-        # The name is what a reader copies: it never breaks across lines.
         name = f"`{option.name}`{NOWRAP}"
         if slot in TERM_KINDS_UNDER_NAME and _term_kinds(option):
             name += f"<br><small>fits {_fits(option)}</small>"
@@ -2386,27 +1854,27 @@ def options_table(slot: str, options: list[Any], long_tails: list[str]) -> list[
             _with_tail(chips.chip(found.fraction, found.tone, found.tail), found.tail, lead)
         )
         if why:
-            long_tails.append(f"`{option.name}`, runs: {short}: {_plain(why)}.")
+            long_tails.append([f"`{option.name}`", PROBE_HEADER, f"{short}: {_plain(why)}"])
         if len(found.tail) > TAIL_INLINE:
-            long_tails.append(f"`{option.name}`, runs: {_plain(found.tail)}.")
+            long_tails.append([f"`{option.name}`", PROBE_HEADER, _plain(found.tail)])
         if learns:
             second = chips.level2(slot, option.name)
             chip = chips.chip(second.fraction, second.tone, second.tail)
             cells.append(_with_tail(chip, second.tail))
             if len(second.tail) > TAIL_INLINE:
-                long_tails.append(f"`{option.name}`, {chips.LEVEL2_NAME}: {_plain(second.tail)}.")
+                long_tails.append([f"`{option.name}`", chips.LEVEL2_HEADER, _plain(second.tail)])
         rows.append(cells)
     begin, end = OPTIONS_DIV
     return [begin, "", *_table(headers, rows), "", end]
 
 
 def _origins(options: list[Any]) -> list[str]:
-    """A fold with where each of ``options`` comes from: the work it follows and the extra
-    it needs, the options of one source on one row; nothing for no option."""
+    """A fold with the source of each of ``options`` and the extra it requires, one row per
+    source; empty without a source."""
     by_source: dict[str, list[str]] = {}
     for option in options:
         source = _source_cell(option, full=True)
-        if source != "—":  # no source given: nothing to say
+        if source != "—":
             by_source.setdefault(source, []).append(f"`{option.name}`")
     if not by_source:
         return []
@@ -2415,20 +1883,19 @@ def _origins(options: list[Any]) -> list[str]:
     return [
         '??? note "Sources and extras"',
         "",
-        "    The work each option follows; *extra*: the optional install it needs "
-        "([every extra](../get_started/installation.md)).",
-        "",
         f"    {begin}",
         "",
         *[f"    {line}" for line in _table(["Source", "Options"], rows)],
         "",
         f"    {end}",
         "",
+        f"    Extras: {page_link('get_started/installation.md')}.",
+        "",
     ]
 
 
 def _tabbed(groups: list[tuple[str, list[str]]]) -> list[str]:
-    """One content tab per ``(title, lines)``; a single group is written without a tab."""
+    """One content tab per ``(title, lines)``; a single group has no tab."""
     if len(groups) == 1:
         return [*groups[0][1], ""]
     lines = []
@@ -2442,13 +1909,13 @@ def _plural(slot: str) -> str:
 
 
 def _page_title(stem: str) -> str:
-    """The title of a slot page: its first heading of level 1 (after the front matter)."""
+    """The title of a component page: its first heading of level 1."""
     lines = (SLOT_PAGES / f"{stem}.md").read_text(encoding="utf-8").splitlines()
     return next(line[2:].strip() for line in lines if line.startswith("# "))
 
 
 def _encoder_kinds() -> list[str]:
-    """The overview of the scene encoders: which page lists which encoder."""
+    """The scene-encoder pages with the encoders each of them lists."""
     rows = []
     for stem in ENCODER_PAGES:
         names = [option.name for option in _page_options(stem, "backbone")]
@@ -2463,11 +1930,11 @@ def _encoder_kinds() -> list[str]:
 
 
 def _download(url: str) -> str:
-    """The link of a released file: ``hub @ `5e25cfa``` for a revision-pinned Hugging Face
-    file, else the host."""
+    """The link of a released file: ``hub @ `5e25cfa``` for a Hugging Face file pinned to a
+    revision, else the host."""
     parts = urlsplit(url)
     pinned = re.match(r"/[^/]+/[^/]+/resolve/([0-9a-f]{7,40})/", parts.path)
-    # A file name in a link is no prose: the spell check skips the line (an invisible comment).
+    # The comment excludes the line, which holds a file name, from the spell check.
     quiet = "<!-- codespell:ignore -->"
     if parts.netloc == "huggingface.co" and pinned:
         return f"[hub @ `{pinned.group(1)[:7]}`]({url}){quiet}"
@@ -2475,9 +1942,9 @@ def _download(url: str) -> str:
 
 
 def _released(stem: str) -> list[str]:
-    """A fold with the released checkpoints that load by name into the encoders of a page
-    (``grasppanda.models.backbones._pretrained.RELEASED``): what they are and where they
-    are fetched from, pinned to a hub revision where the host has one."""
+    """A fold with the released encoder weights of a page
+    (``grasppanda.models.backbones._pretrained.RELEASED``): class, paper, training data,
+    license, size, required options and download link."""
     from grasppanda.models.backbones._pretrained import RELEASED
 
     rows = []
@@ -2499,42 +1966,40 @@ def _released(stem: str) -> list[str]:
         )
     if not rows:
         return []
-    headers = ["`pretrained:`", "Class", "Work", "Trained on", "Licence", "MB", "Strict load with"]
+    headers = ["`pretrained:`", "Class", "Paper", "Training data", "License", "MB", "Options"]
     begin, end = SEARCH_EXCLUDED_DIV
     return [
-        '??? note "Released weights that load by name"',
-        "",
-        "    Each file was downloaded and loaded strictly into its class (every tensor of the "
-        "class from the file, with its shape). Write the name as `pretrained:` of the encoder; "
-        "building the model without the file prints the command that fetches it. A file on a "
-        "hub is fetched at the revision it was loaded from (the last column). No file was "
-        "evaluated for grasping.",
+        '??? note "Released encoder weights"',
         "",
         f"    {begin}",
         "",
-        *[f"    {line}" for line in _table([*headers, "File, revision"], rows)],
+        *[f"    {line}" for line in _table([*headers, "File"], rows)],
         "",
         f"    {end}",
+        "",
+        "    - `pretrained: <name>` on the encoder loads the file with `strict=True`. Building "
+        "the model without the file prints the download command.",
+        "    - `Options`: encoder options that the file requires.",
+        "    - `File`: download link. A file on Hugging Face is fetched at the listed revision.",
         "",
     ]
 
 
 @functools.lru_cache(maxsize=1)
 def third_party_code() -> tuple[tuple[str, tuple[str, ...], str], ...]:
-    """``(file, classes, code)`` for every file of this repository that
-    ``THIRD_PARTY_NOTICES.md`` lists: ``code`` is the upstream repository (linked), its
-    commit and its licence; ``classes`` are the classes the entry names (none: every class
-    of the file)."""
+    """``(file, classes, code)`` for every file that ``THIRD_PARTY_NOTICES.md`` lists.
+    ``code`` is the linked upstream repository with its commit and license. ``classes`` are
+    the classes that the entry names; empty for every class of the file."""
     found = []
     for section in re.split(r"^## ", NOTICES.read_text(encoding="utf-8"), flags=re.M)[1:]:
         repository = re.search(r"^- Repository: (\S+)", section, re.M)
         commit = re.search(r"^- Commit: `([0-9a-f]+)`", section, re.M)
-        licence = re.search(r"^- License: (\S+)", section, re.M)
-        if not (repository and commit and licence):
+        terms = re.search(r"^- License: (\S+)", section, re.M)
+        if not (repository and commit and terms):
             continue
         url = repository.group(1)
         name = url.removeprefix("https://github.com/")
-        code = f"[{name}]({url}) @ `{commit.group(1)[:7]}`, {licence.group(1).rstrip('.')}"
+        code = f"[{name}]({url}) @ `{commit.group(1)[:7]}`, {terms.group(1).rstrip('.')}"
         for match in re.finditer(r"`(grasppanda/[\w/]+\.py)`(\s*\(class(?:es)? [^;)]*)?", section):
             classes = tuple(re.findall(r"`([A-Za-z_]\w*)`", match.group(2) or ""))
             found.append((match.group(1), classes, code))
@@ -2542,9 +2007,8 @@ def third_party_code() -> tuple[tuple[str, tuple[str, ...], str], ...]:
 
 
 def code_of(entry: Any) -> str:
-    """The code base of a registered class (a catalogue entry): what
-    ``THIRD_PARTY_NOTICES.md`` lists for its file, else the library a bridge calls, else
-    :data:`WRITTEN_HERE`."""
+    """The code base of a registered class: the entry of ``THIRD_PARTY_NOTICES.md`` for its
+    file, else the library that a bridge class calls, else :data:`WRITTEN_HERE`."""
     path = entry.module.replace(".", "/") + ".py"
     codes = [
         code
@@ -2559,7 +2023,7 @@ def code_of(entry: Any) -> str:
 
 
 def _work(source: str) -> str:
-    """The work a catalogue ``source`` names, without the code it was taken from."""
+    """The paper that ``source`` of a catalogue entry names, without the code reference."""
     first = _top_level_split(source, "; ")[0]
     for separator in (", adapted from ", ", layout of "):
         first = _top_level_split(first, separator)[0]
@@ -2567,9 +2031,9 @@ def _work(source: str) -> str:
 
 
 def _output(options: list[Any]) -> str:
-    """Where the features of an encoder's presets live and how wide they are, read from
-    the class without building it (``configured_width``, ``configured_points``); a free
-    ``out_channels`` is set by compose."""
+    """The location and the channel count of the features that the presets of an encoder
+    return, read from the class (``configured_width``, ``configured_points``). Compose sets
+    an unset ``out_channels``."""
     from grasppanda.combine.compose import is_adapter
     from grasppanda.combine.presets import presets
     from grasppanda.models.base import configured_points, configured_width
@@ -2589,7 +2053,7 @@ def _output(options: list[Any]) -> str:
         elif width:
             text = str(width)
         else:
-            text = "the width of the encoder it wraps" if is_adapter(cls) else "width not declared"
+            text = "width of the wrapped encoder" if is_adapter(cls) else "width not declared"
         widths.setdefault(text, []).append(option.name)
     place = " / ".join(places)
     if len(widths) == 1:
@@ -2603,9 +2067,9 @@ def _output(options: list[Any]) -> str:
 
 
 def _sources(stem: str) -> list[str]:
-    """A fold with the classes of a scene-encoder page: the work each implements, its code
-    base and licence, the extra it needs, and the features its presets return (the catalogue
-    of ``grasppanda components`` and ``THIRD_PARTY_NOTICES.md``)."""
+    """A fold with the classes of a scene-encoder page: paper, code base with license,
+    extra and output features (the catalogue of ``grasppanda components`` and
+    ``THIRD_PARTY_NOTICES.md``)."""
     catalogue = _docs_tool()._catalogue()
     by_class: dict[str, list[Any]] = {}
     for option in _page_options(stem, "backbone"):
@@ -2628,31 +2092,29 @@ def _sources(stem: str) -> list[str]:
         )
     begin, end = SEARCH_EXCLUDED_DIV
     return [
-        '??? note "Sources and licences"',
-        "",
-        "    *Code base*: the upstream repository, commit and licence that "
-        "`THIRD_PARTY_NOTICES.md` lists for the class's file (code adapted from it, or a "
-        "module tree that follows it so that its weights load); *written here*: no "
-        "third-party code. *Extra*: the optional install the class needs "
-        "([every extra](../get_started/installation.md)). *Output*: where the features live "
-        "and how many channels the preset returns; compose sets a free `out_channels` to the "
-        "width the method's other stages need. Released weights carry licences of their own.",
+        '??? note "Sources and licenses"',
         "",
         f"    {begin}",
         "",
         *[
             f"    {line}"
-            for line in _table(["Class", "Options", "Work", "Code base", "Extra", "Output"], rows)
+            for line in _table(["Class", "Options", "Paper", "Code base", "Extra", "Output"], rows)
         ],
         "",
         f"    {end}",
+        "",
+        "    - `Code base`: repository, commit and license that `THIRD_PARTY_NOTICES.md` lists "
+        f"for the file of the class. `{WRITTEN_HERE}` marks a class without third-party code.",
+        f"    - `Extra`: optional dependency ({page_link('get_started/installation.md')}).",
+        "    - `Output`: location and channel count of the returned features. `compose` sets an "
+        "unset `out_channels` to the width that the next stage requires.",
         "",
     ]
 
 
 def _loss_terms() -> list[str]:
     """A fold with the kinds of loss term and the terms of every method that has the slot,
-    read from the stages of the shipped configs."""
+    read from the stages of the method configs."""
     from grasppanda.combine.grid import LOSS_STAGES
     from grasppanda.models.detectors.seed_based import STAGE_REGISTRIES
     from grasppanda.models.losses.terms import TERM_KINDS
@@ -2670,22 +2132,62 @@ def _loss_terms() -> list[str]:
             terms += [f"`{slot}.{option}` ({kind})" for option, kind in found.items()]
         rows.append([method, ", ".join(terms)])
     return [
-        '??? note "The loss terms of every method, and their kinds"',
+        '??? note "Loss terms"',
         "",
         *[f"    - `{kind}`: {meaning}." for kind, meaning in TERM_KINDS.items()],
         "",
-        *[f"    {line}" for line in _table(["Method", "Term and its kind"], rows)],
+        *[f"    {line}" for line in _table(["Method", "Terms (kind)"], rows)],
+        "",
+    ]
+
+
+def column_fold(stem: str) -> list[str]:
+    """A fold with the definitions of the result columns of a component page."""
+    from grasppanda.combine.reach import LEVEL2_NONE
+
+    chips = _chips()
+    slots = SLOT_PAGE_SLOTS[stem]
+    rows = [
+        [
+            PROBE_HEADER,
+            "Methods under which the probe of the option completed, out of the methods with a "
+            "probe or refusal record of the option as a replacement. `default of`: the option is "
+            f"the default of the named method and is not counted there. One probe is {chips.measured_on(1)}.",
+        ]
+    ]
+    if any(_has_level2(slot, _page_options(stem, slot)) for slot in slots):
+        rows.append(
+            [
+                chips.LEVEL2_HEADER,
+                f"Methods with the outcome `on a par`, out of the methods compared. "
+                f"`on a par`: {chips.LEVEL2_MEANING}. One check is {chips.measured_on(2)}.",
+            ]
+        )
+    for slot in slots:
+        if slot in LEVEL2_NONE:
+            rows.append([f"{chips.LEVEL2_HEADER}, {_plural(slot)}", NO_TRAINING_CHECK[slot]])
+    begin, end = SEARCH_EXCLUDED_DIV
+    return [
+        '??? note "Column definitions"',
+        "",
+        f"    {begin}",
+        "",
+        *[f"    {line}" for line in _table(["Column", "Definition"], rows)],
+        "",
+        f"    {end}",
+        "",
+        f"    Levels and refusal kinds: {page_link('evidence/index.md')}.",
         "",
     ]
 
 
 def options_block(stem: str) -> list[str]:
-    """The "Options" region of a slot page: the table(s), the probe caveat, what the columns
-    say and who is left out, and the links to the explorer."""
-    chips = _chips()
+    """The option tables of a component page: the include that defines a probe, the
+    tables, the column definitions, the detail texts, the sources and the link to the
+    explorer."""
     slots = SLOT_PAGE_SLOTS[stem]
-    long_tails: list[str] = []
-    # (title, slot, options) of every table; a page with several becomes content tabs.
+    long_tails: list[list[str]] = []
+    # (title, slot, options) of every table; several tables become content tabs.
     tables: list[tuple[str, str, list[Any]]] = []
     for slot in slots:
         options = _page_options(stem, slot)
@@ -2700,10 +2202,9 @@ def options_block(stem: str) -> list[str]:
         for kind in sorted(kinds, key=lambda t: order.index(t) if t in order else len(order)):
             tables.append((kind, slot, kinds[kind]))
     groups: list[tuple[str, list[str]]] = []
-    # The options whose source no label of a tab says: the fold "Sources and extras" lists them.
+    # The options whose source is not in the label of a tab go to "Sources and extras".
     unlabelled: list[Any] = []
     for title, slot, options in tables:
-        # A tab whose rows share one source says it in its label.
         shared = _shared_source(options) if len(tables) > 1 and stem not in STACKED else ""
         unlabelled += [] if shared else options
         body = options_table(slot, options, long_tails)
@@ -2711,41 +2212,26 @@ def options_block(stem: str) -> list[str]:
     lines = [OPTIONS_BEGIN, "", CAVEAT_SNIPPET, ""]
     if stem == "scene_encoders":
         lines += _encoder_kinds()
-        lines += ["The adapters and point painting: options with no probe of their own.", ""]
+        lines += ["Adapters and point-painting wrappers:", ""]
         lines += [*groups[0][1], ""]
     elif stem in STACKED:
         for title, body in groups:
             lines += [f"**{title.split(' · ')[0]}**", "", *body, ""]
     else:
         lines += _tabbed(groups)
-    from grasppanda.combine.reach import LEVEL2_NONE
-
-    learns = any(_has_level2(slot, _page_options(stem, slot)) for slot in slots)
-    lines += [
-        '??? note "What the columns say, and who is left out"',
-        "",
-        "    - **Runs**: out of the methods the option is a swap under, those under which its "
-        "probe trained on real frames without error. A method that ships the option is named "
-        "*own* and not counted; a method still undecided is counted and named. Measured on "
-        f"{chips.measured_on(1)}.",
-    ]
-    if learns:
-        lines.append(
-            f"    - **{chips.LEVEL2_HEADER}**: out of the methods under which the swap ran, "
-            "those under which every comparable loss term ended within the method's tolerance "
-            "of the component it ships, with nothing rising; a method left out is named with "
-            f"why. Measured on {chips.measured_on(2)}."
-        )
-    for slot in slots:
-        if slot in LEVEL2_NONE:
-            why = LEVEL2_NONE[slot]
-            lines.append(f"    - **{_plural(slot).capitalize()}** have no level 2: {why}.")
-    lines += [
-        "    - [How we measure](../evidence/index.md) defines every word of these columns.",
-        "",
-    ]
+    lines += column_fold(stem)
     if long_tails:
-        lines += ["    Who is left out, and why:", "", *[f"    - {t}" for t in long_tails], ""]
+        begin, end = SEARCH_EXCLUDED_DIV
+        lines += [
+            '??? note "Method details"',
+            "",
+            f"    {begin}",
+            "",
+            *[f"    {line}" for line in _table(["Option", "Column", "Detail"], long_tails)],
+            "",
+            f"    {end}",
+            "",
+        ]
     if "backbone" not in slots and stem not in SOURCES_BY_HAND:
         lines += _origins(unlabelled)
     if "loss" in slots:
@@ -2755,17 +2241,13 @@ def options_block(stem: str) -> list[str]:
     if stem in ENCODER_PAGES:
         lines += _released(stem)
     links = [f'<a href="../../explorer/#grid={slot}">{_plural(slot)}</a>' for slot in slots]
-    if len(slots) == 1:
-        links = [f'<a href="../../explorer/#grid={slots[0]}">Compare under every method</a>']
-    else:
-        links[0] = "Compare under every method: " + links[0]
-    lines += [" · ".join(links), "", OPTIONS_END]
+    lines += [f"{nav_labels()['explorer/index.md']}: " + " · ".join(links), "", OPTIONS_END]
     return lines
 
 
 def reach_block(stem: str) -> list[str]:
-    """Where the options of :data:`REACH_LINES` stand: a chip and its tail, from
-    :mod:`grasppanda.combine.reach` (the same words as the explorer and compose)."""
+    """The record state of the options of :data:`REACH_LINES`: a chip and its detail text
+    from :mod:`grasppanda.combine.reach`."""
     chips = _chips()
     groups: dict[tuple[str, str, str], list[str]] = {}
     for slot, name in REACH_LINES.get(stem, ()):
@@ -2779,16 +2261,16 @@ def reach_block(stem: str) -> list[str]:
 
 
 def head_block(stem: str) -> list[str]:
-    """The chips under the title of a slot page: the methods its slots apply to, how a
-    command names them (as code), and how many options the page lists: on the page of a
-    slot every option of it (``docs_chips.option_count``), on a page of one family of
-    scene encoders the options it lists."""
+    """The chips under the title of a component page: the methods that have its slots, the
+    keys of ``--set`` and the number of options. The page of a slot counts every option of
+    the slot (``docs_chips.option_count``); the page of an encoder family counts the options
+    it lists."""
     chips = _chips()
     docs = _docs_tool()
     slots = SLOT_PAGE_SLOTS[stem]
     scopes = list(dict.fromkeys(chips.scope_chip(slot) for slot in slots))
     keys = [docs.CLI_KEYS.get(slot, slot) for slot in slots]
-    # One chip per key: the row wraps on a phone, a single long chip would not.
+    # One chip per key, so that the row wraps on a narrow screen.
     command = [f"--set {key}=" for key in keys]
     if stem == SLOT_PAGE[slots[0]]:
         count = sum(chips.option_count(slot) for slot in slots)
@@ -2804,13 +2286,14 @@ def head_block(stem: str) -> list[str]:
 
 
 def _example(stem: str, method: str, slot: str) -> option_lists.Option | None:
-    """The option of page ``stem`` a "Use it" tab shows under ``method``: the first preferred
-    one that ran there as a swap, else the first of the page that did."""
+    """The option of page ``stem`` in the compose example of ``method``: the first option
+    of :data:`EXAMPLES` whose probe completed under the method as a replacement, else the
+    first such option of the page."""
     from grasppanda.combine.presets import LOSS_SLOT
 
     records = option_lists.measured()
     chips = _chips()
-    # The overview of the scene encoders lists only the adapters; its example is any encoder.
+    # The overview of the scene encoders lists the adapters only; its example is an encoder.
     pool = _docs_tool().slot_options(slot) if stem == "scene_encoders" else None
     listed = {option.name for option in pool or _page_options(stem, slot)}
 
@@ -2834,8 +2317,8 @@ def _example(stem: str, method: str, slot: str) -> option_lists.Option | None:
 
 
 def slot_block(stem: str) -> list[str]:
-    """The "Use it" region of a slot page: a command under every method that has the slot
-    (one linked content tab each), and the link to each method's list of the slot."""
+    """The compose commands of a component page, one content tab per method that has the
+    slot, and the links to the option table of the slot on each method page."""
     slot = SLOT_PAGE_SLOTS[stem][0]
     methods = _chips().slot_methods(slot)
     groups = []
@@ -2852,30 +2335,19 @@ def slot_block(stem: str) -> list[str]:
     links = " · ".join(
         f"[{method}](../methods/{page_of(method)}.md#{anchor(slot)})" for method in methods
     )
-    one = f"{methods[0]} is the one method with this slot. " if len(methods) == 1 else ""
-    return [
-        BEGIN,
-        "",
-        *_tabbed(groups),
-        f"{one}The first command writes a checked config; the second lists every option of "
-        "the slot under that method, with what was measured. Then `grasppanda probe <file>` "
-        "tries the config on real frames and `grasppanda train <file>` trains it "
-        f"([Swap a component](../get_started/swap.md)). Each method page lists the same: {links}.",
-        "",
-        END,
-    ]
+    return [BEGIN, "", *_tabbed(groups), f"Method pages: {links}", "", END]
 
 
 def with_region(text: str, begin: str, end: str, block: list[str], page: str) -> str:
-    """A slot page with the region between ``begin`` and ``end`` replaced by ``block``."""
+    """``text`` with the block between ``begin`` and ``end`` replaced by ``block``."""
     pattern = re.compile(re.escape(begin) + r".*?" + re.escape(end), re.S)
     if not pattern.search(text):
-        raise SystemExit(f"docs/slots/{page}: the marks {begin!r} … {end!r} are missing")
+        raise SystemExit(f"docs/slots/{page}: the markers {begin!r} … {end!r} are missing")
     return pattern.sub(lambda _: "\n".join(block), text, count=1)
 
 
 def slot_page(stem: str) -> str:
-    """A slot page with every one of its generated regions current."""
+    """A component page with its generated blocks rewritten."""
     text = (SLOT_PAGES / f"{stem}.md").read_text(encoding="utf-8")
     text = with_region(text, HEAD_BEGIN, HEAD_END, head_block(stem), f"{stem}.md")
     text = with_region(text, BEGIN, END, slot_block(stem), f"{stem}.md")

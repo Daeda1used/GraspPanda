@@ -5,7 +5,7 @@
 # classes of EconomicHead. The weights follow the classes of the batch unless `class_counts` gives
 # the counts of the training set.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * beta: 0.999. 0 weights nothing; values close to 1 approach inverse frequency. With tens of
 #   thousands of points per class in a batch, 0.999 already is inverse frequency.
 # * class_counts: null counts the supervised elements of every call. Counts of the label set would

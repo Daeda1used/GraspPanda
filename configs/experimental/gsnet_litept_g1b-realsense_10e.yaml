@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  gsnet/gsnet_sunet14_g1b-realsense_10e (GSNet)
 #   set   backbone `litept`
@@ -8,15 +7,15 @@
 #   grasppanda probe experimental/gsnet_litept_g1b-realsense_10e
 #   grasppanda train experimental/gsnet_litept_g1b-realsense_10e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `litept` (LitePT). LitePT-S (official LitePT, Pointcept LitePT-v1) on a
 #   5 mm grid.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `litept`
 # * grid_size. The class default, 0.02 m, is for ScanNet rooms; 0.005 m is the grid of
 #   GSNet, EconomicGrasp and FineGrasp. LitePT convolves in its three finest stages
@@ -37,8 +36,7 @@
 # * batch size. Batch norm with momentum 0.01 sits in the stem and in every pooling and
 #   unpooling step, so the number of frames per batch matters more than under layer norm.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../gsnet/gsnet_sunet14_g1b-realsense_10e.yaml
 

@@ -77,6 +77,19 @@ def commands(body: str, program: str) -> list[list[str]]:
     return found
 
 
+def table(text: str, header: str) -> dict[str, list[str]]:
+    """First cell -> the other cells of every row of the table whose header starts so."""
+    lines = text.splitlines()
+    start = next(index for index, line in enumerate(lines) if line.startswith(header))
+    rows: dict[str, list[str]] = {}
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip().strip("|").split(" | ")]
+        rows[cells[0]] = cells[1:]
+    return rows
+
+
 def train_dataset(config: str) -> dict:
     return dict(Config.load(config).select("data.train.dataset"))
 
@@ -96,8 +109,8 @@ def test_a_guide_with_method_tabs_has_one_tab_per_method_in_page_order(guide):
 
 @pytest.mark.parametrize("method", NAMES)
 def test_the_prepare_commands_of_a_method_build_what_its_config_reads(method):
-    """Datasets › Build what your method reads: every asset of the method's training
-    dataset, built for exactly the settings the config asks for, and nothing else."""
+    """Datasets, label assets: every asset of the method's training dataset, built for
+    the settings of the config, and no other asset."""
     body = method_tabs(page("datasets.md"))[method]
     reads = train_dataset(CONFIGS[method])
     wanted = {"--labels"} | {
@@ -132,8 +145,9 @@ def test_the_methods_named_as_dense_label_readers_are_those_with_dense_grids():
             for step in train_dataset(CONFIGS[name])["transforms"]
         )
     ]
-    datasets = " ".join(page("datasets.md").split())
-    assert f"methods on dense labels ({', '.join(dense)})" in datasets
+    rows = table(page("datasets.md"), "| Method | Assets after the label store |")
+    assert list(rows) == NAMES
+    assert [name for name, cells in rows.items() if "label store" in cells[-1].lower()] == dense
     loading = (REPO / "docs/advanced_guides/data_loading.md").read_text(encoding="utf-8")
     scope = loading.split("\n\n")[1].replace("\n", " ")
     assert scope.startswith(
@@ -169,8 +183,31 @@ def test_the_transfer_tabs_list_every_shipped_transfer_config_of_their_method(me
         assert f"--weights <weights of {parent.removesuffix('.yaml')}>" in body, config
 
 
+def test_the_depth_offset_table_of_the_transfer_guide_is_that_of_the_records():
+    """Cross-dataset evaluation: the AP of FineGrasp without and with the depth offset is
+    the AP of the committed records, in percent."""
+    folder = REPO / "configs" / "finegrasp"
+    stem = "finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e"
+    tags = {"released": "author-ckpt", "retrained": "reproduced"}
+
+    def ap(path) -> str:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        assert record["split"] == "test" and record["cameras"] == ["realsense-d435"]
+        return f"{100 * record['metrics']['AP']:.2f}"
+
+    rows = table(page("cross_dataset.md"), "| Weights | `raw` |")
+    assert list(rows) == list(tags)
+    for weights, cells in rows.items():
+        expected = []
+        for variant in ("raw", "cd"):
+            expected.append(ap(folder / "records" / f"{stem}_{tags[weights]}_test_{variant}.json"))
+            name = f"{stem}_{tags[weights]}_median-depth-0.42_test_{variant}.json"
+            expected.append(ap(folder / "variants" / name))
+        assert cells == expected, weights
+
+
 def test_the_compose_examples_were_recorded_as_runs_under_their_method():
-    """Compose and probe: each tab composes one option that the probe grid recorded as
+    """Config composition: each tab composes one option that the probe grid recorded as
     ``runs`` under the method of the tab."""
     records = json.loads(
         (REPO / "docs/advanced_guides/measured_combinations.json").read_text(encoding="utf-8")
@@ -194,7 +231,8 @@ def test_the_compose_examples_were_recorded_as_runs_under_their_method():
 
 
 def test_the_methods_named_for_sparse_voxels_points_and_the_extra_are_those_of_the_configs():
-    """Cross-dataset evaluation and Train and test name methods by their model and recipe."""
+    """Cross-dataset evaluation and Training and evaluation name methods by their model and
+    data settings, in rows of their tables."""
     voxel = []
     points: dict[int, list[str]] = {}
     sparse = []
@@ -212,15 +250,15 @@ def test_the_methods_named_for_sparse_voxels_points_and_the_extra_are_those_of_t
         points.setdefault(sample[0], []).append(name)
         if needs_spconv(name):
             sparse.append(name)
-    cross = page("cross_dataset.md").replace("\n    ", " ")
-    assert f"the 5 mm voxels of the sparse U-Net ({', '.join(voxel)})" in cross
+    settings = table(page("cross_dataset.md"), "| Item | Setting |")
+    assert f"the 5 mm voxels of the sparse U-Net ({', '.join(voxel)})" in settings["Model"][0]
     budgets = list(points)  # in the order of the first method that samples each budget
     phrase = f"{budgets[0]:,} points for {joined(points[budgets[0]])}"
     for budget in budgets[1:]:
         phrase += f", {budget:,} for {joined(points[budget])}"
-    assert phrase in cross, phrase
-    train = page("train_test.md").replace("\n", " ")
-    assert f"for {joined(sparse)} the sparse-convolution extra" in train
+    assert phrase in settings["Points per cloud"][0], phrase
+    requirements = table(page("train_test.md"), "| Requirement | Detail |")
+    assert requirements["Extra"][0].startswith(f"`spconv-*` for {joined(sparse)} ")
     assert sparse == voxel
 
 
@@ -272,7 +310,7 @@ def needs_spconv(name: str) -> bool:
 
 def test_the_demo_tabs_name_the_extra_for_exactly_the_methods_that_need_it():
     tabs = method_tabs(page("inference.md"))
-    named = [name for name, body in tabs.items() if "sparse-convolution extra" in body]
+    named = [name for name, body in tabs.items() if "`spconv-*` extra" in body]
     assert named == [name for name in NAMES if needs_spconv(name)]
 
 
@@ -289,11 +327,13 @@ def test_the_slot_scopes_named_by_compose_and_probe_are_those_of_the_methods():
     for slot in ("post", "optimizer", "schedule", "hooks", "augment", "recipe"):
         assert having(slot) == NAMES, slot
     assert (len(seed), having("image_encoder"), len(NAMES)) == (5, ["HGGD"], 6)
-    text = " ".join(page("combinations.md").split())
-    assert (
-        "the scene-encoder and stage slots exist in the seed-based methods, the image "
-        "encoder in HGGD, post-processing and the training recipe in every method"
-    ) in text
+    scopes = {"Seed-based": seed, "HGGD": ["HGGD"], "All": NAMES}
+    listed = {}
+    for keys, cells in table(page("combinations.md"), "| Keys of `--set` | Methods |").items():
+        for key in re.findall(r"`(\w+)`", keys):
+            listed[key] = scopes[cells[0]]
+    slots = {slot for name in NAMES for slot in method_slots(name)}
+    assert listed == {slot: having(slot) for slot in slots}
 
 
 def inherited(path) -> set[str]:
@@ -308,51 +348,60 @@ def inherited(path) -> set[str]:
 
 
 def test_the_methods_named_for_the_unsuffixed_dataset_base_are_those_that_inherit_it():
-    """Datasets: the base `prepare` reads without --config is the graspness recipe of
-    exactly the methods whose shipped config inherits it."""
+    """Datasets: the row of `--config` names the base `prepare` reads without it and the
+    methods whose shipped config inherits that base."""
     base = "_base_/datasets/graspnet1b_realsense.yaml"
     assert prepare._dataset_class("graspnet1b").default_config("realsense") == base
     users = [
         name for name in NAMES if base in inherited(REPO / "configs" / f"{CONFIGS[name]}.yaml")
     ]
-    phrase = f"the graspness recipe of {joined(users)}"
-    assert " ".join(page("datasets.md").split()).count(phrase) == 2, phrase
+    cell = table(page("datasets.md"), "| Option of `prepare` | Effect |")["`--config CONFIG`"][0]
+    assert "`_base_/datasets/graspnet1b_<camera>.yaml`" in cell
+    assert [name for name in NAMES if name in cell] == users
 
 
-def test_the_evaluator_evidence_of_the_datasets_guide_is_that_of_the_parity_suite():
-    """Datasets: the GraspNet-1Billion parity sentence describes the recorded suites of
-    ``test_eval_parity.py``. The frames live in the cache (6 x 256 + 6 x 8 + 10, of which
-    2 have tied scores); the test prints the tie-free frames it compared per suite."""
+def test_the_evaluator_table_of_the_datasets_guide_names_the_comparison_suites():
+    """Datasets: the row of the GraspNet-1Billion evaluator names the suites of
+    ``test_eval_parity.py`` and the frame count of the README. The frames live in the cache
+    (6 x 256 + 6 x 8 + 10, of which 2 have tied scores)."""
     source = (REPO / "tests/integration/test_eval_parity.py").read_text(encoding="utf-8")
     dumps = re.findall(r'\("dump", (\d+), "(\w+)"\)', source)
     labels = re.findall(r'\("label", (\d+), "(\w+)"\)', source)
     edges = re.findall(r'\("edge", (\d+), "(\w+)"\)', source)
     assert len(dumps) == 6 and all(100 <= int(scene) < 190 for scene, _ in dumps)
     assert {camera for _, camera in labels} == {"realsense", "kinect"} and edges
-    text = " ".join(page("datasets.md").split())
-    assert (
-        "every stage equals `graspnetAPI` value for value on 1,592 recorded frames: six whole "
-        "test scenes of a detector's dump, grasps drawn from the labels on both cameras and "
-        "edge cases (`tests/integration/test_eval_parity.py`;"
-    ) in text
-    assert "{: #evaluator-parity }" in text  # the anchor other pages link
+    text = page("datasets.md")
+    assert "### Evaluator verification {#evaluator-parity}" in text
+    rows = table(text, "| Evaluator | Compared with |")
+    assert list(rows) == ["`GraspNet1BEvaluator`", "`GraspClutter6DEvaluator`"]
+    compared, frames, suite = rows["`GraspNet1BEvaluator`"]
+    assert "`graspnetAPI`" in compared and suite == "`tests/integration/test_eval_parity.py`"
+    count = re.match(r"([\d,]+) recorded frames", frames).group(1)
+    assert f"on {count} recorded frames" in " ".join(
+        (REPO / "README.md").read_text(encoding="utf-8").split()
+    )
+    suite = rows["`GraspClutter6DEvaluator`"][-1].strip("`")
+    assert (REPO / suite).is_file(), suite
 
 
 def test_the_methods_named_as_cropped_with_ground_truth_are_those_whose_test_pipeline_does():
-    """Your camera and Python: the methods whose test pipeline crops to the ground-truth
-    segmentation are named, and the one that crops nothing is said to."""
+    """Inference, workspace crop: the sentence on the crop names the methods whose test
+    pipeline crops to the ground-truth segmentation, the next one the method without a crop."""
     cropped, uncropped = [], []
     for name in NAMES:
         steps = Config.load(CONFIGS[name]).select("data.test.dataset").get("preprocess") or []
         types = [step.get("type") for step in steps]
         (cropped if "SegmentationBoxWorkspace" in types else uncropped).append(name)
-    text = " ".join(page("inference.md").split())
-    assert f"{joined(cropped)} were trained and tested on clouds cropped to the objects" in text
-    assert uncropped == ["HGGD"] and "HGGD crops nothing." in text
+    section = page("inference.md").split("### Workspace crop")[1].split("\n### ")[0]
+    sentences = " ".join(section.split()).split(". ")
+    crop = next(sentence for sentence in sentences if "SegmentationBoxWorkspace" in sentence)
+    assert [name for name in NAMES if name in crop] == cropped
+    none = next(sentence for sentence in sentences if "no crop" in sentence)
+    assert [name for name in NAMES if name in none] == uncropped == ["HGGD"]
 
 
 def test_the_probe_transcript_of_compose_and_probe_is_of_a_file_the_page_composes():
-    """Compose and probe: a probe shown on the page probes a file a command of the page
+    """Config composition: a probe shown on the page probes a file a command of the page
     writes, and the transcript of a tab's file names that method's detector."""
     text = page("combinations.md")
     flat = re.sub(r"\\\n\s*", " ", text)
@@ -369,5 +418,5 @@ def test_the_probe_transcript_of_compose_and_probe_is_of_a_file_the_page_compose
                 assert re.search(rf"\n\s+model\s+{detector} · ", block), (method, detector)
                 shown.append(method)
     assert shown, "no transcript probes the file of a method tab"
-    # The fold that says what a probe needs has an anchor, and the page links it.
-    assert "{: #what-a-probe-needs }" in text and "(#what-a-probe-needs)" in text
+    # The section on the requirements of a probe keeps its anchor, and the page links it.
+    assert "{#what-a-probe-needs}" in text and "(#what-a-probe-needs)" in text

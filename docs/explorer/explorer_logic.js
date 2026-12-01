@@ -575,8 +575,8 @@
   function level2Words(data) {
     var side = data.learns || {};
     return {
-      name: side.name || "trains like shipped",
-      header: side.header || "Trains like shipped",
+      name: side.name || "training check",
+      header: side.header || "Training check",
       meaning: side.meaning || "",
     };
   }

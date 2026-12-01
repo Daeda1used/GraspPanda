@@ -2,7 +2,7 @@
 #
 # torch.optim.swa_utils.AveragedModel behind SWAHook; evaluation scores the mean once it exists.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * start_epoch: completed epochs before averaging starts; 7 averages the last three of a
 #   10-epoch run. It must be below `train.epochs`.
 # * schedule: the paper holds the rate constant or cyclic while averaging; a rate that has

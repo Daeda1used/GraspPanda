@@ -1,4 +1,4 @@
-# A plain training recipe for examples and new methods: Adam, lr 1e-3, no weight decay,
+# Training recipe for examples and new methods: Adam, learning rate 1e-3, no weight decay,
 # learning rate multiplied by 0.95 after every epoch, 10 epochs.
 optimizer:
   type: Adam

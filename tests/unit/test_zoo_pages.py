@@ -1,26 +1,28 @@
-"""The pages that show model-zoo numbers say what the metafiles say.
+"""The model zoo page, the config pages and the encoder page agree with the data.
 
-``docs/model_zoo.md`` and the method READMEs are written by hand. These tests hold them
-to ``configs/<method>/metafile.yaml``, whose measured rows ``test_zoo_records.py`` holds
-to the committed result records: so a number is on a page only when a record backs it,
-and a measured row that is missing from a page is named by the failure, as the line to
-add.
+``docs/model_zoo.md`` and ``configs/<method>/README.md`` are hand-written. The tests compare
+their tables with ``configs/<method>/metafile.yaml``; ``test_zoo_records.py`` compares the
+measured rows of the metafiles with the committed result records. A failure names the rows
+that a page lacks and the rows without a metafile entry.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import sys
 
 import pytest
 
+from tools import record_result
+
 from .conftest import REPO
-from .test_zoo_records import G1B_SCENES, MEASURED, METAFILES
+from .test_zoo_records import G1B_SCENES, METAFILES
 
 
 def numbers_text(result) -> str:
-    """The numbers of a row as the pages print them: ``a / b / c``.
+    """The values of a row in the form of the pages: ``a / b / c``.
 
     GraspNet-1Billion: AP on seen / similar / novel. GraspClutter6D: AP / AP0.8 / AP0.4.
     """
@@ -33,7 +35,7 @@ def numbers_text(result) -> str:
 
 
 def difference(measured: str, reported: str) -> str:
-    """Measured minus reported, number by number, of two ``a / b / c`` texts."""
+    """Measured minus reported, value by value, of two ``a / b / c`` texts."""
     pairs = zip(measured.split(" / "), reported.split(" / "))
     return " / ".join(f"{round(float(m) - float(r), 2):+.2f}".replace("-", "−") for m, r in pairs)
 
@@ -54,17 +56,18 @@ def table_under(page: str, heading: str) -> list[list[str]]:
 CAMERAS = {"realsense": "RealSense", "kinect": "Kinect", "realsense-d435": "RealSense D435"}
 
 
-#: The measured provenances, in the order of their columns on the zoo page.
+#: The provenances of the measured columns of the model zoo page, in column order:
+#: released weights, retrained.
 MEASURED_COLUMNS = ("author-ckpt", "reproduced")
 
 
 def expected_rows(protocol: str) -> list[list[str]]:
-    """The lines of the zoo table of one benchmark, from the metafiles alone.
+    """The rows of the table of one benchmark on the model zoo page, from the metafiles.
 
-    Per model with a measured row: one line per collision-filter state (off, on) with the
-    reported numbers of that state, what the released weights score and what the model
-    trained here scores; then one line per reported row whose source does not state the
-    filter, which stands beside no measured number.
+    Per model with a measured row: one row per collision-filter setting (off, on) with the
+    reported values of that setting, the values of the released weights and the values of
+    the retrained model. Then one row per reported row whose source does not state the
+    setting, without measured values.
     """
     lines = []
     for meta in METAFILES:
@@ -90,7 +93,7 @@ def expected_rows(protocol: str) -> list[list[str]]:
 
 
 def expected_differences(protocol: str) -> list[list[str]]:
-    """Measured minus reported, for every line whose reported number states the filter."""
+    """Measured minus reported, for each row whose reported value states the setting."""
     lines = []
     for *head, reported, author, trained in expected_rows(protocol):
         if reported == "—" or head[-1] == "not stated":
@@ -101,33 +104,34 @@ def expected_differences(protocol: str) -> list[list[str]]:
 
 
 def disagreement(shown: list[list[str]], expected: list[list[str]]) -> str:
-    """The lines to add to a page and the lines to take from it, as Markdown."""
+    """The rows that a page lacks and the rows without a metafile entry, as Markdown."""
     missing = [line for line in expected if line not in shown]
     extra = [line for line in shown if line not in expected]
     if not missing and not extra and len(shown) == len(expected):
         return ""
     return (
-        "docs/model_zoo.md and the metafiles disagree.\nLines the metafiles ask for:\n"
+        "The page and the metafiles differ.\nRows of the metafiles that the page lacks:\n"
         + "\n".join("| " + " | ".join(line) + " |" for line in missing)
-        + "\nLines of the page without a metafile row:\n"
+        + "\nRows of the page without a metafile entry:\n"
         + "\n".join("| " + " | ".join(line) + " |" for line in extra)
     )
 
 
-#: Heading of each benchmark's table on the zoo page → its protocol.
+#: Heading of the table of each benchmark on the model zoo page → its protocol.
 ZOO_TABLES = {
-    "## GraspNet-1Billion": "graspnet1b-sv-v1",
-    "## GraspClutter6D transfers": "graspclutter6d-sv-v1",
+    "## GraspNet-1Billion\n": "graspnet1b-sv-v1",
+    "## GraspClutter6D {#graspclutter6d-transfers}\n": "graspclutter6d-sv-v1",
 }
-#: The fold of the zoo page with measured minus reported.
+#: The section of the model zoo page with the criterion, and its fold with the differences.
+CRITERION = "## Reproduction criterion\n"
 DIFFERENCES = '??? note "Measured minus reported"'
 
 
 @pytest.mark.parametrize(("heading", "protocol"), ZOO_TABLES.items())
 def test_the_zoo_page_shows_exactly_the_rows_of_the_metafiles(heading, protocol):
-    """One line per model and filter state: reported, released weights, trained here.
+    """One row per model and collision-filter setting: reported, released weights, retrained.
 
-    A benchmark scored with one camera names it above its table instead of on every line.
+    A benchmark with one camera names the camera above its table and has no camera column.
     """
     page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
     expected = expected_rows(protocol)
@@ -141,12 +145,12 @@ def test_the_zoo_page_shows_exactly_the_rows_of_the_metafiles(heading, protocol)
 
 
 def test_the_differences_on_the_zoo_page_are_measured_minus_reported():
-    """The fold below the GraspNet-1Billion table, computed from the same rows. No
-    GraspClutter6D number is reported with its collision filter, so nothing is paired."""
+    """The fold of the section "Reproduction criterion", computed from the rows of the
+    GraspNet-1Billion table. No GraspClutter6D value is reported with its collision-filter
+    setting."""
     page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
     assert page.count(DIFFERENCES) == 1
-    assert page.index("## GraspNet-1Billion") < page.index(DIFFERENCES)
-    assert page.index(DIFFERENCES) < page.index("## GraspClutter6D transfers")
+    assert page.index(CRITERION) < page.index(DIFFERENCES) < page.index("\n## Recording a result")
     expected = expected_differences("graspnet1b-sv-v1")
     problem = disagreement(table_under(page, DIFFERENCES), expected)
     assert not problem, problem
@@ -162,115 +166,209 @@ def test_every_number_on_the_zoo_page_is_stated_by_a_metafile():
         for result in model.results
     }
     shown = set(re.findall(r"\d+\.\d\d / \d+\.\d\d / \d+\.\d\d", page))
-    assert shown <= stated, f"numbers on the page that no metafile states: {sorted(shown - stated)}"
+    assert shown <= stated, f"values on the page that no metafile states: {sorted(shown - stated)}"
 
 
-def test_each_method_readme_shows_the_rows_of_its_metafile_and_links_the_records():
-    for meta in METAFILES:
-        readme = (meta.path.parent / "README.md").read_text(encoding="utf-8")
-        for model in meta.models:
-            if all(result.provenance == "reported" for result in model.results):
-                continue
-            for result in model.results:
-                numbers = numbers_text(result)  # as "a / b / c" or as three table cells
-                shown = numbers in readme or numbers.replace(" / ", " | ") in readme
-                assert shown, f"{meta.method}: README.md lacks {numbers} ({model.name})"
-                if result.record:
-                    assert f"({result.record})" in readme, f"{meta.method}: {result.record}"
+def test_the_zoo_page_states_the_spread_of_the_repeated_trainings():
+    """The largest difference between the trainings of one config with one seed, over the
+    splits and both collision-filter settings, from the records of ``repeats/``."""
+    from .test_repository import spread, trainings
 
-
-def test_the_transfer_differences_stated_in_prose_are_those_of_the_metafiles():
-    """Both pages say how far each measured variant is from the reported GraspClutter6D AP."""
-    zoo = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
-    guide = (REPO / "docs" / "user_guides" / "cross_dataset.md").read_text(encoding="utf-8")
-    sections = (
-        zoo[zoo.index("## GraspClutter6D transfers") :],
-        guide[guide.index("## The whole test split") : guide.index("## Checking a run")],
+    gsnet = trainings("gsnet", "gsnet_sunet14_g1b-realsense_10e")
+    economic = trainings("economicgrasp", "economicgrasp_sunet14_g1b-realsense_10e")
+    assert (len(gsnet), len(economic)) == (3, 3)
+    page = " ".join((REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8").split())
+    assert (
+        "Three trainings of GSNet with the same config and seed differ by up to "
+        f"{spread(gsnet):.2f} AP. Three trainings of EconomicGrasp differ by up to "
+        f"{spread(economic):.2f} AP." in page
     )
-    for meta in METAFILES:
-        for model in meta.models:
-            if model.protocol != "graspclutter6d-sv-v1":
-                continue
-            rows = {
-                r.collision_filter: r.ap["test"]
-                for r in model.results
-                if r.provenance in ("reported", "author-ckpt")
-            }
-            if not {None, False, True} <= set(rows):
-                continue
-            for state in (False, True):
-                distance = f"{abs(round(rows[state] - rows[None], 2)):.2f}"
-                for section in sections:
-                    assert distance in section, (meta.method, state, distance)
 
 
-def test_the_whole_split_table_of_the_transfer_guide_is_that_of_the_metafiles():
-    guide = (REPO / "docs" / "user_guides" / "cross_dataset.md").read_text(encoding="utf-8")
-    section = guide[guide.index("## The whole test split") : guide.index("## Checking a run")]
-    transfers = {
-        numbers_text(result)
-        for meta, model, result in MEASURED
-        if model.protocol == "graspclutter6d-sv-v1"
-    }
-    reported = {
-        numbers_text(result)
+def test_the_zoo_page_states_the_criterion_and_the_state_of_the_weights():
+    """The criterion is a definition with a tolerance in AP, and the page says that the
+    retrained weights are not released while a metafile lists weights without a url."""
+    from .test_repository import gate
+
+    page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
+    assert gate() == 1.0
+    sections = [line for line in page.splitlines() if line.startswith("## ")]
+    assert sections == [
+        "## Columns",
+        "## GraspNet-1Billion",
+        "## GraspClutter6D {#graspclutter6d-transfers}",
+        "## Reproduction criterion",
+        "## Recording a result",
+    ]
+    unreleased = any(
+        model.weights is not None and not model.weights.published
         for meta in METAFILES
         for model in meta.models
-        for result in model.results
-        if model.protocol == "graspclutter6d-sv-v1" and result.provenance == "reported"
-    }
-    shown = set(re.findall(r"\d+\.\d\d / \d+\.\d\d / \d+\.\d\d", section))
-    assert transfers <= shown, f"measured transfers missing: {sorted(transfers - shown)}"
-    assert shown <= transfers | reported, (
-        f"not in a metafile: {sorted(shown - transfers - reported)}"
+        if model.weights is not None and model.weights.source == "grasppanda"
     )
+    assert ("The retrained weights are not released." in page) is unreleased
 
 
-def test_the_zoo_page_says_how_each_reproduction_stands_against_the_admission_rule():
-    page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
-    assert "Gate: `|reproduced − reported| ≤ 1.0 AP` on each of seen / similar / novel" in page
-    assert "No method has been trained and evaluated here" not in page
-    assert "provenance `author-ckpt`; they are not reproductions" in page
-    start = page.index("## GraspNet-1Billion")
-    section = page[start : page.index("\n## ", start + 1)]
-    for meta, model, result in MEASURED:
-        if result.provenance != "reproduced" or model.protocol != "graspnet1b-sv-v1":
+# ------------------------------------------------------------------ the config pages
+
+#: Heading of each result table of a config page → its protocol.
+README_TABLES = {
+    "### GraspNet-1Billion\n": "graspnet1b-sv-v1",
+    "### GraspClutter6D\n": "graspclutter6d-sv-v1",
+}
+README_HEADER = {
+    "graspnet1b-sv-v1": ["Test seen", "Test similar", "Test novel"],
+    "graspclutter6d-sv-v1": ["AP", "AP0.8", "AP0.4"],
+}
+#: The sections of a config page, in order.
+README_SECTIONS = ["## Results and models", "## Weights", "## Usage", "## Notes", "## Citation"]
+FILTER_WORDS = {False: "off", True: "on", None: "not stated"}
+WEIGHTS_WORDS = {"reported": "—", "author-ckpt": "released", "reproduced": "retrained"}
+
+
+def readme_of(meta) -> str:
+    return (meta.path.parent / "README.md").read_text(encoding="utf-8")
+
+
+def readme_rows(meta, protocol: str) -> list[list[str]]:
+    """The rows of a result table of a config page, from the metafile: config, collision
+    filter, result, weights, three values, and the record link of a measured row."""
+    rows = []
+    for model in meta.models:
+        if model.protocol != protocol:
             continue
-        reported = [
-            r
-            for r in model.results
-            if r.provenance == "reported" and r.collision_filter is result.collision_filter
+        for result in model.results:
+            measured = result.provenance != "reported"
+            rows.append(
+                [
+                    model.name,
+                    FILTER_WORDS[result.collision_filter],
+                    "Measured" if measured else "Reported",
+                    WEIGHTS_WORDS[result.provenance],
+                    *numbers_text(result).split(" / "),
+                    f"[record]({result.record})" if measured else "",
+                ]
+            )
+    return rows
+
+
+@pytest.mark.parametrize("meta", METAFILES, ids=lambda meta: meta.path.parent.name)
+def test_the_result_tables_of_a_config_page_are_the_rows_of_its_metafile(meta):
+    """Each result table holds exactly the rows of the metafile for its protocol. A measured
+    row links its record, a reported row names its source, and the config of a row is the
+    last one named above it."""
+    readme = readme_of(meta)
+    for heading, protocol in README_TABLES.items():
+        start = readme.index(heading)
+        header = next(line for line in readme[start:].splitlines() if line.startswith("|"))
+        assert [cell.strip() for cell in header.strip("|").split("|")] == [
+            "Config",
+            "Collision filter",
+            "Result",
+            "Weights",
+            *README_HEADER[protocol],
+            "Source",
+        ], (meta.method, protocol)
+        shown, config = [], ""
+        for cells in table_under(readme, heading):
+            if cells[0]:
+                name, target = re.fullmatch(r"\[`([^`]+)`\]\(([^)]+)\)", cells[0]).groups()
+                assert target == f"{name}.yaml" and (meta.path.parent / target).is_file()
+                config = name
+            source = cells[-1]
+            if cells[2] == "Reported":  # free text: the source of the value
+                assert source and "](" not in source, cells
+                source = ""
+            shown.append([config, *cells[1:-1], source])
+        problem = disagreement(shown, readme_rows(meta, protocol))
+        assert not problem, f"configs/{meta.path.parent.name}/README.md: {problem}"
+
+
+@pytest.mark.parametrize("meta", METAFILES, ids=lambda meta: meta.path.parent.name)
+def test_each_table_row_of_a_config_page_with_a_record_states_the_values_of_the_record(meta):
+    """A table row that links a record (``records/``, ``repeats/``, ``variants/``) states the
+    values computed from the per-scene values of that record, and its collision-filter
+    setting is that of the post-processing of the record."""
+    readme = readme_of(meta)
+    linked = 0
+    for line in readme.splitlines():
+        found = re.search(r"\[record\]\(([^)]+\.json)\)", line)
+        if not line.startswith("|") or not found:
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        record = json.loads((meta.path.parent / found.group(1)).read_text(encoding="utf-8"))
+        values = [
+            f"{value:.2f}"
+            for metric in record_result.headline(record).values()
+            for value in metric.values()
         ]
-        outside = reported and any(
-            abs(result.ap[split] - reported[0].ap[split]) > 1.0 for split in result.ap
-        )
-        if outside:  # the page names the gate and says what is known about the gap
-            assert "**Against the admission gate.**" in section, meta.method
-        if not model.weights.published:
-            assert "**The weights are not published yet.**" in section, meta.method
-            opening = " ".join(page[: page.index("\n## ")].split())
-            assert "weights are not published yet" in opening, meta.method
+        assert [cell for cell in cells if re.fullmatch(r"\d+\.\d\d", cell)] == values, line
+        assert ("on" if record_result.collision_filter(record) else "off") in cells, line
+        linked += 1
+    committed = [
+        path
+        for kind in ("records", "repeats", "variants")
+        for path in (meta.path.parent / kind).glob("*.json")
+    ]
+    assert linked >= len(committed) > 0, meta.method
+    for path in committed:
+        assert f"({path.parent.name}/{path.name})" in readme, path.name
 
 
-def test_the_zoo_page_opens_with_each_method_under_the_provenance_of_its_numbers():
-    """The opening names, per measured provenance, exactly the methods with rows of it."""
-    page = (REPO / "docs" / "model_zoo.md").read_text(encoding="utf-8")
-    opening = page[: page.index("\n## ")]
-    methods = {meta.method for meta in METAFILES}
-    wanted: dict[str, set[str]] = {}
-    for meta, _, result in MEASURED:
-        wanted.setdefault(result.provenance, set()).add(meta.method)
-    for provenance, named in wanted.items():
-        item = next(part for part in opening.split("\n- ") if f"(`{provenance}`)" in part)
-        assert {method for method in methods if method in item} == named, provenance
+@pytest.mark.parametrize("meta", METAFILES, ids=lambda meta: meta.path.parent.name)
+def test_a_config_page_has_its_sections_and_names_the_weights_of_its_metafile(meta):
+    """Title, paper and venue, the sections of a config page in order, and for each released
+    weights entry of the metafile its link, its SHA-256 and its conversion command."""
+    readme = readme_of(meta)
+    flat = " ".join(readme.replace("\\\n", " ").split())
+    assert readme.startswith(f"# {meta.method}\n")
+    head = readme.split("\n## ")[0]
+    assert f"({meta.venue})" in " ".join(head.split())
+    assert "](https://daeda1used.github.io/GraspPanda/methods/" in head
+    assert [line for line in readme.splitlines() if line.startswith("## ")] == README_SECTIONS
+    unreleased = False
+    for model in meta.models:
+        for weights in (model.weights, model.author_weights):
+            if weights is None:
+                continue
+            if weights.source == "author":
+                assert weights.url in readme and weights.sha256 in readme, model.name
+                assert weights.convert in flat, model.name
+            else:
+                unreleased = unreleased or not weights.published
+    section = readme.split("## Weights\n")[1].split("\n## ")[0]
+    assert ("The retrained weights are not released." in section) is unreleased
+    # a commit id on the page is the pinned commit of the official implementation
+    for found in re.findall(r"`([0-9a-f]{7,40})`", readme):
+        assert meta.upstream["commit"].startswith(found), (meta.method, found)
+    assert not re.search(r"\b20\d\d-\d\d-\d\d\b", readme), meta.method
 
 
-#: The encoders' page: the status of an encoder in its table → the words of the summary
-#: above it (the same mapping as the evidence card, tools/make_combination_docs.py).
-ENCODER_SUMMARY = {
-    "`weights-verified`": "Weights verified",
-    "`tested` + parity": "Compared on synthetic weights",
-    "`tested`": "Unit-tested only",
+def test_the_comments_of_the_metafiles_name_no_commit_and_no_date():
+    """A metafile comment describes its entry. The commit of an evaluation is in the result
+    record (``code.commit``)."""
+    for meta in METAFILES:
+        comments = [
+            line.split("#", 1)[1]
+            for line in meta.path.read_text(encoding="utf-8").splitlines()
+            if line.lstrip().startswith("#")
+        ]
+        assert comments, meta.method
+        for comment in comments:
+            assert "commit" not in comment, (meta.method, comment)
+            assert not re.search(r"\b20\d\d-\d\d-\d\d\b", comment), (meta.method, comment)
+
+
+# ------------------------------------------------------------------ the encoder page
+
+#: The heading of the table of encoders on the encoder page (``tools/make_combination_docs.py``
+#: reads the table below it).
+ENCODERS_TABLE = "## Encoders\n"
+#: Status cell of an encoder → the status of its class in the registry.
+ENCODER_LEVELS = {
+    "`weights-verified`": "weights-verified",
+    "`tested` + parity": "tested",
+    "`tested`": "tested",
 }
 
 
@@ -285,26 +383,23 @@ def _tool(name: str):
     return module
 
 
-def test_the_encoders_page_says_how_far_each_encoder_was_checked_from_its_own_table():
-    """The summary above the table names, per depth of evidence, exactly the encoders of
-    that status and their number: released weights loaded (weights-verified), outputs
-    compared on synthetic weights (+ parity), unit tests only (tested). The evidence card
-    counts the same table."""
+def test_the_encoder_page_gives_each_encoder_the_level_of_its_class():
+    """Each row of the table of encoders names a registered scene encoder and one of the
+    levels that the page defines, and the level agrees with the status of the class. The
+    generator of the combination pages reads the same table."""
+    from grasppanda.registry import BACKBONES
+
     page = (REPO / "docs" / "model_zoo_backbones.md").read_text(encoding="utf-8")
-    rows = table_under(page, "## The encoders and how each was checked")
+    assert page.startswith("# Encoder verification\n")
+    defined = {row[0] for row in table_under(page, "## Verification levels\n")}
+    assert defined == set(ENCODER_LEVELS)
     by_status: dict[str, list[str]] = {}
-    for row in rows:
-        by_status.setdefault(row[3], []).append(row[0].strip("`"))
-    assert set(by_status) == set(ENCODER_SUMMARY), set(by_status)
-    opening = page[: page.index("\n## ")]
-    items = [" ".join(item.split()) for item in opening.split("\n- ")[1:]]
-    for status, words in ENCODER_SUMMARY.items():
-        names = by_status[status]
-        item = next(item for item in items if item.startswith(f"**{words}** ({len(names)}):"))
-        listed = item.split(":", 1)[1].split(". ")[0]
-        assert re.findall(r"`([^`]+)`", listed) == names, status
-    # Strict loading of released weights is claimed for the weights-verified rows only.
-    assert "load strictly" not in opening.split("\n- ")[0]
+    for row in table_under(page, ENCODERS_TABLE):
+        name = row[0].strip("`")
+        assert row[3] in ENCODER_LEVELS, row
+        assert BACKBONES.get(name).status == ENCODER_LEVELS[row[3]], row
+        by_status.setdefault(row[3], []).append(name)
+    assert set(by_status) == set(ENCODER_LEVELS)
     generator = _tool("make_combination_docs")
+    assert set(generator.ENCODER_CHECKS) == set(ENCODER_LEVELS)
     assert generator.encoder_checks() == {s: by_status[s] for s in generator.ENCODER_CHECKS}
-    assert {s: words for s, (words, _) in generator.ENCODER_CHECKS.items()} == ENCODER_SUMMARY

@@ -1,4 +1,4 @@
-# Mixed precision (NOT USABLE YET: the config check refuses it for every shipped detector).
+# Mixed precision. The config check refuses it for every detector of the library.
 #
 # A train option of the engine, no hook: the forward pass under autocast with a gradient scaler.
 # Autocast wraps the whole loss computation, the geometric stages included, and no shipped
@@ -8,7 +8,7 @@
 # detector declares `amp_ready = True`; the preset is the switch for a detector of your own that
 # does.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * precision: crop membership and label matching are then computed in half precision on CUDA;
 #   compare the loss curves with and without before trusting a long run.
 train:

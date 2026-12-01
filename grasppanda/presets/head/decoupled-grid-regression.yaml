@@ -7,7 +7,7 @@
 # (ICRA 2022); no AP is claimed for it. The regression end of the comparison with `decoupled-grid-
 # class`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * depth_loss: the depth is regressed in units of depth_step (targets 1 to 4), so an error of one
 #   bin costs 0.5 under SmoothL1 with weight 1. The decoded depth is continuous between 0.01 and
 #   0.04 m; the benchmark labels hold four depths.

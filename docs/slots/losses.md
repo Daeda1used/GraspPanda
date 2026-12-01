@@ -56,7 +56,7 @@ HGGD computes its losses inside the detector, so this slot is not HGGD's.
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list loss
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#loss) · [GSNet](../methods/gsnet.md#loss) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#loss) · [EconomicGrasp](../methods/economicgrasp.md#loss) · [FineGrasp](../methods/finegrasp.md#loss).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#loss) · [GSNet](../methods/gsnet.md#loss) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#loss) · [EconomicGrasp](../methods/economicgrasp.md#loss) · [FineGrasp](../methods/finegrasp.md#loss)
 
 <!-- method-options:end -->
 
@@ -71,15 +71,15 @@ so.
 
 --8<-- "docs/includes/caveat_probe.md"
 
-=== "For class terms · 9"
+=== "Class terms · 9"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `class-balanced`{ .gp-nowrap }<br><small>fits `class`</small> | Class-balanced cross-entropy: every class is weighted by the inverse of its effective number of samples. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-    | `dice`{ .gp-nowrap }<br><small>fits `class`</small> | Dice loss through kornia: one minus the overlap of predicted and labelled classes over the supervised set. | <span class="gp-chip gp-chip--warn" title="not Scale-Balanced-Grasp (incompatible by design)">4/5</span><br><small>not Scale-Balanced-Grasp (incompatible by design)</small> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
-    | `focal`{ .gp-nowrap }<br><small>fits `class`, `unit`</small> | Sigmoid focal loss (RetinaNet) through torchvision: cross-entropy that turns down elements the network already gets right. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
+    | `dice`{ .gp-nowrap }<br><small>fits `class`</small> | Dice loss through kornia: one minus the overlap of predicted and labeled classes over the supervised set. | <span class="gp-chip gp-chip--warn" title="not Scale-Balanced-Grasp (incompatible by design)">4/5</span><br><small>not Scale-Balanced-Grasp (incompatible by design)</small> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
+    | `focal`{ .gp-nowrap }<br><small>fits `class`, `unit`</small> | Sigmoid focal loss (RetinaNet) through torchvision: cross-entropy with a lower weight on well-classified elements. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | `ghm-c`{ .gp-nowrap }<br><small>fits `unit`, `class`</small> | Gradient harmonising, classification form (GHM-C): sigmoid cross-entropy in which every range of gradient norms counts alike. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; diverging under FineGrasp">0/5 on a par · 1 diverging · 4 worse</span> |
     | `label-smoothing`{ .gp-nowrap }<br><small>fits `class`</small> | Cross-entropy with label smoothing: a tenth of the target mass is spread over all classes. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | `lovasz-softmax`{ .gp-nowrap }<br><small>fits `class`</small> | Lovasz-Softmax loss through kornia: a surrogate of the mean intersection-over-union of the supervised set. | <span class="gp-chip gp-chip--warn" title="not Scale-Balanced-Grasp (incompatible by design)">4/5</span><br><small>not Scale-Balanced-Grasp (incompatible by design)</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet">3/4 on a par · 1 worse</span><br><small>worse under GSNet</small> |
@@ -89,11 +89,11 @@ so.
 
     </div>
 
-=== "For quality and value terms · 9"
+=== "Quality and value terms · 9"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `balanced-l1`{ .gp-nowrap }<br><small>fits `value`, `unit`</small> | Balanced L1 (Libra R-CNN): a Smooth-L1 whose small errors keep a larger gradient. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
     | `bce`{ .gp-nowrap }<br><small>fits `unit`</small> | Sigmoid cross-entropy between a logit and a soft or binary target in [0, 1]. | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp">2/3 on a par · 1 diverging</span><br><small>diverging under FineGrasp</small> |
@@ -107,36 +107,49 @@ so.
 
     </div>
 
-=== "For bins, or any term · 2"
+=== "Bin terms and all terms · 2"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `distribution-focal`{ .gp-nowrap }<br><small>fits `bins`</small> | Distribution focal loss (Generalized Focal Loss): cross-entropy to the two bins around a continuous target. | <span class="gp-chip gp-chip--ok" title="fits only the width term of the head bundle `decoupled-grid-bins`; measured with it">5/5</span><br><small>measured in `decoupled-grid-bins`</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
     | `uncertainty-weighting`{ .gp-nowrap }<br><small>fits `class`, `unit`, `value`, `bins`</small> | Uncertainty weighting (Kendall et al., CVPR 2018) of one loss term: a learned factor on the term, which pays for being small. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
 
-    - `ghm-c`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; diverging under FineGrasp.
-    - `distribution-focal`, runs: fits only the width term of the head bundle `decoupled-grid-bins`; measured with it.
+    </div>
 
-??? note "The loss terms of every method, and their kinds"
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `ghm-c` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; diverging under FineGrasp |
+    | `distribution-focal` | Probe | fits only the width term of the head bundle `decoupled-grid-bins`; measured with it |
+
+    </div>
+
+??? note "Loss terms"
 
     - `class`: (N, C) logits against (N,) class indices.
     - `unit`: a prediction and a target of equal shape, the target a quality in [0, 1].
     - `value`: a prediction and a target of equal shape, the target an unbounded quantity.
     - `bins`: (N, C) logits over bins against (N,) fractional bin positions.
 
-    | Method | Term and its kind |
+    | Method | Terms (kind) |
     |---|---|
     | GraspNet-baseline | `view.objectness_loss` (class), `view.view_loss` (value), `head.score_loss` (value), `head.angle_loss` (class), `head.width_loss` (value), `head.tolerance_loss` (value) |
     | GSNet | `proposal.objectness_loss` (class), `proposal.graspness_loss` (unit), `view.loss` (unit), `head.score_loss` (unit), `head.width_loss` (value) |
@@ -144,7 +157,7 @@ so.
     | EconomicGrasp | `proposal.objectness_loss` (class), `proposal.graspness_loss` (unit), `view.loss` (unit), `head.angle_loss` (class), `head.depth_loss` (class), `head.score_loss` (class), `head.width_loss` (value) |
     | FineGrasp | `proposal.objectness_loss` (class), `proposal.graspness_loss` (unit), `view.loss` (unit), `head.angle_loss` (class), `head.depth_loss` (class), `head.score_loss` (class), `head.width_loss` (value) |
 
-<a href="../../explorer/#grid=loss">Compare under every method</a>
+Explorer: <a href="../../explorer/#grid=loss">options</a>
 
 <!-- slot-options:end -->
 
@@ -220,7 +233,7 @@ so.
     learned value is the parameter `<stage>.<term>.log_variance`; exclude it from weight decay.
     Wrapped terms, and so the total loss, can become negative.
 
-??? note "Sources and licences"
+??? note "Sources and licenses"
 
     | Loss | Paper | Code |
     |---|---|---|

@@ -8,7 +8,7 @@
 #   grasppanda prepare <dataset> --tolerance --config <this config>
 # A base config that has the section keeps its own.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * score_target: log_friction_batch_max must equal the view stage's when that stage
 #   uses the same score definition (ObjectnessViewStage); the config check compares them.
 # * score_decode: score_x_tolerance. The emitted score is score x tolerance / 0.05, not

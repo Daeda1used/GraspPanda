@@ -3,7 +3,7 @@
 # For `class` terms. A positive epsilon keeps a gradient on elements that are already classified
 # well.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * epsilon: 1.0. 0 is the plain cross-entropy; values down to -1 are allowed.
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
 #   penalty has another scale than CrossEntropy (larger by up to epsilon), so compare the logged

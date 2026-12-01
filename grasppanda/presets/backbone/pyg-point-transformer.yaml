@@ -7,7 +7,7 @@
 #
 # Source: PyTorch Geometric's PointTransformerConv, the layer of Point Transformer (ICCV 2021).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * k: 16 neighbours on one spatial graph per frame. There is no subsampling, so three
 #   layers reach three hops: a few centimetres at 5 mm point spacing.
 #   The published network subsamples between layers; this stack does not.

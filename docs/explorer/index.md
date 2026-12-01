@@ -14,7 +14,7 @@ this page.
 
 <div id="gp-explorer" class="gpx">
 <noscript><p>The explorer needs JavaScript. The same records are on the page
-<a href="../advanced_guides/measured_combinations/">Does it run?</a>.</p></noscript>
+<a href="../advanced_guides/measured_combinations/">Measured combinations</a>.</p></noscript>
 </div>
 <link rel="stylesheet" href="explorer.css">
 <script type="application/json" id="gp-explorer-data">
@@ -40,15 +40,15 @@ this page.
     combination trains. It is stored for one change and for two changes of two slots; a
     stage together with a recipe option has no stored compose answer. Anything else is
     *not measured*, and the page prints the two commands that find out. How each level is
-    judged: [Evidence](../evidence/index.md).
+    judged: [Component combinations](../evidence/index.md).
 
 ??? note "Does a green tile mean a good combination?"
 
     --8<-- "docs/includes/caveat_probe.md"
 
-    **No accuracy** appears on this page. *Trains like shipped* goes one step further: a
+    **No accuracy** appears on this page. The *training check* goes one step further: a
     swap that ran was trained longer, beside the component the method ships, and their
-    losses were compared. [How we measure](../evidence/index.md).
+    losses were compared. [Component combinations](../evidence/index.md).
 
 ??? note "Why does a method offer these options?"
 
@@ -64,4 +64,4 @@ this page.
     config, and never trains: the probe stays a command you run. With weights,
     `grasppanda explore --weights-dir <dir>` also enables the Run tab: pick a method and a
     weights file, and run it on the example scene or on your depth image
-    ([Run in the browser](../user_guides/inference.md#run-in-the-browser)).
+    ([Inference](../user_guides/inference.md#run-in-the-browser)).

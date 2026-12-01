@@ -6,7 +6,7 @@
 # (`gaussiancross-scannet`, `volt-teacher-scannet`): change `pretrained`.
 # No grasp result is claimed for this initialisation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * pretrained_mismatch: skip. Two layers do not come from the file and keep their
 #   initialisation: the 5 x 5 x 5 stem (the release reads colour and normal, 6 channels;
 #   the grasp methods feed 3 constant ones) and the final 1 x 1 layer (`out_channels`).

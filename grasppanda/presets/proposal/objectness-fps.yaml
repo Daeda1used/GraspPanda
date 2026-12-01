@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * objectness_threshold: 0.5 is the arg-max of the two logits; lower it to keep object borders.
 # * Every object point is a candidate, so many seeds lie where no grasp exists; the head has to
 #   reject them.

@@ -1,9 +1,9 @@
-# RomaRotationViewStage: regress a full rotation per seed as a normalised quaternion (needs
+# RomaRotationViewStage: regress a full rotation per seed as a normalized quaternion (needs
 # roma).
 #
 # The first column of the rotation is the approach.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * representation: quaternion. The choices are 6d, 9d, quaternion and rotvec. A quaternion and
 #   a rotation vector are discontinuous parameterisations of SO(3) (Zhou et al., CVPR 2019);
 #   6d and 9d are not.

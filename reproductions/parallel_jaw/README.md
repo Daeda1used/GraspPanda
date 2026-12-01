@@ -9,7 +9,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 |---|---|---|---|---:|---:|
 | [Contact-GraspNet, trained on GraspNet-1Billion](contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 |
 | [Contact-GraspNet, trained on GraspClutter6D](contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 |
-| [DexGraspNet 2.0, parallel gripper, rendered depth](dexgraspnet2-gripper/) | CoRL 2024 | released | — | — | pending |
+| [DexGraspNet 2.0, parallel gripper, rendered depth](dexgraspnet2-gripper/) | CoRL 2024 | released | test seen AP (%), RealSense, rendered depth | 77.4 | 77.36 |
 | [EconomicGrasp, RealSense](economicgrasp/) | ECCV 2024 | released | test seen AP (%), RealSense, collision filter off | 68.21 | 69.23 |
 | [FGC-GraspNet, RealSense, HPM](fgc-graspnet/) | ICRA 2022 | released | test seen HPM mAP (%), RealSense, collision filter on | 49.68 | 47.74 |
 | [FGC-GraspNet, RealSense, AP](fgc-graspnet/) | ICRA 2022 | released | test seen AP (%), RealSense, collision filter on | — | 56.33 |

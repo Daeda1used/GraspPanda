@@ -6,7 +6,7 @@
 # Use: `--post table-plane` with grasppanda test, infer or demo; `--set post=table-plane` with
 # grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * clearance: 0.005 m between the lowest gripper corner and the table.
 # * finger_length: 0.06 m, the benchmark gripper. Use the finger length of the robot.
 evaluation:

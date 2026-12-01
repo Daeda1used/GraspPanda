@@ -7,9 +7,9 @@
 # post=width-from-cloud` with grasppanda compose; or copy the fragment into
 # `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * clearance: 0.01 m on each side of the object.
-# * mode: shrink never widens a prediction. `fit` also widens when points lie just outside the
+# * mode: shrink never widens a prediction. `fit` also widens when points lie outside the
 #   predicted opening.
 evaluation:
   variants:

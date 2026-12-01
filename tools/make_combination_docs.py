@@ -1,6 +1,6 @@
 """Generate what follows from the presets and from the measured grid.
 
-* ``docs/advanced_guides/measured_combinations.md`` (*Does it run?*) is written whole from
+* ``docs/advanced_guides/measured_combinations.md`` (*Measured combinations*) is written from
   ``docs/advanced_guides/measured_combinations.json``, the compact record of
   ``tools/probe_grid.py``: the answer as a slot × method matrix at each level, how a cell
   is judged, and per slot every option with where it reached each level and who is left
@@ -8,8 +8,8 @@
   the explorer and of ``grasppanda compose --list``); the per-cell numbers stay in the
   records and the explorer. Nothing on the page is inferred: a method without a record is
   named as undecided.
-* ``docs/evidence/index.md`` (*How we measure*): the answer per slot (the options of
-  ``docs_chips.option_count``, how many run and train like shipped everywhere), the slot ×
+* ``docs/evidence/index.md`` (*Component combinations*): the answer per slot (the options of
+  ``docs_chips.option_count``, how many run and pass the training check everywhere), the slot ×
   method scope (folded), the words of the evidence pages and what was measured on, from the
   same records; the card of the encoders counts the table of ``docs/model_zoo_backbones.md``.
 * ``docs/slots/index.md``: the first page of the slot documentation.
@@ -454,7 +454,7 @@ NOT_CHECKED = "not checked"
 
 
 #: What a cell of the grid without a record says.
-NOT_YET = "not probed yet"
+NOT_YET = "not probed"
 
 
 # ------------------------------------------------------------ where an option works
@@ -487,7 +487,7 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
 #: Slot → the anchor of its section on the measured page.
 SECTION_OF = {slot: anchor for anchor, slots in SECTIONS.values() for slot in slots}
 #: The columns of the table of a section; the last is level 2 (``docs_chips.LEVEL2_HEADER``).
-OPTION_HEADERS = ["Option", "Runs", "Learns", "Predicts", "Trains like shipped"]
+OPTION_HEADERS = ["Option", "Runs", "Learns", "Predicts", "Training check"]
 #: The words that introduce the list under a table: who each option leaves out.
 LEFT_OUT = "Who is left out, and why:"
 
@@ -661,12 +661,12 @@ def _plural(count: int, word: str) -> str:
 def counted(rows: list[Reached], options: int) -> str:
     """One line of chips: how many of the ``options`` of a section (``docs_chips.
     option_count``) run under every method they were tried under, under some, under none;
-    how many train like shipped under every method they were compared under; an option no
+    how many pass the training check under every method they were compared under; an option no
     method has as a swap (it writes out a method's own component) counts as shipped."""
     chips = _chips()
     tones = Counter(row.levels["runs"].tone for row in rows)
     no_record = sum(row.levels["runs"].fraction == "no record" for row in rows)
-    own = sum(row.levels["runs"].fraction == "own only" for row in rows)
+    own = sum(row.levels["runs"].fraction == "default only" for row in rows)
     undecided = tones["muted"] - no_record - own
     shown = [
         f"**{_plural(options, 'option')}**",
@@ -682,7 +682,7 @@ def counted(rows: list[Reached], options: int) -> str:
     if compared:
         par = sum(len(row.level2.on_a_par) == len(row.level2.compared) for row in compared)
         title = f"{chips.LEVEL2_NAME}: on a par under every method compared"
-        shown.append(chips.chip(f"{par} of {len(compared)} train like shipped", "", title))
+        shown.append(chips.chip(f"{par} of {len(compared)} pass the training check", "", title))
     return " ".join(shown)
 
 
@@ -701,7 +701,7 @@ def answer_matrix(found: dict[str, list[Reached]], level: str) -> list[str]:
             tried = [row for row in members if method in row.levels[level].swaps]
             missed = [row.name for row in tried if method not in row.levels[level].reached]
             if not tried:
-                cells.append(chips.chip("own only", "muted"))
+                cells.append(chips.chip("default only", "muted"))
                 continue
             reached = len(tried) - len(missed)
             tone = "ok" if not missed else "warn" if reached else "no"
@@ -870,13 +870,13 @@ def references_section(records: Records) -> list[str]:
 
 
 #: Every set of registered stage classes the contract rules accept, written by
-#: ``tools/make_component_docs.py`` for *Swap rules*.
+#: ``tools/make_component_docs.py`` for *Composition rules*.
 STAGE_SETS = REPO / "docs" / "advanced_guides" / "stage_sets.json"
 
 
 def registered_sets() -> int:
     """How many sets of registered stage classes the contract rules accept: the count of
-    *Swap rules* (``stage_sets.json``). The grid counts stage options per kind of encoder
+    *Composition rules* (``stage_sets.json``). The grid counts stage options per kind of encoder
     output instead, so its number differs."""
     return int(json.loads(STAGE_SETS.read_text(encoding="utf-8"))["count"])
 
@@ -930,8 +930,8 @@ def stage_sets_section(records: Records) -> list[str]:
                 "",
                 "Every probed set, with its request and its verdict, is in the "
                 "[records](measured_combinations.json) (group `stage-set`). "
-                "[Swap rules](swapping.md#every-legal-set-of-stages) counts the same rules over "
-                f"registered classes: {registered_sets()} sets.",
+                "[Composition rules](swapping.md#every-legal-set-of-stages) counts the same rules "
+                f"over registered classes: {registered_sets()} sets.",
             ]
         ),
         "",
@@ -1208,19 +1208,19 @@ def coverage(
 ) -> str:
     """What the records cover, in two sentences: never more than they hold.
 
-    ``brief`` leaves the options without a record unnamed (the landing page; *Does it run?*
+    ``brief`` leaves the options without a record unnamed (the landing page; *Measured combinations*
     names them).
     """
     named = "" if brief else f" of their own ({without_record(found, extra)})"
     return (
         "Every option was composed under each method it fits; those accepted were probed on "
         f"real frames. The few without a record{named}, "
-        "the refusals and the options that need your consent are named per option."
+        "the refusals and the options that require consent are named per option."
     )
 
 
 def page() -> str:
-    """``docs/advanced_guides/measured_combinations.md``: *Does it run?*"""
+    """``docs/advanced_guides/measured_combinations.md``: *Measured combinations*."""
     data = measured()
     about, cells_ = data["about"], data["cells"]
     records = Records(cells_)
@@ -1231,7 +1231,7 @@ def page() -> str:
         "<!-- Generated by tools/make_combination_docs.py from measured_combinations.json.",
         "     Do not edit by hand: probe (python -m tools.probe_grid), export, regenerate. -->",
         "",
-        "# Does it run?",
+        "# Measured combinations",
         "",
         "Which option trains on real frames under which method? " + coverage(found, extra),
         "",
@@ -1264,8 +1264,9 @@ def page() -> str:
         "",
         f"Each section counts the options a user can `--set` ({chips.option_count()} in all). "
         "In its table, a chip counts the methods under which the option reached the level, out "
-        f"of those it was tried under as a swap; *{chips.LEVEL2_NAME}* is "
-        "[level 2](learns_like_reference.md). The list under it says who is left out, and why.",
+        f"of those it was tried under as a swap; the *{chips.LEVEL2_NAME}* is on "
+        "[Training comparison](learns_like_reference.md). The list under it says who is left out, "
+        "and why.",
         "",
     ]
     for title, (anchor, slots) in SECTIONS.items():
@@ -1289,7 +1290,7 @@ def page() -> str:
         '??? note "Add a component to the grid"',
         "",
         "    A new encoder or stage enters the grid by being registered. Give it a preset if its "
-        "options cannot be guessed ([Compose and probe](../user_guides/combinations.md)), probe "
+        "options cannot be guessed ([Config composition](../user_guides/combinations.md)), probe "
         "its cells and regenerate. `tests/unit/test_combine_grid.py` fails until every cell of "
         "a registered component has a record.",
         "",
@@ -1340,31 +1341,31 @@ EVIDENCE_PAGES = (
         "chart-box-outline",
     ),
     (
-        "Does it run?",
+        "Measured combinations",
         "../advanced_guides/measured_combinations.md",
         "Each option under each method it fits, trained briefly on real frames.",
         "play-circle-outline",
     ),
     (
-        "Does it train like the shipped component?",
+        "Training comparison",
         "../advanced_guides/learns_like_reference.md",
         "Each swap that ran, trained {iterations} iterations beside the shipped component.",
         "chart-line",
     ),
     (
-        "How good does it become?",
+        "Trained combinations",
         "../advanced_guides/trained_swaps.md",
         "Swaps trained to the end and scored on the whole test split.",
         "flag-checkered",
     ),
     (
-        "Swap rules",
+        "Composition rules",
         "../advanced_guides/swapping.md",
         "Which stages fit together, and why a request is refused.",
         "swap-horizontal",
     ),
     (
-        "Encoders checked against their authors' code",
+        "Encoder verification",
         "../model_zoo_backbones.md",
         "{encoders}.",
         "check-decagram-outline",
@@ -1372,10 +1373,9 @@ EVIDENCE_PAGES = (
 )
 #: Below the cards: the explorer is an entry of the navigation, not a page of this section.
 EXPLORER_LINE = "The [explorer](../explorer/index.md) shows every record behind these pages."
-#: The page of the scene encoders checked against their authors' code (written by hand), and
-#: the heading of its table.
+#: The page *Encoder verification* (written by hand) and the heading of its table.
 BACKBONES_PAGE = REPO / "docs" / "model_zoo_backbones.md"
-BACKBONES_TABLE = "## The encoders and how each was checked"
+BACKBONES_TABLE = "## Encoders"
 #: The status of an encoder in that table → (what the page's summary calls it, what the
 #: evidence card says of that many encoders).
 ENCODER_CHECKS = {
@@ -1422,10 +1422,10 @@ def encoder_card() -> str:
 #: The headers of the table that answers per slot (the scope of a slot is in the folded
 #: slot × method table below it), in the words of the method pages; the sentence above the
 #: table (:data:`PER_SLOT_LEAD`) says what is counted.
-PER_SLOT_HEADERS = ["Slot", "Options", "Run", "Train like shipped"]
+PER_SLOT_HEADERS = ["Slot", "Options", "Run", "Training check"]
 PER_SLOT_LEAD = (
     "The {count} options a user can `--set`, slot by slot: how many **run**, and how many "
-    "**train like shipped**, under every method tried."
+    "**pass the training check**, under every method tried."
 )
 
 
@@ -1456,7 +1456,7 @@ def nothing_compared(slot: str, members: list[Reached]) -> str:
 
 def per_slot_summary(found: dict[str, list[Reached]]) -> list[str]:
     """Slot → its options (``docs_chips.option_count``), how many run under every method
-    they were tried under, how many train like shipped under every method they were compared
+    they were tried under, how many pass the training check under every method they were compared
     under (``grasppanda.combine.reach``); ``— (why)`` where nothing was compared."""
     chips = _chips()
     rows = []
@@ -1511,7 +1511,7 @@ def level1_iterations(records: Records) -> int:
 
 
 def evidence_index() -> str:
-    """``docs/evidence/index.md``: *How we measure*."""
+    """``docs/evidence/index.md``: *Component combinations*."""
     from grasppanda.combine.reach import REFUSAL_WORDS
     from grasppanda.config import REFUSAL_KINDS
 
@@ -1532,13 +1532,13 @@ def evidence_index() -> str:
     ]
     lines = [
         "---",
-        "title: How we measure",  # the page is an index: without it the browser tab says "Index"
+        "title: Component combinations",  # an index page: the browser tab needs a title
         "---",
         "",
         "<!-- Generated by tools/make_combination_docs.py from the measured records and the",
         "     words of grasppanda.combine. Do not edit by hand. -->",
         "",
-        "# How we measure",
+        "# Component combinations",
         "",
         coverage(found, not_options(records), brief=True),
         "",
@@ -1611,9 +1611,9 @@ def evidence_index() -> str:
         "",
         "## What it was measured on {#measured-on}",
         "",
-        f"- **Does it run?** {chips.measured_on(1)[0].upper() + chips.measured_on(1)[1:]}.",
-        f"- **Does it train like the shipped component?** "
-        f"{chips.measured_on(2)[0].upper() + chips.measured_on(2)[1:]}.",
+        "- **Measured combinations**: "
+        f"{chips.measured_on(1)[0].upper() + chips.measured_on(1)[1:]}.",
+        f"- **Training comparison**: {chips.measured_on(2)[0].upper() + chips.measured_on(2)[1:]}.",
         "",
     ]
     return "\n".join(lines).rstrip() + "\n"
@@ -1953,7 +1953,7 @@ def slots_index(records: Records | None = None) -> str:
         "- **Will an option work under my method?** The [explorer](../explorer/index.md) "
         "shows what was measured for every option under every method, with the command.",
         f"- **What do *runs* and *{chips.LEVEL2_NAME}* mean?** "
-        "[How we measure](../evidence/index.md) defines every word of the tables.",
+        "[Component combinations](../evidence/index.md) defines every word of the tables.",
         f"- **Every slot of one method:** {links}.",
         "",
         "## Words used on these pages",

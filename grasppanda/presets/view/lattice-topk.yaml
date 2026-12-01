@@ -3,7 +3,7 @@
 # GSNet draws the training view from all 300 scores; this restricts the draw to the top 10,
 # so the crop and the head see fewer views the model would never choose at inference.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * top_k: 10 is a guess; 1 is the arg-max, 300 is GSNet's multinomial.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the

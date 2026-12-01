@@ -7,7 +7,7 @@
 #
 # Source: PyTorch Geometric's PointGNNConv, the layer of Point-GNN (CVPR 2020).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * k: 16 neighbours on one spatial graph per frame. There is no subsampling, so three
 #   layers reach three hops: a few centimetres at 5 mm point spacing.
 #   Point-GNN was published on a voxel-downsampled radius graph; here it is a kNN graph.

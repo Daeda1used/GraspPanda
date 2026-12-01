@@ -1,59 +1,59 @@
-# GSNet (Graspness Discovery in Clutters, ICCV 2021): the full reference model.
+# GSNet (Graspness Discovery in Clutters, ICCV 2021).
 #
-# Every value below is the default of its component and reproduces
-# graspnet/graspness_unofficial @ b5abf5a. Options marked "reference quirk" change
-# numbers; their alternatives are controlled variants, not corrections to apply silently.
+# Every value below is the default of its component and equals the value of
+# graspnet/graspness_unofficial @ b5abf5a. Lines marked "graspness_unofficial" name
+# behavior of that code that affects the results.
 #
-# Injected by the detector, so not repeated here: channel counts between stages, the view
-# template handed to the assigner, the gripper handed to the head.
+# Set by the detector and absent from this file: channel counts between stages, the view
+# template of the assigner, the gripper of the head.
 model:
   type: GSNet
-  point_features: ones            # geometry only: a constant 1 in every input channel
+  point_features: ones            # a constant 1 in every input channel
   gripper:                        # GraspNet-1Billion benchmark gripper
     name: graspnet-parallel-jaw
-    max_width: 0.1                # labels wider than this are unusable; decoded widths are clamped
+    max_width: 0.1                # wider labels are not supervised. Decoded widths are clamped to it
     finger_width: 0.01
     finger_height: 0.02
     depth_base: 0.02
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list backbone
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list backbone
   backbone:
     type: SparseUNet14
     in_channels: 3
     out_channels: 512
-    voxel_size: 0.005             # owned here; the collision filter has its own voxel size
+    voxel_size: 0.005             # voxel size of the backbone. The collision filter has its own
     stem_channels: 32
     stem_kernel: 5
     encoder_channels: [32, 64, 128, 256]
     decoder_channels: [192, 192, 192, 192]
     voxel_features: first
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list proposal
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list proposal
   proposal:
     type: GraspnessFPS
     num_seeds: 1024
     graspness_threshold: 0.1
-    fps_skip_near_origin: true    # reference quirk: the sampling kernel never picks points with |p|² <= 1e-3
-    fps_tie_break: pointnet2_cuda # reference quirk: equally distant candidates in the order of that kernel
+    fps_skip_near_origin: true    # graspness_unofficial: the sampling kernel never selects points with |p|² <= 1e-3
+    fps_tie_break: pointnet2_cuda # graspness_unofficial: equally distant candidates in the order of that kernel
     objectness_loss: {type: CrossEntropy, weight: 1.0}
     graspness_loss: {type: SmoothL1, weight: 10.0, beta: 1.0}
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list view
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list view
   view:
     type: TemplateViewStage
     num_views: 300
-    train_selection: multinomial  # reference quirk: the training view is sampled, not the arg-max
-    max_friction: 0.6             # grasps with friction in (0, 0.6] count towards a view's graspness
+    train_selection: multinomial  # graspness_unofficial: the training view is sampled from the view scores
+    max_friction: 0.6             # grasps with friction in (0, 0.6] count toward the graspness of a view
     loss: {type: SmoothL1, weight: 100.0, beta: 1.0}
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list assigner
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list assigner
   assigner:
     type: NearestLabelAssigner
-    max_match_distance: null      # reference quirk: no limit, a seed on the table still gets labels
+    max_match_distance: null      # graspness_unofficial: no limit. A seed on the table is matched to a label point
     crop_centre: seed
-    padded_seeds: count           # reference quirk: repeated padding seeds are counted in loss means
+    padded_seeds: count           # graspness_unofficial: repeated padding seeds are counted in loss means
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list grouper
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list grouper
   grouper:
     type: CylinderGroup
     radius: 0.05
@@ -62,15 +62,15 @@ model:
     nsample: 16
     mlp_channels: [256, 256]
 
-  # options of this slot, measured: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list head
+  # Options of this slot: grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list head
   head:
     type: SWADHead
     num_angle: 12
     num_depth: 4
     depth_step: 0.01
     width_target_scale: 10.0
-    width_decode_gain: 1.2        # reference quirk: applied by the decoder only, not by the loss target
-    score_target: log_friction_batch_norm   # reference quirk: extrema over the current batch
+    width_decode_gain: 1.2        # graspness_unofficial: applied by the decoder, absent from the loss target
+    score_target: log_friction_batch_norm   # graspness_unofficial: extrema over the current batch
     friction_range: [0.1, 1.0]    # used by score_target: log_friction_fixed_range only
     score_loss: {type: SmoothL1, weight: 15.0, beta: 1.0}
     width_loss: {type: SmoothL1, weight: 10.0, beta: 1.0}

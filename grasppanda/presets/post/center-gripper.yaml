@@ -5,7 +5,7 @@
 # Use: `--post center-gripper` with grasppanda test, infer or demo; `--set post=center-gripper`
 # with grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * max_shift: 0.02 m, so that a stray point cannot drag a grasp off its object.
 # * min_points: 5 points between the fingers, else the grasp is left as it is.
 evaluation:

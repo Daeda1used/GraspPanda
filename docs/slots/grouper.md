@@ -56,7 +56,7 @@ alone, so the grouper decides what the head can know about the local shape.
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list grouper
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#grouper) · [GSNet](../methods/gsnet.md#grouper) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#grouper) · [EconomicGrasp](../methods/economicgrasp.md#grouper) · [FineGrasp](../methods/finegrasp.md#grouper).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#grouper) · [GSNet](../methods/gsnet.md#grouper) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#grouper) · [EconomicGrasp](../methods/economicgrasp.md#grouper) · [FineGrasp](../methods/finegrasp.md#grouper)
 
 <!-- method-options:end -->
 
@@ -70,19 +70,19 @@ The first command writes a checked config; the second lists every option of the 
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `ball`{ .gp-nowrap } | LocalGroup with its defaults: a PointNet++ ball among the seeds, shared MLP and max. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `box`{ .gp-nowrap } | LocalGroup over a gripper-aligned box with cyclic padding: PointRCNN's RoI point pooling. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `cylinder-attentive`{ .gp-nowrap } | Seed cylinder crop pooled by attention: RandLA-Net's position encoding and attentive pooling (LocalGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp">4/5 on a par · 1 worse</span><br><small>worse under EconomicGrasp</small> |
-    | `cylinder-edgeconv`{ .gp-nowrap } | Seed cylinder crop with the edge feature of DGCNN: each neighbour also sees how its features differ from the seed's (LocalGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp">4/5 on a par · 1 diverging</span><br><small>diverging under FineGrasp</small> |
+    | `cylinder-edgeconv`{ .gp-nowrap } | Seed cylinder crop with the edge feature of DGCNN: each neighbor also sees how its features differ from the seed's (LocalGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp">4/5 on a par · 1 diverging</span><br><small>diverging under FineGrasp</small> |
     | `cylinder-invres`{ .gp-nowrap } | Seed cylinder crop followed by the inverted residual MLP of PointNeXt (LocalGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline; diverging under GSNet">3/5 on a par · 1 diverging · 1 worse</span><br><small>worse under GraspNet-baseline; diverging under GSNet</small> |
     | `cylinder-vector-attention`{ .gp-nowrap } | Seed cylinder crop pooled by the vector attention of Point Transformer (LocalGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet">4/5 on a par · 1 diverging</span><br><small>diverging under GSNet</small> |
-    | `CylinderGroup`{ .gp-nowrap } | One approach-aligned cylinder per seed, grouping among the seeds. | <span class="gp-chip gp-chip--ok" title="own in GSNet">4/4</span><br><small>own in GSNet</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
-    | `CylinderInteractionGroup`{ .gp-nowrap } | CylinderGroup with self-attention among the neighbours of each crop. | <span class="gp-chip gp-chip--ok" title="own in EconomicGrasp">4/4</span><br><small>own in EconomicGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
+    | `CylinderGroup`{ .gp-nowrap } | One approach-aligned cylinder per seed, grouping among the seeds. | <span class="gp-chip gp-chip--ok" title="default of GSNet">4/4</span><br><small>default of GSNet</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
+    | `CylinderInteractionGroup`{ .gp-nowrap } | CylinderGroup with self-attention among the neighbours of each crop. | <span class="gp-chip gp-chip--ok" title="default of EconomicGrasp">4/4</span><br><small>default of EconomicGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
     | `depth-pool`{ .gp-nowrap } | DepthPoolGroup around the baseline's crop: a depth-sliced scene crop under a seeds head. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">3/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">2/3 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
-    | `knn`{ .gp-nowrap } | LocalGroup over the 16 nearest seeds of every seed, as DGCNN gathers neighbours. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
-    | `multi-scale`{ .gp-nowrap } | MultiScaleGroup as FineGrasp uses it: a crop among the seeds at four radii, each by an EconomicGrasp crop module of its own, fused per seed by attention over the scales. | <span class="gp-chip gp-chip--ok" title="own in FineGrasp">4/4</span><br><small>own in FineGrasp</small> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline; diverging under Scale-Balanced-Grasp">2/4 on a par · 1 diverging · 1 worse</span> |
+    | `knn`{ .gp-nowrap } | LocalGroup over the 16 nearest seeds of every seed, as DGCNN gathers neighbors. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
+    | `multi-scale`{ .gp-nowrap } | MultiScaleGroup as FineGrasp uses it: a crop among the seeds at four radii, each with a separate EconomicGrasp crop module, fused per seed by attention over the scales. | <span class="gp-chip gp-chip--ok" title="default of FineGrasp">4/4</span><br><small>default of FineGrasp</small> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline; diverging under Scale-Balanced-Grasp">2/4 on a par · 1 diverging · 1 worse</span> |
     | `multi-scale-linear`{ .gp-nowrap } | Seed cylinder crops at four radii, fused by one linear layer (MultiRadiusGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `pyg-edge-conv`{ .gp-nowrap } | EdgeConv of PyTorch Geometric (DGCNN) on the seed cylinder crop (PyGConvGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `pyg-gatv2-conv`{ .gp-nowrap } | GATv2Conv of PyTorch Geometric, graph attention, on the seed cylinder crop (PyGConvGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
@@ -91,7 +91,7 @@ The first command writes a checked config; the second lists every option of the 
     | `pyg-transformer-conv`{ .gp-nowrap } | TransformerConv of PyTorch Geometric on the seed cylinder crop (PyGConvGroup). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet">4/5 on a par · 1 diverging</span><br><small>diverging under GSNet</small> |
     | `roi-aware`{ .gp-nowrap } | RoIAwareGroup with its defaults: Part-A2's RoI-aware pooling on a gripper-aligned box. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet">4/5 on a par · 1 diverging</span><br><small>diverging under GSNet</small> |
     | `roi-grid`{ .gp-nowrap } | RoIGridGroup with its defaults: PV-RCNN's RoI-grid pooling on a gripper-aligned box. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-    | `voxel-set-abstraction`{ .gp-nowrap } | VoxelSetAbstractionGroup with its defaults: PV-RCNN's keypoint feature for every seed. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not supported yet)">3/5</span> | <span class="gp-chip gp-chip--ok">3/3 on a par</span> |
+    | `voxel-set-abstraction`{ .gp-nowrap } | VoxelSetAbstractionGroup with its defaults: PV-RCNN's keypoint feature for every seed. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not supported)">3/5</span><br><small>not GraspNet-baseline, Scale-Balanced-Grasp (not supported)</small> | <span class="gp-chip gp-chip--ok">3/3 on a par</span> |
 
     </div>
 
@@ -99,34 +99,44 @@ The first command writes a checked config; the second lists every option of the 
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `depth-ball`{ .gp-nowrap } | DepthLocalGroup with its defaults: a ball of scene points, pooled once per depth bin. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
     | `depth-box`{ .gp-nowrap } | DepthLocalGroup over a gripper-aligned box of scene points with a projected seed residual. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | `depth-cylinder-attentive`{ .gp-nowrap } | DepthLocalGroup as the baseline's cylinder with attentive pooling and a seed residual. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-    | `depth-cylinder-multi-scale`{ .gp-nowrap } | DepthCylinderGroup as Scale-Balanced-Grasp uses it: scene-cloud cylinders at four radii per depth bin, fused, plus a gated residual of the seed feature. | <span class="gp-chip gp-chip--ok" title="own in Scale-Balanced-Grasp">4/4</span><br><small>own in Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
+    | `depth-cylinder-multi-scale`{ .gp-nowrap } | DepthCylinderGroup as Scale-Balanced-Grasp uses it: scene-cloud cylinders at four radii per depth bin, fused, plus a gated residual of the seed feature. | <span class="gp-chip gp-chip--ok" title="default of Scale-Balanced-Grasp">4/4</span><br><small>default of Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
     | `depth-cylinder-projection`{ .gp-nowrap } | DepthCylinderProjectionGroup with its defaults: the baseline's cylinder plus a gated residual of the projected seed feature. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | `depth-embed`{ .gp-nowrap } | A seed crop repeated over the depth bins, so a (seed, channel) grouper feeds a head with a depth axis (DepthEmbedGroup). | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (incompatible by design)">2/5</span><br><small>not GSNet, EconomicGrasp, FineGrasp (incompatible by design)</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline">1/2 on a par · 1 worse</span><br><small>worse under GraspNet-baseline</small> |
     | `depth-knn`{ .gp-nowrap } | DepthLocalGroup over the 64 nearest scene points of a seed, sliced per depth bin. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
-    | `DepthCylinderGroup`{ .gp-nowrap } | Approach-aligned cylinders of increasing reach over the scene cloud. | <span class="gp-chip gp-chip--ok" title="own in GraspNet-baseline">4/4</span><br><small>own in GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
+    | `DepthCylinderGroup`{ .gp-nowrap } | Approach-aligned cylinders of increasing reach over the scene cloud. | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span><br><small>default of GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">2/4 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
 
-    - `depth-pool`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design).
-    - `multi-scale`, trains like shipped: worse under GraspNet-baseline; diverging under Scale-Balanced-Grasp.
-    - `voxel-set-abstraction`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (not supported yet).
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `depth-pool` | Probe | not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design) |
+    | `multi-scale` | Training check | worse under GraspNet-baseline; diverging under Scale-Balanced-Grasp |
+
+    </div>
 
 ??? note "Sources and extras"
-
-    The work each option follows; *extra*: the optional install it needs ([every extra](../get_started/installation.md)).
 
     <div data-search-exclude markdown>
 
@@ -148,7 +158,9 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-<a href="../../explorer/#grid=grouper">Compare under every method</a>
+    Extras: [Installation](../get_started/installation.md).
+
+Explorer: <a href="../../explorer/#grid=grouper">options</a>
 
 <!-- slot-options:end -->
 

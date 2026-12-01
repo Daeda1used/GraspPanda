@@ -83,14 +83,14 @@ def test_the_method_that_ships_an_option_is_not_counted_as_a_swap(records):
     assert compact.fraction == "0/3"
     economic = reach("head", "economic", "runs", records)
     assert set(economic.own) == {"EconomicGrasp", "FineGrasp"}
-    assert "own in EconomicGrasp, FineGrasp" in economic.text
+    assert "default of EconomicGrasp, FineGrasp" in economic.text
 
 
 def test_words_for_refusals_failures_and_options_without_a_cell(records):
     amp = reach("hooks", "amp", "runs", records)
-    assert amp.text == "0/6 · not supported yet" and amp.tone == "no"
+    assert amp.text == "0/6 · not supported" and amp.tone == "no"
     jitter = reach("augment", "jitter", "learns", records)
-    assert jitter.missed == {"HGGD": "not supported yet"}
+    assert jitter.missed == {"HGGD": "not supported"}
     swa = reach("hooks", "swa", "runs", records)
     assert set(swa.missed) == {"GraspNet-baseline", "Scale-Balanced-Grasp"}
     assert all(words.startswith("not verified") for words in swa.missed.values())
@@ -150,4 +150,4 @@ def test_a_shipped_equivalent_is_the_method_as_shipped(records):
         reference = records.reference(record["method"])
         assert record["parameters"] == reference["parameters"], cell
     residual = reach("image_encoder", "hggd-residual", "runs", records)
-    assert residual.own == ("HGGD",) and residual.fraction == "own only"
+    assert residual.own == ("HGGD",) and residual.fraction == "default only"

@@ -6,7 +6,7 @@
 # label grids or compact labels, whichever the assigner returns, and predicts no seed
 # score of its own.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * train_selection: multinomial is a reference quirk: while training, the view of a
 #   seed is drawn from the predicted scores, not taken as their arg-max, so the crop and
 #   the head see views the model would not choose at inference. `argmax` is the

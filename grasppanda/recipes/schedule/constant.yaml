@@ -2,6 +2,6 @@
 #
 # For optimizers that set their own step size (Prodigy) and for controlled comparisons.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * nothing to tune; the base config's scheduler is removed.
 scheduler: null

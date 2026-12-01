@@ -2,7 +2,7 @@
 #
 # For `value` and `unit` terms: widths, tolerances, regressed scores.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * beta: 1.0 is the error where the penalty turns linear, in the units of the target. Width
 #   targets are below 1.2 (metres x 10), so the linear part is never reached; 0.1 puts the knee at
 #   one centimetre.

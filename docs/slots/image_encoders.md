@@ -22,7 +22,7 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
 grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list image_encoder
 ```
 
-HGGD is the one method with this slot. The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [HGGD](../methods/hggd.md#image-encoder).
+Method pages: [HGGD](../methods/hggd.md#image-encoder)
 
 <!-- method-options:end -->
 
@@ -39,32 +39,32 @@ One option of a preset changes on the same line, for example
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `convnextv2-atto`{ .gp-nowrap } | ConvNeXt V2-Atto from timm (FCMAE, fine-tuned on ImageNet-1k), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `convnextv2-tiny`{ .gp-nowrap } | ConvNeXt V2-Tiny from timm (FCMAE, fine-tuned on ImageNet-22k and 1k), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
-    | `dinov2-small-reg`{ .gp-nowrap } | DINOv2 ViT-S/14 with registers from timm (LVD-142M), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `convnextv2-atto`{ .gp-nowrap } | ConvNeXt V2-Atto from timm (FCMAE, fine-tuned on ImageNet-1k), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `convnextv2-tiny`{ .gp-nowrap } | ConvNeXt V2-Tiny from timm (FCMAE, fine-tuned on ImageNet-22k and 1k), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `dinov2-small-reg`{ .gp-nowrap } | DINOv2 ViT-S/14 with registers from timm (LVD-142M), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
     | `dinov2-small-reg-depth-stem`{ .gp-nowrap } | Frozen DINOv2 ViT-S/14 with registers (timm) and a trained depth stem in front. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `dinov3-convnext-tiny`{ .gp-nowrap } | ConvNeXt-Tiny distilled from DINOv3 (LVD-1689M) from timm, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `dinov3-vits16`{ .gp-nowrap } | DINOv3 ViT-S/16 from timm (LVD-1689M), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `efficientnetv2-s`{ .gp-nowrap } | EfficientNetV2-S from timm (ImageNet-21k, fine-tuned on 1k), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `efficientvit-b1`{ .gp-nowrap } | EfficientViT-B1 (MIT Han lab) from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
-    | `eva02-tiny`{ .gp-nowrap } | EVA-02 Tiny/14 from timm (masked image modelling on ImageNet-22k), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
-    | `fastvit-sa12`{ .gp-nowrap } | FastViT-SA12 from timm with Apple's ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `fastvit-t8`{ .gp-nowrap } | FastViT-T8 from timm with Apple's ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `hiera-small-abswin`{ .gp-nowrap } | Hiera-Small (absolute window positions) from timm, ImageNet-12k then 1k, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `maxvit-tiny`{ .gp-nowrap } | MaxViT-Tiny from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `mobilenetv4-conv-small`{ .gp-nowrap } | MobileNetV4-Conv-Small from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `mobilenetv4-hybrid-medium`{ .gp-nowrap } | MobileNetV4-Hybrid-Medium from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `pe-spatial-tiny`{ .gp-nowrap } | Perception Encoder Spatial Tiny/16 from timm, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `repvit-m1`{ .gp-nowrap } | RepViT-M1 from timm with distilled ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `resnet18`{ .gp-nowrap } | ResNet-18 from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `resnet34`{ .gp-nowrap } | ResNet-34 from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `dinov3-convnext-tiny`{ .gp-nowrap } | ConvNeXt-Tiny distilled from DINOv3 (LVD-1689M) from timm, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `dinov3-vits16`{ .gp-nowrap } | DINOv3 ViT-S/16 from timm (LVD-1689M), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `efficientnetv2-s`{ .gp-nowrap } | EfficientNetV2-S from timm (ImageNet-21k, fine-tuned on 1k), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `efficientvit-b1`{ .gp-nowrap } | EfficientViT-B1 (MIT Han lab) from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `eva02-tiny`{ .gp-nowrap } | EVA-02 Tiny/14 from timm (masked image modeling on ImageNet-22k), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `fastvit-sa12`{ .gp-nowrap } | FastViT-SA12 from timm with Apple's ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `fastvit-t8`{ .gp-nowrap } | FastViT-T8 from timm with Apple's ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `hiera-small-abswin`{ .gp-nowrap } | Hiera-Small (absolute window positions) from timm, ImageNet-12k then 1k, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `maxvit-tiny`{ .gp-nowrap } | MaxViT-Tiny from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `mobilenetv4-conv-small`{ .gp-nowrap } | MobileNetV4-Conv-Small from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `mobilenetv4-hybrid-medium`{ .gp-nowrap } | MobileNetV4-Hybrid-Medium from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `pe-spatial-tiny`{ .gp-nowrap } | Perception Encoder Spatial Tiny/16 from timm, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `repvit-m1`{ .gp-nowrap } | RepViT-M1 from timm with distilled ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `resnet18`{ .gp-nowrap } | ResNet-18 from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `resnet34`{ .gp-nowrap } | ResNet-34 from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
     | `resnet34-rgbd`{ .gp-nowrap } | ResNet-34 from timm with ImageNet-1k weights and a fourth input channel for depth. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `resnet50`{ .gp-nowrap } | ResNet-50 from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
-    | `sam2-hiera-tiny`{ .gp-nowrap } | The image encoder of SAM 2.1 (Hiera-Tiny) from timm, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `siglip2-base`{ .gp-nowrap } | The image tower of SigLIP 2 Base/16 from timm (WebLI), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `swinv2-tiny`{ .gp-nowrap } | Swin Transformer V2-Tiny from timm with ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `resnet50`{ .gp-nowrap } | ResNet-50 from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `sam2-hiera-tiny`{ .gp-nowrap } | The image encoder of SAM 2.1 (Hiera-Tiny) from timm, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `siglip2-base`{ .gp-nowrap } | The image tower of SigLIP 2 Base/16 from timm (WebLI), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `swinv2-tiny`{ .gp-nowrap } | Swin Transformer V2-Tiny from timm with ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
 
     </div>
 
@@ -72,16 +72,16 @@ One option of a preset changes on the same line, for example
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `hf-convnextv2-tiny`{ .gp-nowrap } | ConvNeXt V2-Tiny through transformers `AutoBackbone` (ImageNet-22k), colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `hf-convnextv2-tiny`{ .gp-nowrap } | ConvNeXt V2-Tiny through transformers `AutoBackbone` (ImageNet-22k), color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
     | `hf-depth-anything-v2-small`{ .gp-nowrap } | The encoder of Depth Anything V2 Small (a DINOv2 ViT-S/14) through transformers. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `hf-dinov2-small`{ .gp-nowrap } | DINOv2 ViT-S/14 through transformers `AutoBackbone`, four layers, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `hf-dinov2-small-reg`{ .gp-nowrap } | DINOv2 ViT-S/14 with registers through transformers `AutoBackbone`, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `hf-hiera-tiny`{ .gp-nowrap } | Hiera-Tiny through transformers `AutoBackbone`, colour only, at its fixed 224 x 224. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `hf-radio-v3-base`{ .gp-nowrap } | C-RADIOv3-B (NVIDIA's agglomerative ViT-B/16) through transformers and its hub code, colour only. | <span class="gp-chip gp-chip--muted" title="undecided (needs your consent (remote code))">HGGD ?</span><br><small>undecided (needs your consent (remote code))</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
-    | `hf-siglip2-base`{ .gp-nowrap } | The image tower of SigLIP 2 Base/16 through transformers `AutoModel`, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
-    | `hf-swinv2-tiny`{ .gp-nowrap } | Swin Transformer V2-Tiny through transformers `AutoBackbone`, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `hf-dinov2-small`{ .gp-nowrap } | DINOv2 ViT-S/14 through transformers `AutoBackbone`, four layers, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `hf-dinov2-small-reg`{ .gp-nowrap } | DINOv2 ViT-S/14 with registers through transformers `AutoBackbone`, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `hf-hiera-tiny`{ .gp-nowrap } | Hiera-Tiny through transformers `AutoBackbone`, color only, at its fixed 224 x 224. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `hf-radio-v3-base`{ .gp-nowrap } | C-RADIOv3-B (NVIDIA's agglomerative ViT-B/16) through transformers and its hub code, color only. | <span class="gp-chip gp-chip--muted" title="undecided (requires consent (remote code))">HGGD ?</span><br><small>undecided (requires consent (remote code))</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
+    | `hf-siglip2-base`{ .gp-nowrap } | The image tower of SigLIP 2 Base/16 through transformers `AutoModel`, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `hf-swinv2-tiny`{ .gp-nowrap } | Swin Transformer V2-Tiny through transformers `AutoBackbone`, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
 
     </div>
 
@@ -89,33 +89,40 @@ One option of a preset changes on the same line, for example
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `tv-convnext-tiny`{ .gp-nowrap } | ConvNeXt-Tiny from torchvision with its ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
-    | `tv-efficientnetv2-s`{ .gp-nowrap } | EfficientNetV2-S from torchvision with its ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `tv-mobilenetv3-large`{ .gp-nowrap } | MobileNetV3-Large from torchvision with its ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `tv-regnet-y-800mf`{ .gp-nowrap } | RegNetY-800MF from torchvision with its ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
-    | `tv-resnet34`{ .gp-nowrap } | ResNet-34 from torchvision with its ImageNet-1k weights, colour only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
+    | `tv-convnext-tiny`{ .gp-nowrap } | ConvNeXt-Tiny from torchvision with its ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no">HGGD: diverging</span> |
+    | `tv-efficientnetv2-s`{ .gp-nowrap } | EfficientNetV2-S from torchvision with its ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `tv-mobilenetv3-large`{ .gp-nowrap } | MobileNetV3-Large from torchvision with its ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `tv-regnet-y-800mf`{ .gp-nowrap } | RegNetY-800MF from torchvision with its ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
+    | `tv-resnet34`{ .gp-nowrap } | ResNet-34 from torchvision with its ImageNet-1k weights, color only. | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
 
     </div>
 
-=== "HGGD's own · 1"
+=== "HGGD · 1"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs |
+    | Option | Description | Probe |
     |---|---|---|
-    | `hggd-residual`{ .gp-nowrap } | HGGD's own image encoder, written out: the reference network as a slot value. | <span class="gp-chip gp-chip--muted" title="own in HGGD">own only</span><br><small>own in HGGD</small> |
+    | `hggd-residual`{ .gp-nowrap } | The image encoder of HGGD as a preset. | <span class="gp-chip gp-chip--muted" title="default of HGGD">default only</span><br><small>default of HGGD</small> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-<a href="../../explorer/#grid=image_encoder">Compare under every method</a>
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
+
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+Explorer: <a href="../../explorer/#grid=image_encoder">options</a>
 
 <!-- slot-options:end -->
 
@@ -138,7 +145,7 @@ One option of a preset changes on the same line, for example
 
 <!-- slot-reach:begin (generated by tools/make_method_pages.py; do not edit) -->
 
-<span class="gp-chip gp-chip--muted" title="point painting: a wrapper written into a config by hand (compose does not write it); no probe record">no record</span> `image-painted`, `image-painted-subsampled` · point painting: a wrapper written into a config by hand (compose does not write it); no probe record.
+<span class="gp-chip gp-chip--muted" title="point painting: a wrapper that a config sets by hand; no probe record">no record</span> `image-painted`, `image-painted-subsampled` · point painting: a wrapper that a config sets by hand; no probe record.
 
 <!-- slot-reach:end -->
 

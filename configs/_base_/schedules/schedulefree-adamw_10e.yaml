@@ -1,11 +1,11 @@
-# Schedule-free AdamW (Defazio et al., arXiv 2405.15682), 10 epochs: no learning-rate schedule;
-# the optimizer averages its iterates and ScheduleFreeHook switches the weights to the
-# average for evaluation and checkpoints. Needs: pip install -e ".[optim]".
-# A method-neutral base: no shipped method was tuned with it and no AP is claimed. As a
-# recipe preset: `grasppanda compose <config> --set optimizer=schedulefree-adamw`.
+# Schedule-free AdamW (Defazio et al., arXiv 2405.15682), 10 epochs, no learning-rate
+# schedule. The optimizer averages its iterates, and ScheduleFreeHook switches the weights
+# to the average for evaluation and checkpoints. Requires: pip install -e ".[optim]".
+# No AP is reported for this recipe.
+# Recipe preset: `grasppanda compose <config> --set optimizer=schedulefree-adamw`.
 #
-# A config that inherits this file and lists hooks of its own must repeat the hook: a
-# list replaces the inherited one.
+# A config that inherits this file and lists hooks of its own must repeat the hook,
+# because a list replaces the inherited list.
 optimizer:
   type: ScheduleFree
   name: adamw

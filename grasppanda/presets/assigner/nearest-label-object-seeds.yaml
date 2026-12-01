@@ -6,7 +6,7 @@
 # ObjectnessViewStage reads `on_object` and `view_width` of the matched labels, which the
 # assigner returns only with `supervise: object_seeds` and `view_widths: true`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * supervise: object_seeds. View and grasp losses see about half of the seeds of a
 #   furthest-point subsample (`metric/supervised_seeds` in the log); under a proposal
 #   that already selects object points nearly all of them.

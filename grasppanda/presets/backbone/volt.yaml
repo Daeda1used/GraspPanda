@@ -3,7 +3,7 @@
 # A room-scale encoder whose unit of length has to be changed. No published
 # GraspNet-1Billion result uses it. Needs no sparse-convolution library.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * grid_size and kernel_size: 0.005 m voxels (the grid of GSNet, EconomicGrasp and
 #   FineGrasp) in patches of 5, so a token is a 2.5 cm cube; the released models use 2 cm
 #   voxels and 10 cm tokens, larger than many graspable parts. The token edge decides the

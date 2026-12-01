@@ -5,7 +5,7 @@
 # `--set backbone=` does not take it: copy the node into `model.backbone` of a config of
 # your own (docs/slots/image_encoders.md has the complete fragment).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * the dataset. Every split needs `images: [rgb]`, and the training transforms must not
 #   move the cloud: remove RandomFlip and RandomRotation (a dataset that serves images
 #   refuses them). Training without that augmentation is a different recipe from the base

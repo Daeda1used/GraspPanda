@@ -84,7 +84,7 @@ frames
 
 `runtime.seed` seeds Python, NumPy and PyTorch, and `runtime.deterministic: true` selects
 deterministic kernels. `runtime.tf32` is `false` by default, so CUDA convolutions run in
-float32 ([Training and evaluation](user_guides/train_test.md#reference)).
+float32 ([Training and evaluation](user_guides/train_test.md#reproducibility)).
 
 ## Troubleshooting
 

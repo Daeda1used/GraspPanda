@@ -5,7 +5,7 @@
 # copied back to the input points and summed; 256 channels per input point. No grasp
 # result with this encoder is published; no AP is claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * grid_size: 0.005 / 0.01 / 0.02 / 0.04 m, the official room pyramid (0.04 to 0.32 m)
 #   divided by 8, so that the first entry is the 5 mm point spacing of the frame. The
 #   first entry also fixes the unit of the offset encoding (the official code multiplies

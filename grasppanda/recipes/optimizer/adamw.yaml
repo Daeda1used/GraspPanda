@@ -3,7 +3,7 @@
 # PTv3, Sonata and LitePT are trained with it by their authors. Of the six methods, HGGD ships
 # AdamW and the five seed-based methods ship Adam.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr: the value is a starting point for batches of 4 frames of 15000 points. It replaces
 #   the method's own optimizer: Adam at 1e-3 for GraspNet-baseline, GSNet, Scale-Balanced-Grasp
 #   and EconomicGrasp, Adam at 8e-3 for FineGrasp, AdamW at 1e-2 for HGGD; compare with that.

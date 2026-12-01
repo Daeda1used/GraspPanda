@@ -3,7 +3,7 @@
 # Through PytorchOptimizer; `pytorch_optimizer.get_supported_optimizers()` names the others, and
 # `options:` takes the optimizer's own arguments.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr: the paper uses rates near Adam's; every step costs more time and the preconditioners
 #   cost memory, most for wide linear layers.
 # * the method's own schedule stays (it differs per method:

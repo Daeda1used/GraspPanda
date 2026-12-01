@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * too_few: best_rest. With `pad` (GSNet) a frame without candidates trains the proposal only; here
 #   every frame trains every stage, at the price of seeds below the threshold early in training.
 # * graspness_threshold: 0.1 belongs to graspness normalised to [0, 1] per frame; a frame without

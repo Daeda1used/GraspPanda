@@ -4,7 +4,7 @@
 # unit of length has to be changed. No published GraspNet-1Billion result uses it. The
 # released ScanNet weights were not tried: random init.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * voxel_size: 0.005 m, the grid of GSNet, EconomicGrasp and FineGrasp (the class
 #   default, 0.01 m, is the ScanNet setting). The stem reduces by four per axis, so the
 #   first attention stage works on 2 cm nodes and the last on 16 cm nodes.

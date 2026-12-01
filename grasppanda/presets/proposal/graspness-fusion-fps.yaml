@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.feature_fraction: 0.5. 3DSSD returns M points of each kind (2 M in all); here both kinds
 #   share the fixed seed count.
 # * sampler.coord_weight and sampler.metric: as for graspness-ffps.

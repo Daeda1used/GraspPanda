@@ -7,7 +7,7 @@
 # Use: `--post mesh-collision` with grasppanda test, infer or demo; `--set post=mesh-collision`
 # with grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * mesh: not set (built-in boxes). Give the collision mesh of your gripper with
 #   `mesh_transform` (mesh file to tool frame) and `scale` (0.001 for millimetres).
 # * voxel_size: 0.005 m down-sampling of the scene; max_points: 0 points tolerated inside the

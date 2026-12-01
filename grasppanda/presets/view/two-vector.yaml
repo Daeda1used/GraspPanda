@@ -3,7 +3,7 @@
 #
 # Six numbers per seed give a full grasp frame; the approach is its first column.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * frame_weight: 1.0 is untuned (squared Frobenius distance, at most 8). The frame loss
 #   supervises the in-plane rotation as an auxiliary output; the head bundle still decides
 #   the in-plane angle of the grasp.

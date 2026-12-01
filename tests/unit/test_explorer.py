@@ -300,7 +300,7 @@ def test_level_two_is_in_a_file_of_its_own(data, chips):
     for name in ("explorer.js", "explorer_logic.js", "index.md"):
         source = (EXPLORER / name).read_text(encoding="utf-8")
         assert not re.search(r"[Ll]earns like own|\"Like own\"", source), name
-    assert "*Trains like shipped*" in (EXPLORER / "index.md").read_text(encoding="utf-8")
+    assert f"*{chips.LEVEL2_NAME}*" in (EXPLORER / "index.md").read_text(encoding="utf-8")
 
 
 def test_what_a_method_ships_is_marked_as_its_own(data, measured):

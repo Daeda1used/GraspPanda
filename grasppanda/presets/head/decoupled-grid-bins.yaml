@@ -7,7 +7,7 @@
 # (ICRA 2022); no AP is claimed for it. The width term is a `bins` term: of the registered losses
 # only DistributionFocal fits it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * width_bins: 16 bins over 0 to 0.1 m put a bin every 6.7 mm; the expectation resolves widths
 #   between bins.
 # * width_loss weight: 1. The term is a cross-entropy of order ln 16 at the start, not a distance

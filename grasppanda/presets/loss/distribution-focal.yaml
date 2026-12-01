@@ -5,7 +5,7 @@
 # its expectation (`DecoupledGridHead` with `width: bins`, preset `decoupled-grid-bins`). The
 # regressed outputs of the other heads are refused.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * no option. The resolution is the number of bins of the head (`width_bins`).
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
 #   penalty has another scale than a regression penalty (it is a cross-entropy, of order ln bins),

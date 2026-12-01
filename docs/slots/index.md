@@ -132,7 +132,7 @@ GraspPanda builds a grasp detector from stages, and every stage is a **slot**: a
 ## Find your way
 
 - **Will an option work under my method?** The [explorer](../explorer/index.md) shows what was measured for every option under every method, with the command.
-- **What do *runs* and *trains like shipped* mean?** [How we measure](../evidence/index.md) defines every word of the tables.
+- **What do *runs* and *training check* mean?** [Component combinations](../evidence/index.md) defines every word of the tables.
 - **Every slot of one method:** [GraspNet-baseline](../methods/graspnet_baseline.md#the-slots) · [GSNet](../methods/gsnet.md#the-slots) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#the-slots) · [EconomicGrasp](../methods/economicgrasp.md#the-slots) · [FineGrasp](../methods/finegrasp.md#the-slots) · [HGGD](../methods/hggd.md#the-slots).
 
 ## Words used on these pages

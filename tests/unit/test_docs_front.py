@@ -664,7 +664,7 @@ def test_the_slots_table_names_the_methods_and_the_page_of_each_slot():
     assert f"The seed-based methods are {join(seed)}." in flat(text(COMPONENT))
 
 
-def test_the_probe_is_described_with_its_defaults_and_its_verdicts():
+def test_the_probe_is_described_with_its_defaults_and_its_results():
     from grasppanda.combine.probe import EXIT_STATUS
 
     parser = readme_tests.subcommands()["probe"]
@@ -679,7 +679,7 @@ def test_the_probe_is_described_with_its_defaults_and_its_verdicts():
         "trains the composed model for 20 iterations on 8 frames of the `sample` split and "
         "predicts on 2 frames. The `sample` split holds 8 frames of scene 0."
     ) in page
-    rows = table(text(COMPONENT), "| Verdict | Exit status | Meaning |")
+    rows = table(text(COMPONENT), "| Result | Exit status | Meaning |")
     shown = {row[0].strip("`"): row[1] for row in rows}
     assert set(shown) == set(EXIT_STATUS)
     for verdict, status in EXIT_STATUS.items():

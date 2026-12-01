@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.height: 5 (buckets of 32 points); the library recommends 3 to 5 for small clouds, 7 for
 #   medium and 9 for very large ones.
 # * The points travel to the CPU and back: useful for CPU inference and large clouds, not faster

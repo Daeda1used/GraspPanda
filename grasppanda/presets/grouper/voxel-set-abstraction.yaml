@@ -5,13 +5,13 @@
 # OpenPCDet, Apache-2.0). A scene-support crop that returns (seed, channel): it works
 # under dense and under sub-sampling encoders.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radii / nsample: balls over the raw scene cloud (20 000 points per frame); they belong
 #   to its point density.
 # * scene_features: true reads the dense features of the scene points as well; only a
 #   dense encoder returns them.
 # * out_channels: the width the head bundle is built for (256).
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: VoxelSetAbstractionGroup

@@ -3,7 +3,7 @@
 # A room-scale encoder whose unit of length has to be changed. No published
 # GraspNet-1Billion result uses PointNeXt.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius. The class default, 0.1 m doubling per stage, is for S3DIS rooms. A table-top
 #   frame is about 0.6 m across, so the first ball would already span a sixth of the
 #   scene. 0.04 m is the first radius of the GraspNet-baseline PointNet++ on the same

@@ -6,7 +6,7 @@
 # axis (CylinderGroup, CylinderInteractionGroup, MultiScaleGroup) and is supervised with
 # the dense label grids, so the assigner must return dense labels (NearestLabelAssigner).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * score_target: log_friction_batch_norm is a reference quirk: score targets are
 #   normalised with the extrema of the current batch, so they depend on which seeds reach
 #   the head. Another proposal or encoder moves those extrema;

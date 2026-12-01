@@ -4,7 +4,7 @@
 # Nearly evenly spaced views with a mesh between them. Each is supervised with the graspness
 # of its nearest label view.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * subdivisions: 2. Levels 0 to 4 give 12, 42, 162, 642, 2562 views.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the

@@ -3,7 +3,7 @@
 # Through TimmOptimizer; `timm.optim.list_optimizers()` names the other 97, and `options:` takes
 # the optimizer's own arguments.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr: the paper tolerates larger rates than AdamW; start at Adam's.
 # * the method's own schedule stays (it differs per method:
 #   `grasppanda compose <method config> --list schedule` shows it); set one with

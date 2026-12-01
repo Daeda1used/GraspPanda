@@ -6,7 +6,7 @@
 # of the training dataset;
 # `grasppanda prepare <dataset> --tolerance --config <this config>`).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * score_decode: score_x_objectness_x_tolerance reads the objectness of the seeds, so a
 #   stage of the model must predict it (ObjectnessViewStage or GraspnessFPS); the config
 #   check refuses the head otherwise.

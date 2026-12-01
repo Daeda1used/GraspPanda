@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * top_fraction: 0.1. It must leave at least num_seeds candidates: 10 % of 15 000 points are 1500.
 #   The thresholds are not used.
 # * A rank cut never yields an empty frame, so the later stages train from the first iteration; in

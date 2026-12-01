@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  gsnet/gsnet_sunet14_g1b-realsense_10e (GSNet)
 #   set   backbone `oacnns`
@@ -8,15 +7,15 @@
 #   grasppanda probe experimental/gsnet_oacnns_g1b-realsense_10e
 #   grasppanda train experimental/gsnet_oacnns_g1b-realsense_10e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `oacnns` (OACNNs). OA-CNNs (Pointcept oacnns-v1m1) on a 5 mm grid: a
 #   sparse CNN with adaptive pooling.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `oacnns`
 # * grid_size: 0.005 m, the grid of GSNet, EconomicGrasp and FineGrasp. The class
 #   default, 0.02 m, is for ScanNet rooms.
@@ -31,13 +30,11 @@
 # * crop_odd_extent: true (the class default) is the behaviour of the official model,
 #   which leaves the voxels in the last cell of an odd-sized axis out of every
 #   down-sampling; `false` keeps every voxel and is the variant to compare.
-# * size and learning rate: 51.5 M parameters, the paper's largest model (`enc_depth` and
-#   `enc_channels` give the smaller ones). Under GSNet's Adam 1e-3 without warm-up the
-#   10-iteration training check lost every seed for three iterations
-#   (configs/experimental/README.md).
+# * size and learning rate: 51.5 M parameters, the largest model of the paper (`enc_depth`
+#   and `enc_channels` give the smaller ones). The recipe of GSNet is Adam 1e-3 without
+#   warm-up.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../gsnet/gsnet_sunet14_g1b-realsense_10e.yaml
 

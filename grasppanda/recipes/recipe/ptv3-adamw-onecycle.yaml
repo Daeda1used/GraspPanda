@@ -6,7 +6,7 @@
 #
 # Source: Pointcept's PTv3 recipe.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr_multipliers: the pattern matches parameters with `.block` in their name, the transformer
 #   blocks of PTv3; embedding and pooling layers keep the full rate.
 # * lr and max_lr: 1e-3 instead of Pointcept's 6e-3; OneCycleLR scales max_lr per group.

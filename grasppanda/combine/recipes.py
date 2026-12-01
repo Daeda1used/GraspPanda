@@ -18,7 +18,7 @@ recipe      any of the above: a whole recipe under one name
 ==========  =====================================================================
 
 ``hooks`` and ``augment`` take several names joined by ``+``. A file has the header of a
-stage preset: a summary paragraph, free text, then ``What must be re-tuned, and why:``
+stage preset: a summary paragraph, free text, then ``Settings to tune:``
 with ``*`` bullets. Compose writes the values into the child config; nothing here decides
 whether a recipe suits a method: the config check and ``grasppanda probe`` do.
 """

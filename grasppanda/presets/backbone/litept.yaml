@@ -4,7 +4,7 @@
 # GraspNet-1Billion result uses LitePT. The released checkpoints read six channels
 # (colour and normal) on a 2 cm grid and do not fit this stem: it trains from scratch.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * grid_size. The class default, 0.02 m, is for ScanNet rooms; 0.005 m is the grid of
 #   GSNet, EconomicGrasp and FineGrasp. LitePT convolves in its three finest stages
 #   (voxels of 5, 10 and 20 mm here) and attends only in the two coarsest (4 and 8 cm). A

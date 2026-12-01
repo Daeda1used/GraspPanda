@@ -1,6 +1,6 @@
 # Cosine annealing of PyTorch over the whole run, stepped per epoch, without warm-up.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * eta_min: the final rate, absolute. The engine fills in T_max, the number of epochs.
 scheduler:
   type: CosineAnnealingLR

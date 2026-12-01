@@ -1,5 +1,5 @@
-# Graspable points, then uniformly random sampling without replacement: the cheapest sampler there
-# is, and the baseline of the sampling ablation in the GSNet paper.
+# Graspable points, then uniformly random sampling without replacement, the baseline of the
+# sampling ablation in the GSNet paper.
 #
 # The scorer is the one GSNet, EconomicGrasp and FineGrasp share (objectness and graspness per
 # scene point, same targets and losses), so the proposal needs a `dense` encoder (compose wraps a
@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.seed: 0 makes two evaluations pick the same seeds; null uses PyTorch's global generator
 #   (different seeds every run).
 # * Seed density follows the sensor: near and large surfaces get most of the seeds.

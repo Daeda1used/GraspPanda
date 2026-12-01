@@ -125,8 +125,8 @@ UNPUBLISHED = """    weights:
 {note}    results:"""
 
 
-def test_weights_trained_here_may_be_listed_before_they_are_published(write):
-    def metafile(name: str, source: str = "grasppanda", note: str | None = "Not published yet."):
+def test_retrained_weights_may_be_listed_without_a_url(write):
+    def metafile(name: str, source: str = "grasppanda", note: str | None = "Not released."):
         line = f"      note: {note!r}\n" if note is not None else ""
         block = UNPUBLISHED.format(sha="b" * 64, source=source, note=line)
         text = VALID.replace("    results:", block).replace(
@@ -139,13 +139,13 @@ def test_weights_trained_here_may_be_listed_before_they_are_published(write):
 
     (model,) = load_metafile(metafile("listed")).models
     assert model.weights.url is None and model.weights.license is None
-    assert model.weights.published is False and model.weights.note == "Not published yet."
+    assert model.weights.published is False and model.weights.note == "Not released."
     assert model.results[0].provenance == "reproduced"
 
     cases = [
-        # without a url the entry has to say that the weights are not published
-        (metafile("silent", note=None), "models.0.weights.note", "not published yet"),
-        (metafile("vague", note="soon"), "models.0.weights.note", "not published yet"),
+        # without a url the entry states that the weights are not released
+        (metafile("silent", note=None), "models.0.weights.note", "not released"),
+        (metafile("vague", note="soon"), "models.0.weights.note", "not released"),
         # only weights trained here may be listed without a url; the authors' need one
         (metafile("author", source="author"), "models.0.weights.url", "is required"),
         (metafile("author2", source="author"), "models.0.weights.license", "is required"),
@@ -183,7 +183,7 @@ def test_the_authors_checkpoint_says_how_it_is_converted(write):
 
     where = "models.0.weights.convert"
     trained = _issues(metafile("trained", CONVERT, source="grasppanda"))
-    assert "only the authors' checkpoint is converted" in trained[where]
+    assert "only released weights are converted" in trained[where]
     for name, convert in (
         ("script", "python tools/convert_checkpoint.py authors.tar demo.pth"),
         ("one_file", "python -m tools.convert_checkpoint authors.tar"),
@@ -199,7 +199,7 @@ def test_the_authors_file_may_be_listed_beside_weights_trained_here(write):
     def metafile(name: str, weights_source: str = "grasppanda", source: str = "author"):
         if weights_source == "grasppanda":
             weights = UNPUBLISHED.format(
-                sha="b" * 64, source="grasppanda", note="      note: 'Not published yet.'\n"
+                sha="b" * 64, source="grasppanda", note="      note: 'Not released.'\n"
             ).replace("    results:", "")
         else:
             weights = (
@@ -242,11 +242,11 @@ def test_a_measured_row_needs_the_weights_of_its_kind(write):
         f"license: MIT, source: author, convert: '{CONVERT}'}}\n    results:"
     )
     trained = UNPUBLISHED.format(
-        sha="b" * 64, source="grasppanda", note="      note: 'Not published yet.'\n"
+        sha="b" * 64, source="grasppanda", note="      note: 'Not released.'\n"
     )
     for name, weights, provenance, fragment in (
-        ("no_training", authors, "reproduced", "needs weights trained here"),
-        ("no_checkpoint", trained, "author-ckpt", "needs the authors' checkpoint"),
+        ("no_training", authors, "reproduced", "needs retrained weights"),
+        ("no_checkpoint", trained, "author-ckpt", "needs released weights"),
     ):
         text = VALID.replace("    results:", weights) + row.format(provenance=provenance) + "\n"
         write(f"{name}/records/r.json", "{}")
@@ -256,7 +256,7 @@ def test_a_measured_row_needs_the_weights_of_its_kind(write):
 
 def test_fetch_refuses_an_entry_without_a_url_with_a_reason(tmp_path):
     with pytest.raises(
-        ValueError, match="no url to fetch the weights with sha256 b+ from: they are not published"
+        ValueError, match="no url to fetch the weights with sha256 b+ from: they are not released"
     ):
         fetch(None, "b" * 64, cache_dir=tmp_path / "cache")
     assert not (tmp_path / "cache").exists()

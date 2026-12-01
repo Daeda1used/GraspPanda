@@ -1,18 +1,17 @@
-# FineGrasp (arXiv 2507.05978) with the 14-layer sparse U-Net of the reference
-# implementation, GraspNet-1Billion, RealSense, the reference recipe (10 epochs).
+# FineGrasp (arXiv 2507.05978) with the 14-layer sparse U-Net and the training recipe of
+# the official implementation (10 epochs), GraspNet-1Billion, RealSense.
 #
 #   grasppanda prepare graspnet1b --labels
 #   grasppanda prepare graspnet1b --graspness --camera realsense \
-#       --config finegrasp/finegrasp_sunet14_g1b-realsense_10e   # the instance-normalised asset
+#       --config finegrasp/finegrasp_sunet14_g1b-realsense_10e   # instance-normalized graspness
 #   grasppanda prepare graspnet1b --compact-labels \
 #       --config finegrasp/finegrasp_sunet14_g1b-realsense_10e   # the same asset as EconomicGrasp
 #   grasppanda train finegrasp/finegrasp_sunet14_g1b-realsense_10e
 #   grasppanda test  finegrasp/finegrasp_sunet14_g1b-realsense_10e --weights <checkpoint>
 #
-# Results are always reported for both post-processing variants below.
+# `grasppanda test` evaluates both post-processing variants below.
 #
-# Every slot of this config and the command that lists the options that fit it, with
-# what was measured for each (also docs/methods/finegrasp.md):
+# Options of each slot (also docs/methods/finegrasp.md):
 #   grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list backbone   # model.backbone
 #   grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list proposal   # model.proposal
 #   grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list view       # model.view
@@ -32,26 +31,25 @@ _base_:
   - ../_base_/schedules/finegrasp_10e.yaml
   - ../_base_/default_runtime.yaml
 
-# The data recipe is that of EconomicGrasp (compact labels, 20 000 points, every object
-# and label point, the flip as the only augmentation; see configs/economicgrasp) with
-# three changes, all of them FineGrasp's:
+# Data recipe of EconomicGrasp (compact labels, 20,000 points, every object and label
+# point, the flip as the only augmentation, see configs/economicgrasp) with three changes:
 #
-#   * graspness labels are normalised within every object instance before they are
-#     normalised over the frame (`graspness.normalization: instance`);
+#   * graspness labels are normalized within every object instance before they are
+#     normalized over the frame (`graspness.normalization: instance`);
 #   * every point carries the surface normal of its pixel (DepthNormals, which reads the
 #     depth image: `images: [depth]`), in the encoding the released weights expect;
-#   * the input features are [x, y, z | normal] (CoordinateFeatures) instead of ones.
+#   * the input features are [x, y, z | normal] (CoordinateFeatures).
 #
-# DepthNormals runs first, on the whole image; CoordinateFeatures runs last, so the
-# coordinates are those of the augmented cloud while the normals are those of the
-# sensor frame: the reference mirrors the cloud and leaves the normals as they were.
+# DepthNormals runs first, on the whole image. CoordinateFeatures runs last. The
+# coordinates are those of the augmented cloud and the normals those of the sensor frame,
+# as in the official implementation, which mirrors the cloud and keeps the normals.
 data:
   train:
     dataset:
       images: [depth]
       graspness:
-        normalization: instance       # FineGrasp; `scene` is GSNet's and EconomicGrasp's label
-      compact_labels:                 # the asset of `prepare --compact-labels`, shared with EconomicGrasp
+        normalization: instance       # FineGrasp. `scene` is the label of GSNet and EconomicGrasp
+      compact_labels:                 # the asset of `prepare --compact-labels`, also read by EconomicGrasp
         point_friction_threshold: 0.4
         view_friction_threshold: 0.6  # = model.view.max_friction (checked when the loss is computed)
         max_width: 0.1                # = the gripper opening
@@ -60,9 +58,9 @@ data:
         - {type: RandomSample, num_points: 20000}
         - {type: RandomFlip, axis: x, prob: 0.5}
         - {type: CoordinateFeatures}
-    batch_size: 32                    # the paper's 8 processes x 4; the schedule counts on it.
-                                      # One process with 32 frames needs 48 GB: README.md
-                                      # (Train and test) has the launch for the GPUs you have
+    batch_size: 32                    # paper: 8 processes x 4. The schedule assumes 32 frames per step.
+                                      # One process with 32 frames requires 48 GB of GPU memory. README.md
+                                      # (Usage) lists the commands for other GPU counts
   val:
     dataset:
       images: [depth]
@@ -80,13 +78,13 @@ data:
         - {type: CoordinateFeatures}
       keep_full_points: true
 
-# Slot post (a variant `post` beside these): grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list post
+# Slot `post` adds a variant `post` to these: grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list post
 evaluation:
   evaluator: {type: GraspNet1BEvaluator}
   variants:
-    raw: []                           # predictions as the model emits them
-    cd:                               # the model-free collision filter of the reference metric
+    raw: []                           # predictions without post-processing
+    cd:                               # model-free collision filter of the official metric
       - type: ModelFreeCollisionFilter  # and of the released inference processor
-        voxel_size: 0.01              # (EconomicGrasp's test script uses 0.005)
+        voxel_size: 0.01              # (EconomicGrasp test script: 0.005)
         approach_distance: 0.05
         collision_threshold: 0.01

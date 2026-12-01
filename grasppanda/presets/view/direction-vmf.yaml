@@ -4,7 +4,7 @@
 # Four numbers per seed. The concentration is a confidence of the direction: it is trained
 # by the likelihood and logged (`metric/view_concentration`), and the decoder does not use it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * concentration: true replaces the cosine loss by a negative log-likelihood, which is a
 #   density and may be negative; do not compare its value with the cosine loss.
 # * label_views: 300 is the lattice the label files are indexed by: the regressed direction

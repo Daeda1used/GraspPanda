@@ -1,4 +1,4 @@
-# Seed cylinder crop with the edge feature of DGCNN: each neighbour also sees how its
+# Seed cylinder crop with the edge feature of DGCNN: each neighbor also sees how its
 # features differ from the seed's (LocalGroup).
 #
 # The crop is GSNet's seed cylinder. Every neighbour is encoded from
@@ -7,13 +7,13 @@
 # kind is what DOGraspNet reports for grasping; its code is under non-commercial terms and
 # was not used.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
 #   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
 #   size.
 # * mlp_channels: the last width is the width the head bundle is built for (256).
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: LocalGroup

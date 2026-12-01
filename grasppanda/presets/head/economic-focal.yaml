@@ -5,7 +5,7 @@
 # (CompactLabelAssigner), so compose it under EconomicGrasp or FineGrasp. Needs the extra
 # `kornia`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * gamma: 2.0 on all three class terms. The quality classes are the unbalanced ones (class 0
 #   holds 'no usable grasp' and the worst level); angle and depth may do as well with the plain
 #   cross-entropy.

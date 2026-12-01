@@ -1,27 +1,25 @@
-# Cross-dataset transfer: FineGrasp trained on GraspNet-1Billion (RealSense), tested on
-# GraspClutter6D (RealSense D435, the camera of the GraspClutter6D paper's benchmark).
+# Cross-dataset evaluation: FineGrasp trained on GraspNet-1Billion (RealSense), tested on
+# GraspClutter6D (RealSense D435, the camera of the benchmark of the GraspClutter6D paper).
 #
 #   grasppanda test finegrasp/finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e --weights <checkpoint>
-#   ... --opts data.test.dataset.split=test_mini      # 24 scenes, a quick check only
+#   ... --opts data.test.dataset.split=test_mini      # 24-scene subset
 #
-# This file inherits the GraspNet-1Billion config and replaces two things: the frames
-# that are scored (`data.test`) and the evaluator. Model, point count, input features and
-# both post-processing variants are the inherited ones, so the weights see what they were
-# trained for wherever the dataset allows it. See docs/user_guides/cross_dataset.md for
-# what changes with the dataset and what must not. To train, use the config this one
-# inherits from.
+# This file inherits the GraspNet-1Billion config and replaces the test frames
+# (`data.test`) and the evaluator. Model, point count, input features and both
+# post-processing variants are inherited.
+# docs/user_guides/cross_dataset.md lists the settings that change with the dataset. To
+# train, use the inherited config.
 #
-# FineGrasp feeds the coordinates of every point to its encoder, so its weights know the
-# camera distance of their training frames: the clouds of GraspNet-1Billion lie 0.34 to
-# 0.46 m from the camera (0.42 m in the median), those of this split 0.51 to 1.61 m (0.75 m).
-# This file scores the method as published. To move the depth coordinate of the features,
-# and nothing else, back to the training distance:
+# The encoder of FineGrasp reads the coordinates of every point. The clouds of
+# GraspNet-1Billion lie 0.34 to 0.46 m from the camera (median 0.42 m), those of this
+# split 0.51 to 1.61 m (median 0.75 m). This file evaluates the method as published. To
+# shift the depth coordinate of the features to the training distance:
 #
 #   ... --opts data.test.dataset.transforms.2.median_depth=0.42
 #
-# configs/finegrasp/README.md, "Results on GraspClutter6D", has both measurements.
+# configs/finegrasp/README.md, "Results and models", lists both results.
 #
-# The GraspClutter6D paper has no FineGrasp row.
+# The GraspClutter6D paper reports no FineGrasp result.
 _base_:
   - finegrasp_sunet14_g1b-realsense_10e.yaml
 
@@ -35,10 +33,10 @@ data:
       images: [depth]             # DepthNormals reads the depth image
       preprocess:
         - {type: DepthToCloud}
-        # The crop of the official GraspClutter6D tool, from the GROUND-TRUTH segmentation
-        # (gt_assisted: workspace). The training crop was GraspNet-1Billion's 3-D box.
+        # Crop of the official GraspClutter6D tool, from the ground-truth segmentation
+        # (gt_assisted: workspace). Training on GraspNet-1Billion uses a 3-D box crop.
         - {type: SegmentationRectWorkspace, margin: 0.1}
-      transforms:                 # those of the recipe, written out so that `--opts` reaches one
+      transforms:                 # the transforms of the recipe, listed in full for `--opts` overrides
         - {type: DepthNormals, step: 1, towards_camera: true, encoding: image8}
         - {type: RandomSample, num_points: 20000}
         - {type: CoordinateFeatures}
@@ -47,5 +45,5 @@ data:
 
 evaluation:
   evaluator: {type: GraspClutter6DEvaluator}
-  interval: 0                   # a test config: this evaluator cannot score the inherited
-                                # GraspNet-1Billion val loader, so `train` would not validate
+  interval: 0                   # a test config. This evaluator cannot score the inherited
+                                # GraspNet-1Billion val loader, and `train` runs without validation

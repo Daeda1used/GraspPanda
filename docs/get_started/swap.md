@@ -1,7 +1,7 @@
 # Replacing a component
 
 `grasppanda compose` replaces a component of a method config and checks the composed config.
-`grasppanda probe` trains the composed model for a few iterations and reports a verdict.
+`grasppanda probe` trains the composed model for a few iterations and reports the result.
 `grasppanda train` and `grasppanda test` train and evaluate it on the full dataset.
 
 ## Slots
@@ -35,8 +35,8 @@ Scale-Balanced-Grasp, EconomicGrasp and FineGrasp.
 | Step | Requirement | Result |
 |---|---|---|
 | `compose` | Installation | Composed config, or a refusal with its reason |
-| `probe --synthetic` | Installation | Verdict `wired` |
-| `probe` | Scene 0 of [GraspNet-1Billion](../user_guides/datasets.md) and the label assets of the `sample` split | Verdict on dataset frames |
+| `probe --synthetic` | Installation | Result `wired` |
+| `probe` | Scene 0 of [GraspNet-1Billion](../user_guides/datasets.md) and the label assets of the `sample` split | Result on dataset frames |
 | `train` and `test` | GraspNet-1Billion with the label assets of the training split | Checkpoints and AP on the test split |
 
 </div>
@@ -109,7 +109,7 @@ an unknown slot or preset, or with an output file that exists, exits with status
 
 [Composition rules](../advanced_guides/swapping.md) lists the accepted and the refused
 combinations.
-[Measured combinations](../advanced_guides/measured_combinations.md) records the probe verdict
+[Measured combinations](../advanced_guides/measured_combinations.md) records the probe result
 of each option under each method.
 
 ## Probe
@@ -191,7 +191,7 @@ synthetic scene and reports `wired`.
 
 <div class="gp-keys" markdown>
 
-| Verdict | Exit status | Meaning |
+| Result | Exit status | Meaning |
 |---|---|---|
 | `runs` | 0 | All iterations ran on dataset frames with finite losses, each part of the model received a gradient, and at least one grasp was predicted |
 | `runs-empty` | 0 | As `runs`, with no predicted grasp on any frame |
@@ -202,7 +202,7 @@ synthetic scene and reports `wired`.
 
 </div>
 
-A probe verdict states that a model trains on a few frames. It carries no information on AP.
+A probe result states that a model trains on a few frames. It carries no information on AP.
 
 ## Training and evaluation
 

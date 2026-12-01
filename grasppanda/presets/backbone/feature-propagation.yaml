@@ -6,7 +6,7 @@
 # (three nearest kept points, inverse distance) and refines them with a shared MLP: one
 # PointNet++ propagation level as configured in GraspNet-baseline.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * what the proposal can resolve. Objectness and graspness are predicted from features
 #   with the resolution of the subsample (1024 points with the GraspNet-baseline layout);
 #   a sparse U-Net gives one feature per 5 mm voxel. Expect coarser graspness maps.

@@ -6,7 +6,7 @@
 # family the seeds are no longer filtered by graspness. It needs a `dense` encoder (compose wraps a
 # sub-sampling one in FeaturePropagation). No AP has been measured with this option.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * num_seeds: 1024; the groupers of the seed-based methods gather among these seeds.
 # * sampler: any sampler that needs no score; see the other dense-* presets.
 model:

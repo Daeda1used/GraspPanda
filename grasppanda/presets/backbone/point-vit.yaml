@@ -6,7 +6,7 @@
 # whose proposal scores every scene point compose wraps it in FeaturePropagation. No
 # published GraspNet-1Billion result uses it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * num_group: 1024, the number of seeds of a method that takes the subsample as its
 #   seed set (`model.proposal.num_seeds`); the object models use 64 groups.
 # * coord_scale: 2.0. The released models saw objects scaled to the unit sphere; a

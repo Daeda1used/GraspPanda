@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  hggd/hggd_r34w8_g1b-realsense_15e (HGGD)
 #   set   image_encoder `dinov2-small-reg-depth-stem`
@@ -9,15 +8,15 @@
 #   grasppanda probe experimental/hggd_dinov2-small-reg-depth-stem_g1b-realsense_15e
 #   grasppanda train experimental/hggd_dinov2-small-reg-depth-stem_g1b-realsense_15e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * image_encoder: preset `dinov2-small-reg-depth-stem` (TimmImageEncoder). Frozen DINOv2
 #   ViT-S/14 with registers (timm) and a trained depth stem in front.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # image_encoder `dinov2-small-reg-depth-stem`
 # * depth: depth_stem. The stem's last layer starts at zero, so the frozen model first sees the
 #   colour image unchanged; what it learns is a colour-space encoding of depth that the frozen
@@ -31,10 +30,9 @@
 #   encoder and of the feature map of the region stage.
 # * optimizer: HGGD's recipe trains a 1.6 M-parameter network from scratch. A pretrained encoder
 #   usually wants a smaller learning rate than the decoder, or `frozen: true`.
-# * no AP is claimed: this combination was probed for 20 iterations, never trained.
+# * AP: not measured. The probe record of this preset covers 20 training iterations.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../hggd/hggd_r34w8_g1b-realsense_15e.yaml
 

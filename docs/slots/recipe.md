@@ -64,7 +64,7 @@ it changes what the detector computes.
     grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list optimizer
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#optimizer) · [GSNet](../methods/gsnet.md#optimizer) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#optimizer) · [EconomicGrasp](../methods/economicgrasp.md#optimizer) · [FineGrasp](../methods/finegrasp.md#optimizer) · [HGGD](../methods/hggd.md#optimizer).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#optimizer) · [GSNet](../methods/gsnet.md#optimizer) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#optimizer) · [EconomicGrasp](../methods/economicgrasp.md#optimizer) · [FineGrasp](../methods/finegrasp.md#optimizer) · [HGGD](../methods/hggd.md#optimizer)
 
 <!-- method-options:end -->
 
@@ -82,17 +82,17 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `adamw`{ .gp-nowrap } | AdamW of PyTorch with decoupled weight decay, the default of the transformer encoders. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
-    | `adamw-no-decay-1d`{ .gp-nowrap } | AdamW with no weight decay on biases and normalisation weights, through ParamGroups. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
+    | `adamw-no-decay-1d`{ .gp-nowrap } | AdamW with no weight decay on biases and normalization weights, through ParamGroups. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `ademamix`{ .gp-nowrap } | AdEMAMix (Pagliardini et al., arXiv 2409.03137): Adam with a second, slow momentum. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
-    | `encoder-lr-0.1`{ .gp-nowrap } | Adam at 1e-3 with the scene encoder at a tenth of the rate (it replaces the method's own optimizer, e.g. FineGrasp's Adam at 8e-3). | <span class="gp-chip gp-chip--ok">5/5</span><br><small>seed-based only</small> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline, GSNet, EconomicGrasp; diverging under FineGrasp">1/5 on a par · 1 diverging · 3 worse</span> |
+    | `encoder-lr-0.1`{ .gp-nowrap } | Adam at 1e-3 with the scene encoder at a tenth of the rate (replaces the optimizer of the method, e.g. Adam at 8e-3 for FineGrasp). | <span class="gp-chip gp-chip--ok">5/5</span><br><small>seed-based only</small> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline, GSNet, EconomicGrasp; diverging under FineGrasp">1/5 on a par · 1 diverging · 3 worse</span> |
     | `layer-decay`{ .gp-nowrap } | AdamW with layer-wise learning-rate decay through the scene encoder (BEiT, as in timm). | <span class="gp-chip gp-chip--ok">5/5</span><br><small>seed-based only</small> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp; diverging under FineGrasp">2/5 on a par · 1 diverging · 2 worse</span><br><small>worse under GSNet, EconomicGrasp; diverging under FineGrasp</small> |
-    | `prodigy`{ .gp-nowrap } | Prodigy (Mishchenko and Defazio, arXiv 2306.06101): Adam that estimates its own step size. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
-    | `schedulefree-adamw`{ .gp-nowrap } | Schedule-free AdamW (Defazio et al., arXiv 2405.15682): no schedule, averaged iterates. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped">not compared</span> |
-    | `schedulefree-radam`{ .gp-nowrap } | Schedule-free RAdam (Defazio et al., arXiv 2405.15682): no schedule and no warm-up. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped">not compared</span> |
-    | `schedulefree-sgd`{ .gp-nowrap } | Schedule-free SGD (Defazio et al., arXiv 2405.15682): no schedule, averaged iterates. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe)">3/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped; not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1">not compared</span> |
+    | `prodigy`{ .gp-nowrap } | Prodigy (Mishchenko and Defazio, arXiv 2306.06101): Adam with an estimated step size. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
+    | `schedulefree-adamw`{ .gp-nowrap } | Schedule-free AdamW (Defazio et al., arXiv 2405.15682): no schedule, averaged iterates. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule">not compared</span> |
+    | `schedulefree-radam`{ .gp-nowrap } | Schedule-free RAdam (Defazio et al., arXiv 2405.15682): no schedule and no warm-up. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule">not compared</span> |
+    | `schedulefree-sgd`{ .gp-nowrap } | Schedule-free SGD (Defazio et al., arXiv 2405.15682): no schedule, averaged iterates. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)">3/6</span><br><small>not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: the option sets its own schedule; not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete">not compared</span> |
     | `soap`{ .gp-nowrap } | SOAP (Vyas et al., arXiv 2409.11321): Adam in the eigenbasis of Shampoo's preconditioner. | <span class="gp-chip gp-chip--warn" title="not HGGD (not verified: the probe ended with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `stableadamw`{ .gp-nowrap } | StableAdamW (Wortsman et al., NeurIPS 2023): AdamW with per-parameter update clipping. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> |
     | `timm-adan`{ .gp-nowrap } | Adan (Xie et al., arXiv 2208.06677): Adam with a Nesterov momentum estimate. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp">2/6 on a par · 1 diverging · 3 worse</span> |
@@ -108,15 +108,15 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs |
+    | Option | Description | Probe |
     |---|---|---|
-    | `constant`{ .gp-nowrap } | No schedule: the optimizer's learning rate for the whole run. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
-    | `cosine`{ .gp-nowrap } | Cosine annealing of PyTorch over the whole run, stepped per epoch, without warm-up. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
-    | `cosine-restarts`{ .gp-nowrap } | Cosine with warm restarts (SGDR, Loshchilov and Hutter, ICLR 2017): cycles of 4 epochs, each peak half the one before. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
-    | `multistep-warmup`{ .gp-nowrap } | One epoch of linear warm-up, then the rate times 0.1 after epochs 6 and 9 (timm's MultiStepLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
+    | `constant`{ .gp-nowrap } | No schedule: the optimizer's learning rate for the whole run. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
+    | `cosine`{ .gp-nowrap } | Cosine annealing of PyTorch over the whole run, stepped per epoch, without warm-up. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
+    | `cosine-restarts`{ .gp-nowrap } | Cosine with warm restarts (SGDR, Loshchilov and Hutter, ICLR 2017): cycles of 4 epochs, each peak half the one before. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
+    | `multistep-warmup`{ .gp-nowrap } | One epoch of linear warm-up, then the rate times 0.1 after epochs 6 and 9 (timm's MultiStepLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
     | `onecycle`{ .gp-nowrap } | One-cycle schedule of PyTorch: a short warm-up to the peak rate, then a cosine to near zero. | <span class="gp-chip gp-chip--ok">6/6</span> |
-    | `poly`{ .gp-nowrap } | Polynomial decay to zero with power 0.9 after 5 % of warm-up, the schedule of segmentation models (timm's PolyLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
-    | `warmup-cosine`{ .gp-nowrap } | Linear warm-up over the first 5 % of the run, then one cosine to 1e-6 (timm's CosineLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">5/6</span><br><small>not FineGrasp (unstable twice in the short probe)</small> |
+    | `poly`{ .gp-nowrap } | Polynomial decay to zero with power 0.9 after 5 % of warm-up, the schedule of segmentation models (timm's PolyLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
+    | `warmup-cosine`{ .gp-nowrap } | Linear warm-up over the first 5 % of the run, then one cosine to 1e-6 (timm's CosineLRScheduler). | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span><br><small>not FineGrasp (unstable in two probes)</small> |
 
     </div>
 
@@ -124,13 +124,13 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `accumulate-2`{ .gp-nowrap } | Gradient accumulation: one optimizer step per two batches, an effective batch twice as large. | <span class="gp-chip gp-chip--ok" title="own in HGGD">5/5</span><br><small>own in HGGD</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, EconomicGrasp">2/5 on a par · 3 worse</span><br><small>worse under GraspNet-baseline, GSNet, EconomicGrasp</small> |
+    | `accumulate-2`{ .gp-nowrap } | Gradient accumulation: one optimizer step per two batches, an effective batch twice as large. | <span class="gp-chip gp-chip--ok" title="default of HGGD">5/5</span><br><small>default of HGGD</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, EconomicGrasp">2/5 on a par · 3 worse</span><br><small>worse under GraspNet-baseline, GSNet, EconomicGrasp</small> |
     | `agc`{ .gp-nowrap } | Adaptive gradient clipping (Brock et al., arXiv 2102.06171) in place of a fixed clipping norm. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6 on a par</span> |
-    | `amp`{ .gp-nowrap } | Mixed precision (NOT USABLE YET: the config check refuses it for every shipped detector). | <span class="gp-chip gp-chip--no" title="not supported yet">0/6</span><br><small>not supported yet</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
+    | `amp`{ .gp-nowrap } | Mixed precision. The config check refuses it for every detector of the library. | <span class="gp-chip gp-chip--no" title="not supported">0/6</span><br><small>not supported</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
     | `ema`{ .gp-nowrap } | Exponential moving average of the weights with warm-up of the decay; evaluation scores it. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6 on a par</span> |
-    | `freeze-encoder`{ .gp-nowrap } | Freeze the scene encoder for the first two epochs, then train it with the rest. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">4/5</span><br><small>seed-based only</small><br><small>not FineGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the swap did not run at level 1">4/4 on a par</span> |
+    | `freeze-encoder`{ .gp-nowrap } | Freeze the scene encoder for the first two epochs, then train it with the rest. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span><br><small>seed-based only</small><br><small>not FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the probe did not complete">4/4 on a par</span><br><small>not compared under FineGrasp: the probe did not complete</small> |
     | `grad-clip`{ .gp-nowrap } | Clip the global L2 norm of the gradient at 1.0 before every optimizer step. | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `swa`{ .gp-nowrap } | Stochastic weight averaging: the mean of the weights after each of the last epochs. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts)">4/6</span> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
 
@@ -140,11 +140,11 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `dropout`{ .gp-nowrap } | Remove 20 % of the points of every second sample, before the cloud is sampled. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first))">5/6</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-    | `jitter`{ .gp-nowrap } | Clipped Gaussian noise of 1 mm on the input points, after the other point transforms. | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported yet)">5/6</span><br><small>not HGGD (not supported yet)</small> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-    | `shift`{ .gp-nowrap } | Translate the scene by up to 10 cm sideways and -5 to 10 cm in depth; object poses follow. | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported yet)">5/6</span><br><small>not HGGD (not supported yet)</small> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
+    | `jitter`{ .gp-nowrap } | Clipped Gaussian noise of 1 mm on the input points, after the other point transforms. | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span><br><small>not HGGD (not supported)</small> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
+    | `shift`{ .gp-nowrap } | Translate the scene by up to 10 cm sideways and -5 to 10 cm in depth; object poses follow. | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span><br><small>not HGGD (not supported)</small> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
 
     </div>
 
@@ -152,44 +152,53 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs |
+    | Option | Description | Probe |
     |---|---|---|
     | `adamw-onecycle`{ .gp-nowrap } | AdamW with a one-cycle schedule, the recipe Pointcept trains PTv3 with, at a rate for grasp batches. | <span class="gp-chip gp-chip--ok">6/6</span> |
-    | `finetune-encoder`{ .gp-nowrap } | Fine-tuning recipe for a pretrained scene encoder: layer-wise decay, warm-up and cosine, one frozen epoch, EMA. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">4/5</span><br><small>seed-based only</small><br><small>not FineGrasp (unstable twice in the short probe)</small> |
+    | `finetune-encoder`{ .gp-nowrap } | Fine-tuning recipe for a pretrained scene encoder: layer-wise decay, warm-up and cosine, one frozen epoch, EMA. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span><br><small>seed-based only</small><br><small>not FineGrasp (unstable in two probes)</small> |
     | `ptv3-adamw-onecycle`{ .gp-nowrap } | Pointcept's PTv3 recipe with its tenth of the rate for the transformer blocks. | <span class="gp-chip gp-chip--ok">5/5</span><br><small>seed-based only</small> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - **Schedules** have no level 2: level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
+    | Training check, schedules | Schedule options are not compared, because the check runs at a constant learning rate. |
 
-    - `encoder-lr-0.1`, runs: seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it.
-    - `encoder-lr-0.1`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp; diverging under FineGrasp.
-    - `layer-decay`, runs: seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it.
-    - `schedulefree-adamw`, trains like shipped: not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped.
-    - `schedulefree-radam`, trains like shipped: not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped.
-    - `schedulefree-sgd`, runs: not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe).
-    - `schedulefree-sgd`, trains like shipped: not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped; not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1.
-    - `soap`, runs: not HGGD (not verified: the probe ended with a CUDA illegal memory access).
-    - `timm-adan`, trains like shipped: worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp.
-    - `timm-lion`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp, HGGD; diverging under Scale-Balanced-Grasp.
-    - `timm-madgrad`, trains like shipped: diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp, FineGrasp.
-    - `freeze-encoder`, runs: seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it.
-    - `freeze-encoder`, trains like shipped: not compared under FineGrasp: the swap did not run at level 1.
-    - `swa`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts).
-    - `dropout`, runs: not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first)).
-    - `finetune-encoder`, runs: seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it.
-    - `ptv3-adamw-onecycle`, runs: seed-based only: it needs `--set backbone=ptv3`, a slot HGGD does not have.
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `encoder-lr-0.1` | Probe | seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it |
+    | `encoder-lr-0.1` | Training check | worse under GraspNet-baseline, GSNet, EconomicGrasp; diverging under FineGrasp |
+    | `layer-decay` | Probe | seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it |
+    | `schedulefree-adamw` | Training check | not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule |
+    | `schedulefree-radam` | Training check | not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule |
+    | `schedulefree-sgd` | Training check | not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: the option sets its own schedule; not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete |
+    | `soap` | Probe | not HGGD (not verified: the probe ended with a CUDA illegal memory access) |
+    | `timm-adan` | Training check | worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp |
+    | `timm-lion` | Training check | worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp, HGGD; diverging under Scale-Balanced-Grasp |
+    | `timm-madgrad` | Training check | diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp, FineGrasp |
+    | `freeze-encoder` | Probe | seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it |
+    | `swa` | Probe | not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts) |
+    | `dropout` | Probe | not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first)) |
+    | `finetune-encoder` | Probe | seed-based only: it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have; compose refuses it |
+    | `ptv3-adamw-onecycle` | Probe | seed-based only: requires `--set backbone=ptv3`, a slot that HGGD does not have |
+
+    </div>
 
 ??? note "Sources and extras"
-
-    The work each option follows; *extra*: the optional install it needs ([every extra](../get_started/installation.md)).
 
     <div data-search-exclude markdown>
 
@@ -214,7 +223,9 @@ by `+`, as in `--set hooks=ema+grad-clip`. `--opts` changes single values and wi
 
     </div>
 
-Compare under every method: <a href="../../explorer/#grid=optimizer">optimizers</a> · <a href="../../explorer/#grid=schedule">schedules</a> · <a href="../../explorer/#grid=hooks">hooks</a> · <a href="../../explorer/#grid=augment">augmentations</a> · <a href="../../explorer/#grid=recipe">whole recipes</a>
+    Extras: [Installation](../get_started/installation.md).
+
+Explorer: <a href="../../explorer/#grid=optimizer">optimizers</a> · <a href="../../explorer/#grid=schedule">schedules</a> · <a href="../../explorer/#grid=hooks">hooks</a> · <a href="../../explorer/#grid=augment">augmentations</a> · <a href="../../explorer/#grid=recipe">whole recipes</a>
 
 <!-- slot-options:end -->
 

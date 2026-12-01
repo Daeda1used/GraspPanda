@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  gsnet/gsnet_sunet14_g1b-realsense_10e (GSNet)
 #   set   backbone `pointnext`
@@ -8,15 +7,15 @@
 #   grasppanda probe experimental/gsnet_pointnext_g1b-realsense_10e
 #   grasppanda train experimental/gsnet_pointnext_g1b-realsense_10e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `pointnext` (PointNeXt). PointNeXt-S (encoder + decoder) with a
 #   table-top radius.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `pointnext`
 # * radius. The class default, 0.1 m doubling per stage, is for S3DIS rooms. A table-top
 #   frame is about 0.6 m across, so the first ball would already span a sixth of the
@@ -36,8 +35,7 @@
 #   operators: about 0.5 s and 1.7 GiB per forward pass of one 20 000-point frame on an
 #   RTX A6000 (docs/model_zoo_backbones.md), several times that with gradients.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../gsnet/gsnet_sunet14_g1b-realsense_10e.yaml
 

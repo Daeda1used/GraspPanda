@@ -56,7 +56,7 @@ decides what the head gets to see.
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list view
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#view) · [GSNet](../methods/gsnet.md#view) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#view) · [EconomicGrasp](../methods/economicgrasp.md#view) · [FineGrasp](../methods/finegrasp.md#view).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#view) · [GSNet](../methods/gsnet.md#view) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#view) · [EconomicGrasp](../methods/economicgrasp.md#view) · [FineGrasp](../methods/finegrasp.md#view)
 
 <!-- method-options:end -->
 
@@ -66,13 +66,13 @@ The first command writes a checked config; the second lists every option of the 
 
 --8<-- "docs/includes/caveat_probe.md"
 
-=== "Score a lattice of views · 14"
+=== "View lattices · 14"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `healpix-192`{ .gp-nowrap } | HealpixViewStage with its defaults: the 192 pixel centres of a HEALPix grid with nside 4 (needs healpix). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
+    | `healpix-192`{ .gp-nowrap } | HealpixViewStage with its defaults: the 192 pixel centers of a HEALPix grid with nside 4 (needs healpix). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `healpix-768`{ .gp-nowrap } | HealpixViewStage on 768 views (nside 8): finer than the 300 views of the labels (needs healpix). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | `icosphere-162`{ .gp-nowrap } | IcosphereViewStage with its defaults: the 162 vertices of a twice-subdivided icosahedron (needs trimesh). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `icosphere-642`{ .gp-nowrap } | IcosphereViewStage on 642 views: finer than the 300 views of the labels (needs trimesh). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
@@ -83,49 +83,62 @@ The first command writes a checked config; the second lists every option of the 
     | `lattice-soft-argmax`{ .gp-nowrap } | LatticeViewStage whose evaluation read-out is a soft-arg-max: a direction between lattice views. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp">4/5 on a par · 1 worse</span><br><small>worse under Scale-Balanced-Grasp</small> |
     | `lattice-topk`{ .gp-nowrap } | LatticeViewStage that samples the training view among the 10 best-scoring views only. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, FineGrasp">2/5 on a par · 3 worse</span><br><small>worse under GSNet, Scale-Balanced-Grasp, FineGrasp</small> |
     | `lattice-view`{ .gp-nowrap } | LatticeViewStage with its defaults: 300 Fibonacci views, a score per view, as TemplateViewStage. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp">4/5 on a par · 1 worse</span><br><small>worse under Scale-Balanced-Grasp</small> |
-    | `objectness-view`{ .gp-nowrap } | ObjectnessViewStage as GraspNet-baseline uses it: every seed is classified as object or background and takes the best of 300 template views, in training and in inference. | <span class="gp-chip gp-chip--warn" title="own in GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet; worse under Scale-Balanced-Grasp">0/2 on a par · 1 diverging · 1 worse</span><br><small>diverging under GSNet; worse under Scale-Balanced-Grasp</small> |
-    | `objectness-view-graspable`{ .gp-nowrap } | ObjectnessViewStage as Scale-Balanced-Grasp uses it: a seed is positive only when it is on an object AND has more than ten graspable views. | <span class="gp-chip gp-chip--warn" title="own in Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, GSNet</small> |
-    | `template-view`{ .gp-nowrap } | A score per view of a 300-view template, the training view sampled from the scores (TemplateViewStage). | <span class="gp-chip gp-chip--ok" title="own in GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>own in GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
+    | `objectness-view`{ .gp-nowrap } | ObjectnessViewStage as GraspNet-baseline uses it: every seed is classified as object or background and takes the best of 300 template views, in training and in inference. | <span class="gp-chip gp-chip--warn" title="default of GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet; worse under Scale-Balanced-Grasp">0/2 on a par · 1 diverging · 1 worse</span><br><small>diverging under GSNet; worse under Scale-Balanced-Grasp</small> |
+    | `objectness-view-graspable`{ .gp-nowrap } | ObjectnessViewStage as Scale-Balanced-Grasp uses it: a seed is positive only when it is on an object AND has more than ten graspable views. | <span class="gp-chip gp-chip--warn" title="default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, GSNet</small> |
+    | `template-view`{ .gp-nowrap } | A score per view of a 300-view template, the training view sampled from the scores (TemplateViewStage). | <span class="gp-chip gp-chip--ok" title="default of GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>default of GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
 
     </div>
 
-=== "Regress a direction or a frame · 7"
+=== "Direction and frame regression · 7"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `direction-regression`{ .gp-nowrap } | DirectionViewStage with its defaults: regress the approach vector of every seed (3 numbers, cosine loss). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
     | `direction-vmf`{ .gp-nowrap } | DirectionViewStage with a von Mises-Fisher likelihood: a direction and its concentration per seed. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
     | `rotation-6d`{ .gp-nowrap } | RomaRotationViewStage with its defaults: regress a full rotation per seed as the 6-D representation of Zhou et al. (Gram-Schmidt on two columns) (needs roma). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
     | `rotation-9d`{ .gp-nowrap } | RomaRotationViewStage: regress a full rotation per seed as nine numbers projected to the nearest rotation by SVD (special Procrustes) (needs roma). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
-    | `rotation-quaternion`{ .gp-nowrap } | RomaRotationViewStage: regress a full rotation per seed as a normalised quaternion (needs roma). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
+    | `rotation-quaternion`{ .gp-nowrap } | RomaRotationViewStage: regress a full rotation per seed as a normalized quaternion (needs roma). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
     | `two-vector`{ .gp-nowrap } | TwoVectorViewStage with its defaults: approach and baseline vectors, Gram-Schmidt keeping the approach (the 6-D representation). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
     | `two-vector-baseline`{ .gp-nowrap } | TwoVectorViewStage in the order of Contact-GraspNet: the baseline keeps its direction, the approach is projected. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
 
-    - `lattice-angular-cost`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `lattice-best-view`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `objectness-view`, runs: own in GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design).
-    - `objectness-view-graspable`, runs: own in Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design).
-    - `direction-regression`, trains like shipped: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `direction-vmf`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `rotation-6d`, trains like shipped: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `rotation-9d`, trains like shipped: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `rotation-quaternion`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `two-vector`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp.
-    - `two-vector-baseline`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
+    </div>
 
-<a href="../../explorer/#grid=view">Compare under every method</a>
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `lattice-angular-cost` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `lattice-best-view` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `objectness-view` | Probe | default of GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design) |
+    | `objectness-view-graspable` | Probe | default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design) |
+    | `direction-regression` | Training check | worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `direction-vmf` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `rotation-6d` | Training check | worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `rotation-9d` | Training check | worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `rotation-quaternion` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `two-vector` | Training check | worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp |
+    | `two-vector-baseline` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+
+    </div>
+
+Explorer: <a href="../../explorer/#grid=view">options</a>
 
 <!-- slot-options:end -->
 
@@ -238,7 +251,7 @@ The first command writes a checked config; the second lists every option of the 
     - `residual: true` adds the hidden features of the stage to the seed features, as GSNet's
       stage does.
 
-??? note "Sources and licences"
+??? note "Sources and licenses"
 
     | Component | Idea from | Code | Extra |
     |---|---|---|---|

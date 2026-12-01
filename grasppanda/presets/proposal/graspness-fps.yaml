@@ -8,7 +8,7 @@
 # A base config that already has that section keeps its own (FineGrasp normalises
 # graspness per instance).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * graspness_threshold: 0.1. A point is a seed candidate above it; a frame without any
 #   candidate has no real seed and trains the proposal only (`metric/real_seeds` in the
 #   log). With an untrained or badly initialised encoder that happens in the first

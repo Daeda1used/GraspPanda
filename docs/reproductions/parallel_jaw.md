@@ -15,7 +15,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 |---|---|---|---|---:|---:|
 | [Contact-GraspNet, trained on GraspNet-1Billion](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 |
 | [Contact-GraspNet, trained on GraspClutter6D](#contact-graspnet-gc6d) | <span class="gp-nowrap">ICRA 2021</span> | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 |
-| [DexGraspNet 2.0, parallel gripper, rendered depth](#dexgraspnet2-gripper) | <span class="gp-nowrap">CoRL 2024</span> | released | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [DexGraspNet 2.0, parallel gripper, rendered depth](#dexgraspnet2-gripper) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen AP (%), RealSense, rendered depth | 77.4 | 77.36 |
 | [EconomicGrasp, RealSense](#economicgrasp) | <span class="gp-nowrap">ECCV 2024</span> | released | test seen AP (%), RealSense, collision filter off | 68.21 | 69.23 |
 | [FGC-GraspNet, RealSense, HPM](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen HPM mAP (%), RealSense, collision filter on | 49.68 | 47.74 |
 | [FGC-GraspNet, RealSense, AP](#fgc-graspnet) | <span class="gp-nowrap">ICRA 2022</span> | released | test seen AP (%), RealSense, collision filter on | — | 56.33 |
@@ -112,11 +112,11 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | test seen | AP (%) | 77.4 | pending |
-    | test similar | AP (%) | 72.5 | pending |
-    | test novel | AP (%) | 39.1 | pending |
+    | test seen | AP (%) | 77.4 | 77.36 |
+    | test similar | AP (%) | 72.5 | 72.49 |
+    | test novel | AP (%) | 39.1 | 39.05 |
 
-    GPU: RTX 3090 · run time: inference 3 h 39 min for test seen
+    GPU: RTX 3090 · run time: inference 1 h 40 min to 3 h 40 min per test split, scoring 4 to 6 min per test split with 8 processes
 
 ??? note "Differences from the paper"
 

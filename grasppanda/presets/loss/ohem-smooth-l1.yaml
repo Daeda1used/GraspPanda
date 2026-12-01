@@ -3,7 +3,7 @@
 #
 # For `value` and `unit` terms: score grids, widths, tolerances, view scores.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * fraction: 0.25 of the supervised cells is kept; with wrong labels among the hardest cells a
 #   larger share is safer.
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this

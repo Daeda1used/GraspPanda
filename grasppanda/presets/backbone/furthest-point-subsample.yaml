@@ -6,7 +6,7 @@
 # sampling of the scene coordinates and returns the wrapped encoder's features there;
 # nothing is learned and nothing is interpolated.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * npoint: the number of seeds. Compose sets it to `model.proposal.num_seeds`.
 # * sampling rules. With the `fps_tie_break` and `fps_skip_near_origin` of the encoder it
 #   replaces, the adapter keeps exactly the points that encoder ends on, in the same order

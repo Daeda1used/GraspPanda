@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -100,9 +101,11 @@ def test_the_verdicts_are_a_fixed_documented_vocabulary():
     report = ProbeReport(verdict="wired")
     assert report.exit_status() == 3 and report.exit_status(synthetic_requested=True) == 0
     page = (REPO / "docs/user_guides/combinations.md").read_text(encoding="utf-8")
-    # The guide defines every verdict in the words of the code, so the two cannot drift.
-    for name, meaning in VERDICTS.items():
-        assert f"| `{name}` | {meaning} |" in page, name
+    # The guide has one row per result, in the order of the code, with its exit status.
+    rows = re.findall(r"^\| `([a-z-]+)` \| (\d)(, or 0 with `--synthetic`)? \| ", page, re.M)
+    assert [name for name, _, _ in rows] == list(VERDICTS)
+    assert all(int(s) == ProbeReport(verdict=name).exit_status() for name, s, _ in rows)
+    assert [name for name, _, synthetic in rows if synthetic] == ["wired"]
 
 
 def recorded(**fields) -> ProbeReport:

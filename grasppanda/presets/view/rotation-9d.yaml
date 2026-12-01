@@ -3,7 +3,7 @@
 #
 # The first column of the rotation is the approach.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * representation: 9d. The choices are 6d, 9d, quaternion and rotvec. A quaternion and
 #   a rotation vector are discontinuous parameterisations of SO(3) (Zhou et al., CVPR 2019);
 #   6d and 9d are not.

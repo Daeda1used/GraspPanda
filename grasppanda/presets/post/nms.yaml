@@ -6,7 +6,7 @@
 # Use: `--post nms` with grasppanda test, infer or demo; `--set post=nms` with grasppanda
 # compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * translation_threshold: 0.03 m and rotation_threshold: 30 degrees; both must be undercut for
 #   a grasp to be suppressed. 0.05 m thins harder.
 evaluation:

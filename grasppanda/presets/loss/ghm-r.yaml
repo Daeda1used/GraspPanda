@@ -4,7 +4,7 @@
 # For `value` and `unit` terms: widths, tolerances, regressed scores. Outliers (wrong labels) and
 # the mass of already-fitted cells are both turned down.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * mu: 0.02, the error at which the penalty turns from quadratic to linear, in the units of the
 #   target (SWAD and Economic widths: metres x 10; Operation widths: fractions of the gripper
 #   opening).

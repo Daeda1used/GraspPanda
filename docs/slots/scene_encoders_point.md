@@ -56,7 +56,7 @@ far a point sees. What all scene encoders share is on the [overview](scene_encod
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list backbone
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone)
 
 <!-- method-options:end -->
 
@@ -68,7 +68,7 @@ The first command writes a checked config; the second lists every option of the 
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs | Trains like shipped |
+| Option | Description | Probe | Training check |
 |---|---|---|---|
 | `assanet`{ .gp-nowrap } | ASSANet (NeurIPS 2021): PointNet++ with separable, anisotropic set abstraction. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
 | `dela`{ .gp-nowrap } | DeLA (decoupled local aggregation, 2023) on a table-top grid pyramid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp">4/5 on a par · 1 diverging</span><br><small>diverging under FineGrasp</small> |
@@ -77,70 +77,85 @@ The first command writes a checked config; the second lists every option of the 
 | `pointmetabase`{ .gp-nowrap } | PointMetaBase-L (CVPR 2023) with a table-top radius. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
 | `pointmetabase-xl`{ .gp-nowrap } | PointMetaBase-XL (CVPR 2023) with a table-top radius. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under Scale-Balanced-Grasp; worse under FineGrasp">3/5 on a par · 1 diverging · 1 worse</span><br><small>diverging under Scale-Balanced-Grasp; worse under FineGrasp</small> |
 | `pointmlp`{ .gp-nowrap } | PointMLP (ICLR 2022), dense form: residual MLPs with the geometric affine module. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
-| `pointnet2`{ .gp-nowrap } | PointNet++ in the GraspNet-baseline layout: features on a 1024-point subsample. | <span class="gp-chip gp-chip--ok" title="own in GraspNet-baseline">4/4</span><br><small>own in GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/4 on a par · 4 worse</span> |
+| `pointnet2`{ .gp-nowrap } | PointNet++ in the GraspNet-baseline layout: features on a 1024-point subsample. | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span><br><small>default of GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/4 on a par · 4 worse</span> |
 | `pointnet2-dense`{ .gp-nowrap } | PointNet++ propagated back to every input point, with the points and radii of GraspNet-baseline. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
 | `pointnet2-msg`{ .gp-nowrap } | PointNet++ with multi-scale grouping (MSG), features on 1024 sampled points. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
 | `pointnet2-msg-dense`{ .gp-nowrap } | PointNet++ with multi-scale grouping (MSG), propagated back to every input point. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
-| `pointnet2-transformer`{ .gp-nowrap } | The encoder of Scale-Balanced-Grasp: two PointNet++ abstraction levels, each followed by a point-transformer layer; features on a 1024-point subsample. | <span class="gp-chip gp-chip--ok" title="own in Scale-Balanced-Grasp">4/4</span><br><small>own in Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">1/4 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
+| `pointnet2-transformer`{ .gp-nowrap } | The encoder of Scale-Balanced-Grasp: two PointNet++ abstraction levels, each followed by a point-transformer layer; features on a 1024-point subsample. | <span class="gp-chip gp-chip--ok" title="default of Scale-Balanced-Grasp">4/4</span><br><small>default of Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">1/4 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
 | `pointnext`{ .gp-nowrap } | PointNeXt-S (encoder + decoder) with a table-top radius. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
 | `pointnext-b`{ .gp-nowrap } | PointNeXt-B (encoder + decoder) with a table-top radius: the published "B" size. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
 | `pointnext-l`{ .gp-nowrap } | PointNeXt-L (encoder + decoder) with a table-top radius: the published "L" size. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
 | `pointnext-xl`{ .gp-nowrap } | PointNeXt-XL (encoder + decoder) with a table-top radius: the published "XL" size. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
 | `pointvector`{ .gp-nowrap } | PointVector-L (CVPR 2023) with a table-top radius. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 worse</span><br><small>worse under GSNet, EconomicGrasp, FineGrasp</small> |
 | `pointvector-xl`{ .gp-nowrap } | PointVector-XL (CVPR 2023) with a table-top radius. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
-| `pyg-edgeconv`{ .gp-nowrap } | EdgeConv layers of DGCNN on a static graph, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">4/5</span><br><small>not FineGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1">1/4 on a par · 3 worse</span> |
-| `pyg-point-transformer`{ .gp-nowrap } | Point Transformer vector-attention layers, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable once, not repeated)">4/5</span><br><small>FineGrasp undecided (unstable once, not repeated)</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1">0/4 on a par · 4 worse</span> |
-| `pyg-pointgnn`{ .gp-nowrap } | Point-GNN layers, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable once, not repeated)">4/5</span><br><small>FineGrasp undecided (unstable once, not repeated)</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1">0/4 on a par · 4 worse</span> |
+| `pyg-edgeconv`{ .gp-nowrap } | EdgeConv layers of DGCNN on a static graph, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span><br><small>not FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">1/4 on a par · 3 worse</span> |
+| `pyg-point-transformer`{ .gp-nowrap } | Point Transformer vector-attention layers, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span><br><small>FineGrasp undecided (unstable in one probe, not repeated)</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
+| `pyg-pointgnn`{ .gp-nowrap } | Point-GNN layers, at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span><br><small>FineGrasp undecided (unstable in one probe, not repeated)</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
 | `pyg-pointnet`{ .gp-nowrap } | PointNet++ layers (PointNetConv), at full resolution, through PyTorch Geometric. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
 | `randlanet`{ .gp-nowrap } | RandLA-Net (CVPR 2020): random subsampling with local feature aggregation. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet, EconomicGrasp, FineGrasp; worse under Scale-Balanced-Grasp">1/5 on a par · 3 diverging · 1 worse</span> |
 
 </div>
 
-??? note "What the columns say, and who is left out"
-
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
-
-    Who is left out, and why:
-
-    - `dgcnn`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `dgcnn-static`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `pointmlp`, trains like shipped: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `pointnet2`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `pointnext-l`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `pyg-edgeconv`, trains like shipped: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1.
-    - `pyg-point-transformer`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1.
-    - `pyg-pointgnn`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the swap did not run at level 1.
-    - `pyg-pointnet`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `randlanet`, trains like shipped: diverging under GSNet, EconomicGrasp, FineGrasp; worse under Scale-Balanced-Grasp.
-
-??? note "Sources and licences"
-
-    *Code base*: the upstream repository, commit and licence that `THIRD_PARTY_NOTICES.md` lists for the class's file (code adapted from it, or a module tree that follows it so that its weights load); *written here*: no third-party code. *Extra*: the optional install the class needs ([every extra](../get_started/installation.md)). *Output*: where the features live and how many channels the preset returns; compose sets a free `out_channels` to the width the method's other stages need. Released weights carry licences of their own.
+??? note "Column definitions"
 
     <div data-search-exclude markdown>
 
-    | Class | Options | Work | Code base | Extra | Output |
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
+
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `dgcnn` | Training check | worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `dgcnn-static` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `pointmlp` | Training check | worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `pointnet2` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `pointnext-l` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `pyg-edgeconv` | Training check | worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete |
+    | `pyg-point-transformer` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete |
+    | `pyg-pointgnn` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete |
+    | `pyg-pointnet` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `randlanet` | Training check | diverging under GSNet, EconomicGrasp, FineGrasp; worse under Scale-Balanced-Grasp |
+
+    </div>
+
+??? note "Sources and licenses"
+
+    <div data-search-exclude markdown>
+
+    | Class | Options | Paper | Code base | Extra | Output |
     |---|---|---|---|---|---|
     | `ASSANet` | `assanet` | ASSANet (Qian et al., NeurIPS 2021) | [guochengqian/openpoints](https://github.com/guochengqian/openpoints) @ `bc778ec`, MIT | — | dense · 256 |
     | `DeLA` | `dela` | DeLA (Chen et al., arXiv 2308.16532) | [Matrix-ASC/DeLA](https://github.com/Matrix-ASC/DeLA) @ `0f427c3`, MIT | — | dense · 256 |
     | `DGCNN` | `dgcnn`, `dgcnn-static` | DGCNN (Wang et al., ACM TOG 2019) | [antao97/dgcnn.pytorch](https://github.com/antao97/dgcnn.pytorch) @ `07d534c`, MIT | — | dense · width set by compose |
     | `PointMetaBase` | `pointmetabase`, `pointmetabase-xl` | PointMetaBase (Lin et al., CVPR 2023) | [linhaojia13/PointMetaBase](https://github.com/linhaojia13/PointMetaBase) @ `c364a67`, MIT | — | dense · `pointmetabase` 32, `pointmetabase-xl` 64 |
     | `PointMLP` | `pointmlp` | PointMLP (Ma et al., ICLR 2022), dense form | [ma-xu/pointMLP-pytorch](https://github.com/ma-xu/pointMLP-pytorch) @ `1ab7f04`, Apache-2.0 | — | dense · width set by compose |
-    | `PointNet2` | `pointnet2` | PointNet++ (Qi et al., NeurIPS 2017), GraspNet-baseline layout | written here | — | subsampled, 1024 points · 256 |
-    | `PointNet2Dense` | `pointnet2-dense` | PointNet++ (Qi et al., NeurIPS 2017), segmentation layout | written here | — | dense · 128 |
+    | `PointNet2` | `pointnet2` | PointNet++ (Qi et al., NeurIPS 2017), GraspNet-baseline layout | GraspPanda | — | subsampled, 1024 points · 256 |
+    | `PointNet2Dense` | `pointnet2-dense` | PointNet++ (Qi et al., NeurIPS 2017), segmentation layout | GraspPanda | — | dense · 128 |
     | `PointNet2MSG` | `pointnet2-msg` | PointNet++ MSG (Qi et al., NeurIPS 2017) | [facebookresearch/votenet](https://github.com/facebookresearch/votenet) @ `2f6d6d3`, MIT | — | subsampled, 1024 points · 256 |
     | `PointNet2MSGDense` | `pointnet2-msg-dense` | PointNet++ MSG (Qi et al., NeurIPS 2017), segmentation layout | [facebookresearch/votenet](https://github.com/facebookresearch/votenet) @ `2f6d6d3`, MIT | — | dense · 256 |
-    | `PointNet2Transformer` | `pointnet2-transformer` | Scale-Balanced-Grasp (Ma and Huang, CoRL 2022) | written here | — | subsampled, 1024 points · 256 |
-    | `PointNeXt` | `pointnext`, `pointnext-b`, `pointnext-l`, `pointnext-xl` | PointNeXt (Qian et al., NeurIPS 2022) | written here | — | dense · 32; `pointnext-xl`: 64 |
+    | `PointNet2Transformer` | `pointnet2-transformer` | Scale-Balanced-Grasp (Ma and Huang, CoRL 2022) | GraspPanda | — | subsampled, 1024 points · 256 |
+    | `PointNeXt` | `pointnext`, `pointnext-b`, `pointnext-l`, `pointnext-xl` | PointNeXt (Qian et al., NeurIPS 2022) | GraspPanda | — | dense · 32; `pointnext-xl`: 64 |
     | `PointVector` | `pointvector`, `pointvector-xl` | PointVector (Deng et al., CVPR 2023) | [guochengqian/openpoints](https://github.com/guochengqian/openpoints) @ `bc778ec`, MIT | — | dense · `pointvector` 32, `pointvector-xl` 64 |
     | `PyGPointEncoder` | `pyg-edgeconv`, `pyg-point-transformer`, `pyg-pointgnn`, `pyg-pointnet` | PointNetConv / EdgeConv / PointTransformerConv / PointGNNConv via torch_geometric (Fey and Lenssen, ICLR-W 2019) | bridge to `torch_geometric` | `torch_geometric` | dense · width set by compose |
     | `RandLANet` | `randlanet` | RandLA-Net (Hu et al., CVPR 2020) | [isl-org/Open3D-ML](https://github.com/isl-org/Open3D-ML) @ `a3d0f7a`, MIT | — | dense · width set by compose |
 
     </div>
 
-<a href="../../explorer/#grid=backbone">Compare under every method</a>
+    - `Code base`: repository, commit and license that `THIRD_PARTY_NOTICES.md` lists for the file of the class. `GraspPanda` marks a class without third-party code.
+    - `Extra`: optional dependency ([Installation](../get_started/installation.md)).
+    - `Output`: location and channel count of the returned features. `compose` sets an unset `out_channels` to the width that the next stage requires.
+
+Explorer: <a href="../../explorer/#grid=backbone">options</a>
 
 <!-- slot-options:end -->
 

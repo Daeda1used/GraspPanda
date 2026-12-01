@@ -4,7 +4,7 @@
 # backbone. Under a method whose proposal scores every scene point (GSNet, EconomicGrasp,
 # FineGrasp) compose wraps it in FeaturePropagation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * npoints, radii, nsamples: four set-abstraction levels of 2048 / 1024 / 512 / 256
 #   points with balls of 0.04 / 0.1 / 0.2 / 0.3 m, tuned by the GraspNet-baseline authors
 #   for 20 000-point table-top clouds. The second level, 1024 points and 256 channels, is

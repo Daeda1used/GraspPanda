@@ -1,24 +1,23 @@
 # Configuration
 
-**Goal:** read a config, start your own from a shipped one, change it, and check it before
-anything runs.
+A config is one YAML file that defines a run: model, data, optimization, evaluation and
+runtime settings. `grasppanda print-config` validates a config and prints it.
 
-A config is one YAML file. It describes the whole experiment: model, data, optimisation,
-evaluation and runtime. No behaviour is reachable only through a command-line flag.
+## Prerequisites
 
-**You need:** GraspPanda installed ([Install](../get_started/installation.md)). Every
-command on this page runs without a dataset.
+GraspPanda is installed ([Installation](../get_started/installation.md)). The examples
+require no dataset.
 
-## 1. Read a config
+## Config structure
 
-Every component is written as `{type: Name, ...arguments}`. The toy detector of the
-[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project),
-shortened:
+A component is a mapping with a `type` and the arguments of its class. `type` names a class
+of the registry of its slot: `model` is looked up in `DETECTORS`, `model.backbone` in
+`BACKBONES`, `optimizer` in `OPTIMIZERS`. `OPTIMIZERS` holds the optimizers of `torch.optim`.
 
 ```yaml
 _base_:
   - _base_/default_runtime.yaml
-  - _base_/schedules/adam_10e.yaml       # Adam, lr 1e-3, x0.95 per epoch, 10 epochs
+  - _base_/schedules/adam_10e.yaml
 
 model:
   type: ToyDetector
@@ -26,102 +25,89 @@ model:
   head:     {type: ToyHead, num_angle: 12, num_depth: 4}
 ```
 
-`type` names a registered class of the slot's registry: `model` in `DETECTORS`,
-`model.backbone` in `BACKBONES`, `optimizer` in `OPTIMIZERS` (every `torch.optim`
-optimizer is there). `grasppanda components` lists every registered class with its
-contract; the [Registered classes](../components.md) page shows the same list.
+The example is an excerpt of the toy detector config of the
+[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project).
+`grasppanda components` lists the registered classes with their contracts
+([Registered classes](../components.md)). The set of [top-level keys](#top-level-keys) is
+closed, and an unknown key is an error.
 
-??? note "The top-level keys"
+## Inheritance {#inheritance}
 
-    The top level is a closed set. An unknown key is an error.
-
-    | Key | Content |
-    |---|---|
-    | `_base_` | Parent files to inherit from. |
-    | `custom_imports` | Out-of-tree modules to import before validation. |
-    | `model` | The detector. |
-    | `data` | `train`, `val`, `test`: each `{dataset, batch_size, num_workers, shuffle, drop_last}`. |
-    | `optimizer`, `scheduler` | Optimisation. |
-    | `train` | `epochs`, `amp`, `accumulate`, `grad_clip`, `grad_clip_mode`, `ema`, `sync_bn`, `scheduler_unit`. |
-    | `evaluation` | `interval`, `evaluator`, `variants`, `save_best`, `split`, `weights`, `num_workers`. |
-    | `hooks` | Extra training hooks. |
-    | `runtime` | `work_dir`, `run_id`, `device`, `seed`, `deterministic`, `resume`, `allow_config_mismatch`, `load_from`, `allow_weight_mismatch`, `checkpoint`, `log`, `ops`. |
-
-    What each key does during a run: [Train and test](train_test.md).
-
-## 2. Start from a shipped config {#inheritance}
-
-Name a shipped config in `_base_` and change what you need:
+`_base_` lists the files a config inherits from.
 
 ```yaml
 _base_: [economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml]
 
 train:
-  epochs: 20        # overrides the schedule of the method
+  epochs: 20
 ```
 
-An entry of `_base_` is a path relative to the file. When no such file exists, it is the
+An entry of `_base_` is a path relative to the file. If no such file exists, the entry is the
 name of a shipped config, with or without `.yaml`: `_base_/default_runtime.yaml` for a
-building block, `<method>/<config>` for a whole method. This works from any directory and
-from an installed wheel. A base that is neither is an error, reported at the file that
-names it (`set in: <that file>`).
+fragment, `<method>/<config>` for a method config. Shipped names resolve from any working
+directory and from an installed wheel.
 
 ### Merge rules {#merge-rules}
 
-1. **At most two levels.** A config may inherit from a file that itself inherits from
-   `_base_/` building blocks. A third level is an error.
-2. **Sibling bases must not disagree.** If two files of one `_base_` list set the same
-   value, loading fails and names both files. There is no "last one wins".
-3. **Mappings merge deeply, unless `type` changes.** A child that sets another `type`
-   *replaces* the inherited node, and the dropped keys are printed:
+<div class="gp-keys" markdown>
 
-    ```yaml
-    # base:   optimizer: {type: Adam, lr: 1e-3, betas: [0.9, 0.99]}
-    optimizer: {type: SGD, momentum: 0.9}
-    # result: optimizer: {type: SGD, momentum: 0.9}     (lr and betas are dropped)
-    ```
+| Case | Behavior |
+|---|---|
+| Depth | A config inherits from a file that inherits from `_base_/` fragments. A third level is an error. |
+| Sibling bases | Two files of one `_base_` list that set the same value are an error. The message names both files. |
+| Mappings | A mapping merges with the inherited mapping key by key. |
+| Changed `type` | A child that sets another `type` replaces the inherited node. The command prints the removed keys. |
+| `_delete_: true` | Replaces an inherited mapping that has no `type`. |
+| Lists | A list replaces the inherited list. |
 
-4. **`_delete_: true`** replaces a mapping that has no `type`.
-5. **Lists replace wholesale.**
+</div>
 
-## 3. Change a value from the command line
-
-```bash
-grasppanda print-config <config> --opts train.epochs=20 optimizer.lr=3e-4 hooks.0.interval=5
+```yaml
+# base:   optimizer: {type: Adam, lr: 1e-3, betas: [0.9, 0.99]}
+optimizer: {type: SGD, momentum: 0.9}
+# result: optimizer: {type: SGD, momentum: 0.9}
 ```
 
-Values are read as YAML, so `true`, `null`, `1e-3` and `[1, 2]` mean what they mean in a
-file. Overrides go through the same validation as the file, and overriding `type`
-follows merge rule 3.
+## Command-line overrides
 
-## 4. Check it
+```bash
+grasppanda print-config projects/example_project/configs/toy_train.yaml \
+    --opts train.epochs=20 optimizer.lr=3e-4 data.train.batch_size=8
+```
+
+`--opts` takes `KEY=VALUE` pairs with dotted keys. A number in a key is a list index, as in
+`hooks.0.interval=5`. Values are parsed as YAML: `true`, `null`, `1e-3` and `[1, 2]` have the
+meaning they have in a file. Overrides pass the same validation as the file, and an override
+of `type` follows the merge rule for a changed `type`.
+
+## Validation
 
 ```bash
 grasppanda print-config projects/example_project/configs/toy_train.yaml --check
 ```
 
-Validation runs before any dataset is opened or any module is built, and reports every
-problem at once. Add `--for train` to also require what `train` needs, or `--no-check` to
-print a broken config while you debug it.
+```text
+✓ projects/example_project/configs/toy_train.yaml is valid
+  inherits    toy_detector.yaml, default_runtime.yaml, adam_10e.yaml
+  components  evaluation.variants.centre.0: ToyCentreFilter · evaluation.evaluator: ToyEvaluator · optimizer: Adam · scheduler: ExponentialLR · model: ToyDetector · model.backbone: ToyBackbone · model.grouper: ToyGrouper · model.head: ToyHead · data.train.dataset: ToyScenes · data.val.dataset: ToyScenes · data.test.dataset: ToyScenes
+  hash        be81c4b1301a
+```
 
-??? note "Expected output"
+Validation runs before a dataset is opened or a module is built and reports all problems of
+a config together. `train`, `test`, `infer` and `probe` run the same validation and exit with
+status 2 for an invalid config.
 
-    ```text
-    ✓ projects/example_project/configs/toy_train.yaml is valid
-      inherits    toy_detector.yaml, default_runtime.yaml, adam_10e.yaml
-      components  evaluation.variants.centre.0: ToyCentreFilter · evaluation.evaluator: ToyEvaluator · optimizer: Adam · scheduler: ExponentialLR · model: ToyDetector · model.backbone: ToyBackbone · model.grouper: ToyGrouper · model.head: ToyHead · data.train.dataset: ToyScenes · data.val.dataset: ToyScenes · data.test.dataset: ToyScenes
-      hash        be81c4b1301a
-    ```
+<div class="gp-keys" markdown>
 
-    The hash identifies the experiment. It ignores `runtime.work_dir`, `runtime.run_id`,
-    `runtime.resume` and `runtime.allow_config_mismatch`, so moving, naming or resuming a
-    run does not change it.
+| Check | Scope |
+|---|---|
+| Schema | Top-level keys and the keys of the fixed sections |
+| Component signature | The arguments of each `{type: X}` against the parameters of `X.__init__` |
+| Contracts | What each component produces against what the next component requires |
 
-??? note "Troubleshooting: what a refused config looks like"
+</div>
 
-    Three layers check a config: the schema (top-level and fixed-structure keys), the
-    signature of every component (`{type: X}` against `X.__init__`) and the contracts
-    between components. A misspelt key and a misspelt argument, both given with `--opts`:
+??? example "Output for an unknown key and an unknown argument"
 
     ```text
     ✗ 2 config problems in projects/example_project/configs/toy_train.yaml
@@ -135,46 +121,75 @@ print a broken config while you debug it.
         set in: <command line>
     ```
 
-    A contract message names both sides, for example `ToyDepthGrouper emits features with
-    axes ('seed', 'depth', 'channel'), but ToyHead expects ('seed', 'channel').`
+## Config hash
 
-??? note "Interpolation: `${path.to.value}`"
+The hash identifies the experiment and is stored in each checkpoint and result record.
+`runtime.work_dir`, `runtime.run_id`, `runtime.resume`, `runtime.allow_config_mismatch` and
+`runtime.gpu_memory_fraction` are not part of the hash. A run stores the config with all
+defaults as `config.resolved.yaml`, which loads as a config with the same hash
+([Run directory](train_test.md#run-directory)).
 
-    `${path.to.value}` refers to another value. It is resolved after all merging and all
-    overrides, so changing the source changes every reference:
+## Interpolation
 
-    ```yaml
-    runtime:
-      work_dir: work_dirs/${config_name}/seed${runtime.seed}
-    ```
+`${path.to.value}` refers to another value of the config. References are resolved after
+inheritance and overrides. `${config_name}` is the file name of the config without its
+extension.
 
-    `${config_name}` is the file name of the config without its extension.
+```yaml
+runtime:
+  work_dir: work_dirs/${config_name}/seed${runtime.seed}
+```
 
-??? note "Out-of-tree components: `custom_imports`"
+## Modules outside the package
 
-    ```yaml
-    custom_imports:
-      - my_package.my_heads          # an importable module
-      - ../my_components.py          # or a file, relative to this config
-    ```
+```yaml
+custom_imports:
+  - my_package.my_heads          # an importable module
+  - ../my_components.py          # a file, relative to this config
+```
 
-    A `.py` path is loaded as a standalone module, so a single-file plugin next to its
-    config works without installation. See [Add a component](../advanced_guides/add_component.md).
+`custom_imports` lists modules that are imported before validation. A `.py` path is loaded
+as a standalone module and requires no installation
+([Custom components](../advanced_guides/add_component.md)).
 
-??? note "What a run records"
+## Reference
 
-    `config.resolved.yaml` (everything above, expanded, defaults written out), the original
-    files and overrides, the git commit and diff, a code archive and the environment. The
-    run directory is described in [Train and test](train_test.md#the-run-directory).
+### Top-level keys {#top-level-keys}
 
-??? note "Notes on YAML"
+<div class="gp-keys" markdown>
 
-    - `lr: 1e-3` is a number here. (Plain PyYAML reads it as a string.)
-    - Duplicate keys in one mapping are an error rather than "last one wins".
+| Key | Content |
+|---|---|
+| `_base_` | Files to inherit from |
+| `custom_imports` | Modules imported before validation |
+| `model` | The detector |
+| `data` | `train`, `val`, `test`, each with `dataset`, `batch_size`, `num_workers`, `shuffle`, `drop_last` |
+| `optimizer`, `scheduler` | Optimizer and learning-rate scheduler |
+| `train` | `epochs`, `amp`, `accumulate`, `grad_clip`, `grad_clip_mode`, `ema`, `sync_bn`, `scheduler_unit` |
+| `evaluation` | `interval`, `evaluator`, `variants`, `save_best`, `split`, `weights`, `num_workers` |
+| `hooks` | Additional training hooks |
+| `runtime` | `work_dir`, `run_id`, `device`, `gpu_memory_fraction`, `seed`, `deterministic`, `tf32`, `resume`, `allow_config_mismatch`, `load_from`, `allow_weight_mismatch`, `checkpoint`, `log`, `ops` |
 
-## Next
+</div>
 
-- [Datasets](datasets.md): put GraspNet-1Billion on disk and build what your method reads.
-- [Train and test](train_test.md): run a config.
-- [Compose and probe](combinations.md): let `grasppanda compose` write a config with another
-  component in one slot.
+[Training and evaluation](train_test.md#config-keys) describes each key.
+
+### Options of `print-config`
+
+<div class="gp-keys" markdown>
+
+| Option | Effect |
+|---|---|
+| `--opts KEY=VALUE ...` | Overrides config values |
+| `--check` | Validates and prints a summary in place of the config |
+| `--no-check` | Prints the merged config without validation |
+| `--defaults` | Prints the config with all defaults, as `config.resolved.yaml` of a run |
+| `--for COMMAND` | Also requires the sections that a command reads, for example `--for train` |
+| `--list [REGISTRY]` | Lists the registered classes of one registry or of all registries |
+
+</div>
+
+### YAML parsing
+
+- `lr: 1e-3` is read as a number.
+- A duplicate key in a mapping is an error.

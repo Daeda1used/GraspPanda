@@ -4,7 +4,7 @@
 # propagation levels, 128 output channels) with table-top level sizes and radii. For
 # methods whose proposal scores every scene point (GSNet, EconomicGrasp, FineGrasp).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * npoints, radii. The class defaults (1024 / 256 / 64 / 16 points, balls of 0.05 to
 #   0.8 m) are for rooms. Here: the 2048 / 1024 / 512 / 256 points of the
 #   GraspNet-baseline encoder and two balls per level from 0.02 to 0.3 m. By analogy.

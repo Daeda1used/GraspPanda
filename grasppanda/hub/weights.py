@@ -31,10 +31,9 @@ def fetch(url: str | None, sha256: str, *, cache_dir: str | Path | None = None) 
     its digest, so a cached copy is reused only when its content still matches; a
     mismatch raises :class:`ChecksumError` and never returns a path.
     """
-    if not url:  # a zoo entry of weights trained here and not published yet has no url
+    if not url:  # a zoo entry of retrained weights that are not released has no url
         raise ValueError(
-            f"there is no url to fetch the weights with sha256 {sha256} from: they are not "
-            "published"
+            f"there is no url to fetch the weights with sha256 {sha256} from: they are not released"
         )
     sha256 = sha256.lower()
     directory = Path(cache_dir) if cache_dir else cache_root() / "weights"

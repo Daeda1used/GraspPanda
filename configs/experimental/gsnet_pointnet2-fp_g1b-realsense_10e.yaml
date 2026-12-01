@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  gsnet/gsnet_sunet14_g1b-realsense_10e (GSNet)
 #   set   backbone `pointnet2`
@@ -8,11 +7,11 @@
 #   grasppanda probe experimental/gsnet_pointnet2-fp_g1b-realsense_10e
 #   grasppanda train experimental/gsnet_pointnet2-fp_g1b-realsense_10e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `pointnet2` (PointNet2). PointNet++ in the GraspNet-baseline layout:
 #   features on a 1024-point subsample.
 # * wrapped PointNet2 in the adapter FeaturePropagation (preset `feature-propagation`):
@@ -20,7 +19,7 @@
 #   (features on a sub-sampled point set). An adapter changes the model; its notes below say
 #   how.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `pointnet2`
 # * npoints, radii, nsamples: four set-abstraction levels of 2048 / 1024 / 512 / 256
 #   points with balls of 0.04 / 0.1 / 0.2 / 0.3 m, tuned by the GraspNet-baseline authors
@@ -46,8 +45,7 @@
 #   `interpolation_power` (1 in the PyTorch PointNet++ lineage, 2 in the paper) are the
 #   other knobs; `PointNet2Dense` is the deeper alternative, with a propagation per level.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../gsnet/gsnet_sunet14_g1b-realsense_10e.yaml
 

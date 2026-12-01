@@ -1,6 +1,5 @@
-# Points on an object (arg-max) with graspness above 0.1, then plain furthest point sampling:
-# ScoredSeeds with its defaults. GSNet's selection without the two quirks of its sampling kernel,
-# and the file to copy when you write a proposal of your own.
+# Points on an object (arg-max) with graspness above 0.1, then furthest point sampling:
+# ScoredSeeds with its defaults.
 #
 # The scorer is the one GSNet, EconomicGrasp and FineGrasp share (objectness and graspness per
 # scene point, same targets and losses), so the proposal needs a `dense` encoder (compose wraps a
@@ -10,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * graspness_threshold: 0.1 belongs to graspness normalised to [0, 1] per frame; a frame without
 #   any candidate has no real seed (`metric/real_seeds` in the log), which is the first number to
 #   watch after a swap.

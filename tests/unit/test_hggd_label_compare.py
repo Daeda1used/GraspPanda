@@ -227,7 +227,7 @@ def test_the_records_are_training_frames_with_every_label_set_identified():
 
 
 def test_the_pages_of_hggd_state_the_recorded_comparison():
-    """The table of the label project and the sentences of both pages are those of
+    """The table and the sentences of the label project are those of
     ``configs/hggd/diagnostics/released_labels.json``."""
     record, released, converter, zoo = recorded("released_labels.json")
     whole = record["training_split"]
@@ -293,16 +293,3 @@ def test_the_pages_of_hggd_state_the_recorded_comparison():
         f"and {kinect_zoo['labels']:.0f}",
     ):
         assert sentence in flat, sentence
-    page = " ".join((REPO / "configs/hggd/README.md").read_text(encoding="utf-8").split())
-    for sentence in (
-        f"{whole['released']:.0f} labels a frame over the training split, against "
-        f"{whole_by[0.02, 60.0]:.0f} at the converter's 2 cm and 60° and "
-        f"{whole_by[0.01, 30.0]:.0f} at this config's 1 cm and 30°",
-        "grasps annotated 4 to 10 cm wide, where the converter takes 3 to 15 cm",
-        f"{width['p50'] * 100:.1f} cm from the annotated width at the median, "
-        f"{width['p100'] * 100:.1f} cm at most",
-        f"two labels lie as close as {length(nearest(released, 'stored', 60))}",
-        f"All but {missing} of {released['total']:,} released labels",
-        "that the checkpoint was trained on them is not proven",
-    ):
-        assert sentence in page, sentence

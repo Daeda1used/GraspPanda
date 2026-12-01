@@ -160,10 +160,10 @@ def test_the_ablation_states_the_recorded_fit_of_its_multi_scale_run():
     ) in flat("projects/finegrasp_ablation/README.md")
 
 
-def test_the_readme_of_finegrasp_states_the_recorded_fit():
-    """FineGrasp trained here fits the training frames closer than the authors' weights, on
-    every loss term; the two sets of weights of EconomicGrasp, whose training here lands on
-    its authors' checkpoint, are close on the same frames."""
+def test_the_recorded_fit_of_finegrasp_and_economicgrasp():
+    """``diagnostics/train_fit.json`` of both methods: the loss of the retrained FineGrasp
+    weights is below the loss of the released weights on every term, and the two sets of
+    weights of EconomicGrasp differ by less than 0.1 in the total loss."""
     fine = record("configs/finegrasp/diagnostics/train_fit.json")
     economic = record("configs/economicgrasp/diagnostics/train_fit.json")
     for found in (fine, economic):
@@ -177,11 +177,6 @@ def test_the_readme_of_finegrasp_states_the_recorded_fit():
         - economic["weights"]["authors"]["evaluation"]["loss"]
     )
     assert apart < 0.1 < authors["loss"] - here["loss"]
-    assert (
-        f"On {fine['frames']} training frames its training loss is the lower one, "
-        f"{here['loss']:.2f} against the authors' {authors['loss']:.2f}, on every term "
-        f"(EconomicGrasp's two: {apart:.2f} apart;"
-    ) in flat("configs/finegrasp/README.md")
 
 
 def test_the_graspness_labels_of_finegrasp_are_checked_through_the_released_weights():
@@ -202,8 +197,3 @@ def test_the_graspness_labels_of_finegrasp_are_checked_through_the_released_weig
             for term in here
             if term.startswith("loss/") and term != "loss/graspness"
         ), name
-    here, there = (found["weights"]["authors"]["evaluation"] for found in (ours, scene))
-    assert (
-        f"graspness loss, {here['loss/graspness']:.2f} on these, "
-        f"{there['loss/graspness']:.2f} on scene-normalised ones"
-    ) in flat("configs/finegrasp/README.md")

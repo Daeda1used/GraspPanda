@@ -2,7 +2,7 @@
 #
 # Adapted from Pointcept's RandomJitter. Labels, object poses and the clean cloud stay.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sigma and clip: metres. Pointcept's 0.01 and 0.05 are for rooms; real depth noise of a
 #   RealSense at table distance is a few millimetres.
 transforms:

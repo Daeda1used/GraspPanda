@@ -1,17 +1,16 @@
-# GraspNet-baseline (CVPR 2020) with the PointNet++ backbone of the reference
-# implementation, GraspNet-1Billion, RealSense, the reference recipe (18 epochs).
+# GraspNet-baseline (CVPR 2020) with the PointNet++ backbone and the training recipe of
+# the official implementation (18 epochs), GraspNet-1Billion, RealSense.
 #
 #   grasppanda prepare graspnet1b --labels
 #   grasppanda prepare graspnet1b --tolerance --config graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e
 #   grasppanda train graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e
 #   grasppanda test  graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --weights <checkpoint>
 #
-# Results are always reported for both post-processing variants below. The numbers of
-# the reference repository are the `cd` variant: its test script filters collisions by
-# default (threshold 0.01 m, voxel 0.01 m).
+# `grasppanda test` evaluates both post-processing variants below. The results in the
+# official repository correspond to the `cd` variant: its test script filters collisions
+# by default (threshold 0.01 m, voxel 0.01 m).
 #
-# Every slot of this config and the command that lists the options that fit it, with
-# what was measured for each (also docs/methods/graspnet_baseline.md):
+# Options of each slot (also docs/methods/graspnet_baseline.md):
 #   grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list backbone   # model.backbone
 #   grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list proposal   # model.proposal
 #   grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list view       # model.view
@@ -39,10 +38,10 @@ data:
     dataset:
       keep_full_points: true
 
-# Slot post (a variant `post` beside these): grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list post
+# Slot `post` adds a variant `post` to these: grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list post
 evaluation:
   evaluator: {type: GraspNet1BEvaluator}
   variants:
-    raw: []                       # predictions as the model emits them
-    cd:                           # the reference's model-free collision filter, on by default there
+    raw: []                       # predictions without post-processing
+    cd:                           # model-free collision filter of the official implementation, enabled by default there
       - {type: ModelFreeCollisionFilter}

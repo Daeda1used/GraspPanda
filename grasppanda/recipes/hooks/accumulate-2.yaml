@@ -2,7 +2,7 @@
 #
 # A train option of the engine, no hook. Gradients are averaged over the batches.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * accumulate: the schedule (per-iteration units) and the weight average then step once per two
 #   batches; batch-norm statistics still see single batches.
 train:

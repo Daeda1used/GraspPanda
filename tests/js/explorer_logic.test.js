@@ -448,7 +448,7 @@ for (const entry of data.lanes) {
       check(compared.length === 0, label);
     }
     for (const [m, tile] of tiles) {
-      if (tile.state === "undecided" && /^not compared: (the swap did not run at level 1|it trained on a schedule of its own)/.test(tile.label)) {
+      if (tile.state === "undecided" && /^not compared: (the probe did not complete|the option sets its own schedule)/.test(tile.label)) {
         check(found.tail.includes("not compared under") && found.tail.includes(m.name), `${label}: ${m.name} left out without the tail saying so`);
       }
     }
@@ -468,7 +468,7 @@ for (const cell of data.cells.filter((item) => item.verdict === "runs-unstable")
 }
 check(L.learnsTile(data, []).state === "none", "no record, no level 2");
 const words2 = L.level2Words(data);
-check(words2.header === "Trains like shipped" && words2.name === "trains like shipped" && words2.meaning, "the name of level 2");
+check(words2.header === "Training check" && words2.name === "training check" && words2.meaning, "the name of level 2");
 const shipped = data.methods.map((m) => L.answer(data, m.name, {}).cell).filter(Boolean);
 check(shipped.length === data.methods.length && shipped.every((cell) => L.learnsOf(data, cell).own), "the methods as shipped are the references");
 

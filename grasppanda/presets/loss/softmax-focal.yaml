@@ -5,7 +5,7 @@
 # classes of OperationHead, where the classes compete in one softmax as under CrossEntropy. Needs
 # the extra `kornia`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * gamma: 2.0. 0 is the plain cross-entropy.
 # * EconomicHead keeps one never-supervised extra output per classifier (`unmatched_class: true`);
 #   it stays untouched by this loss, as under CrossEntropy.

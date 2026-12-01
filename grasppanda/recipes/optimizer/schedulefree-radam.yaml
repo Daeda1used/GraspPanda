@@ -3,11 +3,11 @@
 # The preset removes the scheduler and adds ScheduleFreeHook, which switches the weights to the
 # averaged iterate for evaluation and checkpoints.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr: as for schedule-free AdamW, 1 to 3 times the rate of the scheduled optimizer.
 # * batch norm: its statistics are collected at the training point, not at the average the
 #   evaluation uses; the authors re-estimate them.
-# * epochs: without a schedule the run can simply be stopped or extended.
+# * epochs: without a schedule the run can be stopped or extended.
 optimizer:
   type: ScheduleFree
   name: radam

@@ -6,7 +6,7 @@
 # (7.125 M parameters there, with the segmentation head). 32 output channels.
 # No published GraspNet-1Billion result uses PointNeXt; no AP is claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius: 0.04 m doubling per stage (0.04 / 0.08 / 0.16 / 0.32 m) in place of the room
 #   value 0.1 m; the first radius of the GraspNet-baseline PointNet++. A choice by analogy.
 # * in_channels: 3 constant ones (the published model reads colour and height). The

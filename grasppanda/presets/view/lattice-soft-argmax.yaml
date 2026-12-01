@@ -4,7 +4,7 @@
 # In evaluation mode the approach is the softmax-weighted mean direction of the 8 best
 # views. Training is unchanged (scores regressed, views sampled).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * temperature: 0.05. Regressed scores lie in about [0, 1]; with temperature 1 the weights
 #   would be nearly uniform and the mean direction meaningless.
 # * top_k: 8 keeps the mean local. With null, all views vote and two separate good regions

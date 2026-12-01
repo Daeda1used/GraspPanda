@@ -4,7 +4,7 @@
 # al., ICCV 2021): vector attention with a learned encoding of the crop-frame offset.
 # Needs the optional library: pip install -e ".[torch_geometric]".
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
 #   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
@@ -12,7 +12,7 @@
 # * conv_args: further keyword arguments of the layer, as PyTorch Geometric names them,
 #   e.g. `{heads: 8}`.
 # * out_channels: the width the head bundle is built for (256).
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: PyGConvGroup

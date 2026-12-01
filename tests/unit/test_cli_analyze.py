@@ -379,9 +379,11 @@ def test_a_record_is_read_by_its_file_among_the_records_of_other_runs(tmp_path, 
 
 
 def test_the_guide_reads_a_committed_record_as_it_says():
-    """Section 6 of the guide: its command names a committed record, its table is that record's."""
+    """Result analysis, committed records: the command names a committed record, and the
+    table is that of the record."""
     page = (REPO / "docs/user_guides/analysis.md").read_text(encoding="utf-8")
-    section = page.split("## 6. Read a record of this repository")[1].split("## Next")[0]
+    heading = "## Committed records {#6-read-a-record-of-this-repository}"
+    section = page.split(heading)[1].split("\n## ")[0]
     command = re.search(r"grasppanda analyze \\\n\s+(configs/\S+\.json)\n", section)
     assert command, "the guide no longer names a committed record"
     (loaded,), _ = load_records(str(REPO / command.group(1)))
@@ -393,6 +395,3 @@ def test_the_guide_reads_a_committed_record_as_it_says():
         "test_novel",
         "test",
     ]
-    assert "#6-read-a-record-of-this-repository" in (REPO / "docs/model_zoo.md").read_text(
-        encoding="utf-8"
-    )

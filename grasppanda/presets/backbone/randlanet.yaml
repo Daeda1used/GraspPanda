@@ -6,7 +6,7 @@
 # streets to a table top. No grasp result with this encoder is published; no AP is
 # claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sub_sampling_ratio: 4 per level, 20 000 points become 5000 / 1250 / 312 / 78. The
 #   published model was fed clouds on a 4 to 6 cm grid; a depth frame is denser near the
 #   camera, and random sampling keeps that imbalance (furthest point sampling would not).

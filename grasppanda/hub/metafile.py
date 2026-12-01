@@ -15,35 +15,34 @@ percent, and may state ``AP0.8`` and ``AP0.4`` for the same splits::
     AP0.4: {test: 15.90}
 
 A model's ``weights`` entry names the file its measured rows were produced with: its
-``sha256`` always, and where it is published (``url``) under which ``license``. Weights
-trained here (``source: grasppanda``) may be listed before they are published: ``url``
-is then ``null``, ``license`` may be ``null``, and a short ``note`` says that they are
-not published yet::
+``sha256`` always, and its download link (``url``) with its ``license``. Retrained
+weights (``source: grasppanda``) may be listed without a download link: ``url`` is then
+``null``, ``license`` may be ``null``, and ``note`` states that the weights are not
+released::
 
     weights:
       url: null
       sha256: <the 64 hex digits of the file>
       license: null
       source: grasppanda
-      note: "Not published yet: ..."
+      note: "The retrained weights are not released."
 
-The authors' checkpoint (``source: author``) is in the authors' format. ``convert`` is the
-command that turns the downloaded file into weights for the config, exactly as the
-method's README gives it; its two file arguments name the file the authors publish and
-the converted file::
+Released weights (``source: author``) are in the format of the official implementation.
+``convert`` is the command that converts the downloaded file into weights for the config,
+as in the README of the method; its two file arguments name the downloaded file and the
+converted file::
 
     weights:
       url: https://github.com/<owner>/<repo>/releases/download/v1/authors.tar
-      sha256: <the 64 hex digits of the authors' file>
+      sha256: <the 64 hex digits of the downloaded file>
       license: "MIT; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
       source: author
       convert: "python -m tools.convert_checkpoint authors.tar method_realsense.pth --source-format <format> --camera realsense"
 
-Where ``weights`` names another file (weights trained here), ``author_weights`` lists the
-checkpoint the authors released for the same config, in the same form, with a ``note``
-on what it gives. Such a model may state both kinds of measured row: ``reproduced`` rows
-were measured with ``weights``, ``author-ckpt`` rows with ``author_weights``
-(:meth:`ModelEntry.backing`).
+Where ``weights`` names retrained weights, ``author_weights`` lists the released weights
+of the same config, in the same form, with an optional ``note``. Such a model may state
+both kinds of measured row: ``reproduced`` rows are measured with ``weights``,
+``author-ckpt`` rows with ``author_weights`` (:meth:`ModelEntry.backing`).
 """
 
 from __future__ import annotations
@@ -67,9 +66,9 @@ __all__ = [
     "load_metafiles",
 ]
 
-#: ``reported``: taken from the paper or the authors' repository.
-#: ``author-ckpt``: the authors' weights, evaluated by this toolbox.
-#: ``reproduced``: trained and evaluated by this toolbox.
+#: ``reported``: value of the paper or of the official implementation.
+#: ``author-ckpt``: released weights, evaluated with GraspPanda.
+#: ``reproduced``: retrained and evaluated with GraspPanda.
 PROVENANCES = ("reported", "author-ckpt", "reproduced")
 #: The provenance of a measured row → the ``source`` of the weights it was measured with.
 WEIGHT_SOURCES = {"author-ckpt": "author", "reproduced": "grasppanda"}
@@ -125,14 +124,14 @@ class Result:
 
 @dataclass(frozen=True)
 class Weights:
-    #: ``None`` only for weights trained here that are not published yet (see ``note``).
+    #: ``None`` only for retrained weights that are not released (see ``note``).
     url: str | None
     sha256: str
     #: ``None`` only while ``url`` is.
     license: str | None
     source: str  # "author" or "grasppanda"
-    #: Why ``url`` is ``None``: a short sentence saying the weights are not published yet;
-    #: for ``author_weights``, what the authors' file gives.
+    #: For ``url: None``, the sentence stating that the weights are not released; for
+    #: ``author_weights``, a fact a user needs before using the released weights.
     note: str = ""
     #: The command that converts the authors' file (``source: author`` only), as the
     #: method's README gives it.
@@ -162,8 +161,7 @@ class ModelEntry:
     camera: str
     weights: Weights | None = None
     results: tuple[Result, ...] = ()
-    #: The checkpoint the authors released for this config, where ``weights`` names
-    #: another file (weights trained here).
+    #: The released weights of this config, where ``weights`` names retrained weights.
     author_weights: Weights | None = None
 
     def backing(self, provenance: str) -> Weights | None:
@@ -212,12 +210,11 @@ def _weights(given: Any, where: str, issues: list[Issue]) -> Weights | None:
     if len(str(given.get("sha256", ""))) != 64:
         issues.append(Issue(f"{where}.sha256", "must be a 64-character hex digest"))
     note = str(given.get("note") or "")
-    if unpublished and "not published" not in note.lower():
+    if unpublished and "not released" not in note.lower():
         issues.append(
             Issue(
                 f"{where}.note",
-                "weights trained here without a url need a short note saying that they are "
-                "not published yet",
+                "retrained weights without a url require a note stating that they are not released",
             )
         )
     convert = str(given.get("convert") or "")
@@ -225,7 +222,7 @@ def _weights(given: Any, where: str, issues: list[Issue]) -> Weights | None:
         issues.append(
             Issue(
                 f"{where}.convert",
-                "only the authors' checkpoint is converted; weights trained here load as they are",
+                "only released weights are converted; retrained weights load without conversion",
             )
         )
     elif convert and (
@@ -321,9 +318,9 @@ def _result(
             )
         elif WEIGHT_SOURCES[provenance] not in sources:
             wanted = (
-                "the authors' checkpoint (`weights` with `source: author`, or `author_weights`)"
+                "released weights (`weights` with `source: author`, or `author_weights`)"
                 if provenance == "author-ckpt"
-                else "weights trained here (`weights` with `source: grasppanda`)"
+                else "retrained weights (`weights` with `source: grasppanda`)"
             )
             issues.append(
                 Issue(where, f"a '{provenance}' result needs {wanted}: the model lists neither")

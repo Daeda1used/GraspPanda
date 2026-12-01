@@ -4,7 +4,7 @@
 # For `value` and `unit` terms. A smooth relative of SmoothL1; `RobustLoss` also offers `welsch`,
 # `cauchy` and `geman_mcclure`. Needs the extra `kornia`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * kind: charbonnier. The scale of a small error is 1 in the units of the target; widths (metres
 #   x 10) stay in the quadratic part.
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this

@@ -91,7 +91,7 @@ Reported values have the decimals of their source, and measured values the decim
 |---|---|---|---|---:|---:|
 | [Contact-GraspNet, trained on GraspNet-1Billion](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | 10.73 | 9.90 |
 | [Contact-GraspNet, trained on GraspClutter6D](parallel_jaw/contact-graspnet-gc6d/) | ICRA 2021 | released | GraspClutter6D test AP (%), RealSense D435, collision filter on | — | 22.61 |
-| [DexGraspNet 2.0, parallel gripper, rendered depth](parallel_jaw/dexgraspnet2-gripper/) | CoRL 2024 | released | — | — | pending |
+| [DexGraspNet 2.0, parallel gripper, rendered depth](parallel_jaw/dexgraspnet2-gripper/) | CoRL 2024 | released | test seen AP (%), RealSense, rendered depth | 77.4 | 77.36 |
 | [EconomicGrasp, RealSense](parallel_jaw/economicgrasp/) | ECCV 2024 | released | test seen AP (%), RealSense, collision filter off | 68.21 | 69.23 |
 | [FGC-GraspNet, RealSense, HPM](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen HPM mAP (%), RealSense, collision filter on | 49.68 | 47.74 |
 | [FGC-GraspNet, RealSense, AP](parallel_jaw/fgc-graspnet/) | ICRA 2022 | released | test seen AP (%), RealSense, collision filter on | — | 56.33 |
@@ -130,7 +130,7 @@ Reported values have the decimals of their source, and measured values the decim
 | [EquiGIGA, retrained, packed](clutter_removal/equigiga/) | arXiv 2025 | retrained | — | — | pending |
 | [EquiGIGA, retrained, pile](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
 | [EquiIGD, released weights](clutter_removal/equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](clutter_removal/equiigd/) | arXiv 2025 | retrained | — | — | pending |
+| [EquiIGD, retrained](clutter_removal/equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
 | [GIGA](clutter_removal/giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
 | [GIGA, retrained](clutter_removal/giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
 | [GIGA-Aff](clutter_removal/giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |

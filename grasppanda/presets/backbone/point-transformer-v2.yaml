@@ -3,7 +3,7 @@
 # A room-scale encoder whose unit of length has to be changed. No published
 # GraspNet-1Billion result uses it and no weights were released: random init.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * grid_sizes: metres, one per pooling. The ScanNet config (0.06 / 0.15 / 0.375 /
 #   0.9375 m on points sampled at 2 cm) is divided by four here, for clouds sampled at
 #   5 mm: 1.5 / 3.75 / 9.4 / 23.4 cm. A choice by analogy, not a tuned value. With the

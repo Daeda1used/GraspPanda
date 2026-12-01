@@ -71,7 +71,8 @@ def test_the_shipped_model_config_is_valid(capsys):
 
 
 def test_the_model_is_economicgrasp_with_two_stages_reconfigured():
-    """The written diff of configs/finegrasp/README.md, as a test."""
+    """The model config of FineGrasp differs from that of EconomicGrasp in the point
+    features, the input channels of the backbone and the grouper."""
     fine = Config.load(MODEL_YAML).resolved()["model"]
     economic = Config.load(ECONOMIC_YAML).resolved()["model"]
     assert fine["type"] == economic["type"] == "EconomicGrasp"  # no detector of its own

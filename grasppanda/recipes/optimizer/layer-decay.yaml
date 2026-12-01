@@ -4,7 +4,7 @@
 # the stages after the encoder keep the full rate. Seed-based methods only (HGGD has no scene
 # encoder; compose refuses it there).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * layer_decay: 0.75 is the usual value for 12 blocks; with L layers the first one trains at
 #   0.75 ** L of the rate, so use a value nearer 1 for deep encoders.
 # * layer_decay_depth: 2 counts the children of the encoder's children as layers;

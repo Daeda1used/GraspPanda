@@ -6,12 +6,12 @@
 # class in place of DepthCylinderGroup when an encoder of another width meets the gated
 # residual, keeping the options of the crop it replaces.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * radius / nsample: the crop gathers raw SCENE points (20 000 per frame in the reference
 #   recipes); both belong to the point density of the input cloud.
 # * hmax: one far end per depth bin of the head (0.01 to 0.04 m for `num_depth: 4`).
 # * radius_scales: [0.25, 0.5, 0.75, 1.0] of radius 0.08 is Scale-Balanced-Grasp's crop.
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: DepthCylinderProjectionGroup

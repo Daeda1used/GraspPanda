@@ -1,4 +1,4 @@
-# Dice loss through kornia: one minus the overlap of predicted and labelled classes over the
+# Dice loss through kornia: one minus the overlap of predicted and labeled classes over the
 # supervised set.
 #
 # For `class` terms that are a segmentation: the objectness of scene points
@@ -6,7 +6,7 @@
 # so a small foreground is not outvoted. It cannot weight single elements and is refused where the
 # assigner returns seed weights. Needs the extra `kornia`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * average: micro computes one overlap over all classes; macro one per class.
 # * the value lies in [0, 1] and does not go to zero as fast as a cross-entropy; it is often added
 #   to one rather than used alone, which needs a second term in the stage.

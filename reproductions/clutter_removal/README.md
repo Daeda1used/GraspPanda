@@ -13,7 +13,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 | [EquiGIGA, retrained, packed](equigiga/) | arXiv 2025 | retrained | — | — | pending |
 | [EquiGIGA, retrained, pile](equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
 | [EquiIGD, released weights](equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
-| [EquiIGD, retrained](equiigd/) | arXiv 2025 | retrained | — | — | pending |
+| [EquiIGD, retrained](equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
 | [GIGA](giga/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 83.5 | 84.6 |
 | [GIGA, retrained](giga-self/) | RSS 2021 | retrained | Grasp success rate on packed scenes (%) | 83.5 | 77.3 |
 | [GIGA-Aff](giga-aff/) | RSS 2021 | released | Grasp success rate on packed scenes (%) | 77.2 | 77.8 |

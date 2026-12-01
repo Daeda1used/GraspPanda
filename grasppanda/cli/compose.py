@@ -54,9 +54,9 @@ between grouper and head, the projected grouper, the assigner options a stage re
 graspness only for a proposal next to a view stage that owns objectness, the decode
 option of a head, the label set of the head in the data recipe. `--no-adapter` does none
 of these. Every refusal says why in brackets (`refusal_kinds` in --json): structural
-(incompatible by design), not-implemented (not supported yet), fixed-by-compose (needs a
-setting compose adds), not-a-combination (needs a preset's settings) or policy (needs
-your consent).
+(incompatible by design), not-implemented (not supported), fixed-by-compose (requires a
+setting that compose adds), not-a-combination (requires the settings of a preset) or policy
+(requires consent).
 
 examples (one per method):
   grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list view

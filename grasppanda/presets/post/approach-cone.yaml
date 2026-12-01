@@ -6,7 +6,7 @@
 # Use: `--post approach-cone` with grasppanda test, infer or demo; `--set post=approach-cone`
 # with grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * max_angle: 60 degrees. A top-down picker uses 30 to 45; a shelf picker gives `direction` as
 #   a vector instead of the table normal.
 # * min_keep: 0. Set it to 1 to always get the best-aligned grasp back.

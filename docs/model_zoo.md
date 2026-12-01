@@ -4,37 +4,31 @@ hide: [toc]
 
 # Model zoo
 
-Every number on this page comes from a result record of a whole test split, scored by the
-evaluator of this toolbox and recomputed by a test from its per-scene values. AP is in
-percent; *Filter* says whether each method's own collision filter was off or on.
+AP (%) of the library methods on GraspNet-1Billion and GraspClutter6D. Each measured value is
+computed from a result record of the complete test split in `configs/<method>/records/`.
 
-- **Authors' weights scored here** (`author-ckpt`): GraspNet-baseline, Scale-Balanced-Grasp,
-  EconomicGrasp, FineGrasp, HGGD.
-  Those numbers have the provenance `author-ckpt`; they are not reproductions.
-- **Trained here** (`reproduced`): GraspNet-baseline, GSNet, Scale-Balanced-Grasp,
-  EconomicGrasp, FineGrasp and HGGD, from scratch with the recipe of their configs.
-  GraspNet-baseline is within the [admission gate](#admission-gate) on every split.
-  Scale-Balanced-Grasp and EconomicGrasp land on their authors' checkpoints, and with them
-  outside the gate; GSNet is above its paper by more than 1 AP on every split, FineGrasp
-  below it. HGGD lands on its authors' RealSense checkpoint, on
-  [denser labels](https://github.com/Daeda1used/GraspPanda/tree/main/projects/hggd_labels)
-  than its released converter writes; on the converter's it is 7 to 10 AP below on seen.
-  Their weights are not published yet, so the zoo cannot download them.
+## Columns
+
+- **Camera**: camera of the training frames and of the test frames.
+- **Collision filter**: `off` is the output of the model (variant `raw`). `on` is the output
+  after the collision filter of the config (variant `cd`). `not stated` marks a reported
+  value whose source does not state the setting.
+- **Reported**: value from the paper or from the README of the official implementation. The
+  source of each value is listed in `configs/<method>/README.md`.
+- **Measured, released weights**: released weights, converted with
+  `tools/convert_checkpoint.py` and evaluated with `grasppanda test`. The record files carry
+  `author-ckpt` in their names.
+- **Measured, retrained**: model trained with `grasppanda train` and the config of the row,
+  evaluated with `grasppanda test`. The record files carry `reproduced` in their names.
 
 ## GraspNet-1Billion
 
-Protocol `graspnet1b-sv-v1`: the whole test split, 90 scenes and 23,040 frames per camera;
-AP on seen / similar / novel. `author-ckpt` is the released checkpoint, converted with
-`tools/convert_checkpoint.py`; `reproduced` is a model trained from scratch here with the
-recipe of its config; both ran through `grasppanda test`. A `reported` number stands on a
-measured line only where its source states the same collision filter; one that does not
-has a line *not stated*.
-AP0.8 and AP0.4 of every split are in the record of a row:
-[`grasppanda analyze`](user_guides/analysis.md#6-read-a-record-of-this-repository) prints them.
+AP on test seen / test similar / test novel. Protocol `graspnet1b-sv-v1`: the complete test
+split, 90 scenes and 23,040 frames per camera.
 
 <div class="gp-figures" markdown>
 
-| Method | Camera | Filter | `reported` | `author-ckpt` | `reproduced` |
+| Method | Camera | Collision filter | Reported | Measured, released weights | Measured, retrained |
 |---|---|:---:|---|---|---|
 | GraspNet-baseline | RealSense | off | — | 32.63 / 27.48 / 10.42 | 31.76 / 26.18 / 10.19 |
 | GraspNet-baseline | RealSense | on | 47.47 / 42.27 / 16.61 | 47.90 / 42.70 / 16.97 | 46.81 / 41.90 / 16.74 |
@@ -60,114 +54,35 @@ AP0.8 and AP0.4 of every split are in the record of a row:
 
 </div>
 
-??? note "Measured minus reported"
+- GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp crop the point
+  cloud to the workspace with the segmentation masks of the dataset
+  (`gt_assisted: workspace`). HGGD reads the full image.
+- The collision filter uses a voxel size of 0.005 m for EconomicGrasp and 0.01 m for the
+  other methods. The `on` rows of HGGD apply its collision filter followed by grasp NMS.
+- The `not stated` rows of HGGD are the rows "In paper" and "In repo" of the README of its
+  official implementation, in this order. The `not stated` row of GraspNet-baseline is the
+  row "In paper" of the README of its official implementation.
+- The README of the official implementation of EconomicGrasp does not state the
+  collision-filter setting of its results. Its test command runs without the collision
+  filter, and the values are listed under `off`.
+- Each measured value is one evaluation with seed 0. Each retrained row is one training with
+  seed 0.
+- Three trainings of GSNet with the same config and seed differ by up to 1.12 AP. Three
+  trainings of EconomicGrasp differ by up to 1.75 AP.
+- The retrained weights are not released.
+- AP0.8 and AP0.4 of each split are in the result records.
+  [`grasppanda analyze`](user_guides/analysis.md#6-read-a-record-of-this-repository) prints
+  them.
 
-    Every line whose reported number states its collision filter.
+## GraspClutter6D {#graspclutter6d-transfers}
 
-    | Method | Camera | Filter | `author-ckpt` | `reproduced` |
-    |---|---|:---:|---|---|
-    | GraspNet-baseline | RealSense | on | +0.43 / +0.43 / +0.36 | −0.66 / −0.37 / +0.13 |
-    | GSNet | RealSense | off | — | +3.13 / +6.60 / +1.22 |
-    | GSNet | RealSense | on | — | +4.11 / +7.48 / +2.11 |
-    | Scale-Balanced-Grasp | RealSense | off | −1.17 / −1.30 / −0.51 | −1.72 / −1.84 / −0.65 |
-    | Scale-Balanced-Grasp | RealSense | on | −1.54 / −1.65 / −0.64 | −1.83 / −2.18 / −0.89 |
-    | EconomicGrasp | RealSense | off | +1.07 / +0.31 / −0.31 | +1.13 / +0.22 / +0.73 |
-    | EconomicGrasp | Kinect | off | +1.12 / +0.55 / +0.19 | — |
-    | FineGrasp | RealSense | off | −0.11 / −0.03 / +0.02 | −1.90 / −3.11 / −1.63 |
-    | FineGrasp | RealSense | on | −0.02 / +0.06 / +0.04 | −1.28 / −2.69 / −1.20 |
-
-    The differences are stated here, not explained: each method's README
-    (`configs/<method>/README.md`, section "Results") says for every one what was
-    investigated and what was not.
-
-??? note "What to know when reading it"
-
-    - **Inputs derived from ground truth.** GraspNet-baseline, GSNet, Scale-Balanced-Grasp,
-      EconomicGrasp and FineGrasp crop the workspace with the ground-truth segmentation at
-      test time, as their references do; their records are stamped `gt_assisted: workspace`.
-      HGGD reads the whole image and nothing in its input is derived from ground truth
-      (`gt_assisted` is empty). The two kinds of line are not like-for-like.
-    - **The filter of each reference.** `off` is the prediction as emitted (variant `raw`),
-      `on` the model-free collision filter of each method's reference (variant `cd`), which
-      is not one setting: voxels of 0.005 m for EconomicGrasp and 0.01 m for the others, and
-      for HGGD what its released test script dumps, its own filter followed by NMS. The
-      chain with all its parameters is in each record.
-    - **Reported numbers without a filter.** The HGGD lines *not stated* are, for each
-      camera, the "In paper" and "In repo" rows of its README, in that order. The
-      GraspNet-baseline line is the paper's number as its repository README quotes it ("In
-      paper"); the README says of the "In repo" row only that it adds collision detection.
-      EconomicGrasp's reported numbers are read as filter `off`: neither its README nor the
-      paper says, and the shipped test command leaves the filter off.
-    - **One run each.** Every number is one run with seed 0. The spread over point-sampling
-      seeds, and for HGGD over its random draws at inference, was not measured on whole
-      splits.
-    - **Empty cells.** GSNet has no `author-ckpt` number: the file released with its
-      reference, a third-party implementation, is no reference for the benchmark
-      (`configs/gsnet/README.md`). GraspNet-baseline, Scale-Balanced-Grasp and FineGrasp
-      have lines for RealSense only.
-
-??? note "The models trained here: the admission gate, and what is known about each gap"
-
-    - **Against the admission gate.** The gate asks for at most 1.0 AP between `reproduced`
-      and `reported` on each split. GraspNet-baseline meets it, with the collision filter:
-      the one setting its repository reports. EconomicGrasp meets it on similar and novel and
-      is 0.13 AP outside it on seen; Scale-Balanced-Grasp meets it on novel only. GSNet and
-      FineGrasp are outside it on every split, and neither gap is explained. HGGD has no
-      pair to hold against it: neither of its reported rows states the collision filter.
-    - **GraspNet-baseline is a little below its authors' checkpoint**: −0.87 / −1.30 / −0.23
-      AP from it without the filter and −1.09 / −0.80 / −0.23 with it. Whether that is the
-      spread between trainings was not measured.
-    - **Scale-Balanced-Grasp lands on its authors' checkpoint**: −0.55 / −0.54 / −0.14 AP
-      from it without the filter, −0.29 / −0.53 / −0.25 with it. The checkpoint is itself
-      1.2 to 1.7 AP below the paper on seen and similar, so the gap to the paper is not one
-      of training; object-balanced sampling, which the paper describes, is not implemented
-      (`configs/scale_balanced_grasp/README.md`).
-    - **HGGD lands on its authors' RealSense checkpoint**: HGGD ends
-      −0.53 / +0.58 / +0.63 AP from the checkpoint without the filter and
-      −0.11 / +1.40 / +0.79 with it. On Kinect it ends above the checkpoint on seen and
-      similar and below it on novel. Its config suppresses the labels at 1 cm and 30°, a
-      line its released converter has commented out: on the converter's 2 cm and 60° the
-      checkpoint does not fit the labels, and HGGD trained on them ends 7 to 10 AP below
-      it on seen (`projects/hggd_labels`).
-    - **EconomicGrasp lands on its authors' checkpoint**: +0.06 / −0.09 / +1.04 AP from it
-      without the filter, +0.22 / −0.02 / +1.01 with it. That checkpoint is itself 1.07 AP
-      above the reported number on seen, so what separates the training here from the
-      published table is what separates the authors' own file from it. Why the table is
-      lower is not known (`configs/economicgrasp/README.md`).
-    - **GSNet is above the paper** on every split, most on similar. What is known: this
-      implementation equals the public reference implementation stage by stage, including
-      every loss term of a recorded training batch, so its training step is the reference's;
-      a model trained independently with the reference code, on a modified graspness label
-      set, also scores above the paper; and the paper's numbers come from the authors'
-      original code, which is not public (`configs/gsnet/README.md`).
-    - **FineGrasp is below the paper** on every split, most on similar. What is known: the
-      authors' weights score the paper's numbers through the same test path, and a recorded
-      training batch gives the reference's losses and gradients. The authors' normal images
-      and graspness labels are not published, so a training here generates both from the
-      paper's equations, and it ran as four processes with accumulated gradients in place of
-      the eight of the published recipe (`configs/finegrasp/README.md`).
-    - **One seed.** GSNet and EconomicGrasp were trained three times with it; a line is
-      the first training. GSNet's three lie within 1.12 AP of one another on every split,
-      EconomicGrasp's within 1.75. The other four were trained once. Other seeds were not
-      trained, nor was a training with unmodified reference code run. Each training run
-      is described in its method's README.
-    - **The weights are not published yet.** They were trained on GraspNet-1Billion (CC
-      BY-NC-SA 4.0), and whether and where they are published has not been decided. The
-      metafile lists them with their sha256 and no url, so the zoo, `GraspInferencer` and
-      `grasppanda demo` say that they are not published instead of downloading anything; the
-      training log and the run snapshot are not published either.
-
-## GraspClutter6D transfers
-
-The same weights, trained on GraspNet-1Billion RealSense, scored on GraspClutter6D: protocol
-`graspclutter6d-sv-v1`, the whole test split, 235 scenes and 3,055 frames of the RealSense
-D435; AP / AP0.8 / AP0.4. `reported` is Table IX of the GraspClutter6D paper
-([arXiv 2504.06866](https://arxiv.org/abs/2504.06866) v3), which states neither the
-collision filter nor the checkpoints, so it stands beside no measured number.
+AP / AP0.8 / AP0.4 of the models trained on GraspNet-1Billion, RealSense. Protocol
+`graspclutter6d-sv-v1`: the complete test split, 235 scenes and 3,055 frames of the
+RealSense D435.
 
 <div class="gp-figures" markdown>
 
-| Method | Filter | `reported` | `author-ckpt` | `reproduced` |
+| Method | Collision filter | Reported | Measured, released weights | Measured, retrained |
 |---|:---:|---|---|---|
 | GraspNet-baseline | off | — | 8.70 / 10.35 / 6.97 | 7.44 / 8.87 / 5.99 |
 | GraspNet-baseline | on | — | 17.14 / 20.60 / 12.87 | 14.09 / 16.90 / 10.73 |
@@ -187,100 +102,75 @@ collision filter nor the checkpoints, so it stands beside no measured number.
 
 </div>
 
-FineGrasp's lines are the method as published: its weights know the camera distance of
-their training frames, and one setting moves the authors' from 12.56 to 24.39 AP (see the
-note).
+- Reported values: Table IX of the GraspClutter6D paper
+  ([arXiv 2504.06866](https://arxiv.org/abs/2504.06866) v3). The table states neither the
+  collision-filter setting nor the weights.
+- GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp crop the point
+  cloud to the image rectangle around the segmentation masks of the dataset
+  (`gt_assisted: workspace`). HGGD reads the full image, and its `on` rows apply its
+  collision filter followed by grasp NMS.
+- The FineGrasp rows use the input features of its config. Results with a depth offset of
+  the features are listed in
+  [`configs/finegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/configs/finegrasp#results-and-models).
+- Each measured value is one evaluation with seed 0.
+- Evaluation commands: [Cross-dataset evaluation](user_guides/cross_dataset.md).
 
-??? note "What to know when reading it"
+## Reproduction criterion
 
-    - **Inputs derived from ground truth.** The five seed-based methods crop the workspace
-      to the image rectangle around the ground-truth segmentation, the crop of the official
-      GraspClutter6D tool (`gt_assisted: workspace`).
-      It is not the crop the weights were trained with; what that costs was measured on a
-      subset only, see [Cross-dataset evaluation](user_guides/cross_dataset.md). HGGD reads
-      the whole image (`gt_assisted` is empty) and its `on` lines add NMS to the filter, as
-      on GraspNet-1Billion: its lines are not like-for-like with the others.
-    - **Which `author-ckpt` line the reported number is close to differs by method**: `on` for
-      GraspNet-baseline (0.81 AP below the reported value; `off` is 9.25 below) and for
-      Scale-Balanced-Grasp (0.00 apart; `off` is 0.93 below), `off` for EconomicGrasp (0.02
-      above; `on` is 0.58 above). Whether the paper applied a collision filter for some
-      methods and not for others was not investigated and cannot be read from the paper.
-    - **FineGrasp knows its camera distance.** Its encoder reads the coordinates of every
-      point, and this split lies farther from the camera than any training cloud (0.75 m
-      in the median against 0.42 m). With the depth coordinate of the features moved to
-      the training distance, and nothing else changed, the same weights score 24.39 AP
-      without the filter and 25.02 with it, and the model trained here does alike; the
-      lines above are the method as published
-      ([its README](https://github.com/Daeda1used/GraspPanda/tree/main/configs/finegrasp#results-on-graspclutter6d)).
-    - **One run each**, with seed 0, and one training with one seed behind every
-      `reproduced` number, as above. The paper has no row for GSNet, FineGrasp or HGGD.
-    - **Whether a model trained here transfers like its authors' checkpoint differs by
-      method.** Scale-Balanced-Grasp is within 0.14 AP of its checkpoint, with and without
-      the filter. EconomicGrasp is 1.55 AP above its checkpoint without the filter and 1.47
-      with it; GraspNet-baseline is 1.26 AP below without and 3.05 below with it. On
-      GraspNet-1Billion each of the three differs from its checkpoint by about 1 AP at
-      most. HGGD is 0.05 AP below its checkpoint here without the filter and 0.38 with
-      it. One training each: how much of this a second training
-      would keep was not measured.
-    - **The subset numbers of the user guide** (other cameras, other crops, the Kinect
-      weights) were measured on 24 scenes and are not benchmark numbers.
+A retrained result meets the reproduction criterion when
+`|Measured − Reported| ≤ 1.0 AP` on each of test seen, test similar and test novel of
+GraspNet-1Billion, with the same collision-filter setting. The table lists the differences
+for the rows whose reported value states the collision-filter setting.
 
-## Admission gate
+??? note "Measured minus reported"
 
-A method enters only with all of: config, weights with sha256, training log, a result record
-produced by the pinned evaluator, and the run snapshot.
+    | Method | Camera | Collision filter | Released weights | Retrained |
+    |---|---|:---:|---|---|
+    | GraspNet-baseline | RealSense | on | +0.43 / +0.43 / +0.36 | −0.66 / −0.37 / +0.13 |
+    | GSNet | RealSense | off | — | +3.13 / +6.60 / +1.22 |
+    | GSNet | RealSense | on | — | +4.11 / +7.48 / +2.11 |
+    | Scale-Balanced-Grasp | RealSense | off | −1.17 / −1.30 / −0.51 | −1.72 / −1.84 / −0.65 |
+    | Scale-Balanced-Grasp | RealSense | on | −1.54 / −1.65 / −0.64 | −1.83 / −2.18 / −0.89 |
+    | EconomicGrasp | RealSense | off | +1.07 / +0.31 / −0.31 | +1.13 / +0.22 / +0.73 |
+    | EconomicGrasp | Kinect | off | +1.12 / +0.55 / +0.19 | — |
+    | FineGrasp | RealSense | off | −0.11 / −0.03 / +0.02 | −1.90 / −3.11 / −1.63 |
+    | FineGrasp | RealSense | on | −0.02 / +0.06 / +0.04 | −1.28 / −2.69 / −1.20 |
 
-Gate: `|reproduced − reported| ≤ 1.0 AP` on each of seen / similar / novel. If the gate fails
-the entry may still be published, with the gap, the `author-ckpt` number and the diagnosed cause
-stated. Results with and without collision filtering are always separate rows.
+## Recording a result
 
-??? note "Provenance, and where the records are"
+`tools/record_result.py` copies the result records of a `grasppanda test` run to
+`configs/<method>/records/` and prints the rows for `configs/<method>/metafile.yaml`.
 
-    Every number carries its provenance, and provenances are never mixed in one column:
+```bash
+grasppanda test <config> --weights <checkpoint> --opts runtime.work_dir=<work directory>
+python -m tools.record_result <work directory> --method <folder under configs/>
+```
 
-    | Provenance | Meaning |
-    |---|---|
-    | `reported` | Taken from the paper or the authors' repository. |
-    | `author-ckpt` | The authors' released weights, evaluated in this toolbox. |
-    | `reproduced` | Trained and evaluated in this toolbox. |
+The tool writes nothing and exits with status 1 unless all of the following hold:
 
-    A measured number is shown only when a result record backs it. The record of every
-    `author-ckpt` and `reproduced` row is committed under `configs/<method>/records/` and
-    named by the row of `configs/<method>/metafile.yaml`; it holds the per-scene values, the
-    coverage, the post-processing chain, the inputs derived from ground truth, the config
-    hash, the code commit and the sha256 of the weights. A test recomputes every measured
-    number of the tables above from those per-scene values.
+- Each variant evaluated every frame of the complete test split of its protocol.
+- The run started from a git commit without uncommitted changes.
+- The SHA-256 of the evaluated weights equals the `sha256` of the weights entry in the
+  metafile. For released weights, the SHA-256 of the source file that
+  `tools/convert_checkpoint.py` stores in the converted file is compared.
+- The records hold no absolute path outside the folders named by `GRASPPANDA_*` environment
+  variables.
 
-    Two directories beside it hold whole-split records that no line of this page states:
-    `repeats/`, the config of a zoo row trained again (GSNet, EconomicGrasp), and
-    `variants/`, the weights of a zoo row with one option changed (FineGrasp's features on
-    GraspClutter6D). The method's README states their numbers, and a test holds the two
-    together.
+Records are written as `<model>_<provenance>_<split>_<variant>.json`. A path under a folder
+named by a `GRASPPANDA_*` variable is written with the name of the variable. A second run
+with the same input changes no file and reports whether the metafile holds the rows.
 
-### Recording a result
+Options:
 
-Two commands turn a finished test run into a row of this page.
+- `--provenance {author-ckpt,reproduced}`: kind of the weights, `author-ckpt` for released
+  weights and `reproduced` for retrained weights. Required when the metafile has no weights
+  entry for the model. The tool then prints the entry to complete.
+- `--variants <name> ...`: variants to record. Default: all variants of the run.
+- `--name <stem>`: stem of the record files. Default: `<model>_<provenance>_<split>`.
+- `--allow-unverified-weights`: records a run whose evaluated weights file no longer exists.
+- `--force`: replaces record files with different content.
+- `--dry-run`: runs the checks and prints the rows without writing files.
 
-??? note "The commands, and what the second one checks"
-
-    ```bash
-    grasppanda test <config> --weights <checkpoint> --opts runtime.work_dir=<work directory>
-    python -m tools.record_result <work directory> --method <directory below configs/>
-    ```
-
-    The second command refuses a run that did not score every frame of the whole test split,
-    that ran on uncommitted code, or whose weights cannot be tied to the file the metafile
-    lists (for a converted checkpoint: the file it was converted from, which the converter
-    notes in the converted file). Otherwise it copies the result records to
-    `configs/<method>/records/<model>_<provenance>_<split>_<variant>.json`, with the
-    directories of the machine replaced by the name of their environment variable, and
-    prints the rows to paste into the metafile, the numbers computed from the per-scene
-    values. Run again, it changes nothing and says whether the metafile states the rows.
-    The table lines of this page and of the method's README are then written by hand; the
-    tests name the lines that are missing.
-
-    While the metafile has no weights entry for the model, say what the weights are with
-    `--provenance author-ckpt` or `--provenance reproduced`; the tool then prints the entry
-    to complete. Weights trained here may be listed before they are published: the entry
-    then has `url: null`, `license: null` and a short `note` saying that they are not
-    published yet, beside their sha256.
+After the rows are added to the metafile, add the table rows to this page and to
+`configs/<method>/README.md`. `pytest tests/unit/test_zoo_records.py tests/unit/test_zoo_pages.py`
+compares the metafiles with the records and the pages with the metafiles.

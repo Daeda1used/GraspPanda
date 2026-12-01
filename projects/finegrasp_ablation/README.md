@@ -33,13 +33,13 @@ Every run writes into `work_dirs/changes/<change>/seed0/`, and the table of the 
 | `all` | The three together: FineGrasp's model and data, trained as EconomicGrasp is. | all of the above |
 
 The run without a change is the model zoo's
-[EconomicGrasp row](../../configs/economicgrasp/README.md#results-on-graspnet-1billion):
+[EconomicGrasp row](../../configs/economicgrasp/README.md#results-and-models):
 the same config and seed. A test holds `all` to the shipped FineGrasp config, entry by
 entry (`tests/unit/test_sweep.py`).
 
 **Why.** Trained here with its own recipe, FineGrasp ends 1.2 to 3.1 AP below its paper,
 while EconomicGrasp reaches its authors' checkpoint
-([FineGrasp's README](../../configs/finegrasp/README.md#results-on-graspnet-1billion)).
+([FineGrasp's README](../../configs/finegrasp/README.md#results-and-models)).
 `all` separates the two things that could explain it: if the FineGrasp model gains over
 EconomicGrasp under this recipe, the gap lies in FineGrasp's recipe as it was run here; if
 it does not, in the three changes as they are generated here.
@@ -49,7 +49,7 @@ it does not, in the three changes as they are generated here.
 AP on the whole GraspNet-1Billion test split (RealSense, 23,040 frames) as seen / similar /
 novel. A row *trained again* repeats the row above it from the same config and seed. The
 three trainings of EconomicGrasp lie 0.50 / 1.57 / 1.12 AP apart without the collision
-filter ([its README](../../configs/economicgrasp/README.md#results-on-graspnet-1billion)),
+filter ([its README](../../configs/economicgrasp/README.md#results-and-models)),
 and two trainings of a change up to 1.29 / 1.95 / 0.70: a change that moves a split by less
 is not a finding. The two rows that pair the crop with one other change were trained once.
 

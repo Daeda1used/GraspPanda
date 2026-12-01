@@ -1,13 +1,13 @@
-"""Every measured number of the model zoo has its evidence, for all methods.
+"""Each measured value of the model zoo equals its committed result record.
 
 A row of a ``configs/<method>/metafile.yaml`` with provenance ``author-ckpt`` or
-``reproduced`` names a result record. This file holds every such row to it: the record
-is committed, covers the whole test split of its protocol, was produced by clean code
-with hashed weights, and its per-scene values give exactly the numbers of the row. The
-arithmetic is written out here, independent of ``tools/record_result.py``, and the tool
-is then held to the same numbers.
+``reproduced`` names a result record. The tests check each such row: the record is
+committed, covers the complete test split of its protocol, comes from a commit without
+uncommitted changes and from hashed weights, and its per-scene values give the values of
+the row. The arithmetic is written out in this file, independent of
+``tools/record_result.py``, and the tool is compared with the same values.
 
-``test_zoo_pages.py`` compares the pages that show these numbers with the metafiles.
+``test_zoo_pages.py`` compares the pages that show these values with the metafiles.
 """
 
 from __future__ import annotations
@@ -22,17 +22,17 @@ from tools import record_result
 
 from .conftest import REPO
 
-#: Per protocol: the dataset, and scenes x frames per scene of its whole test split.
+#: Per protocol: the dataset, and scenes x frames per scene of its complete test split.
 WHOLE_SPLIT = {
     "graspnet1b-sv-v1": ("graspnet1b", 90, 256),
     "graspclutter6d-sv-v1": ("graspclutter6d", 235, 13),
 }
-#: The scenes behind the three numbers of a GraspNet-1Billion row.
+#: The scenes of the three values of a GraspNet-1Billion row.
 G1B_SCENES = {"seen": range(100, 130), "similar": range(130, 160), "novel": range(160, 190)}
 FRICTION = {"AP0.8": 0.8, "AP0.4": 0.4}
 WEIGHT_SOURCE = {"author-ckpt": "author", "reproduced": "grasppanda"}
-#: Records stored under another name than ``<model>_<provenance>_<split>_<variant>.json``
-#: (``tools/record_result.py --name``), as the row names them, each with its reason.
+#: Records with another name than ``<model>_<provenance>_<split>_<variant>.json``
+#: (``tools/record_result.py --name``), by the name in the row, each with its reason.
 NAMED_OTHERWISE: dict[str, str] = {}
 METAFILES = load_metafiles()
 MEASURED = [
@@ -55,16 +55,16 @@ def variant_of(result) -> str:
         for row in MEASURED
     ],
 )
-def test_every_measured_row_has_a_whole_split_record_that_gives_its_numbers(meta, model, result):
+def test_every_measured_row_has_a_complete_split_record_with_its_values(meta, model, result):
     record = json.loads((meta.path.parent / result.record).read_text(encoding="utf-8"))
     dataset, scenes, frames = WHOLE_SPLIT[model.protocol]
 
-    # the record is of this model's protocol and camera, and of the evaluator the row names
+    # the record has the protocol and the camera of the model and the evaluator of the row
     assert record["schema"] == 1 and record["protocol"] == model.protocol
     assert record["dataset"] == dataset and record["cameras"] == [model.camera]
     assert record["evaluator"]["type"] == result.evaluator
 
-    # the whole test split, every frame scored
+    # the complete test split, every frame evaluated
     assert record["split"] == "test" and record["partial"] is False and record["missing"] == []
     assert record["scored"] == record["requested"] == scenes * frames
     assert all(key.startswith(f"{model.camera}/scene_") for key in record["per_scene"])
@@ -73,24 +73,24 @@ def test_every_measured_row_has_a_whole_split_record_that_gives_its_numbers(meta
         frames
     }
 
-    # clean code, hashed weights that loaded without a mismatch
+    # no uncommitted changes, hashed weights loaded with no missing and no unexpected key
     assert record["code"]["dirty"] is False and re.fullmatch(
         r"[0-9a-f]{40}", record["code"]["commit"]
     )
     assert re.fullmatch(r"[0-9a-f]{64}", record["weights"]["sha256"])
     assert record["weights"]["clean_load"] is True
-    # the model lists the weights of this kind of row (trained here, or the authors' file)
+    # the model lists the weights of this kind of row (retrained or released)
     weights = model.backing(result.provenance)
     assert weights is not None and weights.source == WEIGHT_SOURCE[result.provenance]
-    if result.provenance == "reproduced":  # the released file is the evaluated file
+    if result.provenance == "reproduced":  # the file of the entry is the evaluated file
         assert weights is model.weights and weights.sha256 == record["weights"]["sha256"]
 
-    # the row says what the record says about post-processing and ground-truth inputs
+    # the row and the record agree on post-processing and ground-truth inputs
     filtered = any("Collision" in step["type"] for step in record["postprocessing"])
     assert result.collision_filter is filtered and (record["variant"] == "raw") is not filtered
     assert f"(gt_assisted: {', '.join(record['gt_assisted']) or 'none'})" in result.inputs
 
-    # exactly the numbers of the row: the mean over the scenes of each split, in percent
+    # the values of the row: the mean over the scenes of each split, in percent
     groups = G1B_SCENES if model.protocol == "graspnet1b-sv-v1" else {"test": sorted(per_scene)}
     frictions = record["evaluator"]["info"]["constants"]["frictions"]
     for metric, stated in result.numbers().items():
@@ -107,7 +107,7 @@ def test_every_measured_row_has_a_whole_split_record_that_gives_its_numbers(meta
     overall = sum(entry["mean_precision"] for entry in per_scene.values()) / scenes
     assert record["metrics"]["AP"] == pytest.approx(overall, abs=1e-12)
 
-    # the systematic name, and the tool that wrote the file computes the same row
+    # the default name, and the tool computes the same row
     name = f"{model.name}_{result.provenance}_{record['split']}_{record['variant']}.json"
     assert result.record == f"records/{name}" or result.record in NAMED_OTHERWISE
     assert record_result.headline(record) == result.numbers()
@@ -127,18 +127,19 @@ def test_records_and_rows_correspond_one_to_one_and_hold_no_machine_path():
         assert text == json.dumps(record, indent=2, sort_keys=True) + "\n", path.name
 
 
-#: Whole-split records that stand beside the rows of the zoo, per directory of a method.
+#: Complete-split records without a model zoo row, per folder of a method.
 BESIDE_THE_ZOO = {
-    "repeats": "the config of a zoo row trained again: other weights",
-    "variants": "the weights of a zoo row under a changed option: another config hash",
+    "repeats": "repeated training of the config of a model zoo row: other weights",
+    "variants": "the weights of a model zoo row with one option changed: another config hash",
 }
 
 
 @pytest.mark.parametrize("kind", list(BESIDE_THE_ZOO))
 def test_a_record_beside_the_zoo_belongs_to_a_zoo_model_and_its_readme_states_it(kind):
-    """``configs/<method>/repeats/`` and ``variants/`` hold records no zoo row states: a
-    second training, or the same weights with one option changed. Each is the whole split
-    of a zoo row; the method's README states its numbers and links it."""
+    """``configs/<method>/repeats/`` and ``variants/`` hold records without a model zoo
+    row: a repeated training, or the same weights with one option changed. Each covers the
+    complete split of a model zoo row, and the README of the method states its values and
+    links it."""
     for path in sorted((REPO / "configs").glob(f"*/{kind}/*")):
         text = path.read_text(encoding="utf-8")
         record = json.loads(text)
@@ -174,9 +175,8 @@ def test_a_record_beside_the_zoo_belongs_to_a_zoo_model_and_its_readme_states_it
 
 
 def test_the_rows_of_one_kind_of_a_model_are_one_per_variant_from_one_run():
-    """A model states the rows of one run per kind of weights: the authors' checkpoint
-    (``author-ckpt``) and, where it was trained here, the weights of that training
-    (``reproduced``)."""
+    """A model states the rows of one run per kind of weights: released weights
+    (``author-ckpt``) and retrained weights (``reproduced``)."""
     for meta in METAFILES:
         for model in meta.models:
             for provenance in ("author-ckpt", "reproduced"):
@@ -192,7 +192,7 @@ def test_the_rows_of_one_kind_of_a_model_are_one_per_variant_from_one_run():
                 assert records[0]["code"]["commit"] == records[1]["code"]["commit"], where
 
 
-#: What a record states about the code that produced it (``tools/record_result.py``).
+#: The fields of ``code`` in a record (``tools/record_result.py``).
 CODE_FIELDS = {"commit", "dirty", "version"}
 
 

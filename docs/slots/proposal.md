@@ -55,7 +55,7 @@ in every frame. It is the only stage that decides where the rest of the model lo
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list proposal
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#proposal) · [GSNet](../methods/gsnet.md#proposal) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#proposal) · [EconomicGrasp](../methods/economicgrasp.md#proposal) · [FineGrasp](../methods/finegrasp.md#proposal).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#proposal) · [GSNet](../methods/gsnet.md#proposal) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#proposal) · [EconomicGrasp](../methods/economicgrasp.md#proposal) · [FineGrasp](../methods/finegrasp.md#proposal)
 
 <!-- method-options:end -->
 
@@ -65,20 +65,20 @@ The first command writes a checked config; the second lists every option of the 
 
 --8<-- "docs/includes/caveat_probe.md"
 
-=== "Score the points, then sample · 16"
+=== "Scored sampling · 16"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
-    | `graspness-ffps`{ .gp-nowrap } | Graspable points, then furthest point sampling in feature space (F-FPS of 3DSSD, CVPR 2020): seeds that differ in what the encoder sees instead of where they are. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp">3/5 on a par · 1 diverging · 1 worse</span> |
-    | `graspness-fps`{ .gp-nowrap } | 1024 seeds by furthest point sampling among the points predicted graspable (GraspnessFPS). | <span class="gp-chip gp-chip--ok" title="own in GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>own in GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
+    | `graspness-ffps`{ .gp-nowrap } | Graspable points, then furthest point sampling in feature space (F-FPS of 3DSSD, CVPR 2020). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp">3/5 on a par · 1 diverging · 1 worse</span> |
+    | `graspness-fps`{ .gp-nowrap } | 1024 seeds by furthest point sampling among the points predicted graspable (GraspnessFPS). | <span class="gp-chip gp-chip--ok" title="default of GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>default of GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">0/2 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `graspness-fps-fill`{ .gp-nowrap } | Graspable points, then furthest point sampling; a frame with too few graspable points is filled with the best-scored other points as real seeds instead of padding (GSNet's selection pads). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `graspness-fps-topk`{ .gp-nowrap } | Graspable points; half of the seeds by furthest point sampling for coverage, the other half the best-scored remaining points (the selection rule of Contact-GraspNet, ICRA 2021). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp">2/5 on a par · 3 worse</span><br><small>worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp</small> |
     | `graspness-fpsample`{ .gp-nowrap } | Graspable points, then exact furthest point sampling on the CPU with the bucket-based QuickFPS of the `fpsample` library (pip install fpsample). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `graspness-fusion-fps`{ .gp-nowrap } | Graspable points, then fusion sampling (FS of 3DSSD, CVPR 2020): half of the seeds by feature- space, half by coordinate-space furthest point sampling. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp, FineGrasp">2/5 on a par · 3 worse</span> |
     | `graspness-nms`{ .gp-nowrap } | Graspable points in order of graspness, none closer than 1 cm to an accepted one (greedy suppression on points as in S4G, CoRL 2019). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
-    | `graspness-random`{ .gp-nowrap } | Graspable points, then uniformly random sampling without replacement: the cheapest sampler there is, and the baseline of the sampling ablation in the GSNet paper. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
+    | `graspness-random`{ .gp-nowrap } | Graspable points, then uniformly random sampling without replacement, the baseline of the sampling ablation in the GSNet paper. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `graspness-sfps`{ .gp-nowrap } | Graspable points, then semantics-guided furthest point sampling (S-FPS of SASA, AAAI 2022) with graspness as the weight: spread the seeds, prefer graspable points. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
     | `graspness-top-fraction`{ .gp-nowrap } | The best tenth of every frame's points by graspness are the candidates, whatever their values (a rank cut as described for DexGraspNet 2.0), then furthest point sampling. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp">1/5 on a par · 4 worse</span> |
     | `graspness-topk`{ .gp-nowrap } | The 1024 points with the highest predicted graspness, wherever they are (top-k selection as in IA- SSD, CVPR 2022, and GraNet, IROS 2023): no spatial spread. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
@@ -86,15 +86,15 @@ The first command writes a checked config; the second lists every option of the 
     | `graspness-voxel`{ .gp-nowrap } | Graspable points, then one seed per occupied voxel (grid subsampling): seeds on a regular lattice, the best-scored point of every cell. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">0/5 on a par · 1 diverging · 4 worse</span> |
     | `objectness-fps`{ .gp-nowrap } | Seeds by furthest point sampling over the predicted foreground: objectness alone selects, graspness is still predicted and supervised but does not cut. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">3/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">2/3 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `product-fps`{ .gp-nowrap } | Seeds by furthest point sampling over the points whose objectness probability times graspness exceeds 0.1 (the candidate rule of MultiGraspNet). | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">3/5</span> | <span class="gp-chip gp-chip--ok">3/3 on a par</span> |
-    | `scored-fps`{ .gp-nowrap } | Points on an object (arg-max) with graspness above 0.1, then plain furthest point sampling: ScoredSeeds with its defaults. GSNet's selection without the two quirks of its sampling kernel, and the file to copy when you write a proposal of your own. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
+    | `scored-fps`{ .gp-nowrap } | Points on an object (arg-max) with graspness above 0.1, then furthest point sampling: ScoredSeeds with its defaults. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, Scale-Balanced-Grasp</small> |
 
     </div>
 
-=== "Sample without a score · 8"
+=== "Sampling without a score · 8"
 
     <div class="gp-options" markdown>
 
-    | Option | What it is | Runs | Trains like shipped |
+    | Option | Description | Probe | Training check |
     |---|---|---|---|
     | `dense-ffps`{ .gp-nowrap } | 1024 seeds by furthest point sampling in feature space (F-FPS of 3DSSD, CVPR 2020) over all points of a dense encoder. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `dense-fps`{ .gp-nowrap } | SampledSeeds with its defaults: 1024 seeds by furthest point sampling over all points of a dense encoder, no score and no loss. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
@@ -103,31 +103,42 @@ The first command writes a checked config; the second lists every option of the 
     | `dense-random`{ .gp-nowrap } | 1024 uniformly random scene points as seeds (random sampling as in RandLA-Net, CVPR 2020): the cheapest proposal, most seeds on the table. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `dense-torch-cluster`{ .gp-nowrap } | 1024 seeds by furthest point sampling with `torch_cluster.fps`, the kernel of PyTorch Geometric (pip install torch-cluster), over all scene points. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
     | `dense-voxel`{ .gp-nowrap } | One seed per occupied 2 cm voxel of the scene, thinned to 1024 by furthest point sampling: seeds on a regular lattice. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under Scale-Balanced-Grasp, FineGrasp</small> |
-    | `SubsampledSeeds`{ .gp-nowrap } | The backbone's subsample is the seed set; all seeds are real. | <span class="gp-chip gp-chip--ok" title="own in GraspNet-baseline, Scale-Balanced-Grasp">3/3</span><br><small>own in GraspNet-baseline, Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">1/3 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
+    | `SubsampledSeeds`{ .gp-nowrap } | The backbone's subsample is the seed set; all seeds are real. | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline, Scale-Balanced-Grasp">3/3</span><br><small>default of GraspNet-baseline, Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">1/3 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
 
     </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
 
-    - `graspness-ffps`, trains like shipped: diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp.
-    - `graspness-fusion-fps`, trains like shipped: worse under GraspNet-baseline, Scale-Balanced-Grasp, FineGrasp.
-    - `graspness-nms`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `graspness-top-fraction`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp.
-    - `graspness-topk`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `graspness-voxel`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `objectness-fps`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design).
-    - `product-fps`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design).
-    - `dense-fusion-fps`, trains like shipped: worse under GraspNet-baseline, Scale-Balanced-Grasp, FineGrasp.
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `graspness-ffps` | Training check | diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp |
+    | `graspness-fusion-fps` | Training check | worse under GraspNet-baseline, Scale-Balanced-Grasp, FineGrasp |
+    | `graspness-nms` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `graspness-top-fraction` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp |
+    | `graspness-topk` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `graspness-voxel` | Training check | worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `objectness-fps` | Probe | not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design) |
+    | `product-fps` | Probe | not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design) |
+    | `dense-fusion-fps` | Training check | worse under GraspNet-baseline, Scale-Balanced-Grasp, FineGrasp |
+
+    </div>
 
 ??? note "Sources and extras"
-
-    The work each option follows; *extra*: the optional install it needs ([every extra](../get_started/installation.md)).
 
     <div data-search-exclude markdown>
 
@@ -140,7 +151,9 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-<a href="../../explorer/#grid=proposal">Compare under every method</a>
+    Extras: [Installation](../get_started/installation.md).
+
+Explorer: <a href="../../explorer/#grid=proposal">options</a>
 
 <!-- slot-options:end -->
 

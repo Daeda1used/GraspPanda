@@ -4,7 +4,7 @@
 # The target of a seed is the index of its most graspable view; seeds without a graspable
 # view are not supervised. `metric/view_accuracy` is logged.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * target: best_view changes the meaning of the outputs to logits; the loss must be a
 #   classification loss (CrossEntropy).
 # * train_selection: argmax. Sampling from min-max normalised logits is GSNet's rule for

@@ -61,9 +61,9 @@ __all__ = [
     "slot_methods",
 ]
 
-#: What the listing, the pages and the explorer call level 2 (``tools/docs_chips.py``
-#: ``LEVEL2_NAME``; a test holds the two together).
-LEVEL2_NAME = "trains like shipped"
+#: Name of level 2 in the listing, on the pages and in the explorer (equal to
+#: ``LEVEL2_NAME`` of ``tools/docs_chips.py``).
+LEVEL2_NAME = "training check"
 #: The slots in the order data flows, then the training recipe.
 SLOT_ORDER = (
     "image_encoder",
@@ -491,7 +491,7 @@ class Entry:
         return self._reach[level]
 
     def trains_like_shipped(self) -> Any:
-        """Level 2, *trains like shipped*: how the option trains beside the component each
+        """Level 2, the *training check*: how the option trains beside the component each
         method ships (:class:`grasppanda.combine.reach.Level2`); ``None`` as for
         :meth:`reach`."""
         from .reach import level2
@@ -525,7 +525,7 @@ class Entry:
                 if self.counted_as is not None
                 else None
             ),
-            # Level 2, trains like shipped (grasppanda.combine.reach.level2).
+            # Level 2, the training check (grasppanda.combine.reach.level2).
             "trains_like_shipped": (
                 self.trains_like_shipped().to_dict() if self.counted_as is not None else None
             ),
@@ -796,7 +796,7 @@ def _left_out(entry: Entry) -> str:
     found = entry.reach("runs")
     if found is None or found.tone == "ok" or not found.measured or not found.swaps:
         return ""
-    tail = "; ".join(part for part in found.tail.split("; ") if not part.startswith("own in"))
+    tail = "; ".join(part for part in found.tail.split("; ") if not part.startswith("default of"))
     return f"runs {found.fraction}: {tail}" if tail else ""
 
 
@@ -856,7 +856,7 @@ def render(listings: Sequence[SlotListing], *, color: bool = False, note: str = 
         "ran under"
     )
     lines.append(
-        f"{LEVEL2_NAME}: trained beside the shipped component; on a par where its losses fall alike"
+        f"{LEVEL2_NAME}: trained beside the default component; on a par where the losses fall alike"
     )
     for found in listings:
         lines.append("")

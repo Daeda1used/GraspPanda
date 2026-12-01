@@ -1,18 +1,18 @@
-# Cross-dataset transfer: EconomicGrasp trained on GraspNet-1Billion (Kinect), tested on
-# GraspClutter6D (RealSense D435, the camera of the GraspClutter6D paper's benchmark).
+# Cross-dataset evaluation: EconomicGrasp trained on GraspNet-1Billion (Kinect), tested on
+# GraspClutter6D (RealSense D435, the camera of the benchmark of the GraspClutter6D paper).
 #
 #   grasppanda test economicgrasp/economicgrasp_sunet14_g1b-kinect-to-gc6d-d435_10e --weights <checkpoint>
-#   ... --opts data.test.dataset.split=test_mini      # 24 scenes, a quick check only
+#   ... --opts data.test.dataset.split=test_mini      # 24-scene subset
 #
-# This file inherits the GraspNet-1Billion config and replaces two things: the frames
-# that are scored (`data.test`) and the evaluator. Model, point count, input features and
-# both post-processing variants are the inherited ones, so the weights see what they were
-# trained for wherever the dataset allows it. See docs/user_guides/cross_dataset.md for
-# what changes with the dataset and what must not. To train, use the config this one
-# inherits from.
+# This file inherits the GraspNet-1Billion config and replaces the test frames
+# (`data.test`) and the evaluator. Model, point count, input features and both
+# post-processing variants are inherited.
+# docs/user_guides/cross_dataset.md lists the settings that change with the dataset. To
+# train, use the inherited config.
 #
-# The training camera (Azure Kinect) and the test camera (RealSense D435) differ here. For
-# the sensor the weights were trained on add `--opts data.test.dataset.camera=azure-kinect`.
+# The training camera (Azure Kinect) and the test camera (RealSense D435) differ. To test
+# on the Azure Kinect frames of GraspClutter6D add
+# `--opts data.test.dataset.camera=azure-kinect`.
 _base_:
   - economicgrasp_sunet14_g1b-kinect_10e.yaml
 
@@ -25,8 +25,8 @@ data:
       load_labels: false
       preprocess:
         - {type: DepthToCloud}
-        # The crop of the official GraspClutter6D tool, from the GROUND-TRUTH segmentation
-        # (gt_assisted: workspace). The training crop was GraspNet-1Billion's 3-D box.
+        # Crop of the official GraspClutter6D tool, from the ground-truth segmentation
+        # (gt_assisted: workspace). Training on GraspNet-1Billion uses a 3-D box crop.
         - {type: SegmentationRectWorkspace, margin: 0.1}
       transforms: ${data.val.dataset.transforms}    # the point count and features of the recipe
       keep_full_points: true      # the collision filter reads the cloud before sub-sampling
@@ -34,5 +34,5 @@ data:
 
 evaluation:
   evaluator: {type: GraspClutter6DEvaluator}
-  interval: 0                   # a test config: this evaluator cannot score the inherited
-                                # GraspNet-1Billion val loader, so `train` would not validate
+  interval: 0                   # a test config. This evaluator cannot score the inherited
+                                # GraspNet-1Billion val loader, and `train` runs without validation

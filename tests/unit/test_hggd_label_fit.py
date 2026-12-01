@@ -72,39 +72,21 @@ def test_the_overrides_change_the_labels_and_nothing_of_the_model():
     assert model == other
 
 
-def test_the_readme_of_hggd_states_the_recorded_label_fit():
-    """The table and the sentences about why the model trained here is below the authors'
-    checkpoint are those of ``configs/hggd/diagnostics/label_fit.json``, and the record says
-    what the README concludes: the checkpoint fits denser labels, the other model does not."""
+def test_the_label_fit_record_of_hggd_holds_the_label_settings():
+    """``configs/hggd/diagnostics/label_fit.json`` holds one row per label setting of
+    ``SHOWN`` with the label counts and the loss of both sets of weights. By label density,
+    the loss of the released weights decreases, and the loss of the other weights changes
+    by less than 0.25."""
     record = json.loads(
         (REPO / "configs/hggd/diagnostics/label_fit.json").read_text(encoding="utf-8")
     )
     rows = {(row["nms_distance"], row["nms_angle"]): row for row in record["rows"]}
     assert record["config"] == tool.CONFIG and len(rows) == len(record["rows"]) >= len(SHOWN)
-    readme = (REPO / "configs/hggd/README.md").read_text(encoding="utf-8")
-    table = table_under(readme, "**What was found.**")
-    assert [cells[0].split(":")[0] for cells in table] == list(SHOWN)
-    for cells in table:
-        row = rows[SHOWN[cells[0].split(":")[0]]]
-        losses = row["weights"]
-        assert cells[1:] == [
-            f"{row['labels']:.0f}",
-            f"{row['positive']:.0f}",
-            f"{losses['authors']['loss']:.2f}",
-            f"{losses['trained']['loss']:.2f}",
-        ], cells[0]
+    for key in SHOWN.values():
+        row = rows[key]
+        assert row["frames"] == 160 and row["labels"] > row["positive"] > 0, key
+        assert set(row["weights"]) >= {"authors", "trained"}, key
     shipped = rows[SHOWN["2 cm, 60°"]]
-    flat = " ".join(readme.split())
-    for sentence in (
-        f"these labels leave {shipped['positive']:.0f} positives a frame",
-        f"Its training loss on them is {shipped['weights']['authors']['loss']:.2f}",
-        f"reaches {shipped['weights']['trained']['loss']:.2f}",
-        f"Training loss on {shipped['frames']} frames",
-        f"leaves about {round(shipped['labels'], -1):.0f}",
-    ):
-        assert sentence in flat, sentence
-    # the finding: by density, the checkpoint's loss falls to less than half and ends below
-    # the other model's, which moves by little and starts far below the checkpoint's
     by_density = sorted(rows.values(), key=lambda row: row["positive"])
     authors = [row["weights"]["authors"]["loss"] for row in by_density]
     trained = [row["weights"]["trained"]["loss"] for row in by_density]
@@ -141,10 +123,10 @@ def test_released_labels_are_read_from_the_asset_their_digest_names():
     assert digits.select("data.train.dataset.view_grasps.reference_sha256") == "0" * 64
 
 
-def test_the_pages_of_hggd_state_the_recorded_fit_on_the_released_labels():
-    """The table of the label project and the sentence of HGGD's README are those of
-    ``configs/hggd/diagnostics/label_fit_released.json``; on the two densities the record
-    repeats what ``label_fit.json`` holds for the authors' checkpoint."""
+def test_the_label_project_states_the_recorded_fit_on_the_released_labels():
+    """The table of the label project is that of
+    ``configs/hggd/diagnostics/label_fit_released.json``. On the two densities the record
+    repeats the values of ``label_fit.json`` for the released weights."""
     path = REPO / "configs/hggd/diagnostics/label_fit_released.json"
     record = json.loads(path.read_text(encoding="utf-8"))
     assert record["config"] == tool.CONFIG
@@ -191,9 +173,4 @@ def test_the_pages_of_hggd_state_the_recorded_fit_on_the_released_labels():
     assert (
         f"({authors['r']['loss/offsets']:.3f}, against {authors['z']['loss/offsets']:.3f} on the "
         "model zoo's labels)" in flat
-    )
-    page = " ".join((REPO / "configs/hggd/README.md").read_text(encoding="utf-8").split())
-    assert (
-        f"training loss on them is {authors['r']['loss']:.2f}, against {authors['z']['loss']:.2f} "
-        "on this config's labels" in page
     )

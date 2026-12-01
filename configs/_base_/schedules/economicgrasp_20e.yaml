@@ -1,14 +1,14 @@
 # EconomicGrasp with the argparse defaults of its train.py
-# (iSEE-Laboratory/EconomicGrasp @ 7361bb6): as economicgrasp_10e.yaml, but the cosine
-# spans 20 epochs. The command of the upstream README uses 10 epochs, and so do the
-# shipped runnable configs; this file exists so that the other setting has a name.
+# (iSEE-Laboratory/EconomicGrasp @ 7361bb6): as economicgrasp_10e.yaml with a cosine over
+# 20 epochs. The training command in the official README and the runnable configs use
+# 10 epochs.
 optimizer:
   type: Adam
   lr: 1e-3
   weight_decay: 0.0
 
 scheduler:
-  type: CosineAnnealingLR       # T_max is the length of the run, filled in by the engine
+  type: CosineAnnealingLR       # T_max is the length of the run, set by the engine
   eta_min: 0.0
 
 train:

@@ -7,7 +7,7 @@
 #
 # Source: Pointcept's PTv3 recipe.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr and max_lr: 1e-3 instead of Pointcept's 6e-3, which belongs to batches of 12 rooms; keep
 #   the two equal.
 # * weight_decay: 0.05 on every parameter, as Pointcept does.

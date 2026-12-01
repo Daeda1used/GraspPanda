@@ -2,34 +2,55 @@
 
 ```
 configs/
-├── _base_/                 building blocks: datasets/, models/, schedules/, default_runtime.yaml
-├── <method>/               one folder per ported method
-│   ├── README.md           what is ported, how it was checked, its numbers
-│   ├── metafile.yaml       its weights, and the reported and measured numbers
-│   ├── *.yaml              runnable configs
-│   └── records/            the result records behind the measured numbers of the metafile
-└── experimental/           ready-made swaps of a method's scene encoder (no accuracy claimed)
+├── _base_/              base files: datasets/, models/, schedules/, default_runtime.yaml
+├── <method>/            one folder per library method
+│   ├── README.md        results, weights, usage, notes
+│   ├── metafile.yaml    weights and results of each config, reported and measured
+│   ├── *.yaml           runnable configs
+│   ├── records/         result records of the measured values of the metafile
+│   ├── repeats/         result records of repeated trainings of a config
+│   ├── variants/        result records of the weights of a config with one option changed
+│   └── diagnostics/     records of tools/train_fit.py, tools/hggd_label_fit.py, tools/hggd_label_compare.py
+└── experimental/        configs with one component replaced, written by grasppanda compose
 ```
 
-Runnable configs are named `<method>_<backbone>_<dataset>-<camera>_<schedule>.yaml` and are
-addressed by name, whatever the family:
-`grasppanda print-config graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e` or
-`grasppanda print-config hggd/hggd_r34w8_g1b-realsense_15e`.
+## Methods
 
-Rules of the config language are in the
-[configuration guide](../docs/user_guides/config.md). In short: at most two levels of
-`_base_`, a changed `type` replaces the inherited node, and unknown keys are errors.
+| Method | Venue | Folder |
+|---|---|---|
+| GraspNet-baseline | CVPR 2020 | [`graspnet_baseline`](graspnet_baseline/) |
+| GSNet | ICCV 2021 | [`gsnet`](gsnet/) |
+| Scale-Balanced-Grasp | CoRL 2022 | [`scale_balanced_grasp`](scale_balanced_grasp/) |
+| EconomicGrasp | ECCV 2024 | [`economicgrasp`](economicgrasp/) |
+| FineGrasp | arXiv 2025 | [`finegrasp`](finegrasp/) |
+| HGGD | RA-L 2023 | [`hggd`](hggd/) |
 
-## What a method folder means
+The [model zoo](../docs/model_zoo.md) lists the results of all methods. The retrained weights
+are not released. Each method folder links the released weights of the official implementation
+and gives the conversion command.
 
-A method gets a folder when its port equals the reference implementation stage by stage,
-checked with weights released with that implementation. The folder does not mean the method passed the model-zoo
-gate. Admission needs a training here and a whole-split evaluation within 1 AP of the reported
-number, or with the gap explained. The [model zoo](../docs/model_zoo.md) says where each
-training here stands; no trained weights are published yet, so the zoo has none to
-download.
+## Config names
 
-A number of a metafile that was measured here (`author-ckpt`, `reproduced`) names its result
-record under `records/`. `python -m tools.record_result` checks a whole-split run, puts its
-records there and prints the rows; see
-[Recording a result](../docs/model_zoo.md#recording-a-result).
+Runnable configs are named `<method>_<backbone>_<dataset>-<camera>_<schedule>.yaml`. A command
+takes a config by its path under `configs/` without the extension:
+
+```bash
+grasppanda print-config gsnet/gsnet_sunet14_g1b-realsense_10e
+```
+
+| Part | Example | Meaning |
+|---|---|---|
+| Dataset | `g1b`, `gc6d` | GraspNet-1Billion, GraspClutter6D |
+| Camera | `realsense`, `kinect`, `d435` | Camera of the frames |
+| Transfer | `g1b-realsense-to-gc6d-d435` | Trained on GraspNet-1Billion RealSense, evaluated on GraspClutter6D RealSense D435 |
+| Schedule | `10e` | Number of training epochs |
+
+[Configuration](../docs/user_guides/config.md) describes inheritance with `_base_`, overrides
+and the config check.
+
+## Results
+
+A measured value in a metafile names its result record under `records/`.
+`python -m tools.record_result` checks a `grasppanda test` run of the complete test split, copies
+its records to that folder and prints the rows for the metafile
+([Recording a result](../docs/model_zoo.md#recording-a-result)).

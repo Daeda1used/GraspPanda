@@ -3,14 +3,14 @@
 A preset is a config fragment under ``grasppanda/presets/<slot>/<name>.yaml``: the node
 ``model.<slot>`` with the settings that make sense for table-top depth clouds (chosen
 on GraspNet-1Billion) and, where the stage reads a label asset, the section of the
-training dataset that serves it (``data.train.dataset.<section>``). Its leading comment says what
-the preset is and what must be re-tuned, and why::
+training dataset that serves it (``data.train.dataset.<section>``). Its leading comment states
+the content of the preset and the settings to tune::
 
     # One sentence that says what this is.
     #
     # Free text.
     #
-    # What must be re-tuned, and why:
+    # Settings to tune:
     # * option: value, reason ...
     model:
       backbone:
@@ -47,8 +47,8 @@ __all__ = [
 
 #: Directory of the shipped presets (package data).
 PRESET_ROOT = Path(__file__).resolve().parents[1] / "presets"
-#: The line of a preset header after which its re-tuning notes are listed.
-RETUNE_HEADING = "What must be re-tuned, and why:"
+#: The line of a preset header after which the settings to tune are listed.
+RETUNE_HEADING = "Settings to tune:"
 #: The slot of post-processing presets. Their files hold a config fragment,
 #: ``evaluation.variants.post: [<one node>]``, instead of ``model.<slot>``.
 POST_SLOT = "post"

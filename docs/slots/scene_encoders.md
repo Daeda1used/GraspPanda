@@ -57,7 +57,7 @@ knows about its surroundings before any crop is taken.
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list backbone
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone)
 
 <!-- method-options:end -->
 
@@ -75,47 +75,62 @@ The encoders are split by family over three pages; this table says which page li
 | [Scene encoders: sparse-voxel networks](scene_encoders_sparse.md) | 8 | `minkunet18a`, `minkunet18a-openscene`, `minkunet34c`, `minkunet34c-pointcontrast`, `oacnns`, `sparse-unet14`, `spunet`, `spunet-gaussiancross` |
 | [Scene encoders: transformers and sequence models](scene_encoders_transformer.md) | 16 | `litept`, `litept-structured3d`, `octformer`, `point-mamba`, `point-transformer-v1`, `point-transformer-v2`, `point-vit`, `ptv3`, `ptv3-encoder`, `ptv3-ppt`, `ptv3-scannet200`, `ptv3-sonata`, `ptv3-sonata-small`, `ptv3-utonia`, `uni3d`, `volt` |
 
-The adapters and point painting: options with no probe of their own.
+Adapters and point-painting wrappers:
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs |
+| Option | Description | Probe |
 |---|---|---|
-| `feature-propagation`{ .gp-nowrap } | FeaturePropagation: the adapter that turns a sub-sampling encoder into a dense one. | <span class="gp-chip gp-chip--muted" title="an adapter: compose inserts it where the next stage needs it, so it is measured inside the cells it was inserted in; inserted in 65 cells (43 runs, 18 runs-empty, 4 refused)">no record</span> |
-| `furthest-point-subsample`{ .gp-nowrap } | FurthestPointSubsample: the adapter that turns a dense encoder into a sub-sampling one. | <span class="gp-chip gp-chip--muted" title="an adapter: compose inserts it where the next stage needs it, so it is measured inside the cells it was inserted in; inserted in 90 cells (54 runs, 36 runs-empty)">no record</span> |
-| `image-painted`{ .gp-nowrap } | Point painting: image features painted onto the input points of a sparse U-Net (ImagePainted around SparseUNet14, the encoder of GSNet, EconomicGrasp and FineGrasp). | <span class="gp-chip gp-chip--muted" title="point painting: a wrapper written into a config by hand (compose does not write it); no probe record">no record</span> |
-| `image-painted-subsampled`{ .gp-nowrap } | ImagePaintedSubsampled: the PointNet++ of GraspNet-baseline with painted input points. | <span class="gp-chip gp-chip--muted" title="point painting: a wrapper written into a config by hand (compose does not write it); no probe record">no record</span> |
+| `feature-propagation`{ .gp-nowrap } | FeaturePropagation: the adapter that turns a sub-sampling encoder into a dense one. | <span class="gp-chip gp-chip--muted" title="an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 65 cells (43 runs, 18 runs-empty, 4 refused)">no record</span> |
+| `furthest-point-subsample`{ .gp-nowrap } | FurthestPointSubsample: the adapter that turns a dense encoder into a sub-sampling one. | <span class="gp-chip gp-chip--muted" title="an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 90 cells (54 runs, 36 runs-empty)">no record</span> |
+| `image-painted`{ .gp-nowrap } | Point painting: image features painted onto the input points of a sparse U-Net (ImagePainted around SparseUNet14, the encoder of GSNet, EconomicGrasp and FineGrasp). | <span class="gp-chip gp-chip--muted" title="point painting: a wrapper that a config sets by hand; no probe record">no record</span> |
+| `image-painted-subsampled`{ .gp-nowrap } | ImagePaintedSubsampled: the PointNet++ of GraspNet-baseline with painted input points. | <span class="gp-chip gp-chip--muted" title="point painting: a wrapper that a config sets by hand; no probe record">no record</span> |
 
 </div>
 
-??? note "What the columns say, and who is left out"
-
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
-
-    Who is left out, and why:
-
-    - `feature-propagation`, runs: an adapter: compose inserts it where the next stage needs it, so it is measured inside the cells it was inserted in; inserted in 65 cells (43 runs, 18 runs-empty, 4 refused).
-    - `furthest-point-subsample`, runs: an adapter: compose inserts it where the next stage needs it, so it is measured inside the cells it was inserted in; inserted in 90 cells (54 runs, 36 runs-empty).
-    - `image-painted`, runs: point painting: a wrapper written into a config by hand (compose does not write it); no probe record.
-    - `image-painted-subsampled`, runs: point painting: a wrapper written into a config by hand (compose does not write it); no probe record.
-
-??? note "Sources and licences"
-
-    *Code base*: the upstream repository, commit and licence that `THIRD_PARTY_NOTICES.md` lists for the class's file (code adapted from it, or a module tree that follows it so that its weights load); *written here*: no third-party code. *Extra*: the optional install the class needs ([every extra](../get_started/installation.md)). *Output*: where the features live and how many channels the preset returns; compose sets a free `out_channels` to the width the method's other stages need. Released weights carry licences of their own.
+??? note "Column definitions"
 
     <div data-search-exclude markdown>
 
-    | Class | Options | Work | Code base | Extra | Output |
-    |---|---|---|---|---|---|
-    | `FeaturePropagation` | `feature-propagation` | PointNet++ feature propagation (Qi et al., NeurIPS 2017) | written here | — | dense · 256 |
-    | `FurthestPointSubsample` | `furthest-point-subsample` | PointNet++ furthest point sampling (Qi et al., NeurIPS 2017) | written here | — | subsampled, 1024 points · the width of the encoder it wraps |
-    | `ImagePainted` | `image-painted` | PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021) | written here | — | dense · 512 |
-    | `ImagePaintedSubsampled` | `image-painted-subsampled` | PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021) | written here | — | subsampled, 1024 points · 256 |
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
 
     </div>
 
-<a href="../../explorer/#grid=backbone">Compare under every method</a>
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `feature-propagation` | Probe | an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 65 cells (43 runs, 18 runs-empty, 4 refused) |
+    | `furthest-point-subsample` | Probe | an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 90 cells (54 runs, 36 runs-empty) |
+    | `image-painted` | Probe | point painting: a wrapper that a config sets by hand; no probe record |
+    | `image-painted-subsampled` | Probe | point painting: a wrapper that a config sets by hand; no probe record |
+
+    </div>
+
+??? note "Sources and licenses"
+
+    <div data-search-exclude markdown>
+
+    | Class | Options | Paper | Code base | Extra | Output |
+    |---|---|---|---|---|---|
+    | `FeaturePropagation` | `feature-propagation` | PointNet++ feature propagation (Qi et al., NeurIPS 2017) | GraspPanda | — | dense · 256 |
+    | `FurthestPointSubsample` | `furthest-point-subsample` | PointNet++ furthest point sampling (Qi et al., NeurIPS 2017) | GraspPanda | — | subsampled, 1024 points · width of the wrapped encoder |
+    | `ImagePainted` | `image-painted` | PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021) | GraspPanda | — | dense · 512 |
+    | `ImagePaintedSubsampled` | `image-painted-subsampled` | PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021) | GraspPanda | — | subsampled, 1024 points · 256 |
+
+    </div>
+
+    - `Code base`: repository, commit and license that `THIRD_PARTY_NOTICES.md` lists for the file of the class. `GraspPanda` marks a class without third-party code.
+    - `Extra`: optional dependency ([Installation](../get_started/installation.md)).
+    - `Output`: location and channel count of the returned features. `compose` sets an unset `out_channels` to the width that the next stage requires.
+
+Explorer: <a href="../../explorer/#grid=backbone">options</a>
 
 <!-- slot-options:end -->
 
@@ -179,6 +194,5 @@ The adapters and point painting: options with no probe of their own.
         data.train.dataset.scale_statistic.reference_sha256=<SHA-256 of the reference's file>
     ```
 
-Scene encoders checked against the code their authors published (PTv3 and its variants,
-LitePT, PointNet2) are on
-[Encoders checked against their authors' code](../model_zoo_backbones.md).
+[Encoder verification](../model_zoo_backbones.md) holds the comparison of PTv3 and its variants,
+LitePT and PointNet2 with their official implementations.

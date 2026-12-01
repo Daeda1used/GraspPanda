@@ -7,7 +7,7 @@ cannot drift from the code:
   scope of the slot it fills and, folded, every registered class with its contract,
   status, source and the shipped configs that use it (the page form of ``grasppanda
   components``).
-* ``docs/advanced_guides/swapping.md`` (*Swap rules*) is prose with generated regions
+* ``docs/advanced_guides/swapping.md`` (*Composition rules*) is prose with generated regions
   between ``<!-- generated:NAME:begin -->`` and ``<!-- generated:NAME:end -->`` markers:
   which encoder fits which seed-based method as it is or in an adapter, which pairs of
   stages the contracts allow, and how many sets of stages they accept.
@@ -182,9 +182,9 @@ def components_page() -> str:
         "grasppanda components --json             # for scripts",
         "```",
         "",
-        "Which class can replace which: [Swap rules](advanced_guides/swapping.md). What was "
-        "measured for every option under every method: "
-        "[Does it run?](advanced_guides/measured_combinations.md).",
+        "Which class can replace which: [Composition rules](advanced_guides/swapping.md). What "
+        "was measured for every option under every method: "
+        "[Measured combinations](advanced_guides/measured_combinations.md).",
         "",
         '??? note "How to read the tables"',
         "",
@@ -198,7 +198,7 @@ def components_page() -> str:
                 "README says how it was compared with the reference implementation. "
                 "`weights-verified`: additionally, weights released by the authors load strictly "
                 "and the outputs match the official implementation; the measured difference is "
-                "on [Encoders checked against their authors' code](model_zoo_backbones.md). "
+                "on [Encoder verification](model_zoo_backbones.md). "
                 "`bridge`: an adapter around a library installed as an optional extra; the "
                 "library's own code runs, and the tests here cover the adapter (contract, shapes, "
                 "gradients), not the library. `—`: the class declares no status. No status is a "

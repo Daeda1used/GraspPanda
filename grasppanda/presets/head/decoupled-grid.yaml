@@ -1,12 +1,12 @@
-# DecoupledGridHead: a score grid as in SWAD, the in-plane angle and the depth as two classifiers
-# of their own, one regressed width per depth bin.
+# DecoupledGridHead: a score grid as in SWAD, two separate classifiers for the in-plane angle and
+# the depth, one regressed width per depth bin.
 #
 # It expects crop features without a depth axis (CylinderGroup, CylinderInteractionGroup,
 # MultiScaleGroup) and is supervised with the dense label grids (NearestLabelAssigner), so it
 # swaps with `swad` under GSNet. Written for this toolbox after the grasp head of FGC-GraspNet
 # (ICRA 2022); no AP is claimed for it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * loss weights: 15 for the score and 10 for a regressed width are those of `swad`; 1 for the
 #   class terms is a starting point. The class terms are cross-entropies of order ln 12 and ln 4
 #   at the start: watch `loss/angle` and `loss/depth` beside `loss/score`.

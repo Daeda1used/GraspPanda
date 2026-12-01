@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.fps_fraction: 0.5; 1.0 is plain furthest point sampling, 0.0 is top-k.
 # * graspness_threshold: 0.1 belongs to graspness normalised to [0, 1] per frame; a frame without
 #   any candidate has no real seed (`metric/real_seeds` in the log), which is the first number to

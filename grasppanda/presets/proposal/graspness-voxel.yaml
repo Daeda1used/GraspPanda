@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.voxel_size: 0.01 m. The number of occupied cells is the number of real seeds; fewer than
 #   num_seeds are padded and marked invalid, more are thinned by furthest point sampling. Watch
 #   `metric/real_seeds` and adapt the size.

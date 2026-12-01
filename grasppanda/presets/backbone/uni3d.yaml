@@ -5,7 +5,7 @@
 # proposal scores every scene point compose wraps it in FeaturePropagation. No published
 # GraspNet-1Billion result uses it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * timm_model: `eva02_small_patch14_224` is the transformer of the released `uni3d-s`
 #   (22.1 M parameters, 384 channels); the class docstring lists the other four sizes.
 # * num_group and group_size: 1024 tokens of 64 points (Uni3D: 512 of 64, on 10 000

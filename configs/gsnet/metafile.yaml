@@ -1,11 +1,12 @@
-# Machine-readable source of the GSNet zoo entries; validated by
-# grasppanda.hub.load_metafile. Reported numbers, and the model trained here from scratch
-# scored on whole test splits (`reproduced`, each row with its result record). No
-# checkpoint of the authors has been scored: see README.md for the files released with
-# the reference code.
+# Model zoo entries of GSNet, read by grasppanda.hub.load_metafile.
+#
+# `reported`: values of the paper. `reproduced`: weights trained with `grasppanda train` and
+# the config. Each measured row names its result record. `author_weights` is the file
+# linked by graspnet/graspness_unofficial, a third-party implementation.
 method: GSNet
 title: "Graspness Discovery in Clutters for Fast and Accurate Grasp Detection"
 venue: ICCV 2021
+paper: https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html
 upstream:
   repository: graspnet/graspness_unofficial
   commit: b5abf5a
@@ -17,33 +18,28 @@ models:
     protocol: graspnet1b-sv-v1
     camera: realsense
     weights: &realsense_weights
-      # Trained here from scratch: `grasppanda train gsnet/gsnet_sunet14_g1b-realsense_10e`,
-      # the recipe of that config unchanged (10 epochs, batch size 4,
-      # Adam at 1e-3 decayed by 0.95 per epoch, seed 0, one GPU, about 3.4 hours), on the
-      # 25,600 RealSense frames of the training scenes; the file is the checkpoint of
-      # epoch 10 (184,478,814 bytes). One training run with one seed.
+      # Retrained weights: checkpoint of epoch 10 of
+      # `grasppanda train gsnet/gsnet_sunet14_g1b-realsense_10e`,
+      # seed 0 (184,478,814 bytes). Training time: 3.4 h on one RTX A6000.
       url: null
       sha256: 829ad72d130d7bb8f5bcc28b61c5f9f32675530383b0c5be8ad6f6cb7a0d75d7
       license: null
       source: grasppanda
-      note: "Not published yet: trained on GraspNet-1Billion (CC BY-NC-SA 4.0); whether and where these weights are published has not been decided."
+      note: "The retrained weights are not released."
     author_weights:
-      # minkuresunet_realsense.tar, the RealSense file the reference repository's README
-      # links (184,429,769 bytes), converted with `convert`. No row below was measured
-      # with it: README.md, "The checkpoints released with the reference code".
+      # `minkuresunet_realsense.tar`, linked by the README of graspnet/graspness_unofficial
+      # (184,429,769 bytes). No row below uses this file.
       url: https://drive.google.com/file/d/1RfdpEM2y0x98rV28d7B2Dg8LLFKnBkfL/view?usp=sharing
       sha256: a0b9d85b300e40c76b66d092de62138d74757d6b7c2037f0d364f33960c54aa9
-      license: "academic, non-commercial (SJTU), as the reference repository; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
+      license: "academic, non-commercial (SJTU), as the repository; trained on GraspNet-1Billion (CC BY-NC-SA 4.0)"
       source: author
       convert: "python -m tools.convert_checkpoint minkuresunet_realsense.tar gsnet_realsense.pth --source-format graspness-unofficial --camera realsense"
-      note: "It loads strictly and runs, but it is far below the paper: its best-ranked grasps run into the scene, so use it with the collision filter."
+      note: "The file is linked by the third-party implementation graspnet/graspness_unofficial, and the model zoo holds no result for it."
     results:
       - {provenance: reported, collision_filter: false, source: "paper", AP: {seen: 65.70, similar: 53.75, novel: 23.98}}
       - {provenance: reported, collision_filter: true, source: "paper", AP: {seen: 67.12, similar: 54.81, novel: 24.31}}
-      # GraspNet-1Billion, the whole test split (90 scenes, 23,040 frames)
-      # through `grasppanda test` at commit 0cad739, scored by GraspNet1BEvaluator.
-      # Above the paper by 3.13 / 6.60 / 1.22 AP (off) and 4.11 / 7.48 / 2.11 (on); see
-      # README.md, "Results", for what is known about the gap.
+      # GraspNet-1Billion, complete test split (90 scenes, 23,040 frames), evaluated with
+      # `grasppanda test` and GraspNet1BEvaluator.
       - provenance: reproduced
         collision_filter: false
         evaluator: GraspNet1BEvaluator
@@ -56,16 +52,15 @@ models:
         record: records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_cd.json
         inputs: "workspace crop from the ground-truth segmentation, as in the reference (gt_assisted: workspace)"
         AP: {seen: 71.23, similar: 62.29, novel: 26.42}
-  # Cross-dataset transfer: the RealSense weights above, scored on GraspClutter6D.
+  # The RealSense weights above, evaluated on GraspClutter6D.
   - name: gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e
     config: gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml
     protocol: graspclutter6d-sv-v1
     camera: realsense-d435
     weights: *realsense_weights
     results:
-      # GraspClutter6D, the whole test split (235 scenes, 3,055 frames)
-      # through `grasppanda test` at commit 0cad739, scored by GraspClutter6DEvaluator.
-      # The GraspClutter6D paper has no GSNet row, so nothing is reported to compare with.
+      # GraspClutter6D, complete test split (235 scenes, 3,055 frames), evaluated with
+      # `grasppanda test` and GraspClutter6DEvaluator.
       - provenance: reproduced
         collision_filter: false
         evaluator: GraspClutter6DEvaluator

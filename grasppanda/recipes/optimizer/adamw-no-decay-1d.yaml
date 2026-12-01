@@ -1,10 +1,10 @@
-# AdamW with no weight decay on biases and normalisation weights, through ParamGroups.
+# AdamW with no weight decay on biases and normalization weights, through ParamGroups.
 #
 # The rule of timm and of most transformer recipes: only weight matrices are decayed.
 #
 # Source: the weight-decay rule of PyTorch Image Models.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * lr: the value is a starting point for batches of 4 frames of 15000 points. It replaces
 #   the method's own optimizer: Adam at 1e-3 for GraspNet-baseline, GSNet, Scale-Balanced-Grasp
 #   and EconomicGrasp, Adam at 8e-3 for FineGrasp, AdamW at 1e-2 for HGGD; compare with that.

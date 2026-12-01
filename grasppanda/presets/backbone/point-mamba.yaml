@@ -6,7 +6,7 @@
 # whose proposal scores every scene point compose wraps it in FeaturePropagation. No
 # published GraspNet-1Billion result uses it.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * num_group: 1024, the number of seeds of a method that takes the subsample as its
 #   seed set; the object models use 64 or 128 groups.
 # * coord_scale: 2.0 and serialization_grid: 0.02. The released model saw objects
@@ -16,7 +16,7 @@
 # * weights: random init as written. The ShapeNet checkpoint of PointMamba fills this
 #   encoder (docs/slots/scene_encoders_transformer.md says how).
 # * read-out: every token appears twice in the sequence (two curves); the feature of a
-#   centre is the mean of its two copies, which is our choice (the reference pools the
+#   centre is the mean of its two copies (the official implementation pools the
 #   whole sequence for classification).
 # * in_channels: 0, coordinates only, as in the released model.
 # * optimizer and schedule: the base method's.

@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e (GraspNet-baseline)
 #   set   backbone `sparse-unet14`
@@ -9,11 +8,11 @@
 #   grasppanda probe experimental/graspnet-baseline_sunet14-fps_g1b-realsense_18e
 #   grasppanda train experimental/graspnet-baseline_sunet14-fps_g1b-realsense_18e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `sparse-unet14` (SparseUNet14). SparseUNet14: a 14-layer sparse
 #   residual U-Net on a 5 mm grid, one feature per point.
 # * out_channels: 256, the output width of the encoder it replaces (PointNet2), so that the
@@ -29,7 +28,7 @@
 #   sampling rules of the encoder it replaces (PointNet2), so that the adapter keeps the
 #   very points that encoder ends on.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `sparse-unet14`
 # * voxel_size: 0.005 m, the grid the three reference methods train at. It is the
 #   encoder's unit of length: four stride-2 stages make the coarsest voxel 16 x the grid,
@@ -52,8 +51,7 @@
 #   selection by predicted graspness (GraspnessFPS) would be a different model, with
 #   another proposal and other label statistics.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e.yaml
 

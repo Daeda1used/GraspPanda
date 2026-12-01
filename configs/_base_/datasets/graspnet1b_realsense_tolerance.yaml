@@ -3,60 +3,62 @@
 # dataset/generate_tolerance_label.py, train.py, test.py). Scale-Balanced-Grasp uses the
 # same recipe.
 #
-# The dataset root is not written here. It resolves from `root` (if a child config sets
-# it), then $GRASPPANDA_GRASPNET1B_ROOT, then $GRASPPANDA_DATA/graspnet1b, then
-# ./data/graspnet1b. Derived labels live under $GRASPPANDA_CACHE and are built with
+# The dataset root resolves from `root` (if a child config sets it), then
+# $GRASPPANDA_GRASPNET1B_ROOT, then $GRASPPANDA_DATA/graspnet1b, then ./data/graspnet1b.
+# Derived labels are stored under $GRASPPANDA_CACHE and are built with
 #     grasppanda prepare graspnet1b --labels
 #     grasppanda prepare graspnet1b --tolerance --config _base_/datasets/graspnet1b_realsense_tolerance.yaml
 #
-# Differences from the Graspness recipe (graspnet1b_realsense.yaml): 20 000 points instead
-# of 15 000, no point-wise graspness, grasp tolerance labels, label points drawn from the
-# visible side of each object only, object 18 never supervised, coordinates as the only
-# input (no constant feature channels).
+# Differences from graspnet1b_realsense.yaml: 20,000 points (there: 15,000), no point-wise
+# graspness, grasp tolerance labels, label points drawn from the visible side of each
+# object, object 18 excluded from supervision, coordinates as the only input (no constant
+# feature channels).
 data:
   train:
     dataset:
       type: GraspNet1B
       camera: realsense
-      split: train               # all 100 training scenes, as the authors train
+      split: train               # all 100 training scenes
       load_labels: true
       preprocess:
         - {type: DepthToCloud}
-        # The reference crops to the bounding box of the GROUND-TRUTH segmentation, at
-        # test time too; results are therefore stamped gt_assisted: [workspace].
+        # Crop to the bounding box of the ground-truth segmentation, at training and test
+        # time, as in the official implementation. Results are stamped
+        # gt_assisted: [workspace].
         - {type: SegmentationBoxWorkspace, margin: 0.02, invalid_depth_foreground: include}
-      tolerance:                 # parameters of the tolerance asset (reference generator defaults)
+      tolerance:                 # parameters of the tolerance asset (defaults of the official generator)
         max_friction: 0.55       # a grasp is good when its friction is in (0, 0.55]
         min_good_ratio: 0.8      # of the annotated points within a radius
         radius_step: 0.001
         max_radius: 0.05
       transforms:
         - {type: RandomSample, num_points: 20000}
-        # The reference loads no labels for object 18 and skips barely visible objects.
+        # As in the official implementation: no labels for object 18, and objects with fewer
+        # than 50 visible points are skipped.
         - {type: FilterObjects, min_visible_points: 50, exclude_object_ids: [18]}
         - type: SampleGraspLabels
           point_fraction: 0.25
           min_points: 300
-          collision: zero_scores   # also zeroes the tolerance of colliding grasps
-          visible_within: 0.01     # reference: annotated points within 1 cm of the object's visible points
+          collision: zero_scores   # also sets the tolerance of colliding grasps to zero
+          visible_within: 0.01     # official implementation: annotated points within 1 cm of the visible points of the object
           # The grids (scores, widths, tolerance: about 0.8 GiB per batch of two frames)
-          # stay in the label store and label matching reads the rows it matched; same
-          # labels and same random draws as `dense` (docs/advanced_guides/data_loading.md).
+          # stay in the label store, and label matching reads the matched rows. Labels
+          # and random draws equal those of `dense` (docs/advanced_guides/data_loading.md).
           grids: deferred
         - {type: RandomFlip, axis: x, prob: 0.5}
-        # The reference comment says z; its matrix rotates about the camera x-axis.
+        # The rotation matrix of the official implementation rotates about the camera x-axis.
         - {type: RandomRotation, axis: x, max_angle: 30.0}
-      keep_full_points: false    # only post-processors need the unsampled cloud
+      keep_full_points: false    # post-processors are the only readers of the unsampled cloud
     batch_size: 2
     num_workers: 4
     shuffle: true
     drop_last: false
 
-  # Progress monitor on the ten `val_dev` scenes, every 16th frame.
-  # NOTE: val_dev is a subset of `train`, so this loader measures fit, not generalisation.
-  # For model selection train on `train_dev` (`--opts data.train.dataset.split=train_dev`);
-  # the two then partition the training scenes. The reference instead computes its losses
-  # on test_seen after every epoch; that is not replicated.
+  # Progress monitor on the 10 `val_dev` scenes, every 16th frame. `val_dev` is a subset
+  # of `train`, and this loader measures the fit to training scenes. For model selection
+  # train on `train_dev` (`--opts data.train.dataset.split=train_dev`), which is disjoint
+  # from `val_dev`. The official implementation computes its losses on test_seen
+  # after every epoch. This recipe does not.
   val:
     dataset:
       type: GraspNet1B
@@ -67,7 +69,7 @@ data:
       preprocess: ${data.train.dataset.preprocess}
       transforms:
         - {type: RandomSample, num_points: 20000}
-      seed: 0                    # the same points every evaluation (the reference draws afresh)
+      seed: 0                    # the same points in every evaluation (official implementation: unseeded)
     batch_size: 1
     num_workers: 4
     shuffle: false
@@ -76,7 +78,7 @@ data:
     dataset:
       type: GraspNet1B
       camera: realsense
-      split: test                # scenes 100-189; test_seen / test_similar / test_novel also exist
+      split: test                # scenes 100-189. Other splits: test_seen, test_similar, test_novel
       load_labels: false
       preprocess: ${data.train.dataset.preprocess}
       transforms:

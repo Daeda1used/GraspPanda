@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.gamma: 1.0 (SASA's reference). 0 is plain furthest point sampling started at the best
 #   point; a large value approaches top-k and loses the spread.
 # * sampler.distance: `squared` is the released kernel, `euclidean` the paper's formula; `squared`

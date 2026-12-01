@@ -8,7 +8,7 @@
 #   --set head.score_loss=uncertainty-weighting --set head.width_loss=uncertainty-weighting
 # A term that is not wrapped keeps its fixed weight. Fits every kind of term.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * initial_log_variance: -0.6931 (-ln 2) starts every factor at 1, i.e. from the weights of the
 #   config. The learned value is the parameter `<stage>.<term>.log_variance` of the checkpoint.
 # * weight decay: the log-variances are parameters of the model; an optimizer that decays all

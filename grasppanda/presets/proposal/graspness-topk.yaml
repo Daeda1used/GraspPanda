@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * Seeds concentrate on the few best-scored objects, and a grouper that gathers among the seeds
 #   (CylinderGroup, radius 0.05 m) sees much denser neighbourhoods than it was tuned for: re-tune
 #   its nsample, or use graspness-sfps for a middle way.

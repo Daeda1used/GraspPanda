@@ -9,7 +9,7 @@
 # A base config whose dataset reads dense grids (`SampleGraspLabels` among its
 # transforms) refuses the section; compose from an EconomicGrasp or FineGrasp config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * the reference quirks (`unmatched_class`, `decode_argmax`, `score_decode`) change
 #   numbers; their alternatives are controlled variants (configs/economicgrasp/README.md).
 # * score_kind. The decoded score is a weighted sum of raw logits, not a probability and

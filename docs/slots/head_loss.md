@@ -55,7 +55,7 @@ assigner matches every seed with the grasp labels it is trained on.
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list head
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#head) · [GSNet](../methods/gsnet.md#head) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#head) · [EconomicGrasp](../methods/economicgrasp.md#head) · [FineGrasp](../methods/finegrasp.md#head).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#head) · [GSNet](../methods/gsnet.md#head) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#head) · [EconomicGrasp](../methods/economicgrasp.md#head) · [FineGrasp](../methods/finegrasp.md#head)
 
 <!-- method-options:end -->
 
@@ -71,18 +71,18 @@ An assigner is set the same way, `--set assigner=<option>`.
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs | Trains like shipped |
+| Option | Description | Probe | Training check |
 |---|---|---|---|
-| `decoupled-grid`{ .gp-nowrap } | DecoupledGridHead: a score grid as in SWAD, the in-plane angle and the depth as two classifiers of their own, one regressed width per depth bin. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet; diverging under EconomicGrasp">3/5 on a par · 1 diverging · 1 worse</span><br><small>worse under GSNet; diverging under EconomicGrasp</small> |
+| `decoupled-grid`{ .gp-nowrap } | DecoupledGridHead: a score grid as in SWAD, two separate classifiers for the in-plane angle and the depth, one regressed width per depth bin. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet; diverging under EconomicGrasp">3/5 on a par · 1 diverging · 1 worse</span><br><small>worse under GSNet; diverging under EconomicGrasp</small> |
 | `decoupled-grid-bins`{ .gp-nowrap } | DecoupledGridHead with the width as a distribution over 16 bins of the gripper opening, trained with the distribution focal loss and decoded as its expectation. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under EconomicGrasp">4/5 on a par · 1 diverging</span><br><small>diverging under EconomicGrasp</small> |
 | `decoupled-grid-class`{ .gp-nowrap } | DecoupledGridHead with everything but the score classified: angle, depth and the width, the latter into 16 bins of the gripper opening. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet; diverging under EconomicGrasp">3/5 on a par · 1 diverging · 1 worse</span><br><small>worse under GSNet; diverging under EconomicGrasp</small> |
 | `decoupled-grid-regression`{ .gp-nowrap } | DecoupledGridHead with depth and width regressed: a continuous insertion depth and one width per depth bin; only the in-plane angle is classified. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 diverging</span><br><small>diverging under GSNet, EconomicGrasp, FineGrasp</small> |
-| `economic`{ .gp-nowrap } | EconomicHead as EconomicGrasp and FineGrasp use it: angle, depth and quality classes plus a width per seed. | <span class="gp-chip gp-chip--warn" title="own in EconomicGrasp, FineGrasp; not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">1/3</span> | <span class="gp-chip gp-chip--ok">GSNet: on a par</span> |
+| `economic`{ .gp-nowrap } | EconomicHead as EconomicGrasp and FineGrasp use it: angle, depth and quality classes plus a width per seed. | <span class="gp-chip gp-chip--warn" title="default of EconomicGrasp, FineGrasp; not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">1/3</span> | <span class="gp-chip gp-chip--ok">GSNet: on a par</span> |
 | `economic-focal`{ .gp-nowrap } | EconomicHead with a softmax focal loss on its angle, depth and quality classes and the arg-max restricted to the supervised bins. | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design)">3/5</span> | <span class="gp-chip gp-chip--ok">3/3 on a par</span> |
-| `operation`{ .gp-nowrap } | OperationHead as GraspNet-baseline uses it: score, angle class, width and tolerance per (angle, depth bin). | <span class="gp-chip gp-chip--ok" title="own in GraspNet-baseline">4/4</span><br><small>own in GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp">2/4 on a par · 2 worse</span><br><small>worse under GSNet, EconomicGrasp</small> |
-| `operation-objectness`{ .gp-nowrap } | OperationHead as Scale-Balanced-Grasp uses it: the score is supervised on every depth bin of a supervised seed, and the decoded score is also multiplied by P(object). | <span class="gp-chip gp-chip--ok" title="own in Scale-Balanced-Grasp">4/4</span><br><small>own in Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp; diverging under FineGrasp">1/4 on a par · 1 diverging · 2 worse</span><br><small>worse under GSNet, EconomicGrasp; diverging under FineGrasp</small> |
-| `swad`{ .gp-nowrap } | A score and a width regressed per (angle, depth bin) of every seed; one decoded grasp per seed (SWADHead). | <span class="gp-chip gp-chip--ok" title="own in GSNet">4/4</span><br><small>own in GSNet</small> | <span class="gp-chip gp-chip--no" title="diverging under EconomicGrasp">3/4 on a par · 1 diverging</span><br><small>diverging under EconomicGrasp</small> |
-| `swad-focal`{ .gp-nowrap } | SWADHead with a quality focal loss on its score grid: the focal loss for graded targets, with score targets normalised by a fixed friction range. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
+| `operation`{ .gp-nowrap } | OperationHead as GraspNet-baseline uses it: score, angle class, width and tolerance per (angle, depth bin). | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span><br><small>default of GraspNet-baseline</small> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp">2/4 on a par · 2 worse</span><br><small>worse under GSNet, EconomicGrasp</small> |
+| `operation-objectness`{ .gp-nowrap } | OperationHead as Scale-Balanced-Grasp uses it: the score is supervised on every depth bin of a supervised seed, and the decoded score is also multiplied by P(object). | <span class="gp-chip gp-chip--ok" title="default of Scale-Balanced-Grasp">4/4</span><br><small>default of Scale-Balanced-Grasp</small> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp; diverging under FineGrasp">1/4 on a par · 1 diverging · 2 worse</span><br><small>worse under GSNet, EconomicGrasp; diverging under FineGrasp</small> |
+| `swad`{ .gp-nowrap } | A score and a width regressed per (angle, depth bin) of every seed; one decoded grasp per seed (SWADHead). | <span class="gp-chip gp-chip--ok" title="default of GSNet">4/4</span><br><small>default of GSNet</small> | <span class="gp-chip gp-chip--no" title="diverging under EconomicGrasp">3/4 on a par · 1 diverging</span><br><small>diverging under EconomicGrasp</small> |
+| `swad-focal`{ .gp-nowrap } | SWADHead with a quality focal loss on its score grid: the focal loss for graded targets, with score targets normalized by a fixed friction range. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
 
 </div>
 
@@ -90,33 +90,44 @@ An assigner is set the same way, `--set assigner=<option>`.
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs | Trains like shipped |
+| Option | Description | Probe | Training check |
 |---|---|---|---|
-| `compact-label`{ .gp-nowrap } | CompactLabelAssigner as EconomicGrasp and FineGrasp use it: one labelled grasp per seed at its chosen view, and only for a seed within 5 mm of a label point. | <span class="gp-chip gp-chip--no" title="own in EconomicGrasp, FineGrasp; incompatible by design">0/3</span><br><small>own in EconomicGrasp, FineGrasp; incompatible by design</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
-| `nearest-label-object-seeds`{ .gp-nowrap } | NearestLabelAssigner as GraspNet-baseline uses it: only seeds on an object are supervised, and training crops sit at the matched label point. | <span class="gp-chip gp-chip--warn" title="own in GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--ok" title="not comparable under Scale-Balanced-Grasp">1/1 on a par</span><br><small>not comparable under Scale-Balanced-Grasp</small> |
-| `NearestLabelAssigner`{ .gp-nowrap } | Nearest annotated grasp point per seed, labels sliced at the chosen view. | <span class="gp-chip gp-chip--warn" title="own in GSNet; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--no" title="not comparable under GraspNet-baseline; diverging under Scale-Balanced-Grasp">0/1 on a par · 1 diverging</span> |
-| `scale-balanced`{ .gp-nowrap } | ScaleBalancedAssigner as Scale-Balanced-Grasp uses it: the matching of GraspNet-baseline plus a loss weight per seed, larger for rare grasp widths. | <span class="gp-chip gp-chip--warn" title="own in Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="not comparable under GraspNet-baseline; worse under GSNet">0/1 on a par · 1 worse</span><br><small>not comparable under GraspNet-baseline; worse under GSNet</small> |
+| `compact-label`{ .gp-nowrap } | CompactLabelAssigner as EconomicGrasp and FineGrasp use it: one labeled grasp per seed at its chosen view, and only for a seed within 5 mm of a label point. | <span class="gp-chip gp-chip--no" title="default of EconomicGrasp, FineGrasp; incompatible by design">0/3</span><br><small>default of EconomicGrasp, FineGrasp; incompatible by design</small> | <span class="gp-chip gp-chip--muted">not compared</span> |
+| `nearest-label-object-seeds`{ .gp-nowrap } | NearestLabelAssigner as GraspNet-baseline uses it: only seeds on an object are supervised, and training crops sit at the matched label point. | <span class="gp-chip gp-chip--warn" title="default of GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--ok" title="not comparable under Scale-Balanced-Grasp">1/1 on a par</span><br><small>not comparable under Scale-Balanced-Grasp</small> |
+| `NearestLabelAssigner`{ .gp-nowrap } | Nearest annotated grasp point per seed, labels sliced at the chosen view. | <span class="gp-chip gp-chip--warn" title="default of GSNet; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--no" title="not comparable under GraspNet-baseline; diverging under Scale-Balanced-Grasp">0/1 on a par · 1 diverging</span> |
+| `scale-balanced`{ .gp-nowrap } | ScaleBalancedAssigner as Scale-Balanced-Grasp uses it: the matching of GraspNet-baseline plus a loss weight per seed, larger for rare grasp widths. | <span class="gp-chip gp-chip--warn" title="default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="not comparable under GraspNet-baseline; worse under GSNet">0/1 on a par · 1 worse</span><br><small>not comparable under GraspNet-baseline; worse under GSNet</small> |
 
 </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
 
-    Who is left out, and why:
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
 
-    - `economic`, runs: own in EconomicGrasp, FineGrasp; not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design).
-    - `economic-focal`, runs: not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design).
-    - `nearest-label-object-seeds`, runs: own in GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design).
-    - `NearestLabelAssigner`, runs: own in GSNet; not EconomicGrasp, FineGrasp (incompatible by design).
-    - `NearestLabelAssigner`, trains like shipped: not comparable under GraspNet-baseline; diverging under Scale-Balanced-Grasp.
-    - `scale-balanced`, runs: own in Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design).
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `economic` | Probe | default of EconomicGrasp, FineGrasp; not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design) |
+    | `economic-focal` | Probe | not GraspNet-baseline, Scale-Balanced-Grasp (incompatible by design) |
+    | `nearest-label-object-seeds` | Probe | default of GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design) |
+    | `NearestLabelAssigner` | Probe | default of GSNet; not EconomicGrasp, FineGrasp (incompatible by design) |
+    | `NearestLabelAssigner` | Training check | not comparable under GraspNet-baseline; diverging under Scale-Balanced-Grasp |
+    | `scale-balanced` | Probe | default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design) |
+
+    </div>
 
 ??? note "Sources and extras"
-
-    The work each option follows; *extra*: the optional install it needs ([every extra](../get_started/installation.md)).
 
     <div data-search-exclude markdown>
 
@@ -131,7 +142,9 @@ An assigner is set the same way, `--set assigner=<option>`.
 
     </div>
 
-Compare under every method: <a href="../../explorer/#grid=head">head bundles</a> · <a href="../../explorer/#grid=assigner">assigners</a>
+    Extras: [Installation](../get_started/installation.md).
+
+Explorer: <a href="../../explorer/#grid=head">head bundles</a> · <a href="../../explorer/#grid=assigner">assigners</a>
 
 <!-- slot-options:end -->
 

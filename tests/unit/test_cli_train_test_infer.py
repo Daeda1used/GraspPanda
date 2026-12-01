@@ -206,6 +206,6 @@ def test_infer_refuses_a_plain_folder_and_says_what_to_do_instead(tmp_path, caps
     assert err.startswith("✗ InputError: --input") and "Traceback" not in err
     assert "GraspNet1B, reads a directory as the root of a GraspNet-1Billion tree" in err
     assert "scenes/scene_0100/realsense/meta/0000.mat" in err  # what the reader looked for
-    assert "No reader for a plain folder of frames" in err
+    assert "A plain folder of frames" in err
     assert f"grasppanda demo {config} --weights w.pth --depth FILE --intrinsics" in err
     assert not (tmp_path / "out").exists()  # refused before a run directory was made

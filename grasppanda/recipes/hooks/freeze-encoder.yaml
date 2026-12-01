@@ -3,7 +3,7 @@
 # For a pretrained encoder under freshly initialised stages. Seed-based methods only (HGGD has
 # no scene encoder; compose refuses it there).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * epochs: 2 of 10; `null` keeps the encoder frozen for the whole run (linear probing).
 # * eval_mode: true keeps the batch-norm statistics of the pretrained encoder while it is
 #   frozen; set false for an encoder trained from scratch.

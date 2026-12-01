@@ -5,7 +5,7 @@
 # noise. For `unit` terms (score grid, graspness, view scores) and, with one-vs-all targets, for
 # `class` terms (objectness, angle classes).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * bins: 10 ranges of the gradient norm |sigmoid - target|.
 # * momentum: 0.0 counts every call on its own. Above 0 the counts are a running mean, a buffer of
 #   the module that is saved with the checkpoint.

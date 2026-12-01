@@ -9,7 +9,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.min_distance: 0.01 m. It decides how many seeds a scene yields: fewer than num_seeds are
 #   padded and marked invalid (`metric/real_seeds`).
 # * graspness_threshold: 0.1 belongs to graspness normalised to [0, 1] per frame; a frame without

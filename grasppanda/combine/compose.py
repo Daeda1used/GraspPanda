@@ -91,7 +91,7 @@ from grasppanda.registry import (
 from . import recipes as recipe_presets
 from . import yamltext
 from .post import POST_SLOT, POST_VARIANT, PostSpecError, chain_nodes
-from .presets import LOSS_SLOT, Preset, PresetError, find, presets
+from .presets import LOSS_SLOT, RETUNE_HEADING, Preset, PresetError, find, presets
 
 __all__ = [
     "CONTRACT_GROUPS",
@@ -286,8 +286,7 @@ class Composition:
             + ([f"{LABELS_SLOT} `{self.labels}`"] if self.labels else [])
         )
         lines = [
-            "EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes",
-            "the config check; composing trains and evaluates nothing.",
+            "Experimental config composed by `grasppanda compose`. No AP is measured.",
             "",
             f"  base  {self.base} ({_method_label(self.base_path, self.detector)})",
             f"  set   {changed or 'nothing; only overrides'}",
@@ -295,22 +294,21 @@ class Composition:
         lines += ["", *_command_lines(self.command)]
         lines += [f"  grasppanda probe {name}", f"  grasppanda train {name}", ""]
         lines += wrap(
-            "Everything not set below is the base config's: the other stages, the data and "
-            "the schedule. `probe` trains a few iterations on real frames and predicts, in "
-            "about a minute. What a swap changes besides these lines is in "
-            "docs/advanced_guides/swapping.md."
+            "Settings that are not listed below come from the base config. `probe` trains a "
+            "few iterations on dataset frames and predicts. docs/advanced_guides/swapping.md "
+            "lists the effects of a replacement."
         )
         if self.actions:
-            lines += ["", "What compose did, and why:"]
+            lines += ["", "Changes made by compose:"]
             for action in self.actions:
                 lines += wrap(action, "* ", "  ")
         if self.warnings:
-            lines += ["", "Warnings (accepted, but read them):"]
+            lines += ["", "Warnings:"]
             for warning in self.warnings:
                 lines += wrap(warning, "* ", "  ")
         shown = [choice.preset for choice in self.choices if choice.preset is not None]
         shown += [preset for preset in self._adapter_presets() if preset not in shown]
-        lines += ["", "What must be re-tuned, and why"]
+        lines += ["", RETUNE_HEADING.rstrip(":")]
         lines[-1] += " (from grasppanda/presets/<slot>/<preset>.yaml):" if shown else ":"
         if self.recipes:
             lines.append("(recipe presets: grasppanda/recipes/<slot>/<preset>.yaml)")
@@ -325,16 +323,14 @@ class Composition:
                 kind = choice.node["type"]
                 lines.append(f"{choice.slot} `{choice.request}`")
                 lines += wrap(
-                    f"{kind} has no preset here, so its options are the constructor "
-                    f"defaults; `grasppanda components {kind}` lists them and says what the "
-                    "component was written for.",
+                    f"{kind} has no preset. Its options are the constructor defaults, which "
+                    f"`grasppanda components {kind}` lists.",
                     "* ",
                     "  ",
                 )
         lines.append("the base config")
         lines += wrap(
-            "the recipe: optimizer, schedule, batch size and point budget are the base "
-            "config's, tuned by its authors for its own stages. A starting point, not a claim.",
+            "optimizer, schedule, batch size and point budget are those of the base config.",
             "* ",
             "  ",
         )

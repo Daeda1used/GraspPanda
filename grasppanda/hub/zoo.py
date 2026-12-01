@@ -1,21 +1,21 @@
 """Looking a config up in the model zoo.
 
-The zoo is the set of ``configs/<method>/metafile.yaml`` files. A model entry may list
-weights in one of two states, told apart by ``weights.source``:
+The zoo is the set of ``configs/<method>/metafile.yaml`` files. A model entry lists
+weights of one of two kinds, distinguished by ``weights.source``:
 
 ``grasppanda``
-    Trained and released by this project. They load into the config as they are, so
-    :func:`zoo_weights` downloads them (once, checked against their sha256). Weights
-    trained here may be listed before they are published (``url: null`` and a
-    ``note``); nothing can be downloaded then, and the note returned says so.
+    Retrained weights. They load into the config without conversion, and
+    :func:`zoo_weights` downloads them (once, checked against their sha256). Retrained
+    weights may be listed without a download link (``url: null`` and a ``note``);
+    nothing is downloaded then, and the returned note states it.
 ``author``
-    The checkpoint the authors of the method released, under the authors' licence. It
-    is in the authors' format and has to be converted with
-    ``tools/convert_checkpoint.py`` first (the note gives the entry's ``convert``
-    command); nothing is downloaded on the user's behalf.
+    Released weights of the method, under their own license. They are in the format
+    of the official implementation and are converted with
+    ``tools/convert_checkpoint.py`` (the note gives the ``convert`` command of the
+    entry); nothing is downloaded automatically.
 
-Where the zoo lists weights trained here that are not published, the note also names the
-checkpoint the authors released for the config (``author_weights``), if there is one.
+Where the zoo lists retrained weights that are not released, the note also names the
+released weights of the config (``author_weights``), if there are any.
 """
 
 from __future__ import annotations
@@ -31,19 +31,19 @@ __all__ = ["find_model", "zoo_weights"]
 
 
 def _authors(method: str, weights: Weights, readme: Path) -> str:
-    """Where the authors' checkpoint is, under which licence, and how it is converted."""
+    """The link, the license and the conversion command of the released weights."""
     text = (
-        f"The authors' checkpoint of {method} is at {weights.url} (licence: {weights.license}); "
-        "it is not downloaded for you."
+        f"The released weights of {method} are at {weights.url} (license: {weights.license}) "
+        "and are not downloaded automatically."
     )
     if weights.convert:
         text += (
-            f" Convert it from the root of a GraspPanda checkout with `{weights.convert}` and "
-            f"pass --weights {weights.converted_name} ({readme} says more)."
+            f" Convert them from the root of the repository with `{weights.convert}` and "
+            f"pass --weights {weights.converted_name} (see {readme})."
         )
     else:
         text += (
-            f" Convert it with `python -m tools.convert_checkpoint` as described in {readme} "
+            f" Convert them with `python -m tools.convert_checkpoint` as described in {readme} "
             "and pass the result."
         )
     return text + (f" {weights.note}" if weights.note else "")
@@ -80,8 +80,8 @@ def zoo_weights(
     Returns:
         ``(path, note)``. ``path`` is a verified local file when the zoo lists weights
         released by this project for the config, else ``None``; ``note`` then says what
-        the zoo knows instead (that the weights trained here are not published yet, or
-        where the authors' checkpoint is and how to convert it).
+        the zoo knows instead (that the retrained weights are not released, or where
+        the released weights are and how to convert them).
     """
     found = find_model(config, root)
     if found is None:
@@ -91,9 +91,9 @@ def zoo_weights(
     weights = model.weights
     if weights is not None and weights.source == "grasppanda" and weights.url is None:
         note = (
-            f"The weights of '{model.name}' were trained by GraspPanda but are not published "
-            f"yet, so they cannot be downloaded (sha256 {weights.sha256}). {weights.note} "
-            f"Pass a checkpoint of your own; {readme} says how to train one."
+            f"The retrained weights of '{model.name}' are not released and cannot be "
+            f"downloaded (sha256 {weights.sha256}). Pass a checkpoint; {readme} lists the "
+            "training command."
         )
         if model.author_weights is not None:
             note += " " + _authors(metafile.method, model.author_weights, readme)
@@ -102,10 +102,10 @@ def zoo_weights(
         return fetch(weights.url, weights.sha256, cache_dir=cache_dir), ""
     if weights is not None:
         return None, (
-            f"The model zoo has no weights trained by GraspPanda for '{model.name}' yet. "
+            f"The model zoo has no retrained weights for '{model.name}'. "
             + _authors(metafile.method, weights, readme)
         )
     return None, (
-        f"The model zoo has no weights for '{model.name}' yet; see {readme} for where the "
-        "authors' checkpoint is and how to convert it."
+        f"The model zoo has no weights for '{model.name}'. {readme} lists the released "
+        "weights and their conversion."
     )

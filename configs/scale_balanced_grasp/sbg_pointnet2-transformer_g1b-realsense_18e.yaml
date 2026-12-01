@@ -1,6 +1,7 @@
 # Scale-Balanced-Grasp (CoRL 2022): the GraspNet_MSCQ network with the scale-balanced
-# loss, GraspNet-1Billion, RealSense, the reference recipe (18 epochs). Object-balanced
-# sampling and noisy-clean mixing are not part of this config.
+# loss and the training recipe of the official implementation (18 epochs),
+# GraspNet-1Billion, RealSense. Object-balanced sampling and noisy-clean mixing are not
+# implemented.
 #
 #   grasppanda prepare graspnet1b --labels
 #   grasppanda prepare graspnet1b --tolerance       --config scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e
@@ -8,12 +9,11 @@
 #   grasppanda train scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e
 #   grasppanda test  scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --weights <checkpoint>
 #
-# Results are always reported for both post-processing variants below. The shipped test
-# command of the reference turns its collision filter off (`raw`); the paper reports
-# both.
+# `grasppanda test` evaluates both post-processing variants below. The test
+# command of the official repository disables its collision filter (`raw`). The paper
+# reports both.
 #
-# Every slot of this config and the command that lists the options that fit it, with
-# what was measured for each (also docs/methods/scale_balanced_grasp.md):
+# Options of each slot (also docs/methods/scale_balanced_grasp.md):
 #   grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list backbone   # model.backbone
 #   grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list proposal   # model.proposal
 #   grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list view       # model.view
@@ -36,13 +36,13 @@ _base_:
 data:
   train:
     dataset:
-      # The histogram of grasp widths behind the scale-balanced loss weights, a derived
-      # asset. `native` is generated here from every 8th training frame; the counts of
-      # the reference's own file are not reproduced by it (see README.md). To train with
-      # exactly the reference's weights, set
+      # Histogram of grasp widths for the scale-balanced loss weights, a derived asset.
+      # `native` is generated from every 8th training frame. Its counts differ from
+      # statistic/scale_distribution.npy of the official repository. To train with that
+      # file, set
       #   source: legacy_import
       #   reference_sha256: 909357a67265e93052ea309e455215298dbb067b8f4f3c2b511e015db7329cbd
-      # and import its statistic/scale_distribution.npy with
+      # and import it with
       #   grasppanda prepare graspnet1b --scale-statistic --import-legacy --scale-statistic-file <file> --config <this config>
       scale_statistic:
         source: native
@@ -60,10 +60,10 @@ data:
     dataset:
       keep_full_points: true
 
-# Slot post (a variant `post` beside these): grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list post
+# Slot `post` adds a variant `post` to these: grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list post
 evaluation:
   evaluator: {type: GraspNet1BEvaluator}
   variants:
-    raw: []                       # predictions as the model emits them
-    cd:                           # the reference's model-free collision filter
+    raw: []                       # predictions without post-processing
+    cd:                           # model-free collision filter of the official implementation
       - {type: ModelFreeCollisionFilter}

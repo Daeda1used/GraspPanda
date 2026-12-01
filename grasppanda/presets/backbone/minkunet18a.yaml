@@ -7,7 +7,7 @@
 # docs/slots/scene_encoders_sparse.md): 14A-D, 18B, 18D, 34A-C, and 50 / 101 with
 # `block: bottleneck`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * voxel_size: 0.005 m, the grid GSNet, EconomicGrasp and FineGrasp train at (the class
 #   default, 0.02 m, is for rooms). Four stride-2 stages: the coarsest voxel is 8 cm.
 # * stem_kernel: 5, as in MinkUNet and in the reference encoder (Res16UNet checkpoints

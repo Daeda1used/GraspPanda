@@ -1,5 +1,4 @@
-# Graspable points, then furthest point sampling in feature space (F-FPS of 3DSSD, CVPR 2020): seeds
-# that differ in what the encoder sees instead of where they are.
+# Graspable points, then furthest point sampling in feature space (F-FPS of 3DSSD, CVPR 2020).
 #
 # The scorer is the one GSNet, EconomicGrasp and FineGrasp share (objectness and graspness per scene
 # point, same targets and losses), so the proposal needs a `dense` encoder (compose wraps a
@@ -9,7 +8,7 @@
 # baseline and Scale-Balanced-Grasp) is refused next to it. No AP has been measured with this
 # option; a checkpoint trained with another sampler does not transfer its numbers.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * sampler.coord_weight: 1.0 as in the released 3DSSD code; with hundreds of feature channels the
 #   coordinates in metres then hardly count. Raise it (10 to 100) to keep spatial spread, or use
 #   graspness-fusion-fps.

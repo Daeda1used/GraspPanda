@@ -57,7 +57,7 @@ preset, is their unit of length. What all scene encoders share is on the
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list backbone
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone)
 
 <!-- method-options:end -->
 
@@ -69,53 +69,64 @@ The first command writes a checked config; the second lists every option of the 
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs | Trains like shipped |
+| Option | Description | Probe | Training check |
 |---|---|---|---|
 | `minkunet18a`{ .gp-nowrap } | MinkUNet18A of MinkowskiEngine: two residual blocks per stage, on a 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp">4/5 on a par · 1 worse</span><br><small>worse under EconomicGrasp</small> |
 | `minkunet18a-openscene`{ .gp-nowrap } | MinkUNet18A started from the OpenScene weights (distilled from CLIP features, ScanNet). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp">4/5 on a par · 1 worse</span><br><small>worse under EconomicGrasp</small> |
 | `minkunet34c`{ .gp-nowrap } | MinkUNet34C (Res16UNet34C) of MinkowskiEngine, trained from scratch on a 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp">4/5 on a par · 1 worse</span><br><small>worse under EconomicGrasp</small> |
 | `minkunet34c-pointcontrast`{ .gp-nowrap } | MinkUNet34C started from the PointContrast weights (pre-trained on partial RGB-D frames). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
-| `oacnns`{ .gp-nowrap } | OA-CNNs (Pointcept oacnns-v1m1) on a 5 mm grid: a sparse CNN with adaptive pooling. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe)">2/5</span> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1">2/2 on a par</span> |
-| `sparse-unet14`{ .gp-nowrap } | SparseUNet14: a 14-layer sparse residual U-Net on a 5 mm grid, one feature per point. | <span class="gp-chip gp-chip--ok" title="own in GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>own in GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--ok">2/2 on a par</span> |
-| `spunet`{ .gp-nowrap } | SpUNet, the deep sparse U-Net of Pointcept (MinkUNet-34C block counts), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">4/5</span><br><small>not FineGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the swap did not run at level 1">4/4 on a par</span> |
+| `oacnns`{ .gp-nowrap } | OA-CNNs (Pointcept oacnns-v1m1) on a 5 mm grid: a sparse CNN with adaptive pooling. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)">2/5</span><br><small>not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete">2/2 on a par</span> |
+| `sparse-unet14`{ .gp-nowrap } | SparseUNet14: a 14-layer sparse residual U-Net on a 5 mm grid, one feature per point. | <span class="gp-chip gp-chip--ok" title="default of GSNet, EconomicGrasp, FineGrasp">2/2</span><br><small>default of GSNet, EconomicGrasp, FineGrasp</small> | <span class="gp-chip gp-chip--ok">2/2 on a par</span> |
+| `spunet`{ .gp-nowrap } | SpUNet, the deep sparse U-Net of Pointcept (MinkUNet-34C block counts), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span><br><small>not FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the probe did not complete">4/4 on a par</span><br><small>not compared under FineGrasp: the probe did not complete</small> |
 | `spunet-gaussiancross`{ .gp-nowrap } | SpUNet started from the GaussianCross weights (self-supervised on ScanNet, MIT), 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet; diverging under Scale-Balanced-Grasp">3/5 on a par · 1 diverging · 1 worse</span><br><small>worse under GSNet; diverging under Scale-Balanced-Grasp</small> |
 
 </div>
 
-??? note "What the columns say, and who is left out"
-
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
-
-    Who is left out, and why:
-
-    - `oacnns`, runs: not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe).
-    - `oacnns`, trains like shipped: not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1.
-    - `spunet`, trains like shipped: not compared under FineGrasp: the swap did not run at level 1.
-
-??? note "Sources and licences"
-
-    *Code base*: the upstream repository, commit and licence that `THIRD_PARTY_NOTICES.md` lists for the class's file (code adapted from it, or a module tree that follows it so that its weights load); *written here*: no third-party code. *Extra*: the optional install the class needs ([every extra](../get_started/installation.md)). *Output*: where the features live and how many channels the preset returns; compose sets a free `out_channels` to the width the method's other stages need. Released weights carry licences of their own.
+??? note "Column definitions"
 
     <div data-search-exclude markdown>
 
-    | Class | Options | Work | Code base | Extra | Output |
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
+
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `oacnns` | Training check | not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete |
+
+    </div>
+
+??? note "Sources and licenses"
+
+    <div data-search-exclude markdown>
+
+    | Class | Options | Paper | Code base | Extra | Output |
     |---|---|---|---|---|---|
     | `MinkUNet` | `minkunet18a`, `minkunet18a-openscene`, `minkunet34c`, `minkunet34c-pointcontrast` | MinkUNet (Choy et al., CVPR 2019) | [NVIDIA/MinkowskiEngine](https://github.com/NVIDIA/MinkowskiEngine) @ `02fc608`, MIT | `spconv` | dense · width set by compose |
     | `OACNNs` | `oacnns` | OA-CNNs (Peng et al., CVPR 2024), Pointcept oacnns-v1m1 | [Pointcept/Pointcept](https://github.com/Pointcept/Pointcept) @ `1342eda`, MIT | `spconv` | dense · width set by compose |
-    | `SparseUNet14` | `sparse-unet14` | MinkUNet14D (Choy et al., CVPR 2019), as GSNet, EconomicGrasp and FineGrasp use it | written here | `spconv` | dense · width set by compose |
+    | `SparseUNet14` | `sparse-unet14` | MinkUNet14D (Choy et al., CVPR 2019), as GSNet, EconomicGrasp and FineGrasp use it | GraspPanda | `spconv` | dense · width set by compose |
     | `SpUNet` | `spunet`, `spunet-gaussiancross` | SpUNet of Pointcept, MinkUNet-34C layout (Choy et al., CVPR 2019) | [Pointcept/Pointcept](https://github.com/Pointcept/Pointcept) @ `1342eda`, MIT | `spconv` | dense · width set by compose |
 
     </div>
 
-??? note "Released weights that load by name"
+    - `Code base`: repository, commit and license that `THIRD_PARTY_NOTICES.md` lists for the file of the class. `GraspPanda` marks a class without third-party code.
+    - `Extra`: optional dependency ([Installation](../get_started/installation.md)).
+    - `Output`: location and channel count of the returned features. `compose` sets an unset `out_channels` to the width that the next stage requires.
 
-    Each file was downloaded and loaded strictly into its class (every tensor of the class from the file, with its shape). Write the name as `pretrained:` of the encoder; building the model without the file prints the command that fetches it. A file on a hub is fetched at the revision it was loaded from (the last column). No file was evaluated for grasping.
+??? note "Released encoder weights"
 
     <div data-search-exclude markdown>
 
-    | `pretrained:` | Class | Work | Trained on | Licence | MB | Strict load with | File, revision |
+    | `pretrained:` | Class | Paper | Training data | License | MB | Options | File |
     |---|---|---|---|---|---|---|---|
     | `gaussiancross-scannet-lin` | `SpUNet` | GaussianCross (Yao et al., ACM MM 2025) | GaussianCross self-supervised pre-training on ScanNet: the linear-probing checkpoint of the release, whose class layer lies outside the encoder | MIT | 157 | `out_channels: null` | [hub @ `3cbceee`](https://huggingface.co/RayYoh/GaussianCross/resolve/3cbceee8b88113780cec6a734fea8b14e2baae4f/scannet/semseg-spunet-base-lin/model/model_best.pth)<!-- codespell:ignore --> |
     | `gaussiancross-scannet` | `SpUNet` | GaussianCross (Yao et al., ACM MM 2025) | GaussianCross pre-training, fine-tuned for ScanNet semantic segmentation | MIT | 470 | defaults | [hub @ `3cbceee`](https://huggingface.co/RayYoh/GaussianCross/resolve/3cbceee8b88113780cec6a734fea8b14e2baae4f/scannet/semseg-spunet-base/model/model_best.pth)<!-- codespell:ignore --> |
@@ -126,7 +137,11 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-<a href="../../explorer/#grid=backbone">Compare under every method</a>
+    - `pretrained: <name>` on the encoder loads the file with `strict=True`. Building the model without the file prints the download command.
+    - `Options`: encoder options that the file requires.
+    - `File`: download link. A file on Hugging Face is fetched at the listed revision.
+
+Explorer: <a href="../../explorer/#grid=backbone">options</a>
 
 <!-- slot-options:end -->
 

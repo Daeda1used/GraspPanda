@@ -5,7 +5,7 @@
 # scores of TemplateViewStage (`view.loss`). Good grasps dominate the term, a poor but usable
 # grasp counts little.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * alpha: 0.75 and gamma: 2.0 weight the cells with target 0.
 # * quality_weighted: true weights a positive cell by its target; false by 1.
 # * the output becomes a logit. SWADHead decodes its score and GraspnessFPS compares its graspness

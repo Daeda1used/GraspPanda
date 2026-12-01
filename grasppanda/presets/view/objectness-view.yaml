@@ -4,7 +4,7 @@
 # The values are the constructor defaults, written out with the losses the stage builds
 # when none is given.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * It reads two optional fields of the matched labels (`on_object`, `view_width`): the
 #   assigner must return them (NearestLabelAssigner with `supervise: object_seeds` and
 #   `view_widths: true`, or ScaleBalancedAssigner). Compact labels do not carry them.

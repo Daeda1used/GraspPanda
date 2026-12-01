@@ -1,5 +1,5 @@
-# Runtime defaults shared by every config. Everything here can be overridden in a
-# child config or with `--opts runtime.seed=1`.
+# Runtime defaults of every config. A child config or `--opts runtime.seed=1` overrides a
+# value.
 train:
   amp: false
   accumulate: 1
@@ -7,7 +7,7 @@ train:
 evaluation:
   interval: 1
   variants:
-    raw: []          # predictions exactly as the model emits them
+    raw: []          # predictions without post-processing
 
 runtime:
   work_dir: work_dirs/${config_name}

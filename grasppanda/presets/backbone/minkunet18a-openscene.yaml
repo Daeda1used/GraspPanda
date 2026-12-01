@@ -7,7 +7,7 @@
 # prints the command. The code of OpenScene is Apache-2.0; the licence of the weights is
 # not stated and ScanNet's terms apply. No grasp result is claimed for this initialisation.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * pretrained_mismatch: skip. The final 1 x 1 layer does not come from the file: the
 #   release ends on 768 language-aligned channels without bias, and compose sets
 #   `out_channels` to the width of the encoder it replaces. To keep the released output,

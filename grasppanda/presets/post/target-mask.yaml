@@ -7,7 +7,7 @@
 # Use: `--post target-mask` with grasppanda test, infer or demo; `--set post=target-mask` with
 # grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * mask: the name under which your code stores the mask in observation.masks.
 # * max_distance: 0.01 m. Seed-based methods put grasp points on cloud points, so 0.005 is exact
 #   for them; HGGD computes centres and needs 0.01 to 0.02.

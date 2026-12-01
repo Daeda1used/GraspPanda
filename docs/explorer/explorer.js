@@ -624,7 +624,7 @@
       })),
       h("p", { class: "gx-pop-fine" }, [h("b", { text: "Probe: " }), capital(data.measured_on) + "."]),
       data.learns ? h("p", { class: "gx-pop-fine" }, [h("b", { text: L.level2Words(data).header + ": " }), capital(data.learns.measured_on) + "."]) : null,
-      h("div", { class: "gx-pop-foot" }, [docLink("evidence", "How we measure")]),
+      h("div", { class: "gx-pop-foot" }, [docLink("evidence", "Component combinations")]),
     ]);
   }
 
@@ -1669,7 +1669,7 @@
     var cell = result.cell;
     var counts = data.counts;
     var coverage = num(counts.grid - counts.grid_without_record) + " of " + num(counts.grid) + " grid combinations have a record";
-    var foot = h("p", { class: "gx-fold-foot" }, [docLink("evidence", "How we measure"), " ", docLink("advanced_guides/measured_combinations", "Every record")]);
+    var foot = h("p", { class: "gx-fold-foot" }, [docLink("evidence", "Component combinations"), " ", docLink("advanced_guides/measured_combinations", "Every record")]);
     if (!cell) {
       return fold("record", "Record", [
         keyValues([
@@ -1772,7 +1772,7 @@
     }));
   }
 
-  /* Level 2 of the selection ("trains like shipped"): how its record trained beside the
+  /* Level 2 of the selection (the training check): how its record trained beside the
    * method's own component (250 iterations), or why it was not compared (the rules of
    * grasppanda.combine.reach.level2). Nothing for a refusal, which built nothing, or when the
    * page does not hold level 2. */

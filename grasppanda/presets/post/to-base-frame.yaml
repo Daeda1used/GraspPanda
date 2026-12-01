@@ -7,7 +7,7 @@
 # Use: `--post to-base-frame` with grasppanda test, infer or demo; `--set post=to-base-frame`
 # with grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * transform: your 4x4 T_base_camera, nested lists or the path of a .npy/.txt file.
 # * origin: fingertips moves the grasp point to the middle between the fingertips and sets depth
 #   to 0 (a tool centre point); grasp_point keeps the convention.

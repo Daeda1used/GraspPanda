@@ -1,4 +1,4 @@
-# Swap rules
+# Composition rules
 
 <span class="gp-chip">Seed-based methods</span>
 
@@ -10,7 +10,7 @@ assigner → grouper → head bundle. HGGD is a family of its own, whose own slo
 
 Replacing one stage is one line. This page says which replacements the config check accepts,
 why it refuses the others, and which look harmless and are not; whether an accepted swap trains
-on real frames is on [Does it run?](measured_combinations.md). The tables are generated from the
+on real frames is on [Measured combinations](measured_combinations.md). The tables are generated from the
 contract rules and every cell is exercised by `tests/unit/test_swap_matrix.py`.
 
 ## The one-line swap
@@ -102,7 +102,7 @@ today. `grasppanda compose` and the explorer use the same words:
     labels=dense|compact` asks for it in so many words). Each is one sentence in its report and in
     the header of the composed file. A data recipe it does not rewrite gets the exact `--set`,
     `--unset` and `--opts` that would, in the report
-    ([Compose and probe](../user_guides/combinations.md)). Its `--json` report lists the kinds in
+    ([Config composition](../user_guides/combinations.md)). Its `--json` report lists the kinds in
     `refusal_kinds`, in the order of `refusal`.
 
 ## Encoders
@@ -180,11 +180,11 @@ receptive field and the recipe move with the encoder.
     | Encoder | Unit of length | What sets the receptive field | Seeds under its method | Re-tune first |
     |---|---|---|---|---|
     | `SparseUNet14` | `voxel_size`, 5 mm | Four stride-2 stages: the coarsest voxel is 16 × the grid, 8 cm at 5 mm | 1024 by `GraspnessFPS` from predicted graspness | — (reference of GSNet, EconomicGrasp and FineGrasp) |
-    | `SpUNet` | `grid_size`, default **2 cm** (ScanNet rooms) | The same four stride-2 stages, with 2-3-4-6 residual blocks where `SparseUNet14` has one: more 3³ convolutions per level, so a feature reaches further in voxels | as above | `grid_size`; `out_channels` (default 20, class scores); `in_channels` (default 6); learning rate (the training check lost most seeds in two iterations at 1e-3) |
+    | `SpUNet` | `grid_size`, default **2 cm** (ScanNet rooms) | The same four stride-2 stages, with 2-3-4-6 residual blocks where `SparseUNet14` has one: more 3³ convolutions per level, so a feature reaches further in voxels | as above | `grid_size`; `out_channels` (default 20, class scores); `in_channels` (default 6); learning rate |
     | `PTv3` | `grid_size`, default **2 cm** (ScanNet rooms) | Four stride-2 poolings, and attention over patches of 1024 serialised voxels: counted in points, not in metres | as above | `grid_size` (0.005, the unit of the sparse-U-Net methods); `enc_patch_size` / `dec_patch_size` if clouds are small; learning rate and schedule |
     | `PTv3Sonata`, `PTv3Utonia` | `grid_size`, default 2 cm / 1 cm | As `PTv3`, encoder only: dense features are the pooled stages copied back, no learned decoder | as above | everything under *Traps*, items 2 and 3 |
     | `LitePT` | `grid_size`, default **2 cm** (ScanNet rooms) | 3³ sparse convolutions in the three finest stages, attention only in the two coarsest (8 × and 16 × the grid). At 5 mm a tabletop frame is a few hundred voxels there, fewer than one patch of 1024: attention is global | as above | `grid_size`; `in_channels` (default 6); `drop_path` (0.3, for long schedules); the 72-channel output |
-    | `OACNNs` | `grid_size`, default **2 cm** (ScanNet rooms) | Four stride-2 stages of 3³ sparse convolutions, plus adaptive pooling grids counted in cells (`point_grid_size`): the 8 to 16 cells of the first stage are 0.32 to 0.64 m at 2 cm and 0.08 to 0.16 m at 5 mm | as above | `grid_size`; `point_grid_size`; `out_channels` (default 20, class scores); `in_channels` (default 9); learning rate (the training check lost its seeds for three iterations at 1e-3) |
+    | `OACNNs` | `grid_size`, default **2 cm** (ScanNet rooms) | Four stride-2 stages of 3³ sparse convolutions, plus adaptive pooling grids counted in cells (`point_grid_size`): the 8 to 16 cells of the first stage are 0.32 to 0.64 m at 2 cm and 0.08 to 0.16 m at 5 mm | as above | `grid_size`; `point_grid_size`; `out_channels` (default 20, class scores); `in_channels` (default 9); learning rate |
     | `PointNeXt` | `radius`, default **0.1 m** doubling per stage (S3DIS rooms) | Ball radii per stage; stride 4 per stage | as above | `radius` (the GraspNet-baseline layout starts at 0.04 m); `in_channels` (default 4) |
     | `PointNet2Dense` | `radii`, default 0.1 / 0.2 / 0.4 / 0.8 m (rooms) | Ball radii and the points kept per level (1024 / 256 / 64 / 16) | as above | `npoints`, `radii` |
     | `PointNet2` | `radii`, 0.04 / 0.1 / 0.2 / 0.3 m | Ball radii; 2048 / 1024 / 512 / 256 points | the 1024 points of its second level, by furthest point sampling of the scene | — (reference of GraspNet-baseline) |
@@ -449,8 +449,8 @@ numbers are stable: code comments and error messages refer to a trap by its numb
 
     11. **A weight file's licence inferred from its code.** Sonata-family weights are
         CC BY-NC 4.0 under Apache-2.0 code. Using them makes the
-        trained model non-commercial; [Encoders checked against their authors'
-        code](../model_zoo_backbones.md) lists each file.
+        trained model non-commercial; [Encoder verification](../model_zoo_backbones.md) lists
+        each file.
 
 ## What is checked when
 
@@ -470,7 +470,7 @@ scenes, or whether the swap helps.
 ## Ready-made swap configs
 
 `grasppanda compose` writes a checked config for any combination, and `grasppanda probe` trains
-it for a few iterations on real frames ([Compose and probe](../user_guides/combinations.md)).
+it for a few iterations on real frames ([Config composition](../user_guides/combinations.md)).
 `configs/experimental/` holds a few encoder swaps written that way, with no AP attached, each
 stating what must be re-tuned and why
 ([`configs/experimental/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/experimental/README.md)).
@@ -498,7 +498,7 @@ stating what must be re-tuned and why
       predicts.
 
     What it does not prove: that a combination learns, or anything about real frames. A cell of
-    [Does it run?](measured_combinations.md) is a probe on real frames; a synthetic probe of a
+    [Measured combinations](measured_combinations.md) is a probe on real frames; a synthetic probe of a
     composed config (`grasppanda probe <config> --synthetic`) is the same check as here at the
     sizes of the config.
 
@@ -507,7 +507,7 @@ stating what must be re-tuned and why
 A new stage is interchangeable when it says so in its contract and proves it in the matrix:
 
 1. declare the contract attributes of its slot ([Registered classes](../components.md),
-   [Add a component](add_component.md)) plus `status`, `source` and, if needed, `extras`;
+   [Custom components](add_component.md)) plus `status`, `source` and, if needed, `extras`;
 2. add one tiny configuration to the tables of `tests/unit/test_swap_matrix.py` (the test
    fails until you do);
 3. run `python -m tools.make_component_docs` to regenerate the registered classes and this page.

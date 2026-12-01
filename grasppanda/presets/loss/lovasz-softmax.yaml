@@ -4,7 +4,7 @@
 # For `class` terms that are a segmentation, as `dice`: objectness of points or seeds. Refused
 # where the assigner returns seed weights. Needs the extra `kornia`.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * no option. It sorts the errors of the set at every call: on 20 000 points per frame that costs
 #   a sort per class.
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this

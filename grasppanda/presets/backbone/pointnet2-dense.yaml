@@ -5,7 +5,7 @@
 # propagation levels, 128 output channels) with table-top neighbourhoods. A deeper
 # alternative to FeaturePropagation around PointNet2, which propagates once.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * npoints, radii. The class defaults (1024 / 256 / 64 / 16 points, balls of 0.1 to
 #   0.8 m) are for rooms. Here: the 2048 / 1024 / 512 / 256 points and 0.04 / 0.1 / 0.2 /
 #   0.3 m of the GraspNet-baseline encoder, on the same data. A choice by analogy.

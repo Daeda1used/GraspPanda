@@ -1,11 +1,11 @@
-# AdamW with a one-cycle schedule, 10 epochs: the recipe Pointcept trains PTv3 with
-# (configs/scannet/semseg-pt-v3m1-0-base.py: AdamW, weight decay 0.05, OneCycleLR with
-# pct_start 0.05, div_factor 10, final_div_factor 1000), at a learning rate for grasp
-# batches. A method-neutral base: no shipped method was tuned with it and no AP is
-# claimed. As a recipe preset: `grasppanda compose <config> --set recipe=adamw-onecycle`.
+# AdamW with a one-cycle schedule, 10 epochs. Optimizer and schedule values are those of
+# the Pointcept config of PTv3 (configs/scannet/semseg-pt-v3m1-0-base.py: AdamW, weight
+# decay 0.05, OneCycleLR with pct_start 0.05, div_factor 10, final_div_factor 1000). The
+# learning rate is 1e-3. No AP is reported for this recipe.
+# Recipe preset: `grasppanda compose <config> --set recipe=adamw-onecycle`.
 #
-# OneCycleLR replaces the optimizer's rate by `max_lr`: keep the two equal. The engine
-# fills in the length of the run. docs/slots/recipe.md describes every part.
+# OneCycleLR replaces the learning rate of the optimizer by `max_lr`. Keep the two equal.
+# The engine sets the length of the run. docs/slots/recipe.md describes every part.
 optimizer:
   type: AdamW
   lr: 1e-3

@@ -57,7 +57,7 @@ point-patch tokens of PointViT, PointMamba and Uni3D. What all scene encoders sh
     grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list backbone
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#backbone) · [GSNet](../methods/gsnet.md#backbone) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#backbone) · [EconomicGrasp](../methods/economicgrasp.md#backbone) · [FineGrasp](../methods/finegrasp.md#backbone)
 
 <!-- method-options:end -->
 
@@ -69,7 +69,7 @@ The first command writes a checked config; the second lists every option of the 
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs | Trains like shipped |
+| Option | Description | Probe | Training check |
 |---|---|---|---|
 | `litept`{ .gp-nowrap } | LitePT-S (official LitePT, Pointcept LitePT-v1) on a 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
 | `litept-structured3d`{ .gp-nowrap } | LitePT-S started from the released Structured3D weights (MIT), on a 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> |
@@ -79,45 +79,53 @@ The first command writes a checked config; the second lists every option of the 
 | `point-transformer-v2`{ .gp-nowrap } | Point Transformer V2 (Pointcept PT-v2m2) with grid pooling scaled to a table top. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp">1/5 on a par · 4 diverging</span> |
 | `point-vit`{ .gp-nowrap } | Plain transformer over 1024 point-patch tokens (the Point-BERT / Point-MAE encoder). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
 | `ptv3`{ .gp-nowrap } | Point Transformer V3 (encoder + decoder, Pointcept PT-v3m1) on a 5 mm grid. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> |
-| `ptv3-encoder`{ .gp-nowrap } | Point Transformer V3 without its decoder (encoder only, PT-v3m1), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe)">2/5</span> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1">2/2 on a par</span> |
+| `ptv3-encoder`{ .gp-nowrap } | Point Transformer V3 without its decoder (encoder only, PT-v3m1), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)">2/5</span><br><small>not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete">2/2 on a par</span> |
 | `ptv3-ppt`{ .gp-nowrap } | PTv3 started from the Point Prompt Training weights (ScanNet + S3DIS + Structured3D, MIT). | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="diverging under Scale-Balanced-Grasp, FineGrasp">3/5 on a par · 2 diverging</span><br><small>diverging under Scale-Balanced-Grasp, FineGrasp</small> |
-| `ptv3-scannet200`{ .gp-nowrap } | Point Transformer V3 started from the released ScanNet200 weights (MIT), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable twice in the short probe)">4/5</span><br><small>not FineGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the swap did not run at level 1">4/4 on a par</span> |
-| `ptv3-sonata`{ .gp-nowrap } | The PTv3 variant of Sonata and Concerto (Pointcept PT-v3m2), encoder only, 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (unstable twice in the short probe)">3/5</span><br><small>not GSNet, EconomicGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp; not compared under GSNet, EconomicGrasp: the swap did not run at level 1">2/3 on a par · 1 diverging</span> |
-| `ptv3-sonata-small`{ .gp-nowrap } | The small Sonata encoder with its released self-supervised weights (CC BY-NC 4.0), 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe)">2/5</span> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1">2/2 on a par</span> |
-| `ptv3-utonia`{ .gp-nowrap } | The PTv3 variant of Utonia (Pointcept PT-v3m3): PTv3Sonata plus rotary position embedding, encoder only, 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (unstable twice in the short probe)">3/5</span><br><small>not GSNet, EconomicGrasp (unstable twice in the short probe)</small> | <span class="gp-chip gp-chip--no" title="diverging under Scale-Balanced-Grasp, FineGrasp; not compared under GSNet, EconomicGrasp: the swap did not run at level 1">1/3 on a par · 2 diverging</span> |
+| `ptv3-scannet200`{ .gp-nowrap } | Point Transformer V3 started from the released ScanNet200 weights (MIT), on a 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span><br><small>not FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the probe did not complete">4/4 on a par</span><br><small>not compared under FineGrasp: the probe did not complete</small> |
+| `ptv3-sonata`{ .gp-nowrap } | The PTv3 variant of Sonata and Concerto (Pointcept PT-v3m2), encoder only, 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (unstable in two probes)">3/5</span><br><small>not GSNet, EconomicGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--no" title="diverging under FineGrasp; not compared under GSNet, EconomicGrasp: the probe did not complete">2/3 on a par · 1 diverging</span> |
+| `ptv3-sonata-small`{ .gp-nowrap } | The small Sonata encoder with its released self-supervised weights (CC BY-NC 4.0), 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)">2/5</span><br><small>not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--ok" title="not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete">2/2 on a par</span> |
+| `ptv3-utonia`{ .gp-nowrap } | The PTv3 variant of Utonia (Pointcept PT-v3m3): PTv3Sonata plus rotary position embedding, encoder only, 5 mm grid. | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (unstable in two probes)">3/5</span><br><small>not GSNet, EconomicGrasp (unstable in two probes)</small> | <span class="gp-chip gp-chip--no" title="diverging under Scale-Balanced-Grasp, FineGrasp; not compared under GSNet, EconomicGrasp: the probe did not complete">1/3 on a par · 2 diverging</span> |
 | `uni3d`{ .gp-nowrap } | Uni3D-S: 1024 point-patch tokens through the blocks of timm's EVA-02 small. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
 | `volt`{ .gp-nowrap } | Volt-S: a plain transformer with global attention over 2.5 cm voxel-patch tokens. | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under Scale-Balanced-Grasp, FineGrasp; diverging under EconomicGrasp">2/5 on a par · 1 diverging · 2 worse</span> |
 
 </div>
 
-??? note "What the columns say, and who is left out"
-
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Trains like shipped**: out of the methods under which the swap ran, those under which every comparable loss term ended within the method's tolerance of the component it ships, with nothing rising; a method left out is named with why. Measured on 250 iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, at a constant learning rate (FineGrasp: its own warm-up), beside the method as shipped trained the same way twice.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
-
-    Who is left out, and why:
-
-    - `point-transformer-v1`, trains like shipped: diverging under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp.
-    - `point-transformer-v2`, trains like shipped: diverging under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp.
-    - `point-vit`, trains like shipped: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp.
-    - `ptv3-encoder`, runs: not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe).
-    - `ptv3-encoder`, trains like shipped: not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1.
-    - `ptv3-scannet200`, trains like shipped: not compared under FineGrasp: the swap did not run at level 1.
-    - `ptv3-sonata`, trains like shipped: diverging under FineGrasp; not compared under GSNet, EconomicGrasp: the swap did not run at level 1.
-    - `ptv3-sonata-small`, runs: not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe).
-    - `ptv3-sonata-small`, trains like shipped: not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1.
-    - `ptv3-utonia`, trains like shipped: diverging under Scale-Balanced-Grasp, FineGrasp; not compared under GSNet, EconomicGrasp: the swap did not run at level 1.
-    - `uni3d`, trains like shipped: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp.
-    - `volt`, trains like shipped: worse under Scale-Balanced-Grasp, FineGrasp; diverging under EconomicGrasp.
-
-??? note "Sources and licences"
-
-    *Code base*: the upstream repository, commit and licence that `THIRD_PARTY_NOTICES.md` lists for the class's file (code adapted from it, or a module tree that follows it so that its weights load); *written here*: no third-party code. *Extra*: the optional install the class needs ([every extra](../get_started/installation.md)). *Output*: where the features live and how many channels the preset returns; compose sets a free `out_channels` to the width the method's other stages need. Released weights carry licences of their own.
+??? note "Column definitions"
 
     <div data-search-exclude markdown>
 
-    | Class | Options | Work | Code base | Extra | Output |
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check | Methods with the outcome `on a par`, out of the methods compared. `on a par`: every comparable loss term decreases as with the default component of the method. One check is 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings. |
+
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
+
+??? note "Method details"
+
+    <div data-search-exclude markdown>
+
+    | Option | Column | Detail |
+    |---|---|---|
+    | `point-transformer-v1` | Training check | diverging under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp |
+    | `point-transformer-v2` | Training check | diverging under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp |
+    | `point-vit` | Training check | worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+    | `ptv3-encoder` | Training check | not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete |
+    | `ptv3-sonata` | Training check | diverging under FineGrasp; not compared under GSNet, EconomicGrasp: the probe did not complete |
+    | `ptv3-sonata-small` | Training check | not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete |
+    | `ptv3-utonia` | Training check | diverging under Scale-Balanced-Grasp, FineGrasp; not compared under GSNet, EconomicGrasp: the probe did not complete |
+    | `uni3d` | Training check | worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp |
+    | `volt` | Training check | worse under Scale-Balanced-Grasp, FineGrasp; diverging under EconomicGrasp |
+
+    </div>
+
+??? note "Sources and licenses"
+
+    <div data-search-exclude markdown>
+
+    | Class | Options | Paper | Code base | Extra | Output |
     |---|---|---|---|---|---|
     | `LitePT` | `litept`, `litept-structured3d` | LitePT (Yue et al., CVPR 2026) | [Pointcept/Pointcept](https://github.com/Pointcept/Pointcept) @ `1342eda`, MIT | `spconv` | dense · 72 |
     | `OctFormer` | `octformer` | OctFormer (Wang, ACM TOG / SIGGRAPH 2023) | [octree-nn/octformer](https://github.com/octree-nn/octformer) @ `c2975ab`, MIT | `ocnn` | dense · width set by compose |
@@ -133,13 +141,15 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-??? note "Released weights that load by name"
+    - `Code base`: repository, commit and license that `THIRD_PARTY_NOTICES.md` lists for the file of the class. `GraspPanda` marks a class without third-party code.
+    - `Extra`: optional dependency ([Installation](../get_started/installation.md)).
+    - `Output`: location and channel count of the returned features. `compose` sets an unset `out_channels` to the width that the next stage requires.
 
-    Each file was downloaded and loaded strictly into its class (every tensor of the class from the file, with its shape). Write the name as `pretrained:` of the encoder; building the model without the file prints the command that fetches it. A file on a hub is fetched at the revision it was loaded from (the last column). No file was evaluated for grasping.
+??? note "Released encoder weights"
 
     <div data-search-exclude markdown>
 
-    | `pretrained:` | Class | Work | Trained on | Licence | MB | Strict load with | File, revision |
+    | `pretrained:` | Class | Paper | Training data | License | MB | Options | File |
     |---|---|---|---|---|---|---|---|
     | `ptv3-scannet200` | `PTv3` | Point Transformer V3 (Wu et al., CVPR 2024) | supervised ScanNet200 semantic segmentation | MIT | 554 | defaults | [hub @ `5e25cfa`](https://huggingface.co/Pointcept/PointTransformerV3/resolve/5e25cfaf759289b03db1f90f143b3dc5172929d3/scannet200-semseg-pt-v3m1-0-base/model/model_best.pth)<!-- codespell:ignore --> |
     | `ptv3-s3dis-rpe` | `PTv3` | Point Transformer V3 (Wu et al., CVPR 2024) | supervised S3DIS semantic segmentation, relative position bias | MIT | 554 | `enable_rpe: true`, `enc_patch_size: [128, 128, 128, 128, 128]`, `dec_patch_size: [128, 128, 128, 128]` | [hub @ `5e25cfa`](https://huggingface.co/Pointcept/PointTransformerV3/resolve/5e25cfaf759289b03db1f90f143b3dc5172929d3/s3dis-semseg-pt-v3m1-0-rpe/model/model_best.pth)<!-- codespell:ignore --> |
@@ -153,7 +163,11 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-<a href="../../explorer/#grid=backbone">Compare under every method</a>
+    - `pretrained: <name>` on the encoder loads the file with `strict=True`. Building the model without the file prints the download command.
+    - `Options`: encoder options that the file requires.
+    - `File`: download link. A file on Hugging Face is fetched at the listed revision.
+
+Explorer: <a href="../../explorer/#grid=backbone">options</a>
 
 <!-- slot-options:end -->
 
@@ -169,8 +183,8 @@ The first command writes a checked config; the second lists every option of the 
   their tokens become the seeds, and `num_group` must equal the seeds of the method.
 - **Attention cost:** `point-vit` attends globally (quadratic in the tokens), `point-mamba` is
   linear but runs on CUDA only.
-- **The encoders checked against their authors' code** (PTv3, its Sonata and Utonia variants,
-  LitePT) are on [Encoders checked against their authors' code](../model_zoo_backbones.md).
+- **Comparison with the official implementations:** PTv3, its Sonata and Utonia variants and
+  LitePT are on [Encoder verification](../model_zoo_backbones.md).
 
 ## Details
 

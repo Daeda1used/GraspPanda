@@ -6,7 +6,7 @@
 # point. Experimental on scenes: the authors published it for 2048-point objects, and
 # the grasp evidence (FlexLoG) is for a region encoder. No AP is claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * reducers: 4 per stage, 20 000 points become 5000 / 1250 / 312 / 78 anchors (the
 #   official model has 2048 points and 512 / 128 / 32 / 8 anchors).
 # * k_neighbors: 32 per stage, by count: no radius to convert. The geometric affine

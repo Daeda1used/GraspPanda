@@ -4,7 +4,7 @@
 # Warm-up plus steps is what PyTorch offers only through SequentialLR, which a config cannot
 # express.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * options.decay_t: the epochs after which the rate drops; these fit a 10-epoch run.
 # * warmup_steps: in epochs here; the rate of the first epoch is warmup_lr_init, which must not
 #   be 0 with a per-epoch unit or the first epoch learns nothing.

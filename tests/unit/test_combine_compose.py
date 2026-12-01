@@ -24,6 +24,7 @@ from grasppanda.combine.compose import (
     recompose,
 )
 from grasppanda.combine.grid import FAMILIES, METHODS
+from grasppanda.combine.presets import RETUNE_HEADING
 from grasppanda.config import Config, ConfigError, available_configs, configs_root, parse_yaml
 from grasppanda.models.detectors.seed_based import (
     STAGE_REGISTRIES,
@@ -359,7 +360,7 @@ def test_the_refusal_kinds_and_the_warnings_are_in_the_report(capsys, monkeypatc
     report = json.loads(capsys.readouterr().out)
     (warning,) = report["warnings"]
     assert "TemplateViewStage does not apply seed weights: its loss is unweighted" in warning
-    assert "Warnings (accepted, but read them):" in report["config"]
+    assert "# Warnings:\n" in report["config"]
     assert report["refusal"] == report["refusal_kinds"] == []
 
 
@@ -678,11 +679,14 @@ def test_the_written_file_says_how_it_was_made_and_composes_again(tmp_path):
     result = compose(BASELINE, ["backbone=sparse-unet14"], ["train.epochs=3"])
     outside = tmp_path / "mine.yaml"
     text = result.text(outside)
-    assert text.startswith("# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`")
+    assert text.startswith(
+        "# Experimental config composed by `grasppanda compose`. No AP is measured.\n"
+    )
     assert f"#   base  {BASELINE} (GraspNet-baseline)\n#   set   backbone `sparse-unet14`\n" in text
-    assert "No AP is claimed" in text and "What compose did, and why:" in text
+    assert "Changes made by compose:" in text
     assert (
-        "What must be re-tuned, and why" in text and "backbone `furthest-point-subsample`" in text
+        RETUNE_HEADING.rstrip(":") + " (from grasppanda/presets/" in text
+        and "backbone `furthest-point-subsample`" in text
     )
     assert f"#   grasppanda compose {BASELINE} \\\n" in text
     assert "#       --set backbone=sparse-unet14 --opts train.epochs=3\n" in text
@@ -778,7 +782,7 @@ def test_the_command_as_json_and_its_listings(capsys):
     assert "unknown slot 'neck'" in capsys.readouterr().err
     assert main(["compose", "--show", "backbone=ptv3"]) == 0
     shown = capsys.readouterr().out
-    assert "What must be re-tuned, and why:" in shown and "grid_size: 0.005" in shown
+    assert RETUNE_HEADING in shown and "grid_size: 0.005" in shown
     assert main(["compose", "--show", "backbone=nope"]) == 2
     assert main(["compose"]) == 2
     missing = capsys.readouterr().err
@@ -800,7 +804,7 @@ def test_the_command_as_json_and_its_listings(capsys):
         assert fragment in text, fragment
     # The kinds of a refusal, each in plain words.
     words = " ".join(text.split())
-    assert "structural (incompatible by design), not-implemented (not supported yet)" in words
+    assert "structural (incompatible by design), not-implemented (not supported)" in words
     # Slots are also known by the plural `grasppanda components --slot` uses.
     assert main(["compose", "--list", "backbones"]) == 0
     assert "ptv3" in capsys.readouterr().out
@@ -968,7 +972,7 @@ def test_the_options_of_a_method_say_where_each_ran_across_the_methods(capsys):
     from grasppanda.combine.options import LEVEL2_NAME
 
     name = _docs_chips().LEVEL2_NAME
-    assert name == LEVEL2_NAME == "trains like shipped" and "level 2" not in text
+    assert name == LEVEL2_NAME == "training check" and "level 2" not in text
     assert "runs under" in text and f"{name}: trained beside" in text
     from grasppanda.combine.levels import CAVEAT
 
@@ -1191,7 +1195,8 @@ def test_the_recipe_presets_name_the_optimizer_each_method_ships():
         for slot, members in recipes().items()
         for name, recipe in members.items()
     }
-    naming = {key for key, text in texts.items() if "replaces the method's own optimizer" in text}
+    phrases = ("replaces the method's own optimizer", "replaces the optimizer of the method")
+    naming = {key for key, text in texts.items() if any(phrase in text for phrase in phrases)}
     assert naming == {
         "optimizer/adamw",
         "optimizer/adamw-no-decay-1d",
@@ -1207,7 +1212,7 @@ def test_the_recipe_presets_name_the_optimizer_each_method_ships():
     assert alike == ["GraspNet-baseline", "GSNet", "Scale-Balanced-Grasp", "EconomicGrasp"]
     fine, text = shipped["FineGrasp"], texts["optimizer/encoder-lr-0.1"]
     assert text.startswith(f"{inner['type']} at {_rate(inner['lr'])} with the scene encoder")
-    assert f"FineGrasp's {fine['type']} at {_rate(fine['lr'])}" in text
+    assert f"{fine['type']} at {_rate(fine['lr'])} for FineGrasp" in text
     assert f"as {_and(alike)} ship it" in text
     decay = _rate(fine["weight_decay"])
     assert f"({fine['type']} at {_rate(fine['lr'])}, weight decay {decay})" in text
@@ -1238,9 +1243,7 @@ def test_the_experimental_readme_cites_the_probe_record_of_every_file():
         cited = [line for line in lines if f"`{stem}`" in line and f"`{record['id']}`" in line]
         assert len(cited) == 1, (stem, record["id"])
         assert f"`{record['verdict']}`" in cited[0].split("|")[-2], (stem, cited[0])
-    first = next(
-        i for i in range(lines.index("## One per method"), len(lines)) if lines[i][:1] == "|"
-    )
+    first = next(i for i in range(lines.index("## Configs"), len(lines)) if lines[i][:1] == "|")
     end = next(i for i in range(first, len(lines)) if not lines[i].startswith("|"))
     rows = lines[first + 2 : end]  # without the header and its rule
     every = {**METHODS, **FAMILIES}

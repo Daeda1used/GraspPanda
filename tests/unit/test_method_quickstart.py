@@ -1,25 +1,21 @@
-"""The five-minute sections of the method pages: every command parses, the demo runs on a toy
-detector of the method's family, every number has a source.
+"""The section "Quick start" of the method pages: commands, structure and measured runs.
 
-``tools/make_method_pages.py`` starts ``docs/methods/<method>.md`` with *Run <method> in five
-minutes*, written from the metafile, the config and ``docs/methods/five_minutes.json``. The
-commands are taken from the pages themselves, so what a reader copies is what is checked:
+``tools/make_method_pages.py`` writes the section from the metafile, the config and
+``docs/methods/five_minutes.json``. The commands are read from the pages:
 
-* every shell command parses with the parser of the program it calls (``grasppanda``, or the
-  converter of the repository) and names what exists: the shipped config, a source format
-  whose model is the model of that config, the overrides of the test command;
-* the demo command and its camera variant run end to end on the CPU, on the method's config
-  with a toy detector of its family in place of the model (the real pipeline and
-  post-processing), and the camera variant reads the files where the page says the demo
-  wrote them;
-* the Python block runs against the same toy and returns the array the demo wrote;
-* the browser route finds the converted file in a folder and picks it for its method;
-* the measured runs agree with the metafile (weights, provenance, inputs, whole-split rows)
-  and with the config (the collision-filter chain), and every conversion command of a
-  metafile is printed in the method's README.
-
-The measured runs of the commands that need released weights or the dataset are in
-``five_minutes.json`` with the date and the hardware.
+* every shell command parses with the parser of its program (``grasppanda`` or
+  ``tools/convert_checkpoint.py``) and names the method config, a source format whose model
+  is the model of that config, and the overrides of the test command;
+* the demo command and its image-file variant run on the CPU with a toy detector of the
+  method's family in place of the model, with the pipeline and the post-processing of the
+  method config, and the image-file variant reads the files that the demo wrote;
+* the Python block runs against the same toy detector and returns the array of the demo;
+* the section has its four subsections with their ids, and the weights data and the run
+  times equal the metafile and ``five_minutes.json``;
+* the browser interface selects the converted file of a method by its name;
+* the measured runs agree with the metafile (weights, provenance, inputs, complete-split
+  rows) and with the config (collision-filter chain), and every conversion command of a
+  metafile is in the README of its config folder.
 """
 
 from __future__ import annotations
@@ -48,11 +44,11 @@ from .test_method_options import tool
 PAGES = tool("make_method_pages")
 CONVERTER = tool("convert_checkpoint")
 METHODS = list(option_lists.methods())
-#: Smaller pictures than the page's commands draw: the pictures are not what is tested here.
+#: Small pictures: the tests do not check the rendering.
 SMALL = ["--size", "160", "120", "--gif-frames", "2"]
-#: The methods whose toy runs are in the quick selection; the others are marked slow.
+#: The methods whose toy runs are not marked slow.
 QUICK = ("GraspNet-baseline", "HGGD")
-#: Toy detectors in place of a method's model, one per family: point clouds, or images too.
+#: Toy detectors that replace the model of a method, one per family.
 TOY_POINTS = {
     "type": "ToyDetector",
     "num_seeds": 32,
@@ -64,14 +60,14 @@ TOY_IMAGE = {"type": "ImageToyDetector", "num_grasps": 64}
 
 
 def section(method: str) -> str:
-    """The section *Run <method> in five minutes*, up to the next section of the page."""
+    """The section "Quick start" of a method page, up to the next section."""
     page = (REPO / "docs" / "methods" / f"{PAGES.page_of(method)}.md").read_text(encoding="utf-8")
-    start = page.index(f"## Run {method} in five minutes {{#{PAGES.RUN_ANCHOR}}}")
+    start = page.index(f"## Quick start {{#{PAGES.RUN_ANCHOR}}}")
     return page[start : page.index("\n## ", start)]
 
 
 def blocks(text: str, language: str) -> list[str]:
-    """The code blocks of ``language``, wherever they sit (a content tab indents them)."""
+    """The code blocks of ``language``, dedented."""
     return [textwrap.dedent(code) for code in re.findall(rf"```{language}\n(.*?)```", text, re.S)]
 
 
@@ -86,7 +82,7 @@ def shell_commands(text: str) -> list[list[str]]:
 
 
 def facts(method: str):
-    """The config of a method, the weights a user downloads for it, and its zoo entry."""
+    """The config of a method, its released weights and its model entry of the metafile."""
     _, model = PAGES.zoo_entry(method)
     return option_lists.methods()[method], PAGES.downloadable(model), model
 
@@ -127,21 +123,20 @@ def test_every_shell_command_parses_and_names_what_exists(method):
         elif args.command == "test":
             node = resolved["data"]["test"]["dataset"]
             assert (node["split"], node["frame_step"]) == ("test_seen", 64)
-            # the page says that testing needs no derived asset
+            # the test command requires no label asset
             assets = ("graspness", "compact_labels", "view_grasps", "tolerance", "scale_statistic")
             assert not node["load_labels"] and all(node[name] is None for name in assets)
-        elif args.command == "explore":
-            assert args.weights_dir
-    assert sorted(seen) == ["convert", "demo", "demo", "explore", "test"]
+    assert sorted(seen) == ["convert", "demo", "demo", "test"]
 
 
 @pytest.fixture(scope="module")
 def toy(tmp_path_factory):
-    """A method's config with a toy detector of its family as the model, and its weights.
+    """The config of a method with a toy detector of its family as the model, and weights
+    for it.
 
-    The data and evaluation sections stay those of the method, so the demo and the Python
-    block run its pipeline and its post-processing. The file has the name of the method's
-    config, so the demo writes where the page says.
+    The data and evaluation sections are those of the method config, so the demo and the
+    Python block run its pipeline and its post-processing. The file has the name of the
+    method config, so the demo writes to the folder that the page names.
     """
     work = tmp_path_factory.mktemp("five_minutes")
 
@@ -178,20 +173,17 @@ def test_the_demo_the_camera_files_and_python_give_the_same_grasps(
     written = np.load(out / "grasps.npy")
     for name in ("grasps.png", "grasps.gif", "example/depth.png", "example/intrinsics.txt"):
         assert (out / name).is_file(), name
-    # the camera variant reads the scene files where the page says the demo wrote them
+    # the image-file variant reads the scene files that the demo wrote
     assert main([swap.get(word, word) for word in camera[1:]] + SMALL) == 0
     assert (tmp_path / "work_dirs/camera/grasps.npy").is_file()
     capsys.readouterr()
 
-    def inferencer(name, file, **options):  # the page's names; the toy is built instead
+    def inferencer(name, file, **options):  # the names of the page; builds the toy detector
         assert (name, file) == (config, weights.converted_name)
         return GraspInferencer(toy_config, toy_weights, **options)
 
     monkeypatch.setattr(grasppanda, "GraspInferencer", inferencer, raising=False)
     (code,) = blocks(text, "python")
-    assert '=== "Python"' in text and '=== "Browser"' in text  # the routes are content tabs
-    statements = [line for line in code.splitlines() if line and not line[0].isspace()]
-    assert len([line for line in statements if line != ")"]) <= 6, "the block is meant to be short"
     namespace: dict = {}
     exec(compile(code, f"docs/methods/{PAGES.page_of(method)}.md", "exec"), namespace)
     np.testing.assert_array_equal(namespace["grasps"].sort_by_score().to_graspnet_array(), written)
@@ -199,31 +191,58 @@ def test_the_demo_the_camera_files_and_python_give_the_same_grasps(
 
 
 @pytest.mark.parametrize("method", METHODS)
-def test_the_section_says_what_this_file_checks_and_whose_weights_they_are(method):
-    """The lead of the section claims no more than these tests do, and names the released
-    checkpoint as the metafile does (a third-party reference is never "the authors'")."""
+def test_the_section_has_its_subsections_and_the_data_of_the_metafile(method):
+    """The four subsections stand in order with the ids that other pages link. The weights
+    subsection holds the link, the checksum and the license of the metafile; the demo and
+    the evaluation hold the first measured run of ``five_minutes.json``."""
     text = section(method)
-    lead = text.split("### 1.")[0]
-    assert PAGES.TESTED in lead and "tests/unit/test_method_quickstart.py" in PAGES.TESTED
-    assert "toy detector" in PAGES.TESTED and "runs every command" not in text
-    words = PAGES.upstream_words(method)
-    assert f"Four steps from {words['checkpoint']} to grasps." in lead
-    step = text.split("### 1.")[1].split("### 2.")[0]  # whose file it is, said in full
-    assert f"the file to download is {words['weights']}" in step
+    headings = [
+        f"## Quick start {{#{PAGES.RUN_ANCHOR}}}",
+        "### Weights {#run-weights}",
+        "### Demo {#run-demo}",
+        "### Python API {#run-anywhere}",
+        "### Evaluation {#run-test}",
+    ]
+    assert [line for line in text.splitlines() if line.startswith("#")] == headings
+    config, weights, _ = facts(method)
+    step = text.split(headings[1])[1].split(headings[2])[0]
+    assert f"[`{weights.downloaded_name}`]({weights.url})" in step
+    assert f"`{weights.sha256}`" in step and f"License: {weights.license}" in step
+    assert f"`{weights.converted_name}`" in step
+    data = PAGES.five_minutes()
+    run = data["methods"][method]["runs"][0]
+    demo, test = run["demo"][0], run["test"][0]
+    step = text.split(headings[2])[1].split(headings[3])[0]
+    gpu = data["hardware"][demo["hardware"]]["gpu"]
+    assert f"Run time: {demo['wall_s']:.1f} s on {gpu}\n" in step
+    assert f"{demo['predicted']} grasps predicted" in step
+    assert all(f"{count} after `{name}`" in step for name, count in demo["after"])
+    step = text.split(headings[4])[1]
+    variant = PAGES.pipeline_facts(config)["variant"]
+    gpu = data["hardware"][test["hardware"]]["gpu"]
+    assert f"Run time: {test['wall_s']:g} s on {gpu}." in step
+    # the AP of the subset stands on the page only for released weights with a result in the
+    # model zoo
+    _, model = PAGES.zoo_entry(method)
+    in_zoo = any(result.provenance == "author-ckpt" for result in model.results)
+    line = f"AP {test['AP']['raw']:.2f} (`raw`), {test['AP'][variant]:.2f} (`{variant}`)"
+    assert (line in step) == in_zoo and ("Result with the released weights" in step) == in_zoo
+    assert f"{test['frames']} frames" in step
+    # a run time names the GPU model only
+    assert re.fullmatch(r"one RTX [A-Z]?\d{4}", gpu)
 
 
 @pytest.mark.parametrize("method", METHODS)
-def test_the_browser_route_offers_the_converted_file_for_its_method(method, tmp_path):
+def test_the_browser_interface_selects_the_converted_file_of_its_method(method, tmp_path):
     config, weights, _ = facts(method)
     folder = tmp_path / "grasppanda_weights"
     folder.mkdir()
-    for other in METHODS:  # everyone's converted file in one folder, as a user would keep them
+    for other in METHODS:  # the converted files of all methods in one folder
         (folder / facts(other)[1].converted_name).write_bytes(b"weights")
     source = WeightsSource.from_arguments(str(folder), [])
     entries, _ = source.entries()
     chosen = suggest(method, config, entries)
     assert chosen and source.resolve(chosen).name == weights.converted_name
-    assert f"`{weights.converted_name}` is chosen for you by its name" in section(method)
 
 
 # --------------------------------------------------------------- the measured runs
@@ -236,7 +255,7 @@ def test_the_measured_runs_agree_with_the_metafile_and_the_config(method):
     config, weights, model = facts(method)
     pipeline = PAGES.pipeline_facts(config)
     assert entry["config"] == config
-    # the first run, whose demo and test the page's commands repeat, is of the file a user gets
+    # the first run, which the commands of the page repeat, used the released weights
     assert PAGES.weights_of(model, entry["runs"][0]["weights"]) is weights
     for run in entry["runs"]:
         used = PAGES.weights_of(model, run["weights"])
@@ -248,14 +267,14 @@ def test_the_measured_runs_agree_with_the_metafile_and_the_config(method):
                 assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", measured["measured_on"])
                 assert re.fullmatch(r"[0-9a-f]{7,40}", measured.get("commit", "0" * 7))
                 assert re.fullmatch(r"[0-9a-f]{64}", measured["weights_sha256"])
-                # a measurement names no file
+                # a measurement holds no path
                 assert not any(isinstance(v, str) and "/" in v for v in measured.values())
-                if used.source == "grasppanda":  # weights trained here: the file itself
+                if used.source == "grasppanda":  # retrained weights: the file of the metafile
                     assert measured["weights_sha256"] == used.sha256
         for demo in run["demo"]:
             assert [name for name, _ in demo["after"]] == pipeline["chain"]
             counts = [demo["predicted"], *(count for _, count in demo["after"])]
-            assert counts == sorted(counts, reverse=True), "a filter only removes grasps"
+            assert counts == sorted(counts, reverse=True), "a filter removes grasps"
             assert (demo["workspace_points"] is not None) == pipeline["mask"]
         for python in run["python"]:
             same = [
@@ -274,7 +293,7 @@ def test_the_measured_runs_agree_with_the_metafile_and_the_config(method):
                     continue
                 inputs = "gt_assisted: workspace" in whole.inputs
                 assert inputs == ("workspace" in test["gt_assisted"])
-                # a subset far from the whole split is a typo or a broken run
+                # the subset and the complete split differ by less than 1.5 AP
                 assert abs(test["AP"][variant] - whole.ap["seen"]) < 1.5, (variant, whole)
 
 
@@ -287,17 +306,16 @@ def test_every_conversion_command_of_a_metafile_is_in_the_method_readme():
                     assert weights.convert in readme, (metafile.method, weights.convert)
 
 
-#: The documentation site: a file read on GitHub links a page there (GitHub shows the MkDocs
-#: source of ``docs/*.md``, folds as literal text).
+#: The documentation site. Files that GitHub renders link the pages of the site.
 SITE = "https://daeda1used.github.io/GraspPanda"
 
 
-def test_the_sections_are_linked_from_the_quick_starts_and_the_method_readmes():
+def test_the_method_pages_are_linked_from_the_guides_and_the_config_readmes():
     linked = {  # either form: the page in the repository, or the page on the site
         "README.md": ("docs/methods/{stem}.md", SITE + "/methods/{stem}/"),
         "README_zh-CN.md": ("docs/methods/{stem}.md", SITE + "/methods/{stem}/"),
-        "docs/get_started/run_a_method.md": ("../methods/{stem}.md#run-in-five-minutes",),
-        "docs/user_guides/inference.md": ("../methods/{stem}.md#run-in-five-minutes",),
+        "docs/get_started/run_a_method.md": ("../methods/{stem}.md",),
+        "docs/user_guides/inference.md": ("../methods/{stem}.md",),
     }
     for method in METHODS:
         stem = PAGES.page_of(method)
@@ -305,8 +323,4 @@ def test_the_sections_are_linked_from_the_quick_starts_and_the_method_readmes():
             text = (REPO / name).read_text(encoding="utf-8")
             assert any(link.format(stem=stem) in text for link in links), name
         readme = (REPO / "configs" / stem / "README.md").read_text(encoding="utf-8")
-        page = f"{SITE}/methods/{stem}/"
-        assert (
-            f"**Run it in five minutes:** [the method page]({page}#run-in-five-minutes)" in readme
-        )
-        assert f"({page}#the-slots)" in readme and "](../../docs/" not in readme
+        assert f"({SITE}/methods/{stem}/" in readme and "](../../docs/" not in readme

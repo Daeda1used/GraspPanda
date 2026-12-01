@@ -7,11 +7,11 @@
 # does not depend on the depth: only the embedding tells the bins apart, which is weaker
 # than a crop per depth.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * num_depth: the `num_depth` of the head bundle (4).
 # * grouper: any seeds-support grouper that emits (seed, channel); its last width is the
 #   width the head bundle is built for.
-# * No grasp model with this crop has been trained here: it is probed, not benchmarked.
+# * AP: not measured. The preset has probe records only.
 model:
   grouper:
     type: DepthEmbedGroup

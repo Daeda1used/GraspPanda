@@ -1,9 +1,9 @@
-"""``tools/record_result.py`` on synthetic runs: what it checks, what it writes into
+"""``tools/record_result.py`` on synthetic runs: its checks, the files it writes to
 ``configs/<method>/records/`` and the metafile rows it prints.
 
 A synthetic run has the files of ``grasppanda test`` (``run.json``, ``git.json``,
-``results/<variant>.json``) with a per-scene table whose means are known by hand. No
-dataset, no model: the tool reads records, it never scores anything.
+``results/<variant>.json``) with a per-scene table of known means. The tests need no
+dataset and no model: the tool reads records and evaluates nothing.
 """
 
 from __future__ import annotations
@@ -196,7 +196,7 @@ def record(run: Path, configs: Path, *extra: str) -> int:
 # ----------------------------------------------------------- the complete procedure
 
 
-def test_a_whole_split_run_is_copied_and_its_rows_are_computed(cache, tmp_path, capsys):
+def test_a_complete_split_run_is_copied_and_its_rows_are_computed(cache, tmp_path, capsys):
     run, configs = make_run(cache), write_metafile(tmp_path)
     assert record(run.parent, configs) == 0  # the work directory holds one run with records
     out = capsys.readouterr().out
@@ -209,7 +209,7 @@ def test_a_whole_split_run_is_copied_and_its_rows_are_computed(cache, tmp_path, 
     ]
     for file in files:
         original = (run / "results" / f"{file.stem.rsplit('_', 1)[1]}.json").read_text()
-        # the record as the run wrote it, but for the directory of this machine
+        # the record of the run, with the cache directory replaced by its variable
         assert file.read_text() == original.replace(str(cache), "$GRASPPANDA_CACHE") + "\n"
         assert str(tmp_path) not in file.read_text()
         stored = json.loads(file.read_text())
@@ -227,7 +227,8 @@ def test_a_whole_split_run_is_copied_and_its_rows_are_computed(cache, tmp_path, 
     assert "record: records/demo_model_author-ckpt_test_raw.json" in out
     assert "(gt_assisted: workspace)" in out
     assert "converted from authors.tar" in out and "the file the metafile lists" in out
-    assert "the whole test split (90 scenes, 23,040 frames)" in out
+    assert "complete test split (90 scenes, 23,040 frames), evaluated with" in out
+    assert "at commit" not in out.split("rows for")[1]
     assert out.rstrip().endswith("paste the rows above under `results:` of the model")
 
     # pasted into the metafile, the rows load, and a second run changes nothing
@@ -273,15 +274,15 @@ def test_a_single_split_protocol_states_ap_and_both_friction_levels(cache, tmp_p
     )
     assert record(run, configs) == 0
     out = capsys.readouterr().out
-    # a model the metafile does not list yet: the whole entry is printed. Its weights
-    # are those of the listed model, found by the file they were converted from.
+    # a model that the metafile does not list: the complete entry is printed. Its weights
+    # are those of the listed model, matched by the source file of the conversion.
     assert "the weights are those of the metafile's model demo_model" in out
     assert "  - name: demo_to-gc6d\n    config: demo/demo_to-gc6d.yaml\n" in out
     assert "    protocol: graspclutter6d-sv-v1\n    camera: realsense-d435\n" in out
     assert "      url: https://example.org/authors.tar\n" in out
     assert f"      sha256: {SOURCE_SHA}\n" in out and "      source: author\n" in out
     assert out.count("provenance: author-ckpt") == 2
-    assert "the whole test split (235 scenes, 3,055 frames)" in out
+    assert "complete test split (235 scenes, 3,055 frames), evaluated with" in out
     for row in ("AP: {test: 25.00}", "AP0.8: {test: 35.00}", "AP0.4: {test: 12.50}"):
         assert row in out  # raw
     for row in ("AP: {test: 30.00}", "AP0.8: {test: 40.00}", "AP0.4: {test: 15.00}"):
@@ -308,7 +309,11 @@ def one_split_only(record: dict) -> None:
     ("variants", "change", "message"),
     [
         (("raw",), partial, "raw: incomplete: 23039 of 23040 frames scored, 1 missing"),
-        (("raw", "cd"), one_split_only, "split 'test_seen' is not the whole test split ('test')"),
+        (
+            ("raw", "cd"),
+            one_split_only,
+            "split 'test_seen' is not the complete test split ('test')",
+        ),
         (
             ("cd",),
             lambda r: r["per_scene"]["realsense/scene_0105"].update(frames=255),
@@ -333,7 +338,7 @@ def one_split_only(record: dict) -> None:
         ),
     ],
 )
-def test_a_run_that_cannot_back_a_row_is_refused(
+def test_a_run_that_does_not_qualify_for_a_row_is_refused(
     cache, tmp_path, capsys, variants, change, message
 ):
     run, configs = make_run(cache), write_metafile(tmp_path)
@@ -378,10 +383,10 @@ def test_the_weights_are_tied_to_the_entry_of_the_metafile(cache, tmp_path, caps
     # the weights entry decides the provenance; a contradicting flag is refused
     assert record(run, write_metafile(tmp_path / "b"), "--provenance", "reproduced") == 1
     assert "which makes these rows 'author-ckpt'" in capsys.readouterr().err
-    # weights released by the project are the evaluated file itself
+    # retrained weights are the evaluated file
     evaluated = sha256_of(cache / "weights" / "converted" / "demo.pth")
     assert record(run, write_metafile(tmp_path / "c", weights="grasppanda")) == 1
-    assert "are not the released file of the metafile" in capsys.readouterr().err
+    assert "are not the file of the metafile entry" in capsys.readouterr().err
     assert record(run, write_metafile(tmp_path / "d", weights="grasppanda", sha=evaluated)) == 0
     out = capsys.readouterr().out
     assert out.count("provenance: reproduced") == 2
@@ -396,7 +401,7 @@ def test_the_weights_are_tied_to_the_entry_of_the_metafile(cache, tmp_path, caps
     assert f"      sha256: {evaluated}\n" in out and "      source: grasppanda\n" in out
     assert "would write" in out and not (configs / "demo" / "records").exists()
 
-    # the tie between the authors' file and the evaluated one is in the evaluated file
+    # the conversion note in the evaluated file links it to the released weights
     gone = make_run(tmp_path / "gone_cache")
     (tmp_path / "gone_cache" / "weights" / "converted" / "demo.pth").unlink()
     configs = write_metafile(tmp_path / "g")
@@ -405,18 +410,18 @@ def test_the_weights_are_tied_to_the_entry_of_the_metafile(cache, tmp_path, caps
     assert record(gone, configs, "--dry-run", "--allow-unverified-weights") == 0
     assert "NOT VERIFIED: the evaluated weights file is not at" in capsys.readouterr().out
 
-    # a checkpoint that was not converted from anything cannot be the authors' file
+    # a checkpoint without a conversion note is not a copy of the released weights
     plain = make_run(tmp_path / "other_cache", converted_from=None)
     assert record(plain, write_metafile(tmp_path / "f")) == 1
     assert "carry no note of tools/convert_checkpoint.py" in capsys.readouterr().err
 
 
-def test_weights_trained_here_are_recorded_before_they_are_published(cache, tmp_path, capsys):
+def test_retrained_weights_without_a_url_are_recorded(cache, tmp_path, capsys):
     run = make_run(cache)
     evaluated = sha256_of(cache / "weights" / "converted" / "demo.pth")
     block = (
         f"    weights:\n      url: null\n      sha256: {evaluated}\n      license: null\n"
-        "      source: grasppanda\n      note: 'Not published yet.'\n"
+        "      source: grasppanda\n      note: 'The retrained weights are not released.'\n"
     )
     configs = tmp_path / "configs"
     path = configs / "demo" / "metafile.yaml"
@@ -430,28 +435,26 @@ def test_weights_trained_here_are_recorded_before_they_are_published(cache, tmp_
     assert record(run, configs, "--dry-run") == 0
     out = capsys.readouterr().out
     assert out.count("provenance: reproduced") == 2
-    assert "the evaluated weights are the file of the metafile's entry, not published yet" in out
-    # the entry, as printed for a model that shares these weights, keeps url, licence and note
+    assert "the evaluated weights are the file of the metafile entry, which has no url" in out
+    # the entry printed for a model that shares these weights keeps url, license and note
     (model,) = load_metafile(path).models
     entry = record_result.weights_yaml(
         record_result.load_run(run), "reproduced", None, model.weights
     )
     assert "      url: null\n" in entry and "      license: null\n" in entry
-    assert '      note: "Not published yet."\n' in entry
+    assert '      note: "The retrained weights are not released."\n' in entry
 
 
-def test_one_model_holds_the_rows_of_the_authors_file_and_of_a_training_here(
-    cache, tmp_path, capsys
-):
-    """One config, two files: the released checkpoint, converted, and the weights of a
-    training of that config here. Each run finds the entry it was measured with."""
+def test_one_model_holds_the_rows_of_released_and_of_retrained_weights(cache, tmp_path, capsys):
+    """One config with two files: converted released weights and retrained weights. Each
+    run matches its own entry."""
     converted = make_run(cache)
     trained = make_run(tmp_path / "trained_cache", converted_from=None)
     evaluated = sha256_of(tmp_path / "trained_cache" / "weights" / "converted" / "demo.pth")
 
-    # The metafile lists the authors' checkpoint only. A checkpoint of ours is not a
-    # converted copy of it; said to be trained here, it is recorded, and the tool prints
-    # the entry to add and where the present one goes.
+    # The metafile lists released weights only. Retrained weights are no converted copy
+    # of them. With --provenance reproduced the run is recorded, and the tool prints the
+    # entry to add and the new name of the present entry.
     configs = write_metafile(tmp_path / "authors_only")
     assert record(trained, configs, "--dry-run") == 1
     assert "carry no note of tools/convert_checkpoint.py" in capsys.readouterr().err
@@ -459,13 +462,13 @@ def test_one_model_holds_the_rows_of_the_authors_file_and_of_a_training_here(
     out = capsys.readouterr().out
     assert out.count("provenance: reproduced") == 2
     assert f"      sha256: {evaluated}\n" in out and "      source: grasppanda\n" in out
-    assert "Rename that\n      # entry to `author_weights:`" in out
+    assert "Rename that entry to\n      # `author_weights:`" in out
     assert "demo_model_reproduced_test_raw.json" in out
 
     # The metafile lists both files.
     block = (
         f"    weights:\n      url: null\n      sha256: {evaluated}\n      license: null\n"
-        "      source: grasppanda\n      note: 'Not published yet.'\n"
+        "      source: grasppanda\n      note: 'The retrained weights are not released.'\n"
         "    author_weights: {url: 'https://example.org/authors.tar', "
         f"sha256: {SOURCE_SHA}, license: MIT, source: author}}\n"
     )
@@ -483,21 +486,21 @@ def test_one_model_holds_the_rows_of_the_authors_file_and_of_a_training_here(
     assert record(trained, configs, "--dry-run") == 0
     out = capsys.readouterr().out
     assert out.count("provenance: reproduced") == 2 and "    weights:" not in out
-    assert "the file of the metafile's entry, not published yet" in out
+    assert "the file of the metafile entry, which has no url" in out
     assert record(converted, configs, "--dry-run") == 0
     out = capsys.readouterr().out
     assert out.count("provenance: author-ckpt") == 2 and "    weights:" not in out
     assert "demo_model_author-ckpt_test_cd.json" in out
-    # a flag cannot turn the converted checkpoint into weights trained here, or back
+    # --provenance cannot contradict the entry that the weights match
     assert record(converted, configs, "--provenance", "reproduced", "--dry-run") == 1
     assert "which makes these rows 'author-ckpt'" in capsys.readouterr().err
     assert record(trained, configs, "--provenance", "author-ckpt", "--dry-run") == 1
     assert "which makes these rows 'reproduced'" in capsys.readouterr().err
 
-    # A converted checkpoint of another release is no training either.
+    # Converted weights of another release are not retrained weights.
     other = make_run(tmp_path / "other_cache", converted_from="7" * 64)
     assert record(other, write_metafile(tmp_path / "x"), "--provenance", "reproduced") == 1
-    assert "a released checkpoint, not weights trained here" in capsys.readouterr().err
+    assert "--provenance reproduced requires retrained weights" in capsys.readouterr().err
 
 
 def test_a_record_file_with_other_content_is_not_overwritten(cache, tmp_path, capsys):

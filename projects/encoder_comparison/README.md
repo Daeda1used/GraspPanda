@@ -57,7 +57,7 @@ above where the shipped encoder was after five (0.85). It has not fitted the tra
 scenes. GSNet's recipe is Adam at 1e-3 from the first step, without weight decay, and its
 rate is still 6.3e-4 when training stops: tuned for a sparse CNN. The row measures an
 encoder with a recipe made for another one, which is what the header of a composed config
-says under *what must be re-tuned*.
+says under *Settings to tune*.
 
 **LitePT is 14.2 AP lower on seen scenes, and did not train steadily.** Its loss rose from
 1.34 after the second epoch to 1.66 after the fourth before it fell again, and ends at 1.18,
@@ -66,7 +66,7 @@ first step, no warm-up. [Below](#encoder-or-recipe) it is trained under another 
 
 The 250-iteration check of the documentation had called all three swaps on a par with
 the shipped encoder: it sorts out what fails or diverges and does not rank what passes
-([How good does it become?](https://daeda1used.github.io/GraspPanda/advanced_guides/trained_swaps/)).
+([Trained combinations](https://daeda1used.github.io/GraspPanda/advanced_guides/trained_swaps/)).
 
 Records: [`records/`](records/), with the loss of every epoch, and
 [`run3`](../../configs/gsnet/repeats/) of GSNet for `sunet14`. Unit tests hold the table and
@@ -117,7 +117,7 @@ Is the gap GSNet's?
 is EconomicGrasp with PTv3 for its encoder and nothing else changed, trained with
 EconomicGrasp's recipe: Adam at 1e-3 without warm-up or weight decay, as GSNet's, but on a
 cosine that ends at zero. The first row is the model zoo's
-[EconomicGrasp](../../configs/economicgrasp/README.md#results-on-graspnet-1billion): the
+[EconomicGrasp](../../configs/economicgrasp/README.md#results-and-models): the
 same config and seed with the encoder it ships.
 
 ```bash
@@ -156,7 +156,7 @@ is GraspNet-baseline with the sparse U-Net in place of its PointNet++ and nothin
 changed, trained with GraspNet-baseline's recipe. An adapter keeps the 1,024 points
 PointNet++ would end on, so both models predict at the same seeds. The first row is the
 model zoo's
-[GraspNet-baseline](../../configs/graspnet_baseline/README.md#results-on-graspnet-1billion):
+[GraspNet-baseline](../../configs/graspnet_baseline/README.md#results-and-models):
 the same recipe and seed with the encoder it ships.
 
 ```bash

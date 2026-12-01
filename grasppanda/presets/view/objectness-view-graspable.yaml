@@ -4,7 +4,7 @@
 # The preset `objectness-view` is the view stage of GraspNet-baseline, where objectness
 # is the object label alone; this one is the single option Scale-Balanced-Grasp changes.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * min_graspable_views: 10 and graspable_score: 0.1 decide which seeds count as
 #   positives, and with them the balance of the objectness loss. They were set for seeds
 #   spread evenly over the scene by furthest point sampling; under another seed set the

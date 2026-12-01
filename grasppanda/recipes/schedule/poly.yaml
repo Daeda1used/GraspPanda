@@ -1,7 +1,7 @@
 # Polynomial decay to zero with power 0.9 after 5 % of warm-up, the schedule of segmentation
 # models (timm's PolyLRScheduler).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * options.power: 0.9 is the DeepLab value; 1.0 is a linear decay.
 # * train.scheduler_unit: the schedule steps after every optimizer step; with `train.accumulate`
 #   that is every accumulated batch.

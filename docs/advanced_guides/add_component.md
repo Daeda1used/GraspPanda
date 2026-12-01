@@ -1,67 +1,47 @@
-# Add a component
+# Custom components
 
-**Goal:** add an encoder, a stage, a head bundle, a post-processor, a transform, a hook or
-an evaluator without forking: write a class, register it, and point a config at it.
+A class outside the package becomes a component by registration: it subclasses the base
+class of its slot, is registered and is named in a config. Scene encoders, stages, head
+bundles, post-processors, transforms, hooks and evaluators are registered in this way.
 
-**You need:** GraspPanda installed and one Python file. The
+## Prerequisites
+
+GraspPanda is installed ([Installation](../get_started/installation.md)). The
 [example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project)
-does exactly this and is the best starting point.
+holds a complete example with a detector, a dataset and an evaluator.
 
-## 1. Write and register it
+## Registration
+
+`my_components.py`:
 
 ```python
-# my_components.py
 from grasppanda.models import Backbone
 from grasppanda.registry import BACKBONES
 
 @BACKBONES.register()
 class MyBackbone(Backbone):
-    """One sentence that says what it is: the Registered classes page shows it."""
+    """One sentence that states what the class is."""
 
-    output = "dense"   # the contract: features live on the input points
+    output = "dense"  # contract: one feature per input point
 
     def __init__(self, in_channels: int = 3, out_channels: int = 256, depth: int = 4) -> None:
-        ...            # the whole class: see the fold below
+        super().__init__()
+        self.out_channels = out_channels
 ```
 
-Subclass the base class of the slot (`Backbone`, `Grouper`, `HeadBundle`, …): it decides
-the registry and the config slot. Annotate every constructor parameter, since the
-annotations are what config values are validated against.
+<div class="gp-keys" markdown>
 
-??? note "The whole class, with what the Registered classes page prints"
+| Item | Rule |
+|---|---|
+| Base class | The base class of the slot (`Backbone`, `Grouper`, `HeadBundle`, …) selects the registry and the config slot |
+| Annotations | Each constructor parameter is annotated. Config values are validated against the annotations. The annotation names are imported at runtime, outside `TYPE_CHECKING`. |
+| `**kwargs` | Registration refuses a constructor with `**kwargs` |
+| `status`, `source`, `extras` | Class attributes: verification status, the paper or library the class implements, and the optional dependencies |
+| Docstring | `grasppanda components` and [Registered classes](../components.md) print the first sentence with `status`, `source` and `extras` |
 
-    ```python
-    # my_components.py
-    from torch import nn
+</div>
 
-    from grasppanda.models import Backbone
-    from grasppanda.registry import BACKBONES
-
-
-    @BACKBONES.register()
-    class MyBackbone(Backbone):
-        """One sentence that says what it is: the Registered classes page shows it."""
-
-        output = "dense"        # the contract: features live on the input points
-        status = "tested"       # what you proved, not what you hope
-        source = "My method (Me et al., 2026)"  # the paper or library it implements
-        extras = ("spconv",)    # optional dependencies, if any
-
-        def __init__(self, in_channels: int = 3, out_channels: int = 256, depth: int = 4) -> None:
-            super().__init__()
-            self.out_channels = out_channels
-            ...
-    ```
-
-    `status`, `source`, `extras` and the first sentence of the docstring are what
-    `grasppanda components` and the [Registered classes](../components.md) page print.
-    Components inside the `grasppanda` package must declare `source` on the class itself (a
-    subclass does not inherit a citation), add one tiny configuration to
-    `tests/unit/test_swap_matrix.py` if they are stages of the seed-based skeleton, and
-    regenerate the pages with `python -m tools.make_component_docs`; the unit suite fails
-    until all three are done.
-
-## 2. Point a config at it
+## Config
 
 ```yaml
 custom_imports: [../my_components.py]     # or an importable module name
@@ -70,165 +50,167 @@ model:
   backbone: {type: MyBackbone, depth: 6}
 ```
 
-Put these lines in a config that inherits the method you build on
-([Configuration](../user_guides/config.md#inheritance)). Which slots each method has is on
-the [Components](../slots/index.md) page.
+The lines belong in a config that inherits a method config
+([Configuration](../user_guides/config.md#inheritance)).
+[Components](../slots/index.md) lists the slots of each method.
 
-## 3. Check it, then probe it
+## Validation and probe
 
 ```bash
 grasppanda print-config my_config.yaml --check
 grasppanda probe my_config.yaml
 ```
 
-**Expected result:** `✓ my_config.yaml is valid` with a hash, then a probe verdict. A probe
-trains the config for 20 iterations on real frames and predicts
-([Compose and probe](../user_guides/combinations.md)).
+`print-config --check` prints `✓ my_config.yaml is valid` with the config hash. A key that the
+class does not have is reported before a module is built, for example
+`MyBackbone has no parameter 'depths'. Did you mean 'depth'?`. `probe` trains the config for
+20 iterations on dataset frames and predicts
+([Config composition](../user_guides/combinations.md#probe)).
 
-??? note "Troubleshooting: what registration and the check refuse"
+## Nested components
 
-    - **`**kwargs`.** Registration refuses it: a component that swallows arbitrary keys would
-      turn typos into silent no-ops.
-    - **Annotations under `TYPE_CHECKING`.** Import annotation names at runtime; the
-      validator reads them.
-    - **A key the class does not have.** `MyBackbone has no parameter 'depths'. Did you mean
-      'depth'? Parameters: …`, before anything is built.
-    - **A contract a neighbour cannot meet.** The message names both sides; see *Contracts*.
+A parameter that holds another component is annotated with `Cfg[Base]`. The annotation names
+the registry of the slot, and the nested config is validated without construction.
 
-??? note "Slots that hold other components"
-
-    Annotate the parameter with `Cfg[Base]` and build it yourself, so you can hand the
-    child what you already know:
-
-    ```python
-    from grasppanda.models import Backbone, BaseGraspDetector, HeadBundle
-    from grasppanda.registry import BACKBONES, DETECTORS, HEADS, Cfg
+```python
+from grasppanda.models import Backbone, BaseGraspDetector, HeadBundle
+from grasppanda.registry import BACKBONES, DETECTORS, HEADS, Cfg
 
 
-    @DETECTORS.register()
-    class MyDetector(BaseGraspDetector):
-        def __init__(self, backbone: Cfg[Backbone], head: Cfg[HeadBundle]) -> None:
-            super().__init__()
-            self.backbone = BACKBONES.build(backbone)
-            self.head = HEADS.build(head, in_channels=self.backbone.out_channels)
-    ```
+@DETECTORS.register()
+class MyDetector(BaseGraspDetector):
+    def __init__(self, backbone: Cfg[Backbone], head: Cfg[HeadBundle]) -> None:
+        super().__init__()
+        self.backbone = BACKBONES.build(backbone)
+        self.head = HEADS.build(head, in_channels=self.backbone.out_channels)
+```
 
-    `Cfg[Backbone]` tells the validator which registry owns the slot, so nested configs are
-    checked without constructing anything.
+## Injected arguments
 
-??? note "Injected arguments"
+A parameter with the default `INJECTED` receives its value from the parent component.
 
-    A child should not make the user repeat what the parent knows. Declare such a parameter
-    with the `INJECTED` default:
-
-    ```python
-    from grasppanda.registry import HEADS, INJECTED
+```python
+from grasppanda.registry import HEADS, INJECTED
 
 
-    @HEADS.register()
-    class MyHead(HeadBundle):
-        in_axes = ("seed", "channel")
+@HEADS.register()
+class MyHead(HeadBundle):
+    in_axes = ("seed", "channel")
 
-        def __init__(self, num_angle: int = 12, in_channels: int = INJECTED) -> None: ...
-    ```
+    def __init__(self, num_angle: int = 12, in_channels: int = INJECTED) -> None: ...
+```
 
-    - The config may omit `in_channels`; the parent supplies it through `HEADS.build(...)`.
-    - If the config sets it *and* disagrees with the parent, building fails. Nothing is
-      silently overridden.
+The config omits `in_channels`, and the parent passes it in `HEADS.build(...)`. A config
+value that differs from the value of the parent is an error at construction.
 
-??? note "Contracts"
+## Contracts
 
-    Declare what your component consumes and produces as class attributes; the base classes
-    document which ones exist, and the [Registered classes](../components.md) page explains
-    each next to the components that declare it:
+A component declares its inputs and outputs as class attributes. The config check compares
+the attributes of adjacent stages and refuses a mismatch with a message that names both
+components.
 
-    | Slot | Contract attributes |
-    |---|---|
-    | backbone (scene encoder) | `output`, `output_channels(options)` |
-    | proposal | `requires`, `seed_scores`, `needs_supervision` |
-    | view stage | `seed_scores`, `label_formats`, `needs_matched`, `applies_seed_weights` |
-    | assigner | `label_format`, `optional_outputs`, `needs_supervision` |
-    | grouper | `support`, `out_axes`, `required_seed_channels(options)` |
-    | head bundle | `in_axes`, `label_format`, `score_kind`, `applies_seed_weights`, `needs_supervision`, `required_seed_scores(options)` |
-    | image encoder | `in_channels`, `input_layout`, `out_channels`, `out_strides` (`grasppanda.models.image_encoders.base.ImageEncoder`) |
+<div class="gp-keys" markdown>
 
-    The first six are the stages of the seed-based skeleton. It compares them for every
-    detector built on it, on the config and again on the built stages
-    (`stage_contract_problems` in `grasppanda.models.detectors.seed_based`). A stage
-    therefore needs no checking code of its own: declare the attributes truthfully and an
-    illegal combination is refused with a message that names both sides. Say only what the
-    code does: a head that sets `applies_seed_weights = True` without reading
-    `MatchedLabels.weight` turns a config error into a silently wrong model. No config check
-    compares the widths of an image encoder: the decoder that follows is built for whatever
-    widths arrive.
+| Slot | Contract attributes |
+|---|---|
+| Scene encoder (`backbone`) | `output`, `output_channels(options)` |
+| Proposal | `requires`, `seed_scores`, `needs_supervision` |
+| View stage | `seed_scores`, `label_formats`, `needs_matched`, `applies_seed_weights` |
+| Assigner | `label_format`, `optional_outputs`, `needs_supervision` |
+| Grouper | `support`, `out_axes`, `required_seed_channels(options)` |
+| Head bundle | `in_axes`, `label_format`, `score_kind`, `applies_seed_weights`, `needs_supervision`, `required_seed_scores(options)` |
+| Image encoder | `in_channels`, `input_layout`, `out_channels`, `out_strides` |
 
-    Two of them reach beyond the pair of stages next to each other:
+</div>
 
-    - `output_channels(options)` is the width a backbone returns, told from its options
-      alone; return the same number the built module has as `out_channels`
-      (`tests/unit/test_swap_matrix.py` compares them for your tiny config and for your
-      defaults). The default reads an integer `out_channels` option, so an encoder that has
-      one needs nothing more. Return `None` only where the width is known once the encoder
-      is built (a bridge whose width is that of a library model): the config check then
-      builds the encoder once, without released weights, and the test asks for the reason
-      (`WIDTH_KNOWN_ONCE_BUILT`). A grouper that fixes the width of the seed features states
-      it with `required_seed_channels(options)` and names in `projected_variant` the grouper
-      that takes any width, which `grasppanda compose` puts in its place.
-    - `needs_supervision` lists what a stage reads from the training `Supervision`, by where
-      it sits (`objects`, `objects.tolerance`, `point_labels.<name>`, `extras.<name>`), each
-      with the option that makes the stage read it, or `None` when it always does. A dataset
-      reader says what a config makes it serve with `served_supervision(node)`, and the
-      config check refuses a training dataset that does not serve what the model reads.
-      `tests/unit/test_supervision_contract.py` trains every legal stage set on a batch that
-      carries exactly the declared fields and without each of them in turn, so a stage that
-      reads more than it declares fails there. A detector that is not built on the skeleton
-      declares `needs_supervision` on itself.
+The first six slots are the stages of the seed-based detectors. `stage_contract_problems` in
+`grasppanda.models.detectors.seed_based` compares their attributes on the config and on the
+built stages. The widths of an image encoder are not compared by the config check.
+[Registered classes](../components.md) describes each attribute.
 
-    A component that owns slots of another kind can compare its children's contracts before
-    anything is built by implementing `check_config`:
+<div class="gp-keys" markdown>
 
-    ```python
-    @classmethod
-    def check_config(cls, node):
-        grouper = GROUPERS.get(node["grouper"]["type"])
-        head = HEADS.get(node["head"]["type"])
-        if grouper.out_axes != head.in_axes:
-            yield f"{grouper.__name__} emits {grouper.out_axes}, but {head.__name__} expects {head.in_axes}."
-    ```
+| Attribute | Definition |
+|---|---|
+| `output_channels(options)` | The width that a scene encoder returns for its options. The default reads an integer `out_channels` option. `None` states that the width is known after construction, and the config check then builds the encoder once without weights. |
+| `required_seed_channels(options)` | The width of the seed features that a grouper requires. `projected_variant` names the grouper that accepts each width. |
+| `needs_supervision` | The fields of the training `Supervision` that a stage reads: `objects`, `objects.tolerance`, `point_labels.<name>`, `extras.<name>`, each with the option that enables the read or `None`. A detector outside the seed-based family declares it on the detector class. |
+| `served_supervision(node)` | Method of a dataset reader that returns the fields a config serves. The config check refuses a training dataset that does not serve the fields the model reads. |
+| `check_config(cls, node)` | Class method of a component with nested slots. Each message it yields is a config error at the node. |
 
-    Each yielded message becomes a config error at that node.
+</div>
 
-??? note "Head bundles"
+```python
+@classmethod
+def check_config(cls, node):
+    grouper = GROUPERS.get(node["grouper"]["type"])
+    head = HEADS.get(node["head"]["type"])
+    if grouper.out_axes != head.in_axes:
+        yield f"{grouper.__name__} emits {grouper.out_axes}, but {head.__name__} expects {head.in_axes}."
+```
 
-    A head bundle is one class that owns the prediction module, the target encoder, the
-    loss and the decoder. They share one grasp parameterization (angle and depth grids,
-    width scale, score meaning), so they are swapped together or not at all. There is no
-    way to configure a head with another bundle's decoder.
+`tests/unit/test_swap_matrix.py` compares `output_channels(options)` with the `out_channels`
+of the built encoder. `tests/unit/test_supervision_contract.py` trains each valid set of
+stages on a batch that holds the declared fields.
 
-??? note "Optional dependencies"
+## Head bundles
 
-    Import heavy dependencies inside the component, through `require`, so that
-    `import grasppanda` keeps working with the core install:
+A head bundle is one class with the prediction module, the target encoder, the loss and the
+decoder. These parts share one grasp parameterization: angle and depth grids, width scale
+and score definition. A head bundle is replaced as a whole.
 
-    ```python
-    from grasppanda.utils.imports import require
+## Hooks
 
-    class SparseThing(Backbone):
-        def __init__(self, ...) -> None:
-            spconv = require("spconv.pytorch", extra="spconv-cu118", purpose="SparseThing")
-    ```
+A hook subclasses `grasppanda.engine.hooks.Hook`, is registered in `HOOKS` and is listed
+under `hooks` of a config. The methods `before_run`, `before_epoch`, `before_step`,
+`after_iter`, `after_epoch` and `after_run` receive the `TrainState`.
 
-    A user without the extra gets `SparseThing needs 'spconv.pytorch' … pip install -e ".[spconv-cu118]"`.
+```python
+from grasppanda.engine.hooks import Hook
+from grasppanda.registry import HOOKS
 
-## Share it
 
-Put it under `projects/<your_project>/` with a README that states a support level; see
-[`projects/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/projects/README.md).
-A pip-installable plugin can expose a `grasppanda.plugins` entry point to be imported
+@HOOKS.register()
+class FreezeBackbone(Hook):
+    def __init__(self, epochs: int = 1) -> None:
+        self.epochs = epochs
+
+    def before_epoch(self, state) -> None:  # state.epoch: index of the next epoch
+        state.model.backbone.requires_grad_(state.epoch >= self.epochs)
+```
+
+`TrainState` holds the model, the optimizers, the schedulers, the epoch and iteration
+counters, the outputs of the last iteration, the latest evaluation metrics and the run
+directory.
+
+## Optional dependencies
+
+A component imports an optional dependency in its constructor with `require`. The package
+then imports without the extra, and a missing extra stops with the `pip` command that
+installs it.
+
+```python
+from grasppanda.utils.imports import require
+
+
+class SparseThing(Backbone):
+    def __init__(self, channels: int = 64) -> None:
+        super().__init__()
+        spconv = require("spconv.pytorch", extra="spconv-cu118", purpose="SparseThing")
+```
+
+## Components of the package
+
+A component inside the `grasppanda` package has three further requirements, which the unit
+tests check:
+
+- `source` is declared on the class. A subclass does not inherit it.
+- A stage of the seed-based detectors has a configuration in `tests/unit/test_swap_matrix.py`.
+- `python -m tools.make_component_docs` regenerates the component pages.
+
+## Distribution
+
+A project folder `projects/<name>/` holds components, configs and a README
+([projects](https://github.com/Daeda1used/GraspPanda/blob/main/projects/README.md)). An
+installed package with an entry point in the group `grasppanda.plugins` is imported
 automatically.
-
-## Next
-
-- [Compose and probe](../user_guides/combinations.md): measure your option under the
-  methods that have its slot.
-- [Data contracts](data_flow.md): the structures stages exchange.

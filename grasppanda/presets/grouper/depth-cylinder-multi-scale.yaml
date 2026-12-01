@@ -4,7 +4,7 @@
 # The class defaults are the single-radius crop of GraspNet-baseline (0.05 m, scene
 # geometry only). This preset is the multi-scale crop of Scale-Balanced-Grasp.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * seed_residual: gated adds sigmoid(W f) * f of the seed feature f to the crop feature,
 #   so the encoder's output width must equal the last entry of `mlp_channels` (256). An
 #   encoder with another width is refused by the config check, with both numbers. The

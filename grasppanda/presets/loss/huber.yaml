@@ -3,7 +3,7 @@
 # For `value` and `unit` terms. With delta = 1 it is SmoothL1 with beta = 1; elsewhere
 # Huber(delta) = delta x SmoothL1(beta = delta).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * delta: 1.0, in the units of the target. Width targets are below 1.2 (metres x 10): a delta of
 #   0.1 makes errors beyond one centimetre count linearly.
 # * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this

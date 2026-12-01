@@ -5,7 +5,7 @@
 # the `spunet` preset (Pointcept's network of the same sizes) in where a stage changes
 # its width, so the checkpoints of one do not fit the other. No grasp result is claimed.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * voxel_size: 0.005 m, the grid GSNet, EconomicGrasp and FineGrasp train at (the class
 #   default, 0.02 m, is for rooms). Four stride-2 stages: the coarsest voxel is 8 cm.
 # * stem_kernel: 5, as in MinkUNet and in the reference encoder; the released

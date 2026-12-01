@@ -3,7 +3,7 @@
 # Adapted from Pointcept's RandomDropout. It is put first, so that the sampling step of the base
 # config still returns its fixed number of points.
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * ratio and prob: Pointcept's defaults; the sampling step draws 15000 points from what is
 #   left, so the effect is a sparser scene, not fewer input points.
 transforms:

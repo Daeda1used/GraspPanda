@@ -1,5 +1,4 @@
-# EXPERIMENTAL. No AP is claimed. Composed by `grasppanda compose`: this config passes
-# the config check; composing trains and evaluates nothing.
+# Experimental config composed by `grasppanda compose`. No AP is measured.
 #
 #   base  economicgrasp/economicgrasp_sunet14_g1b-realsense_10e (EconomicGrasp)
 #   set   backbone `ptv3`
@@ -9,15 +8,15 @@
 #   grasppanda probe experimental/economicgrasp_ptv3_g1b-realsense_10e
 #   grasppanda train experimental/economicgrasp_ptv3_g1b-realsense_10e
 #
-# Everything not set below is the base config's: the other stages, the data and the
-# schedule. `probe` trains a few iterations on real frames and predicts, in about a minute.
-# What a swap changes besides these lines is in docs/advanced_guides/swapping.md.
+# Settings that are not listed below come from the base config. `probe` trains a few
+# iterations on dataset frames and predicts. docs/advanced_guides/swapping.md lists the
+# effects of a replacement.
 #
-# What compose did, and why:
+# Changes made by compose:
 # * backbone: preset `ptv3` (PTv3). Point Transformer V3 (encoder + decoder, Pointcept
 #   PT-v3m1) on a 5 mm grid.
 #
-# What must be re-tuned, and why (from grasppanda/presets/<slot>/<preset>.yaml):
+# Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `ptv3`
 # * grid_size. It is the encoder's unit of length. The class default, 0.02 m, is for
 #   ScanNet rooms; 0.005 m is the grid of GSNet, EconomicGrasp and FineGrasp, so under them
@@ -34,8 +33,7 @@
 #   transformers are usually trained with AdamW, weight decay and warm-up, at a lower rate.
 # * batch size and memory: 46.2 M parameters against 14.6 M for SparseUNet14.
 # the base config
-# * the recipe: optimizer, schedule, batch size and point budget are the base config's,
-#   tuned by its authors for its own stages. A starting point, not a claim.
+# * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:
   - ../economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml
 

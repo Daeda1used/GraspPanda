@@ -1,23 +1,20 @@
-# HGGD (RA-L 2023), GraspNet-1Billion, RealSense, the reference recipe (15 epochs).
-# "r34w8": the image encoder has the block layout of ResNet-34 at base width 8; it is not
-# an ImageNet ResNet-34 and is trained from scratch.
+# HGGD (RA-L 2023), GraspNet-1Billion, RealSense, with the training recipe of the official
+# implementation (15 epochs). "r34w8": the image encoder has the block layout of ResNet-34
+# at base width 8 and is trained from scratch.
 #
 #   grasppanda prepare graspnet1b --view-grasps --camera realsense \
 #       --config _base_/datasets/graspnet1b_realsense_hggd.yaml
 #   grasppanda train hggd/hggd_r34w8_g1b-realsense_15e
 #   grasppanda test  hggd/hggd_r34w8_g1b-realsense_15e --weights <checkpoint>
 #
-# The authors' checkpoint, converted with
+# The released weights load into this config after conversion:
 #   python -m tools.convert_checkpoint HGGD_realsense_checkpoint hggd_realsense.pth \
 #       --source-format hggd --camera realsense
-# loads into this config unchanged.
 #
-# Results are always reported for both post-processing variants below. The published
-# numbers of this method do not say which one they are; the released test script dumps
-# `cd`.
+# `grasppanda test` evaluates both post-processing variants below. The sources of
+# the reported results do not state the variant. The released test script writes `cd`.
 #
-# Every slot of this config and the command that lists the options that fit it, with
-# what was measured for each (also docs/methods/hggd.md):
+# Options of each slot (also docs/methods/hggd.md):
 #   grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list image_encoder  # model.image_encoder
 #   grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list post           # evaluation.variants.post
 #   grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list optimizer      # optimizer
@@ -32,17 +29,18 @@ _base_:
   - ../_base_/default_runtime.yaml
 
 train:
-  accumulate: 2                   # two batches of 4 per optimizer step, part of the recipe
+  accumulate: 2                   # two batches of 4 per optimizer step, as in train_graspnet.sh
 
-# Slot post (a variant `post` beside these): grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list post
+# Slot `post` adds a variant `post` to these: grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list post
 evaluation:
   evaluator: {type: GraspNet1BEvaluator}
   variants:
-    raw: []                       # every decoded grasp, as the model emits them
-    cd:                           # what the released test script dumps
-      # Its collision filter (detector mode "graspnet"): tested on the 25 600 points the
-      # network saw, one gripper for every grasp, a single point is a collision, and a
-      # grasp with at most two points between the fingers is dropped as well.
+    raw: []                       # every decoded grasp
+    cd:                           # the output of the released test script
+      # Collision filter of the official implementation (detector mode "graspnet"): tested
+      # on the 25,600 points of the network input, one gripper for every grasp, a single
+      # point counts as a collision, and a grasp with at most two points between the
+      # fingers is dropped.
       - type: ModelFreeCollisionFilter
         cloud: points
         voxel_size: 0.01
@@ -53,6 +51,6 @@ evaluation:
         collision_threshold: 0.0
         min_points_between: 2
         precision: float16
-      # ... followed by its NMS. The evaluator applies the same rule again, so this step
-      # does not change the score; it makes the dump the one the script writes.
+      # NMS of the released test script. The evaluator applies the same rule, and this
+      # step does not change the score.
       - {type: GraspNMS, translation_threshold: 0.03, rotation_threshold: 30.0}

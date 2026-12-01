@@ -64,7 +64,7 @@ step applies to every method.
     grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list post
     ```
 
-The first command writes a checked config; the second lists every option of the slot under that method, with what was measured. Then `grasppanda probe <file>` tries the config on real frames and `grasppanda train <file>` trains it ([Swap a component](../get_started/swap.md)). Each method page lists the same: [GraspNet-baseline](../methods/graspnet_baseline.md#post) · [GSNet](../methods/gsnet.md#post) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#post) · [EconomicGrasp](../methods/economicgrasp.md#post) · [FineGrasp](../methods/finegrasp.md#post) · [HGGD](../methods/hggd.md#post).
+Method pages: [GraspNet-baseline](../methods/graspnet_baseline.md#post) · [GSNet](../methods/gsnet.md#post) · [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#post) · [EconomicGrasp](../methods/economicgrasp.md#post) · [FineGrasp](../methods/finegrasp.md#post) · [HGGD](../methods/hggd.md#post)
 
 <!-- method-options:end -->
 
@@ -80,7 +80,7 @@ weights you already have.
 
 <div class="gp-options" markdown>
 
-| Option | What it is | Runs |
+| Option | Description | Probe |
 |---|---|---|
 | `approach-cone`{ .gp-nowrap } | Keep grasps that approach within 60 degrees of the table normal: from above. | <span class="gp-chip gp-chip--ok">6/6</span> |
 | `center-gripper`{ .gp-nowrap } | Shift each grasp along its closing axis to the middle of what is between the fingers. | <span class="gp-chip gp-chip--ok">6/6</span> |
@@ -100,15 +100,20 @@ weights you already have.
 
 </div>
 
-??? note "What the columns say, and who is left out"
+??? note "Column definitions"
 
-    - **Runs**: out of the methods the option is a swap under, those under which its probe trained on real frames without error. A method that ships the option is named *own* and not counted; a method still undecided is counted and named. Measured on 20 training iterations on 8 RealSense frames of GraspNet-1Billion (one scene), seed 0, one run per cell; nothing was measured on GraspClutter6D or on Kinect frames.
-    - **Options** have no level 2: post-processing trains nothing: it changes predictions, not the training.
-    - [How we measure](../evidence/index.md) defines every word of these columns.
+    <div data-search-exclude markdown>
+
+    | Column | Definition |
+    |---|---|
+    | Probe | Methods under which the probe of the option completed, out of the methods with a probe or refusal record of the option as a replacement. `default of`: the option is the default of the named method and is not counted there. One probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination. |
+    | Training check, options | Post-processing options do not change the training. |
+
+    </div>
+
+    Levels and refusal kinds: [Component combinations](../evidence/index.md).
 
 ??? note "Sources and extras"
-
-    The work each option follows; *extra*: the optional install it needs ([every extra](../get_started/installation.md)).
 
     <div data-search-exclude markdown>
 
@@ -131,7 +136,9 @@ weights you already have.
 
     </div>
 
-<a href="../../explorer/#grid=post">Compare under every method</a>
+    Extras: [Installation](../get_started/installation.md).
+
+Explorer: <a href="../../explorer/#grid=post">options</a>
 
 <!-- slot-options:end -->
 

@@ -1,10 +1,10 @@
-# HealpixViewStage with its defaults: the 192 pixel centres of a HEALPix grid with nside 4
+# HealpixViewStage with its defaults: the 192 pixel centers of a HEALPix grid with nside 4
 # (needs healpix).
 #
 # Equal-area pixels on rings of constant latitude; the grid is hierarchical (nside 8 splits
 # every pixel in four).
 #
-# What must be re-tuned, and why:
+# Settings to tune:
 # * nside: 4. Any positive integer; 2, 4, 5, 8 give 48, 192, 300, 768 views.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the
