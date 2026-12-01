@@ -1,81 +1,87 @@
----
-hide: [toc]
----
+# Inference with released weights
 
-# Run a method
+Each library method runs with its released weights. The weights are downloaded from their
+source, converted to a GraspPanda checkpoint with `tools/convert_checkpoint.py` and passed to
+`grasppanda demo`. No dataset is required.
 
-Every ported method runs from its released weights: download the file, convert it once, and
-get grasps on the example scene in minutes. No dataset is needed.
+## Methods
 
-## Which method first?
+<div class="gp-keys" markdown>
 
---8<-- "docs/includes/choose_method.md"
-
-??? note "The example scene"
-
-    ![The example scene: the colour image and the depth image of six primitives on a table](../assets/example-scene.png)
-
-    `--example` is a synthetic table-top scene that ships with GraspPanda: six geometric
-    primitives on a table, ray-cast into a 1280 × 720 depth image in millimetres, with a
-    colour image, the camera matrix and an object mask.
-
-    - It is computed from formulas, so it needs no download and carries no dataset licence.
-    - It is not a camera image: surfaces are perfectly smooth, with no noise, no missing
-      depth and no reflection. Every method was trained on real scenes, so the example is
-      outside its training distribution.
-    - It has no grasp labels, so nothing checks the quality of the predicted grasps. It
-      shows that the installation and the weights work end to end.
-
-## Pick a method
-
-Each page walks you through it: the weights and their licence, the conversion, the demo, the
-same from Python and in the browser, and a first number on the benchmark.
-
-<div class="grid cards" markdown>
-
--   **GraspNet-baseline** · CVPR 2020 · seed-based
-
-    The benchmark's own baseline: a PointNet++ encoder, approach views and cylinder crops.
-
-    [Run it →](../methods/graspnet_baseline.md#run-in-five-minutes)
-
--   **GSNet** · ICCV 2021 · seed-based
-
-    Finds the points worth grasping first, on a sparse U-Net encoder.
-
-    [Run it →](../methods/gsnet.md#run-in-five-minutes)
-
--   **Scale-Balanced-Grasp** · CoRL 2022 · seed-based
-
-    Balances grasps of every width, so thin objects are not drowned out.
-
-    [Run it →](../methods/scale_balanced_grasp.md#run-in-five-minutes)
-
--   **EconomicGrasp** · ECCV 2024 · seed-based
-
-    Trains on a compact set of labels with an interaction grouper.
-
-    [Run it →](../methods/economicgrasp.md#run-in-five-minutes)
-
--   **FineGrasp** · arXiv 2025 · seed-based
-
-    Builds on EconomicGrasp with crops at several scales, for delicate objects.
-
-    [Run it →](../methods/finegrasp.md#run-in-five-minutes)
-
--   **HGGD** · RA-L 2023 · own family
-
-    A heat-map on the colour and depth images guides where to look for grasps.
-
-    [Run it →](../methods/hggd.md#run-in-five-minutes)
+| Method | Input | Extra | Config |
+|---|---|---|---|
+| [GraspNet-baseline](../methods/graspnet_baseline.md#run-in-five-minutes) | depth | none | `graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e` |
+| [GSNet](../methods/gsnet.md#run-in-five-minutes) | depth | `spconv` | `gsnet/gsnet_sunet14_g1b-realsense_10e` |
+| [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#run-in-five-minutes) | depth | none | `scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e` |
+| [EconomicGrasp](../methods/economicgrasp.md#run-in-five-minutes) | depth | `spconv` | `economicgrasp/economicgrasp_sunet14_g1b-realsense_10e` |
+| [FineGrasp](../methods/finegrasp.md#run-in-five-minutes) | depth | `spconv` | `finegrasp/finegrasp_sunet14_g1b-realsense_10e` |
+| [HGGD](../methods/hggd.md#run-in-five-minutes) | RGB-D | none | `hggd/hggd_r34w8_g1b-realsense_15e` |
 
 </div>
 
-## On your camera
+Each method page gives the download URL, the SHA-256, the conversion command and the license
+of the released weights. `spconv` stands for the `spconv-*` extra of the PyTorch build
+([Installation](installation.md#sparse-convolution)).
 
-A depth image and its intrinsics are enough. For the seed-based methods, `--workspace` crops
-the cloud to the objects, as they were trained; HGGD reads the whole image and crops no
-workspace.
+## Example
+
+```bash
+curl -LO https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
+python -m tools.convert_checkpoint economicgrasp_realsense.tar economicgrasp_realsense.pth \
+    --source-format economicgrasp --camera realsense
+grasppanda demo economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
+    --weights economicgrasp_realsense.pth --example --collision-filter
+```
+
+<div class="gp-keys" markdown>
+
+| Command | Result |
+|---|---|
+| `curl` | Released weights of EconomicGrasp for the RealSense camera |
+| `tools.convert_checkpoint` | GraspPanda checkpoint `economicgrasp_realsense.pth` with the tensors of the download |
+| `grasppanda demo` | Grasps on the example scene after the collision filter of the config |
+
+</div>
+
+`tools/convert_checkpoint.py` is a file of the repository and is not installed with the
+package.
+
+## Output
+
+`demo` writes its files to `work_dirs/<config name>/demo/`. `--out DIR` selects another
+folder.
+
+<div class="gp-keys" markdown>
+
+| File | Content |
+|---|---|
+| `grasps.npy` | Grasps as a `(G, 17)` float32 array in the layout of `graspnetAPI`, sorted by score, in the camera frame, in meters |
+| `grasps.png` | Point cloud with the 30 grasps of highest score. `--top-k K` sets the number. |
+| `grasps.gif` | The same view as an animation |
+| `example/` | With `--example`: `depth.png`, `rgb.png`, `mask.png` and `intrinsics.txt` of the scene |
+
+</div>
+
+## Example scene
+
+![Color image and depth image of the example scene with six geometric primitives on a table](../assets/example-scene.png)
+
+`--example` selects a synthetic table-top scene that is part of the package. It holds six
+geometric primitives on a table, rendered as a 1280 × 720 depth image in millimeters with a
+color image, the camera intrinsics and an object mask. The scene has no sensor noise and no
+grasp labels.
+
+## Depth images, point clouds and dataset frames
+
+<div class="gp-keys" markdown>
+
+| Input | Options |
+|---|---|
+| Depth image | `--depth FILE --intrinsics fx,fy,cx,cy`, optional `--rgb`, `--mask`, `--depth-scale`, `--table-from-camera` |
+| Point cloud | `--points FILE` with a `.npy`, `.ply` or `.pcd` file in the camera frame, in meters |
+| Dataset frame | `--frame graspnet1b:scene_0100/realsense/0000` |
+
+</div>
 
 ```bash
 grasppanda demo <method config> --weights <converted file> \
@@ -83,16 +89,42 @@ grasppanda demo <method config> --weights <converted file> \
     --workspace -0.25 -0.2 0.35 0.25 0.2 0.8
 ```
 
-HGGD also reads the colour image registered to the depth image: add `--rgb rgb.png` and leave
-out `--workspace`. The methods were trained on GraspNet-1Billion (RealSense D435 and Azure
-Kinect); results on other cameras have not been measured. Units, the depth scale and the
-usual mistakes: [Your own camera](../user_guides/inference.md#your-own-camera).
+`--workspace` keeps the points inside a box of the camera frame, given in meters. The test
+pipelines of GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp crop
+the point cloud to the objects. HGGD reads the whole image and requires the color image
+registered to the depth image. For HGGD, add `--rgb rgb.png` and omit `--workspace`.
 
-## From Python or in the browser
+The released weights are trained on GraspNet-1Billion, which is recorded with a RealSense D435
+and an Azure Kinect camera. [Inference](../user_guides/inference.md#your-own-camera) describes
+units, depth scale, masks and error messages.
 
-- [From Python](../user_guides/inference.md#from-python): `GraspInferencer` runs the demo's pipeline and returns the grasps.
-- [In the browser](../user_guides/inference.md#run-in-the-browser): `grasppanda explore --weights-dir <folder>` runs a method on the example scene or an uploaded depth image.
+## Python API
 
-## Next
+```python
+from grasppanda import GraspInferencer
+from grasppanda.apis import example_scene
+scene = example_scene()  # the scene of --example
+inferencer = GraspInferencer(
+    "economicgrasp/economicgrasp_sunet14_g1b-realsense_10e",
+    "economicgrasp_realsense.pth")
+grasps = inferencer(
+    depth=scene.depth, intrinsics=scene.intrinsics,
+    depth_scale=scene.depth_scale, mask=scene.mask,
+    table_from_camera=scene.table_from_camera, collision_filter=True,
+)
+print(len(grasps), grasps.sort_by_score().to_graspnet_array()[:3])
+```
 
-[Swap a component](swap.md) of the method you ran.
+`GraspInferencer` runs the test pipeline of the config and returns a `GraspGroup` in the
+camera frame, in meters. It accepts a depth image, a point cloud or a dataset frame
+([Inference](../user_guides/inference.md#from-python)).
+
+## Browser interface
+
+```bash
+grasppanda explore --weights-dir <folder>
+```
+
+`explore` serves a page on `127.0.0.1` that runs a method on the example scene or on an
+uploaded depth image. The page lists the weights files of the folder
+([Inference](../user_guides/inference.md#run-in-the-browser)).

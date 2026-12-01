@@ -1,5 +1,5 @@
-{#- Every page: what a link to it shows elsewhere (Open Graph and Twitter cards). The card
-    is drawn by tools/make_social_card.py. -#}
+{#- Base template of all pages. It adds the Open Graph and Twitter card metadata.
+    tools/make_social_card.py draws the card image. -#}
 {% extends "base.html" %}
 
 {% block extrahead %}
@@ -23,7 +23,7 @@
   <meta property="og:image" content="{{ card }}">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="GraspPanda: 6-DoF grasp detection in clutter, one stage at a time">
+  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ title }}">
   <meta name="twitter:description" content="{{ description }}">

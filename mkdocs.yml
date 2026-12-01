@@ -1,5 +1,5 @@
 site_name: GraspPanda
-site_description: A toolbox for 6-DoF grasp detection in cluttered scenes
+site_description: "An open-source toolbox and benchmark for robotic grasping"
 site_url: https://daeda1used.github.io/GraspPanda
 repo_url: https://github.com/Daeda1used/GraspPanda
 repo_name: Daeda1used/GraspPanda
@@ -11,7 +11,7 @@ theme:
   custom_dir: overrides
   logo: assets/logo.svg
   favicon: assets/logo.svg
-  font: false          # Inter and JetBrains Mono are served by the site: docs/stylesheets/extra.css
+  font: false          # docs/stylesheets/extra.css loads Inter and JetBrains Mono from docs/assets/fonts
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -91,13 +91,13 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Get started:
+  - Getting started:
       - get_started/index.md
-      - Install: get_started/installation.md
-      - Run a method: get_started/run_a_method.md
-      - Swap a component: get_started/swap.md
-      - Tour the config: get_started/quickstart.md
-  - Explorer: explorer/index.md
+      - Installation: get_started/installation.md
+      - Inference with released weights: get_started/run_a_method.md
+      - Training and evaluation: get_started/train_test.md
+      - Replacing a component: get_started/swap.md
+      - Configuration tour: get_started/quickstart.md
   - Methods:
       - methods/index.md
       - GraspNet-baseline: methods/graspnet_baseline.md
@@ -106,6 +106,25 @@ nav:
       - EconomicGrasp: methods/economicgrasp.md
       - FineGrasp: methods/finegrasp.md
       - HGGD: methods/hggd.md
+  - Reproductions:
+      - reproductions/index.md
+      - Running a reproduction: reproductions/run.md
+      - Parallel-jaw grasp detection in clutter: reproductions/parallel_jaw.md
+      - Clutter removal in simulation: reproductions/clutter_removal.md
+      - Object-level grasp generation: reproductions/grasp_generation.md
+      - Suction grasping: reproductions/suction.md
+      - Dexterous grasping: reproductions/dexterous.md
+      - Planar and language-conditioned grasping: reproductions/planar_language.md
+      - Depth restoration for transparent objects: reproductions/depth_restoration.md
+  - Benchmarks:
+      - Model zoo: model_zoo.md
+      - Encoder verification: model_zoo_backbones.md
+      - Component combinations:
+          - evidence/index.md
+          - Measured combinations: advanced_guides/measured_combinations.md
+          - Training comparison: advanced_guides/learns_like_reference.md
+          - Trained combinations: advanced_guides/trained_swaps.md
+          - Composition rules: advanced_guides/swapping.md
   - Components:
       - slots/index.md
       - Scene encoders:
@@ -125,20 +144,13 @@ nav:
       - user_guides/index.md
       - Configuration: user_guides/config.md
       - Datasets: user_guides/datasets.md
-      - Train and test: user_guides/train_test.md
+      - Training and evaluation: user_guides/train_test.md
       - Cross-dataset evaluation: user_guides/cross_dataset.md
-      - Your camera and Python: user_guides/inference.md
-      - Read an analysis: user_guides/analysis.md
-      - Compose and probe: user_guides/combinations.md
-      - Add a component: advanced_guides/add_component.md
-  - Evidence:
-      - evidence/index.md
-      - Model zoo: model_zoo.md
-      - Does it run?: advanced_guides/measured_combinations.md
-      - Does it train like the shipped component?: advanced_guides/learns_like_reference.md
-      - How good does it become?: advanced_guides/trained_swaps.md
-      - Swap rules: advanced_guides/swapping.md
-      - Encoders checked against their authors' code: model_zoo_backbones.md
+      - Inference: user_guides/inference.md
+      - Result analysis: user_guides/analysis.md
+      - Config composition: user_guides/combinations.md
+      - Custom components: advanced_guides/add_component.md
+  - Explorer: explorer/index.md
   - Reference:
       - Registered classes: components.md
       - Data contracts: advanced_guides/data_flow.md

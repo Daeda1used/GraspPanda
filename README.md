@@ -5,233 +5,256 @@
   <img src="resources/banner-light.png" alt="GraspPanda" width="420">
 </picture>
 
-### 6-DoF grasp detection in clutter, one stage at a time
+### An open-source toolbox and benchmark for robotic grasping
 
-A growing set of published methods in one PyTorch pipeline, scored by one pinned evaluator.
-
-[![tests](https://github.com/Daeda1used/GraspPanda/actions/workflows/test.yml/badge.svg)](https://github.com/Daeda1used/GraspPanda/actions/workflows/test.yml)
+[![tests](https://img.shields.io/github/actions/workflow/status/Daeda1used/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Daeda1used/GraspPanda/actions/workflows/test.yml)
 [![docs](https://img.shields.io/badge/docs-online-0969da)](https://daeda1used.github.io/GraspPanda)
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
+[![python](https://img.shields.io/badge/python-%E2%89%A53.10-0969da)](pyproject.toml)
+[![pytorch](https://img.shields.io/badge/pytorch-%E2%89%A52.1-0969da)](https://pytorch.org/get-started/locally/)
 
-**English** · [简体中文](README_zh-CN.md) ·
-[Documentation](https://daeda1used.github.io/GraspPanda) ·
-[Try it](#try-it) ·
-[Explorer](https://daeda1used.github.io/GraspPanda/explorer/) ·
-[Results](#results)
+[Documentation](https://daeda1used.github.io/GraspPanda) · [Installation](#installation) ·
+[Quick start](#quick-start) · [Model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) ·
+[Reproductions](reproductions/) · [简体中文](README_zh-CN.md)
 
-<img src="resources/hero-swap.webp" alt="An animation in three acts. Run published methods: each in turn, each with its stages, its grasps on a cluttered test scene and its AP, a point on a line chart. Swap one stage at a time: GSNet's scene encoder replaced by SpUNet, PTv3 and LitePT, then its training recipe by one-cycle, each swap with its grasps and AP. Keep the best: the chart zooms on the highest point, GSNet with its own encoder under the one-cycle recipe at 72.63 AP." width="820">
-
-<sub>Every point is a model trained here and scored on the whole GraspNet-1Billion test split, once; the grasps are its predictions on one test scene (CC BY-NC-SA 4.0).</sub>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resources/overview-dark.png">
+  <img src="resources/overview-light.png" alt="Structure of GraspPanda in two columns. The library column lists the datasets GraspNet-1Billion and GraspClutter6D, the detector stages scene encoder, seed proposal, view, assigner, grouper and head bundle, the commands for training, evaluation and inference, and the model zoo. The reproductions column lists the task families with their benchmarks: parallel-jaw grasp detection in clutter, clutter removal in simulation, object-level grasp generation, suction grasping, dexterous grasping, planar and language-conditioned grasping, depth restoration for transparent objects." width="820">
+</picture>
 
 </div>
 
-## Why GraspPanda
+## Introduction
 
-Grasp detection in clutter has strong methods and a great benchmark, but its numbers do not
-compare. GSNet reports 65.70 AP on GraspNet-1Billion (RealSense, seen) without the collision
-filter and 67.12 with it, and tables quote one against the other. HGGD's README lists
-59.36 AP as its paper result and 64.45 as its repository result; two later papers that
-re-ran it, [RNGNet](https://arxiv.org/abs/2406.01767) and
-[GraRe](https://arxiv.org/abs/2608.00946), report 58.35 and 63.37.
+GraspPanda is a PyTorch toolbox for learning-based robotic grasping. It provides:
 
-GraspPanda runs every method through one pipeline and one evaluator, which equals
-`graspnetAPI` value for value on 1,592 recorded frames
-([test](tests/integration/test_eval_parity.py)). Each method matches its reference code
-stage by stage, and every number below is backed by a committed record.
+- A library for 6-DoF grasp detection in clutter with a config system, dataset pipelines,
+  training, evaluation and inference.
+- A model zoo with results on GraspNet-1Billion and GraspClutter6D.
+- Reproduction scripts that run the official implementations of published methods in seven
+  task families and record the measured results next to the reported ones.
 
-## Try it
+## Features
 
-Grasps from a published model on a scene that ships with the package, no dataset needed.
-Install a PyTorch built for CUDA 12.6 or older (sparse convolution has no build for a newer
-one):
+- **Modular detectors.** A YAML config selects the registered components of a detector by name.
+  `grasppanda compose` replaces a component of a method config and checks the composed config.
+- **Verified evaluator.** The GraspNet-1Billion evaluator returns the same result as
+  `graspnetAPI` on 1,592 recorded frames ([test](tests/integration/test_eval_parity.py)).
+- **Reproduction scripts.** Each `run.sh` creates its conda environment, clones the official
+  implementation at a pinned commit, downloads the released weights with SHA-256 verification
+  or trains the model, and runs the evaluation.
+- **Recorded results.** The tables of the reproductions are generated from the `results.json`
+  of each method. Each measured value of the model zoo has a JSON result record in
+  `configs/<method>/records/`.
+- **Command-line interface.** `grasppanda` has subcommands for data preparation (`prepare`),
+  training (`train`), evaluation (`test`), inference (`infer`, `demo`), result analysis
+  (`analyze`), sweeps (`sweep`) and config composition (`compose`, `probe`).
+- **Two datasets.** Dataset pipelines and AP evaluators cover GraspNet-1Billion and
+  GraspClutter6D. A model trained on GraspNet-1Billion can be evaluated on GraspClutter6D.
+
+## Supported methods
+
+Each method links to its folder under [`reproductions/`](reproductions/). A method in **bold**
+is also implemented in the library, with configs in [`configs/`](configs/).
+
+<!-- supported-methods:begin (generated by tools/make_readme.py; do not edit) -->
+
+| Task family | Methods |
+|---|---|
+| Parallel-jaw grasp detection in clutter | [Contact-GraspNet](reproductions/parallel_jaw/contact-graspnet-gc6d/) (ICRA 2021), [DexGraspNet 2.0](reproductions/parallel_jaw/dexgraspnet2-gripper/) (CoRL 2024), **[EconomicGrasp](reproductions/parallel_jaw/economicgrasp/)** (ECCV 2024), [FGC-GraspNet](reproductions/parallel_jaw/fgc-graspnet/) (ICRA 2022), **[FineGrasp](reproductions/parallel_jaw/finegrasp/)** (arXiv 2025), [GraNet](reproductions/parallel_jaw/granet/) (IROS 2023), [GraRe](reproductions/parallel_jaw/grare/) (arXiv 2026), **[GraspNet-baseline](reproductions/parallel_jaw/graspnet-baseline/)** (CVPR 2020), **[GSNet](reproductions/parallel_jaw/gsnet/)** (ICCV 2021), **[HGGD](reproductions/parallel_jaw/hggd/)** (RA-L 2023), [M2T2](reproductions/parallel_jaw/m2t2/) (CoRL 2023), [PCR](reproductions/parallel_jaw/pcr/) (CVPR 2024), [PointNetGPD](reproductions/parallel_jaw/pointnetgpd/) (ICRA 2019), [REGNet](reproductions/parallel_jaw/regnet/) (ICRA 2021), [RGB Matters](reproductions/parallel_jaw/rgb-matters/) (ICRA 2021), [RNGNet](reproductions/parallel_jaw/rngnet/) (CoRL 2024), **[Scale-Balanced-Grasp](reproductions/parallel_jaw/scale-balanced-grasp/)** (CoRL 2022), [ZeroGrasp](reproductions/parallel_jaw/zerograsp/) (CVPR 2025) |
+| Clutter removal in simulation | [EdgeGraspNet](reproductions/clutter_removal/edgegrasp/) (ICRA 2023), [EquiGIGA](reproductions/clutter_removal/equigiga/) (arXiv 2025), [EquiIGD](reproductions/clutter_removal/equiigd/) (arXiv 2025), [GIGA](reproductions/clutter_removal/giga/) (RSS 2021), [GIGA-Aff](reproductions/clutter_removal/giga-aff/) (RSS 2021), [ICGNet](reproductions/clutter_removal/icgnet/) (ICRA 2024), [IGD](reproductions/clutter_removal/igd/) (CoRL 2024), [OrbitGrasp](reproductions/clutter_removal/orbitgrasp/) (CoRL 2024), [TARGO-Net](reproductions/clutter_removal/targo/) (IJCV 2026), [VGN](reproductions/clutter_removal/vgn-pvgn/) (CoRL 2020), [VN-EdgeGraspNet](reproductions/clutter_removal/vn-edgegrasp/) (ICRA 2023) |
+| Object-level grasp generation | [6-DoF GraspNet](reproductions/grasp_generation/6dof-graspnet/) (ICCV 2019), [CGDF](reproductions/grasp_generation/cgdf/) (IROS 2024), [EquiGraspFlow](reproductions/grasp_generation/equigraspflow/) (CoRL 2024), [GraspGen](reproductions/grasp_generation/graspgen/) (ICRA 2026), [GraspGen-X](reproductions/grasp_generation/graspgen-x/) (CVPR 2026), [GraspLDM](reproductions/grasp_generation/graspldm/) (IEEE Access 2024), [NGDF](reproductions/grasp_generation/ngdf/) (ICRA 2023), [SE(3)-DiffusionFields](reproductions/grasp_generation/se3dif/) (ICRA 2023) |
+| Suction grasping | [Diffusion-Suction](reproductions/suction/diffusion-suction/) (IROS 2025), [Normal-STD](reproductions/suction/normal-std/) (RA-L 2021), [SuctionNet-1Billion baseline](reproductions/suction/suctionnet-baseline/) (RA-L 2021), [UISN](reproductions/suction/uisn/) (RA-L 2024) |
+| Dexterous grasping | [CADGrasp](reproductions/dexterous/cadgrasp/) (NeurIPS 2025), [DexGraspNet 2.0](reproductions/dexterous/dexgraspnet2/) (CoRL 2024), [DGS-Net](reproductions/dexterous/dgs-net/) (T-ASE 2026), [T(R,O) Grasp++](reproductions/dexterous/tro-grasp/) (CoRL 2026) |
+| Planar and language-conditioned grasping | [CROG](reproductions/planar_language/crog/) (CoRL 2023), [Det-Seg-Refine](reproductions/planar_language/det-seg-refine/) (ICRA 2021), [GR-ConvNet](reproductions/planar_language/grconvnet/) (IROS 2020), [GraspMamba](reproductions/planar_language/graspmamba/) (IROS 2025), [GraspMolmo](reproductions/planar_language/graspmolmo/) (CoRL 2025), [GraspSAM](reproductions/planar_language/graspsam/) (ICRA 2025), [LGD](reproductions/planar_language/lgd/) (CVPR 2024), [LGrasp6D](reproductions/planar_language/lgrasp6d/) (ECCV 2024), [MapleGrasp](reproductions/planar_language/maplegrasp/) (WACV 2026), [SSG](reproductions/planar_language/ssg/) (ICRA 2023), [VCoT-Grasp](reproductions/planar_language/vcot-grasp/) (IROS 2026) |
+| Depth restoration for transparent objects | [CDM](reproductions/depth_restoration/cdm/) (ICLR 2026), [ClearGrasp](reproductions/depth_restoration/cleargrasp/) (ICRA 2020), [D3RoMa](reproductions/depth_restoration/d3roma/) (CoRL 2024), [DFNet](reproductions/depth_restoration/dfnet/) (RA-L 2022), [SwinDRNet](reproductions/depth_restoration/swindrnet/) (ECCV 2022) |
+
+<!-- supported-methods:end -->
+
+## Benchmark
+
+### GraspNet-1Billion
+
+AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense camera.
+
+<!-- graspnet1b:begin (generated by tools/make_readme.py; do not edit) -->
+
+| Method | Venue | Collision filter | Reported | Retrained |
+|---|---|:---:|:---:|:---:|
+| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
+| [GSNet](https://daeda1used.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
+| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
+| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
+| [FineGrasp](https://daeda1used.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
+| [HGGD](https://daeda1used.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | on | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
+
+† The source does not state the collision-filter setting.
+
+<!-- graspnet1b:end -->
+
+Reported values are taken from the papers and the official repositories. Retrained values are
+measured on models trained with the configs in [`configs/`](configs/). The
+[model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists both collision-filter
+settings, Kinect results and results with released weights.
+
+### Reproductions
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="resources/benchmark-dark.png">
+  <img src="resources/benchmark-light.png" alt="Difference between the measured and the reported headline value of each reproduction entry, in percent of the reported value, one row per task family." width="820">
+</picture>
+
+Each reproduction has a `results.json` with the reported and the measured value of every metric. The
+figure shows the difference between the two values for the headline metric of each result entry.
+
+<!-- reproduction-families:begin (generated by tools/make_readme.py; do not edit) -->
+
+| Task family | Benchmarks | Results |
+|---|---|---|
+| Parallel-jaw grasp detection in clutter | GraspNet-1Billion, GraspClutter6D | [table](reproductions/parallel_jaw/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/) |
+| Clutter removal in simulation | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [table](reproductions/clutter_removal/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/) |
+| Object-level grasp generation | ACRONYM, DA2 | [table](reproductions/grasp_generation/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/) |
+| Suction grasping | SuctionNet-1Billion | [table](reproductions/suction/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/suction/) |
+| Dexterous grasping | DexGraspNet 2.0, T(R,O) Grasp++ | [table](reproductions/dexterous/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/) |
+| Planar and language-conditioned grasping | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [table](reproductions/planar_language/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/) |
+| Depth restoration for transparent objects | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [table](reproductions/depth_restoration/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/) |
+
+<!-- reproduction-families:end -->
+
+`pending` marks an entry whose run has not finished. `unavailable` marks an entry that requires
+a file, weight or tool that is not publicly released.
+
+## Installation
+
+GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later.
 
 ```bash
+conda create -n grasppanda python=3.12 -y
+conda activate grasppanda
 pip install torch --index-url https://download.pytorch.org/whl/cu126
-git clone https://github.com/Daeda1used/GraspPanda.git && cd GraspPanda
-pip install -e ".[spconv-cu126,timm]"
-curl -LO \
-https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
+git clone https://github.com/Daeda1used/GraspPanda.git
+cd GraspPanda
+pip install -e ".[spconv-cu126]"
+grasppanda env    # installed versions, visible GPUs, optional backends
+```
+
+The `spconv-*` extra installs sparse convolution, which GSNet, EconomicGrasp and FineGrasp
+require. Select the extra that matches the CUDA version of the PyTorch build, or `spconv-cpu` for
+a CPU build. [Installation](https://daeda1used.github.io/GraspPanda/get_started/installation/)
+lists all optional extras.
+
+## Quick start
+
+### Inference with released weights
+
+```bash
+curl -LO https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
 python -m tools.convert_checkpoint economicgrasp_realsense.tar economicgrasp_realsense.pth \
     --source-format economicgrasp --camera realsense
 grasppanda demo economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
     --weights economicgrasp_realsense.pth --example --collision-filter
 ```
 
-`demo` writes the grasps and a picture of them; `grasppanda env` says what is installed
-and what to fix. Every method runs the same way, on a dataset frame, a depth image or a
-point cloud:
-[run a method](https://daeda1used.github.io/GraspPanda/get_started/run_a_method/).
+The commands download the released weights of EconomicGrasp, convert them to a GraspPanda
+checkpoint and predict grasps on the bundled synthetic example scene. `demo` writes
+`grasps.npy`, `grasps.png` and `grasps.gif` to `work_dirs/<config name>/demo/`. With `--depth`,
+`--points` or `--frame`, it reads a depth image, a point cloud or a dataset frame.
 
-## Swap a stage
+### Training and evaluation
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="resources/showcase-dark.svg">
-  <img src="resources/showcase-light.svg" alt="A terminal recording of grasppanda: FineGrasp's stages as a strip of boxes; a scene encoder and a grouper from other papers composed in; a view stage refused because it reads labels the assigner does not give, with the conflict and the fix; a probe that trains the combination briefly and ends with its verdict" width="820">
-</picture>
+```bash
+export GRASPPANDA_GRASPNET1B_ROOT=/path/to/graspnet1b
+export GRASPPANDA_CACHE=/path/to/cache
+CONFIG=economicgrasp/economicgrasp_sunet14_g1b-realsense_10e
+grasppanda prepare graspnet1b --labels
+grasppanda prepare graspnet1b --graspness --camera realsense
+grasppanda prepare graspnet1b --compact-labels --config $CONFIG
+grasppanda train $CONFIG --opts runtime.run_id=run1
+grasppanda test $CONFIG \
+    --weights work_dirs/economicgrasp_sunet14_g1b-realsense_10e/run1/checkpoints/epoch_0010.pth
+```
 
-Every stage of a detector is a slot. `compose` swaps one with a line, checks the contracts
-between stages, adds an adapter where one is needed, and refuses what cannot work with the
-reason and the fix:
+`GRASPPANDA_GRASPNET1B_ROOT` is the folder of the [GraspNet-1Billion](https://graspnet.net/)
+download, and `GRASPPANDA_CACHE` is the folder for generated label assets. `prepare` builds the
+label assets that the config reads. `test` evaluates on test seen, test similar and test novel
+with and without the collision filter and writes one result record per setting.
+
+### Reproducing a published method
+
+```bash
+cd reproductions/clutter_removal/edgegrasp
+bash run.sh help     # stages, data, run time, GPU memory, options
+bash run.sh check    # resolved paths and missing requirements, writes nothing
+bash run.sh all      # all stages in order
+```
+
+The example evaluates EdgeGraspNet with the released weights in PyBullet and requires no
+dataset. Each script requires `git`, `curl` and `conda` and creates its conda environments.
+`GRASPPANDA_REPRO` sets the folder for clones, weights and outputs.
+
+### Replacing a component
 
 ```bash
 grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e \
     --set backbone=ptv3 -o baseline_ptv3.yaml
-grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
-    --set image_encoder=dinov2-small-reg-depth-stem -o hggd_dinov2.yaml
-grasppanda probe baseline_ptv3.yaml   # trains it briefly
+grasppanda probe baseline_ptv3.yaml --synthetic
 ```
 
-Without the dataset, a probe runs a synthetic check instead. PTv3 runs under 5/5
-seed-based methods; under 4/5 it trains like shipped (worse under
-FineGrasp). The DINOv2 encoder runs under HGGD, where it trains worse than HGGD's own. A probe
-says a swap trains, not how well: fully trained, PTv3 ends 3.8 to 10.4 AP lower
-([trained swaps](https://daeda1used.github.io/GraspPanda/advanced_guides/trained_swaps/)).
+`compose` replaces the scene encoder of GraspNet-baseline with Point Transformer V3, checks
+the contracts between the stages and writes the composed config. `probe --synthetic` trains a
+few iterations on a synthetic scene and reports whether the stages connect. Without
+`--synthetic`, `probe` trains on frames of the dataset.
 
-| Slots | Applies to |
+## Documentation
+
+| Page | Content |
 |---|---|
-| post-processing, training recipe | All methods |
-| scene encoder, seed proposal, view, assigner, grouper, head bundle, loss | Seed-based methods |
-| image encoder | HGGD only |
+| [Installation](https://daeda1used.github.io/GraspPanda/get_started/installation/) | Requirements, optional extras, CPU build |
+| [Datasets](https://daeda1used.github.io/GraspPanda/user_guides/datasets/) | Folder layout of GraspNet-1Billion and GraspClutter6D, label assets of each method |
+| [Configuration](https://daeda1used.github.io/GraspPanda/user_guides/config/) | Config files, inheritance, overrides |
+| [Training and evaluation](https://daeda1used.github.io/GraspPanda/user_guides/train_test/) | `train`, `test`, resuming a run, several GPUs |
+| [Inference](https://daeda1used.github.io/GraspPanda/user_guides/inference/) | Depth images, point clouds, Python API |
+| [Methods](https://daeda1used.github.io/GraspPanda/methods/) | Library methods with configs, weights and results |
+| [Components](https://daeda1used.github.io/GraspPanda/slots/) | Options of each slot of a detector |
+| [Model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) | AP on GraspNet-1Billion and GraspClutter6D |
+| [Reproductions](https://daeda1used.github.io/GraspPanda/reproductions/) | Result tables per task family, differences from the papers |
+| [Running a reproduction](https://daeda1used.github.io/GraspPanda/reproductions/run/) | Requirements, environment variables, stages and licenses of the scripts |
 
-<details>
-<summary>Every slot, and how a detector is put together</summary>
+## Status
 
-<br>
+<!-- status:begin (generated by tools/make_readme.py; do not edit) -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="resources/pipeline-dark.png">
-  <img src="resources/pipeline.png" alt="GraspNet-1Billion and GraspClutter6D feed two detector families. The seed-based skeleton has the slots scene encoder, seed proposal, view, assigner, grouper, head bundle, and losses; HGGD has its own family with an image encoder slot and fixed heat-map and region stages. Post-processing and the training recipe are shared by all methods." width="720">
-</picture>
+Development status: alpha. The library implements 6 methods. The reproductions cover 60 methods with 95 result entries: 69 measured, 8 pending, 18 unavailable.
 
-| Slot | `--set` key | What goes in |
-|---|---|---|
-| [Image encoder](https://daeda1used.github.io/GraspPanda/slots/image_encoders/) | `image_encoder` | HGGD's own encoder and bridges to timm, transformers and torchvision |
-| [Scene encoder](https://daeda1used.github.io/GraspPanda/slots/scene_encoders/) | `backbone` | point-based, sparse-voxel and transformer encoders, with released weights where they fit |
-| [Seed proposal](https://daeda1used.github.io/GraspPanda/slots/proposal/) | `proposal` | scored or plain seeds, with their samplers |
-| [View](https://daeda1used.github.io/GraspPanda/slots/view/) | `view` | view lattices of any size, regressed directions, full rotations |
-| [Assigner](https://daeda1used.github.io/GraspPanda/slots/head_loss/) | `assigner` | how labels are matched to the predicted grasps |
-| [Grouper](https://daeda1used.github.io/GraspPanda/slots/grouper/) | `grouper` | crops among the seeds or of the scene: shapes, encoders, poolings |
-| [Head bundle](https://daeda1used.github.io/GraspPanda/slots/head_loss/) | `head` | the heads of the ported methods and a decoupled grid head |
-| [Loss](https://daeda1used.github.io/GraspPanda/slots/losses/) | `<stage>.<term>_loss`, e.g. `head.score_loss` | focal, quality, robust and set losses, set per loss term |
-| [Post-processing](https://daeda1used.github.io/GraspPanda/slots/post/) | `post` | collision, table and workspace filters, NMS, selection |
-| [Training recipe](https://daeda1used.github.io/GraspPanda/slots/recipe/) | `optimizer`, `schedule`, `hooks`, `augment`, `recipe` | optimizers, schedules, hooks, augmentation; presets that tune the scene encoder apply to the seed-based methods only |
+<!-- status:end -->
 
-Where each option runs, under which method and why not elsewhere: the
-[explorer](https://daeda1used.github.io/GraspPanda/explorer/) and the
-[evidence pages](https://daeda1used.github.io/GraspPanda/evidence/).
+## Contributing
 
-</details>
-
-## Results
-
-AP on GraspNet-1Billion (RealSense) as seen / similar / novel: what each method reports,
-and the method trained here from scratch with the recipe of its config.
-
-| Method | Venue | Collision filter | Reported | Trained here |
-|---|---|:---:|---|---|
-| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
-| [GSNet](https://daeda1used.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
-| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
-| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
-| [FineGrasp](https://daeda1used.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
-| [HGGD](https://daeda1used.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | not stated · on | 64.45 / 53.59 / 24.59 | 63.61 / 54.31 / 24.95 |
-
-GraspNet-baseline is within 1 AP of the reported number on every split. Scale-Balanced-Grasp,
-EconomicGrasp and HGGD land on their authors' checkpoints; GSNet ends above its paper and
-FineGrasp below, and neither gap is explained. The
-[model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) has every row, both filter
-settings and the authors' weights scored here. The weights trained here are not published
-yet; every method runs from its authors' weights.
-
-<details>
-<summary>Notes on these numbers</summary>
-
-<br>
-
-- **GraspNet-baseline** was trained here once and is within the gate on every split
-  against its repository's numbers, the row that states the collision filter.
-- **GSNet** was trained here three times with the same seed; the trainings differ by
-  about one AP at most. It is above the paper by more than the gate allows, and why is not
-  known. What is known: the port equals the reference implementation stage by stage, a
-  model trained with the reference code (on a modified label set) is also above the paper,
-  and the authors' original code is not public
-  ([details](https://daeda1used.github.io/GraspPanda/model_zoo/#graspnet-1billion)).
-- **Scale-Balanced-Grasp** was trained here once and scores what its authors' checkpoint
-  scores here, within about half an AP. Both are below the paper by more than the gate
-  allows on the seen and similar splits, so the gap is not one of training.
-- **EconomicGrasp** was trained here three times with the same seed. The trainings lie up
-  to 1.75 AP apart, and the score of its authors' checkpoint here lies among them on every
-  split. The checkpoint is above the published table on seen by slightly more than the
-  gate allows; why the table is lower is not known.
-- **FineGrasp** was trained here once and is below the paper by more than the gate allows,
-  which is not explained either. The authors' weights give the paper's numbers through the
-  same test, so the gap comes from training; their normal images and graspness labels are
-  not published and are generated here.
-- **HGGD** publishes two sets of numbers, its paper's and its repository's (the row above),
-  and states the collision filter for neither; its released test
-  script filters collisions before it saves the grasps. Trained here on
-  [denser labels](projects/hggd_labels/) than its released converter writes, it reaches its
-  authors' RealSense checkpoint; on the converter's it is far below.
-- **The authors' released weights** of every method but GSNet were scored on the whole
-  test splits here, with and without the collision filter: the `author-ckpt` rows of the
-  model zoo. They are not reproductions.
-- **Admission rule:** config, weights with sha256, training log and a result record of the
-  pinned evaluator, within 1 AP on each split or with the gap documented.
-
-</details>
-
-## Learn more
-
-- [Run a method](https://daeda1used.github.io/GraspPanda/get_started/run_a_method/): every
-  method from its released weights, with its licence and a recorded run.
-- [Swap a component](https://daeda1used.github.io/GraspPanda/get_started/swap/): compose,
-  probe and train a combination.
-- [The explorer](https://daeda1used.github.io/GraspPanda/explorer/): every option under
-  every method, what was measured, and why a combination is refused.
-- [Design](https://daeda1used.github.io/GraspPanda/design/ARCHITECTURE/) ·
-  [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
-
-**Status:** alpha. Next: the weights trained here, and a release on PyPI. Under way:
-grasping beyond parallel-jaw detection in clutter (suction, dexterous hands, object-level
-grasp generation, clutter removal in simulation, planar and language-conditioned grasping,
-depth restoration for transparent objects), each method first run from its authors' code
-and checked against its paper.
+[CONTRIBUTING.md](CONTRIBUTING.md) describes the setup, the checks and the requirements for a
+component, a library method and a reproduction. [CHANGELOG.md](CHANGELOG.md) lists the changes,
+and [SECURITY.md](SECURITY.md) describes how to report a vulnerability.
 
 ## Citation
 
-<details>
-<summary>BibTeX</summary>
-
 ```bibtex
 @software{grasppanda,
-  title  = {GraspPanda: A Toolbox for 6-DoF Grasp Detection in Clutter},
+  title  = {GraspPanda: An open-source toolbox and benchmark for robotic grasping},
   author = {{GraspPanda Contributors}},
   year   = {2026},
   url    = {https://github.com/Daeda1used/GraspPanda}
 }
 ```
 
-Please also cite the methods and datasets you use; each method page lists its reference.
-
-</details>
-
-## Acknowledgements
-
-GraspPanda borrows ideas from [PaddleSeg](https://github.com/PaddlePaddle/PaddleSeg),
-[MMEngine](https://github.com/open-mmlab/mmengine),
-[Detectron2](https://github.com/facebookresearch/detectron2) and
-[Pointcept](https://github.com/Pointcept/Pointcept), and builds on the
-[GraspNet-1Billion](https://graspnet.net) and
-[GraspClutter6D](https://huggingface.co/datasets/GraspClutter6D/GraspClutter6D) benchmarks and
-the authors of the methods it ports. Methods and evaluators are written from the papers and
-from the behaviour of the reference code; no file of those repositories is copied. Code
-adapted from MIT, BSD or Apache-2.0 projects is listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); [NOTICE](NOTICE) says how the datasets,
-upstream code and released weights are licensed.
-
-🐼 *The panda is the animal, not the robot arm: GraspPanda is not tied to any robot.*
-
 ## License
 
-[Apache License 2.0](LICENSE). Datasets, upstream repositories and released weights keep
-their own licences, stated per method.
+GraspPanda is released under the [Apache License 2.0](LICENSE). Datasets, official
+implementations and released weights keep their own licenses. [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) give the license of each adapted file and of
+each repository that a reproduction clones.
+
+## Acknowledgments
+
+GraspPanda uses the [GraspNet-1Billion](https://graspnet.net/) and
+[GraspClutter6D](https://huggingface.co/datasets/GraspClutter6D/GraspClutter6D) datasets and the
+official implementations and released weights of the supported methods. Each method README
+gives the citation of its method.

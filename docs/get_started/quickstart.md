@@ -1,10 +1,11 @@
-# Tour the config (optional)
+# Configuration tour
 
-Ten minutes with the [example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project),
-no dataset needed: how a config is checked, what a run uses, and how a mistake is caught
-before anything is built. The example is a tiny untrained detector, wired like a real method.
+A config is a YAML file that names the components of a run and their parameters.
+`grasppanda print-config` validates a config and prints it. The examples use the config of the
+[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project),
+a toy detector that requires no dataset.
 
-## 1. Validate a config
+## Validation
 
 ```bash
 grasppanda print-config projects/example_project/configs/toy_detector.yaml \
@@ -18,23 +19,25 @@ grasppanda print-config projects/example_project/configs/toy_detector.yaml \
   hash        53bed832c67f
 ```
 
-The config inherits two shipped building blocks: the runtime defaults and a plain training
-recipe (`_base_/schedules/adam_10e.yaml`: Adam, a learning rate of 1e-3, 10 epochs).
+`--check` validates the config and prints the inherited files, the class of each component
+and the config hash. The toy config inherits `_base_/default_runtime.yaml` and
+`_base_/schedules/adam_10e.yaml`. The schedule file sets Adam with a learning rate of 1e-3
+and 10 epochs.
 
-## 2. See what a run would use
+## Resolved config
 
 ```bash
 grasppanda print-config projects/example_project/configs/toy_detector.yaml \
     --defaults
 ```
 
-It prints the config after inheritance, overrides and interpolation, with every default
-GraspPanda decides written out. This is exactly what a run stores as `config.resolved.yaml`,
-and that file loads again as the same experiment, with the same hash. The optimizer and the
-scheduler are classes of PyTorch: their arguments stay as written, and what is not written
-is the default of the installed version.
+`--defaults` prints the config after inheritance, overrides and interpolation, with each
+default value of GraspPanda written out. A run stores this output as `config.resolved.yaml`
+in its run directory, and the file loads as a config with the same hash. Arguments of
+`torch.optim` classes that the config omits keep the defaults of the installed PyTorch
+version.
 
-??? example "The output"
+??? example "Output"
 
     ```yaml
     train:
@@ -106,9 +109,10 @@ is the default of the installed version.
     hooks: []
     ```
 
-## 3. Make a mistake on purpose
+## Error messages
 
-A misspelt key is an error that names the closest parameter:
+A key that is not a parameter of its component is an error. The message names the closest
+parameter.
 
 ```bash
 grasppanda print-config projects/example_project/configs/toy_detector.yaml \
@@ -123,7 +127,8 @@ grasppanda print-config projects/example_project/configs/toy_detector.yaml \
     set in: <command line>
 ```
 
-A swap that cannot work is refused the same way, before anything is built:
+A component whose output does not match the input of the next stage is an error. The check
+runs before a model is built.
 
 ```bash
 grasppanda print-config projects/example_project/configs/toy_detector.yaml \
@@ -138,9 +143,25 @@ grasppanda print-config projects/example_project/configs/toy_detector.yaml \
     set in: projects/example_project/configs/toy_detector.yaml
 ```
 
-Both exit with status 2, so a script can stop on them.
+Both commands exit with status 2.
 
-## 4. Build and run from Python
+## Options
+
+<div class="gp-keys" markdown>
+
+| Option | Effect |
+|---|---|
+| `--check` | Validates the config and prints a summary |
+| `--defaults` | Prints the config with each default value |
+| `--opts KEY=VALUE ...` | Overrides config values |
+| `--for COMMAND` | Also requires the sections of a command, for example `train` or `test` |
+| `--list [REGISTRY]` | Lists the registered components of one registry or of all registries |
+
+</div>
+
+`train`, `test`, `demo`, `compose` and `probe` accept `--opts` with the same syntax.
+
+## Python API
 
 ```python
 import torch
@@ -156,16 +177,16 @@ grasps = model.predict(observation)[0]
 print(len(grasps), grasps.to_graspnet_array().shape)   # 64 (64, 17)
 ```
 
-The toy detector is untrained, so its grasps are arbitrary.
+`DETECTORS.build` builds the model of a config. The toy detector has random weights.
 
-## Next
+## Further pages
 
-- Run a real method from its released weights:
-  [GraspNet-baseline](../methods/graspnet_baseline.md#run-in-five-minutes) ·
-  [GSNet](../methods/gsnet.md#run-in-five-minutes) ·
-  [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md#run-in-five-minutes) ·
-  [EconomicGrasp](../methods/economicgrasp.md#run-in-five-minutes) ·
-  [FineGrasp](../methods/finegrasp.md#run-in-five-minutes) ·
-  [HGGD](../methods/hggd.md#run-in-five-minutes)
-- The whole config language: [Configuration](../user_guides/config.md)
-- Your own component, without forking: [Add a component](../advanced_guides/add_component.md)
+<div class="gp-keys" markdown>
+
+| Page | Content |
+|---|---|
+| [Configuration](../user_guides/config.md) | Inheritance, merge rules, overrides and interpolation |
+| [Custom components](../advanced_guides/add_component.md) | Registration of a class outside the package |
+| [Registered classes](../components.md) | Classes that a config can name with `type` |
+
+</div>

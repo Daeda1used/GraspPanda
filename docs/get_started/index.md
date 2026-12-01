@@ -1,55 +1,97 @@
-# Get started
+# Quick start
 
-From install to your first swap in three steps. Nothing needs a dataset until you probe or
-train on real frames.
+The commands run from the root of a clone of the repository. Each section links the page with
+the options and the commands of each method.
 
-<div class="grid cards" markdown>
+## Installation
 
--   :material-download-outline: **1 · Install**
+```bash
+conda create -n grasppanda python=3.12 -y
+conda activate grasppanda
+pip install torch --index-url https://download.pytorch.org/whl/cu126
+git clone https://github.com/Daeda1used/GraspPanda.git
+cd GraspPanda
+pip install -e ".[spconv-cu126]"
+grasppanda env    # installed versions, visible GPUs, optional backends
+```
 
-    ---
+GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later. The `spconv-*` extra
+installs sparse convolution, which GSNet, EconomicGrasp and FineGrasp require.
+[Installation](installation.md) lists the extra of each CUDA version and all optional extras.
 
-    Install from source, then check it with a toy detector that trains in under a minute.
+## Inference with released weights
 
-    [Install →](installation.md)
+```bash
+curl -LO https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar
+python -m tools.convert_checkpoint economicgrasp_realsense.tar economicgrasp_realsense.pth \
+    --source-format economicgrasp --camera realsense
+grasppanda demo economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
+    --weights economicgrasp_realsense.pth --example --collision-filter
+```
 
--   :material-play-circle-outline: **2 · Run a method**
+The commands download the released weights of EconomicGrasp, convert them to a GraspPanda
+checkpoint and predict grasps on the bundled synthetic example scene. `demo` writes
+`grasps.npy`, `grasps.png` and `grasps.gif` to `work_dirs/<config name>/demo/`.
+[Inference with released weights](run_a_method.md) covers the other methods, depth images,
+point clouds and the Python API.
 
-    ---
+## Training and evaluation
 
-    Pick a method and get grasps from its released weights, on the example scene or your camera.
+```bash
+export GRASPPANDA_GRASPNET1B_ROOT=/path/to/graspnet1b
+export GRASPPANDA_CACHE=/path/to/cache
+CONFIG=economicgrasp/economicgrasp_sunet14_g1b-realsense_10e
+grasppanda prepare graspnet1b --labels
+grasppanda prepare graspnet1b --graspness --camera realsense
+grasppanda prepare graspnet1b --compact-labels --config $CONFIG
+grasppanda train $CONFIG --opts runtime.run_id=run1
+grasppanda test $CONFIG \
+    --weights work_dirs/economicgrasp_sunet14_g1b-realsense_10e/run1/checkpoints/epoch_0010.pth
+```
 
-    [Run a method →](run_a_method.md)
+`GRASPPANDA_GRASPNET1B_ROOT` is the folder of the [GraspNet-1Billion](https://graspnet.net/)
+download, and `GRASPPANDA_CACHE` is the folder for generated label assets. `test` evaluates on
+test seen, test similar and test novel with and without the collision filter.
+[Training and evaluation](train_test.md) lists the label assets of each method and the files
+of a run.
 
--   :material-swap-horizontal: **3 · Swap a component**
+## Reproducing a published method
 
-    ---
+```bash
+cd reproductions/clutter_removal/edgegrasp
+bash run.sh help     # stages, data, run time, GPU memory, options
+bash run.sh check    # resolved paths and missing requirements, writes nothing
+bash run.sh all      # all stages in order
+```
 
-    Replace an encoder or another stage with one line, check it, try it, train it.
+The example evaluates EdgeGraspNet with the released weights in PyBullet and requires no
+dataset. Each script requires `git`, `curl` and `conda` and creates its conda environments.
+[Running a reproduction](../reproductions/run.md) lists the environment variables, the stages
+and the licenses.
 
-    [Swap a component →](swap.md)
+## Replacing a component
 
--   :material-file-cog-outline: **Optional · Tour the config**
+```bash
+grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e \
+    --set backbone=ptv3 -o baseline_ptv3.yaml
+grasppanda probe baseline_ptv3.yaml --synthetic
+```
 
-    ---
+`compose` replaces the scene encoder of GraspNet-baseline with Point Transformer V3, checks
+the contracts between the stages and writes the composed config. `probe --synthetic` trains a
+few iterations on a synthetic scene and reports whether the stages connect.
+[Replacing a component](swap.md) covers the slots, probes on dataset frames and training.
 
-    See how a config is checked, and how a mistake is caught before anything is built.
+## Further pages
 
-    [Tour the config →](quickstart.md)
+<div class="gp-keys" markdown>
+
+| Page | Content |
+|---|---|
+| [Configuration tour](quickstart.md) | Validation, resolved defaults and error messages of a config |
+| [Datasets](../user_guides/datasets.md) | Folder layout of GraspNet-1Billion and GraspClutter6D, label assets of each method |
+| [Methods](../methods/index.md) | Library methods with configs, weights and results |
+| [Model zoo](../model_zoo.md) | AP on GraspNet-1Billion and GraspClutter6D |
+| [Reproductions](../reproductions/index.md) | Result tables of each task family |
 
 </div>
-
-## Words used on these pages
-
-| Word | What it means |
-|---|---|
-| **slot** | a stage of a detector you can replace: `--set <slot>=…` on the command line, `model.<slot>` in a config |
-| **option** | what goes into a slot: a preset or a component name |
-| **seed-based skeleton** | the pipeline the seed-based methods share: scene encoder → seeds → view → grouper → head; HGGD is its own family |
-| **scene encoder** | the point-cloud encoder of the seed-based methods; its slot is `backbone` |
-| **image encoder** | the image encoder of HGGD; its slot is `image_encoder` |
-| `composes` · `runs` · `learns` · `predicts` | the levels a swap is measured at: config accepted · trains on real frames without error · its losses fall · it ranks grasps |
-| **probe** | a short training on real frames that ends with one verdict, such as `runs` or `refused`; `wired` means a synthetic scene only |
-| **trains like shipped** | a swap trained longer beside the component the method ships: `on a par`, `worse`, `diverging`, `did not train` or `not comparable` |
-
-The exact definitions and thresholds: [How we measure](../evidence/index.md).

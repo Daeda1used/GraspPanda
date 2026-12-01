@@ -1,20 +1,18 @@
-"""Regenerate the brand assets in ``resources/`` and the pictures the docs site uses.
+"""Generate the brand assets in ``resources/`` and the pictures of the documentation site.
 
-``resources/logo.svg`` is the hand-drawn source. Everything else is derived from it or
-generated: the dark-mode logo, the banners, the pipeline figure (light and dark), the
-hero picture of the docs home page and the PNG exports.
+``resources/logo.svg`` is the source of the logo. This tool derives the dark logo, the banners,
+the pipeline figure (light and dark), the figure of the documentation home page and the PNG
+exports.
 
-The pipeline figure is computed, not drawn by hand: its two lanes, the methods in each and
-the slots of each lane come from :mod:`tools.docs_chips` (the method metafiles and the
-slots each method has), so the picture changes when a method or a slot does.
+The lanes, methods and slots of the pipeline figure are read from :mod:`tools.docs_chips` (the
+method metafiles and the slots of each method).
 
-    python -m tools.make_brand_assets            # needs: pip install cairosvg
-    python -m tools.make_brand_assets --check    # exit 1 when a committed SVG is stale
+    python -m tools.make_brand_assets            # requires cairosvg
+    python -m tools.make_brand_assets --check    # exit 1 if a generated SVG is stale
 
-The PNG exports are drawn with Inter and JetBrains Mono (the faces of the documentation
-site). Install both before exporting (https://rsms.me/inter, https://jetbrains.com/mono):
-without them the exporter falls back to another face and refuses to write, so that a
-picture never changes its typeface by accident.
+The PNG exports are drawn with Inter and JetBrains Mono, the fonts of the documentation site
+(https://rsms.me/inter, https://jetbrains.com/mono). Both fonts have to be installed. Without
+them the command exits with 2, unless ``--allow-fallback-font`` is given.
 """
 
 from __future__ import annotations
@@ -36,8 +34,9 @@ HERO = REPO / "overrides" / "partials" / "gp-hero-pipeline.html"
 INK, PAPER, GREEN, DEEP_GREEN = "#1f2328", "#ffffff", "#2da44e", "#1a7f37"
 SANS = "'Inter', 'DejaVu Sans', 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "'JetBrains Mono', 'DejaVu Sans Mono', 'SFMono-Regular', Consolas, monospace"
-TAGLINE = "A toolbox for 6-DoF grasp detection in cluttered scenes"
+TAGLINE = "An open-source toolbox and benchmark for robotic grasping"
 DATASETS = ("GraspNet-1Billion", "GraspClutter6D")
+SHARED = "Shared by all methods"
 
 
 # ------------------------------------------------------------------------------ logo
@@ -47,7 +46,7 @@ def logo_body(dark: bool) -> str:
     """Inner shapes of the logo on a 512 × 512 canvas."""
     source = (OUT / "logo.svg").read_text(encoding="utf-8")
     body = source[source.index("</title>") + len("</title>") : source.rindex("</svg>")]
-    if dark:  # dark shapes need a light rim to stay visible; the head needs no outline
+    if dark:  # the ears get a light rim, and the head has no outline
         body = body.replace(
             'r="68" fill="#1f2328"', 'r="64" fill="#1f2328" stroke="#8b949e" stroke-width="8"'
         )
@@ -66,8 +65,8 @@ def logo_svg(dark: bool) -> str:
 
 
 def banner_svg(dark: bool) -> str:
-    """The lockup: the logo and the wordmark. The README sets the tagline in text below it,
-    where it can be read on a phone, translated and searched."""
+    """The logo and the wordmark. The tagline is the ``aria-label``. The README sets it as
+    text below the picture."""
     text = "#e6edf3" if dark else INK
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="GraspPanda: {TAGLINE}">
   <g transform="translate(16 12) scale(0.5)">{logo_body(dark)}</g>
@@ -78,7 +77,7 @@ def banner_svg(dark: bool) -> str:
 """
 
 
-# ------------------------------------------------------------------- what is drawn
+# -------------------------------------------------------------------------- content
 
 
 @dataclass(frozen=True)
@@ -87,14 +86,14 @@ class Box:
 
     Attributes:
         lines: The label, one or two lines.
-        key: The slot as ``--set`` spells it; ``""`` for a fixed part of a method.
+        key: The slot as ``--set`` names it; ``""`` for a fixed part of a method.
     """
 
     lines: tuple[str, ...]
     key: str = ""
 
 
-#: Slot → its label in the figure (two short lines where the page title is long).
+#: Slot → its label in the figure, on two lines where the title of its page is long.
 LABELS = {
     "backbone": ("Scene", "encoder"),
     "proposal": ("Seed", "proposal"),
@@ -106,26 +105,27 @@ LABELS = {
     "image_encoder": ("Image", "encoder"),
     "post": ("Post-processing",),
 }
-#: The parts of HGGD that are fixed (not slots), in the order data flows.
+#: Fixed parts of HGGD, in the order of the data.
 HGGD_FIXED = (Box(("Heat-map", "stage")), Box(("Region", "stage")))
-#: The slots of the training recipe, as one band.
+#: Slots of the training recipe, drawn as one band.
 RECIPE = ("optimizer", "schedule", "hooks", "augment")
 
 
 @dataclass(frozen=True)
 class Lanes:
-    """What the figure shows, computed from the methods and their slots."""
+    """Content of the figure, read from the methods and their slots."""
 
     seed_methods: tuple[str, ...]
     own_methods: tuple[str, ...]
-    seed_boxes: tuple[Box, ...]  # the stages, in data order; the losses are drawn apart
+    seed_boxes: tuple[Box, ...]  # stages in the order of the data, without the losses
     losses: Box | None
     own_boxes: tuple[Box, ...]
-    shared: tuple[str, ...]  # slots every method has
+    shared: tuple[str, ...]  # slots of all methods
+    own_inputs: str  # input of the methods of the second lane
 
 
 def lanes() -> Lanes:
-    """The lanes of the figure: the seed-based skeleton, HGGD, and what every method shares."""
+    """Lanes of the figure: the seed-based skeleton, HGGD, and the slots of all methods."""
     sys.path.insert(0, str(REPO))
     from tools import docs_chips
 
@@ -145,6 +145,7 @@ def lanes() -> Lanes:
         losses=Box(LABELS["loss"], "loss") if "loss" in by_scope.get("seed-based", []) else None,
         own_boxes=tuple(Box(LABELS[slot], slot) for slot in by_scope.get("hggd", [])) + HGGD_FIXED,
         shared=tuple(by_scope.get("all", [])),
+        own_inputs=next(info.inputs for info in infos if info.family != "seed-based"),
     )
 
 
@@ -186,13 +187,11 @@ DARK = {
 }
 
 
-def centred_dashes(w: float, h: float, rx: float, period: float = 9.0) -> str:
-    """Stroke attributes of a dashed rounded box whose dashes are centred on the middle of
-    its left and right edges.
+def centered_dashes(w: float, h: float, rx: float, period: float = 9.0) -> str:
+    """Stroke attributes of a dashed rounded box with a dash centered on the middle of its
+    left edge and of its right edge, where the connectors meet it.
 
-    A connector that meets a dashed border at the start of a dash reads as a hook. The
-    period is adjusted so that half the outline holds a whole number of dashes, and the
-    pattern is shifted so that a dash sits across each of the two points a connector meets.
+    The period is adjusted so that half the outline holds a whole number of dashes.
     """
     outline = 2 * (w - 2 * rx) + 2 * (h - 2 * rx) + 2 * math.pi * rx
     step = outline / 2 / max(1, round(outline / 2 / period))
@@ -218,13 +217,12 @@ def _key(x: float, y: float, words: str, size: float, fill: str) -> str:
 
 
 def pipeline_svg(dark: bool = False) -> str:
-    """The figure of the README and the FAQ: the datasets on a rail into two lanes (the
+    """The pipeline figure of the documentation: the datasets on a rail into two lanes (the
     seed-based skeleton with its losses, HGGD), a rail from both lanes into the
-    post-processing all methods share, and the training recipe beside it.
+    post-processing shared by all methods, and the training recipe beside it.
 
-    It is the picture of the docs home hero (:func:`hero_html`) with the key of every slot
-    written out. The canvas is narrow on purpose: at the width a README shows it, the
-    smallest text (the slot keys) is still 11 px.
+    The figure has the content of :func:`hero_html` and the key of each slot. The canvas is
+    680 units wide, so that the keys are 11 px or larger at the width of a page.
     """
     c = DARK if dark else LIGHT
     found = lanes()
@@ -261,24 +259,24 @@ def pipeline_svg(dark: bool = False) -> str:
         )
 
     def box(item: Box, x: float, y: float, w: float = box_w, h: float = box_h) -> str:
-        """A slot (ink outline, its key in green) or a fixed part (grey, dashed)."""
-        centre = x + w / 2
+        """A slot (ink outline, its key in green) or a fixed part (gray, dashed)."""
+        center = x + w / 2
         if not item.key:
             first = y + h / 2 + 4.5 - (len(item.lines) - 1) * 8
             label = "".join(
-                _text(centre, first + i * 16, words, 13, c["muted"], text_anchor="middle")
+                _text(center, first + i * 16, words, 13, c["muted"], text_anchor="middle")
                 for i, words in enumerate(item.lines)
             )
             return (
                 f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="9" '
                 f'fill="{c["fixed"]}" stroke="{c["fixed_line"]}" stroke-width="1.4" '
-                f"{centred_dashes(w, h, 9)}/>" + label
+                f"{centered_dashes(w, h, 9)}/>" + label
             )
         compact = h < 60  # the losses: one line and the key
         first = y + 17 if compact else y + (23 if len(item.lines) == 2 else 31)
         label = "".join(
             _text(
-                centre,
+                center,
                 first + i * 16,
                 words,
                 13.5,
@@ -292,11 +290,11 @@ def pipeline_svg(dark: bool = False) -> str:
             f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="9" fill="{c["box"]}" '
             f'stroke="{c["box_line"]}" stroke-width="1.6"/>'
             + label
-            + _key(centre, y + h - (8 if compact else 11), item.key, 10.5, c["key"])
+            + _key(center, y + h - (8 if compact else 11), item.key, 10.5, c["key"])
         )
 
     def row(items: tuple[Box, ...], top: float) -> float:
-        """Boxes left to right with a connector between each; returns the right edge."""
+        """Boxes from left to right with a connector between two. Returns the right edge."""
         for index, item in enumerate(items):
             x = inner + index * (box_w + gap)
             parts.append(box(item, x, top))
@@ -315,20 +313,20 @@ def pipeline_svg(dark: bool = False) -> str:
         _text(
             24,
             40,
-            "Two detector families, one toolbox",
+            "Detector pipeline",
             22,
             c["ink"],
             font_weight="700",
             letter_spacing="-0.5",
         ),
         f'<text x="24" y="63" font-family="{SANS}" font-size="13" fill="{c["muted"]}">'
-        "Every box with a key is a slot: swap it with one line, "
+        "A box with a key is a slot. Its component is replaced with "
         f'<tspan font-family="{MONO}" font-size="12">--set &lt;slot&gt;=&lt;option&gt;</tspan>'
-        "</text>",
+        ".</text>",
     ]
 
     # the datasets, joined on a rail that runs down the left into both lanes
-    x, centres = float(inner), []
+    x, centers = float(inner), []
     for name in DATASETS:
         pill_w = 26 + 7.3 * len(name)
         parts.append(
@@ -346,20 +344,19 @@ def pipeline_svg(dark: bool = False) -> str:
                 font_weight="600",
             )
         )
-        centres.append(x + pill_w / 2)
+        centers.append(x + pill_w / 2)
         x += pill_w + 10
 
-    # the lanes first: the rails run into them and would be covered by a lane drawn later
+    # the lanes are drawn before the rails, which run into them
     own = " · ".join(found.own_methods)
     parts.append(lane(seed_y, seed_h, "Seed-based skeleton"))
-    parts.append(lane(own_y, own_h, f"{own} · own family", "reads a colour image and its depth"))
-    parts.append(lane(shared_y, shared_h, "Shared by every method"))
-    parts += [line(f"M{centre:g} 104 V112") for centre in centres]
-    parts.append(line(f"M{centres[-1]:g} 112 H{rail_left} V{own_mid:g} H{inner}", arrow=True))
+    parts.append(lane(own_y, own_h, own, f"{found.own_inputs} input"))
+    parts.append(lane(shared_y, shared_h, SHARED))
+    parts += [line(f"M{center:g} 104 V112") for center in centers]
+    parts.append(line(f"M{centers[-1]:g} 112 H{rail_left} V{own_mid:g} H{inner}", arrow=True))
     parts.append(line(f"M{rail_left} {seed_mid:g} H{inner}", arrow=True))
 
-    # lane 1: the seed-based skeleton; its losses hang under the head bundle, its methods
-    # are named beside them
+    # lane 1: the seed-based skeleton, its losses under the head bundle, its methods beside them
     seed_end = row(found.seed_boxes, seed_top)
     if found.losses is not None:
         x, y = seed_end - box_w, seed_top + box_h + 10
@@ -368,10 +365,10 @@ def pipeline_svg(dark: bool = False) -> str:
     names_y = seed_top + box_h + 34
     parts.append(_text(inner + 2, names_y, " · ".join(found.seed_methods), 12, c["muted"]))
 
-    # lane 2: HGGD, a family of its own
+    # lane 2: HGGD
     own_end = row(found.own_boxes, own_top)
 
-    # what every method shares: the recipe, and the post-processing both lanes run into
+    # shared by all methods: the recipe, and the post-processing both lanes run into
     recipe = [slot for slot in RECIPE if slot in found.shared]
     recipe_w, post_w, shared_box_h = 318, 160, 54
     post_x = inner + recipe_w + gap
@@ -424,15 +421,15 @@ def pipeline_svg(dark: bool = False) -> str:
         )
     )
 
-    # legend, in the words of the hero
+    # legend
     entries = [
-        ("a slot", f'fill="{c["box"]}" stroke="{c["box_line"]}" stroke-width="1.6"'),
+        ("slot", f'fill="{c["box"]}" stroke="{c["box_line"]}" stroke-width="1.6"'),
         (
-            "a slot of every method",
+            "slot shared by all methods",
             f'fill="{c["shared"]}" stroke="{c["shared_line"]}" stroke-width="1.6"',
         ),
         (
-            "a fixed part of the method",
+            "fixed part of a method",
             f'fill="{c["fixed"]}" stroke="{c["fixed_line"]}" stroke-width="1.4" '
             'stroke-dasharray="4 3"',
         ),
@@ -449,31 +446,31 @@ def pipeline_svg(dark: bool = False) -> str:
 
 
 def alt_text(found: Lanes | None = None) -> str:
-    """What the pipeline figure shows, in words (its aria-label and the alt text of pages)."""
+    """The pipeline figure in words: its ``aria-label`` and the alt text of the pages."""
     found = found or lanes()
     seed = ", ".join(" ".join(box.lines).lower() for box in found.seed_boxes)
     own = ", ".join(" ".join(box.lines).lower() for box in found.own_boxes)
     return (
-        f"GraspNet-1Billion and GraspClutter6D feed two detector families. The seed-based "
-        f"skeleton has the slots {seed}, and losses. "
-        f"HGGD has its own family: {own}. Post-processing and the training recipe are shared "
-        "by every method."
+        f"Detector pipeline. {' and '.join(DATASETS)} are the inputs of two detector "
+        f"structures. The seed-based skeleton has the slots {seed}, and losses. "
+        f"{' and '.join(found.own_methods)} has the parts {own}. Post-processing and the "
+        "training recipe are shared by all methods."
     )
 
 
 # ------------------------------------------------------------------------ home hero
 
 
-#: The option each lane of the hero swaps in, as a cross-fade: slot → the label drawn.
+#: Option that replaces a component in each lane of the hero, as a cross-fade: slot → label.
 HERO_SWAPS = {"backbone": "ptv3", "image_encoder": "dinov2"}
 
 
 def hero_html() -> str:
-    """The picture on the right of the docs home hero, in the theme's colours (CSS variables
-    of ``docs/stylesheets/extra.css``): the datasets on a rail into both lanes (the
-    seed-based skeleton with its losses, HGGD), a rail from both lanes into the band all
-    methods share, and one swap per lane shown as a cross-fade into an option drawn in the
-    "swapped option" style (still when the reader prefers reduced motion)."""
+    """The pipeline figure of the documentation home page, in the colors of the theme (CSS
+    variables of ``docs/stylesheets/extra.css``): the datasets on a rail into both lanes (the
+    seed-based skeleton with its losses, HGGD) and a rail from both lanes into the band
+    shared by all methods. In each lane one component is replaced by another option as a
+    cross-fade. The cross-fade is off under ``prefers-reduced-motion``."""
     found = lanes()
     width, height = 560, 400
     box_w, box_h, gap = 76, 52, 9
@@ -528,8 +525,8 @@ def hero_html() -> str:
         )
         pills.append(x + pill_w / 2)
         x += pill_w + 10
-    for centre in pills:
-        parts.append(f'<path class="gp-hf-a" d="M{centre:g} 36 V44"/>')
+    for center in pills:
+        parts.append(f'<path class="gp-hf-a" d="M{center:g} 36 V44"/>')
     parts.append(
         f'<path class="gp-hf-a" d="M{pills[-1]:g} 44 H{rail_left} V{own_mid:g}"/>'
         f'<path class="gp-hf-a" d="M{rail_left} {seed_mid:g} H{inner}"/>'
@@ -540,9 +537,9 @@ def hero_html() -> str:
     legend_x = 330
     for index, (kind, words) in enumerate(
         (
-            ("gp-hf-box", "a slot: swap it with one line"),
-            ("gp-hf-fixed", "a fixed part of the method"),
-            ("gp-hf-swapped", "a swapped option"),
+            ("gp-hf-box", "slot"),
+            ("gp-hf-fixed", "fixed part of a method"),
+            ("gp-hf-swapped", "replaced option"),
         )
     ):
         y = 10 + index * 14
@@ -562,18 +559,18 @@ def hero_html() -> str:
 
     def box(item: Box, x: float, top: float, h: float, late: bool = False) -> None:
         kind = "gp-hf-box" if item.key else "gp-hf-fixed"
-        dashes = "" if item.key else " " + centred_dashes(box_w, h, 8)
+        dashes = "" if item.key else " " + centered_dashes(box_w, h, 8)
         parts.append(
             f'<rect class="{kind}" x="{x}" y="{top}" width="{box_w}" height="{h}" rx="8"{dashes}/>'
         )
-        centre = x + box_w / 2
+        center = x + box_w / 2
         label = "".join(
-            f'<tspan x="{centre:g}" dy="{0 if i == 0 else 14}">{html.escape(words)}</tspan>'
+            f'<tspan x="{center:g}" dy="{0 if i == 0 else 14}">{html.escape(words)}</tspan>'
             for i, words in enumerate(item.lines)
         )
         first = top + h / 2 + 4 - (len(item.lines) - 1) * 7
         text = (
-            f'<text class="{"gp-hf-t" if item.key else "gp-hf-m"}" x="{centre:g}" '
+            f'<text class="{"gp-hf-t" if item.key else "gp-hf-m"}" x="{center:g}" '
             f'y="{first:g}" text-anchor="middle">{label}</text>'
         )
         swap = HERO_SWAPS.get(item.key)
@@ -584,12 +581,12 @@ def hero_html() -> str:
         parts.append(f'<g class="gp-hf-orig{delay}">{text}</g>')
         parts.append(
             f'<g class="gp-hf-swap{delay}"><rect class="gp-hf-swapped" x="{x}" y="{top}" '
-            f'width="{box_w}" height="{h}" rx="8"/><text class="gp-hf-s" x="{centre:g}" '
+            f'width="{box_w}" height="{h}" rx="8"/><text class="gp-hf-s" x="{center:g}" '
             f'y="{top + h / 2 + 4:g}" text-anchor="middle">{html.escape(swap)}</text></g>'
         )
 
     def row(items: tuple[Box, ...], top: float, late: bool = False) -> float:
-        """Boxes left to right with a connector between each; returns the right edge."""
+        """Boxes from left to right with a connector between two. Returns the right edge."""
         for index, item in enumerate(items):
             x = inner + index * (box_w + gap)
             box(item, x, top, box_h, late)
@@ -597,7 +594,7 @@ def hero_html() -> str:
                 parts.append(f'<path class="gp-hf-a" d="M{x - gap} {top + box_h / 2:g} H{x}"/>')
         return inner + len(items) * (box_w + gap) - gap
 
-    # lane 1: the seed-based skeleton; its losses hang under the head bundle
+    # lane 1: the seed-based skeleton, its losses under the head bundle
     lane(seed_y, seed_h, "Seed-based skeleton")
     seed_end = row(found.seed_boxes, seed_top)
     if found.losses is not None:
@@ -606,7 +603,7 @@ def hero_html() -> str:
             f'<path class="gp-hf-a" d="M{x + box_w / 2:g} {seed_top + box_h} V{seed_top + box_h + 10}"/>'
         )
         box(found.losses, x, seed_top + box_h + 10, 26)
-    # the methods of the lane, beside the losses
+    # methods of the lane, beside the losses
     names = list(found.seed_methods)
     for index, words in enumerate((" · ".join(names[:3]), " · ".join(names[3:]))):
         parts.append(
@@ -614,14 +611,14 @@ def hero_html() -> str:
             f"{html.escape(words)}</text>"
         )
 
-    # lane 2: HGGD, a family of its own
-    lane(own_y, own_h, " · ".join(found.own_methods) + " · own family")
+    # lane 2: HGGD
+    lane(own_y, own_h, " · ".join(found.own_methods))
     own_end = row(found.own_boxes, own_top, late=True)
 
-    # what every method shares; both lanes run into its post-processing down the right rail
-    lane(shared_y, shared_h, "Shared by every method")
+    # shared by all methods: both lanes run into the post-processing down the right rail
+    lane(shared_y, shared_h, SHARED)
     recipe = " · ".join(slot for slot in RECIPE if slot in found.shared)
-    recipe_w = 300  # wide enough for the keys of the recipe, written out
+    recipe_w = 300  # room for the keys of the recipe
     post_w = lane_w - 12 - gap - recipe_w
     top = shared_y + 28
     post_x = inner + recipe_w + gap
@@ -653,15 +650,15 @@ def hero_html() -> str:
 # ----------------------------------------------------------------------------- main
 
 
-#: The faces the PNG exports are drawn with (the first names of SANS and MONO).
+#: Fonts of the PNG exports: the first names of SANS and MONO.
 FACES = ("Inter", "JetBrains Mono")
 
 
 def missing_faces() -> list[str]:
-    """The faces of :data:`FACES` that fontconfig does not know on this machine."""
+    """Fonts of :data:`FACES` that fontconfig does not list on this machine."""
     listing = shutil.which("fc-list")
     if listing is None:
-        return []  # no fontconfig to ask: the exporter decides
+        return []  # without fontconfig the exporter selects the fonts
     known = subprocess.run(
         [listing, ":", "family"], capture_output=True, text=True, check=False
     ).stdout
@@ -670,7 +667,7 @@ def missing_faces() -> list[str]:
 
 
 def svgs() -> dict[Path, str]:
-    """Every generated text file and its content."""
+    """Each generated text file and its content."""
     return {
         OUT / "logo-dark.svg": logo_svg(dark=True),
         OUT / "banner-light.svg": banner_svg(dark=False),
@@ -682,7 +679,7 @@ def svgs() -> dict[Path, str]:
 
 
 def stale() -> list[Path]:
-    """The generated text files whose committed content differs from what is generated."""
+    """Generated text files that are missing or differ from the generated content."""
     return [
         path
         for path, content in svgs().items()
@@ -692,11 +689,11 @@ def stale() -> list[Path]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="exit 1 when an SVG is stale")
+    parser.add_argument("--check", action="store_true", help="exit 1 if an SVG is stale")
     parser.add_argument(
         "--allow-fallback-font",
         action="store_true",
-        help="export the PNG files even when Inter or JetBrains Mono is not installed",
+        help="export the PNG files without Inter or JetBrains Mono installed",
     )
     args = parser.parse_args(argv)
     if args.check:
@@ -710,9 +707,8 @@ def main(argv: list[str] | None = None) -> int:
     missing = missing_faces()
     if missing and not args.allow_fallback_font:
         print(
-            f"not installed: {', '.join(missing)}. The PNG exports would be drawn with a "
-            "fallback face. Install the faces (see the top of this file) or pass "
-            "--allow-fallback-font.",
+            f"not installed: {', '.join(missing)}. Install the fonts (see the top of this "
+            "file) or pass --allow-fallback-font.",
             file=sys.stderr,
         )
         return 2

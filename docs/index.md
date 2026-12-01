@@ -4,90 +4,62 @@ title: GraspPanda
 hide: [navigation, toc]
 ---
 
-## What do you want to do?
-
 <div class="grid cards" markdown>
 
--   :material-play-circle-outline: **Run a method**
+-   :material-download-outline: **[Installation](get_started/installation.md)**
 
-    A published detector from its released weights: first grasps in minutes.
+    Requirements, installation from source and optional extras.
 
-    [Run a method →](get_started/run_a_method.md)
+-   :material-console-line: **[Quick start](get_started/index.md)**
 
--   :material-swap-horizontal: **Swap a component**
+    Commands for inference, training, evaluation, reproduction and component replacement.
 
-    One line swaps an encoder, a grouper or a loss; compose checks it first.
+-   :material-chart-box-outline: **[Model zoo](model_zoo.md)**
 
-    [Swap a component →](get_started/swap.md)
+    AP of the library methods on GraspNet-1Billion and GraspClutter6D.
 
--   :material-chart-box-outline: **Train and evaluate**
+-   :material-flask-outline: **[Reproductions](reproductions/index.md)**
 
-    One evaluator per dataset, collision filter on and off, every number with its record.
+    Scripts and result tables of published methods in seven task families.
 
-    [Train and test →](user_guides/train_test.md)
+-   :material-puzzle-outline: **[Components](slots/index.md)**
 
--   :material-camera-outline: **Your camera**
+    Options of each slot of a detector, from scene encoders to post-processing.
 
-    Run on your own depth camera: a depth image and its intrinsics; HGGD also reads colour.
+-   :material-book-open-variant: **[Reference](components.md)**
 
-    [Your camera and Python →](user_guides/inference.md)
-
--   :material-puzzle-outline: **Add a component**
-
-    Register your own encoder, head or detector without forking.
-
-    [Add a component →](advanced_guides/add_component.md)
-
--   :material-shield-check-outline: **See the evidence**
-
-    Where each option runs and learns, under which method, and why not elsewhere.
-
-    [How we measure →](evidence/index.md)
+    Registered classes, data contracts, operators and the Python API.
 
 </div>
 
-## Methods and datasets
+## Overview
 
-<div class="gp-strip" markdown>
-<span class="gp-strip__label">Seed-based skeleton</span>
-[GraspNet-baseline <small>CVPR 2020</small>](methods/graspnet_baseline.md){ .gp-chip }
-[GSNet <small>ICCV 2021</small>](methods/gsnet.md){ .gp-chip }
-[Scale-Balanced-Grasp <small>CoRL 2022</small>](methods/scale_balanced_grasp.md){ .gp-chip }
-[EconomicGrasp <small>ECCV 2024</small>](methods/economicgrasp.md){ .gp-chip }
-[FineGrasp <small>arXiv 2025</small>](methods/finegrasp.md){ .gp-chip }
-</div>
+--8<-- "docs/includes/home_overview.md"
 
-<div class="gp-strip" markdown>
-<span class="gp-strip__label">Own family</span>
-[HGGD <small>RA-L 2023</small>](methods/hggd.md){ .gp-chip }
-</div>
+## Supported methods
 
-<div class="gp-strip" markdown>
-<span class="gp-strip__label">Datasets</span>
-[GraspNet-1Billion](user_guides/datasets.md){ .gp-chip }
-[GraspClutter6D](user_guides/datasets.md#graspclutter6d){ .gp-chip }
-</div>
+Each method links to its results on the page of its task family. A method in **bold** is also
+implemented in the library and has a page under [Methods](methods/index.md).
 
-## How a swap goes
+--8<-- "docs/includes/home_methods.md"
 
-<div class="gp-steps" markdown>
+## Benchmark
 
-<div markdown>
-**Compose**
+### GraspNet-1Billion
 
-`grasppanda compose` writes a checked config, or says why the swap cannot work.
-</div>
+AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense camera.
 
-<div markdown>
-**Probe**
+--8<-- "docs/includes/home_graspnet1b.md"
 
-`grasppanda probe` trains it briefly on real frames and gives one verdict.
-</div>
+Reported values are taken from the papers and the official repositories. Retrained values are
+measured on models trained with the configs of the library. The [model zoo](model_zoo.md) lists
+both collision-filter settings, Kinect results and results with released weights.
 
-<div markdown>
-**Train**
+### Reproductions
 
-`grasppanda train` and `test` give its accuracy, with the collision filter on and off.
-</div>
+--8<-- "docs/includes/home_reproductions.md"
 
-</div>
+Each reproduction has a `results.json` with the reported and the measured value of every
+metric. The figure shows the difference between the two values for the headline metric of each
+result entry. [Reproductions](reproductions/index.md) lists the result tables of each task
+family.
