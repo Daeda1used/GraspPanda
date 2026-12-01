@@ -574,7 +574,10 @@ def test_the_training_commands_prepare_the_assets_and_test_the_last_checkpoint()
     dataset = config["data"]["train"]["dataset"]
     read = {"labels"} | {section for section in ASSETS.values() if dataset.get(section)}
     built = {
-        key for arguments in prepared for key in ("labels", *ASSETS.values()) if getattr(arguments, key)
+        key
+        for arguments in prepared
+        for key in ("labels", *ASSETS.values())
+        if getattr(arguments, key)
     }
     assert built == read
     (run,) = [value.split("=")[1] for value in train.opts if value.startswith("runtime.run_id=")]
@@ -596,7 +599,9 @@ def test_the_statements_on_a_run_hold_for_each_method_config():
         assert {"raw", "cd"} <= set(config["evaluation"]["variants"]), info.name
         assert config["data"]["test"]["dataset"]["split"] == "test", info.name
     page = flat(text(TRAINING))
-    assert "After each epoch, `train` evaluates on ten scenes of the training split (`val_dev`" in page
+    assert (
+        "After each epoch, `train` evaluates on ten scenes of the training split (`val_dev`" in page
+    )
     assert "The three latest checkpoints are kept." in page
     assert "define the variants `raw` and `cd`, without and with the collision filter" in page
 
@@ -604,7 +609,12 @@ def test_the_statements_on_a_run_hold_for_each_method_config():
 def test_the_dataset_variables_are_those_the_package_reads(monkeypatch):
     from grasppanda.utils.paths import cache_root, dataset_root
 
-    for variable in ("GRASPPANDA_DATA", "GRASPPANDA_GRASPNET1B_ROOT", "GRASPPANDA_CACHE"):
+    for variable in (
+        "GRASPPANDA_DATA",
+        "GRASPPANDA_GRASPNET1B_ROOT",
+        "GRASPPANDA_GRASPCLUTTER6D_ROOT",
+        "GRASPPANDA_CACHE",
+    ):
         monkeypatch.delenv(variable, raising=False)
     assert dataset_root("graspnet1b").as_posix() == "data/graspnet1b"
     assert cache_root() == cache_root().home() / ".cache" / "grasppanda"
