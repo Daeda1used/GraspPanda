@@ -33,7 +33,7 @@ SIZES = {
 #: instances per scene; scene 5 holds two copies of object 7
 SCENES = {5: [7, 7, 3], 9: [3, 12], 2: [12, 7, 7]}
 POINTS = {3: 6, 7: 8, 12: 10}
-#: raw depth units per millimetre is 1 / depth_scale
+#: raw depth units per millimeter is 1 / depth_scale
 DEPTH_SCALE = {"realsense-d415": 1, "realsense-d435": 1, "azure-kinect": 0.1, "zivid": 0.1}
 
 
@@ -221,7 +221,7 @@ def test_intrinsics_depth_scale_and_image_size_are_per_image(tree, camera):
         assert frame.depth.shape == SIZES[camera]
         assert np.array_equal(frame.intrinsics, truth["intrinsics"])
         z = truth["millimetres"] / 1000.0
-        assert np.allclose(frame.cloud[..., 2], z, atol=1e-12)  # metres, whatever the raw unit
+        assert np.allclose(frame.cloud[..., 2], z, atol=1e-12)  # meters, whatever the raw unit
         columns = np.arange(SIZES[camera][1])
         expected_x = (columns - truth["intrinsics"][0, 2]) * z / truth["intrinsics"][0, 0]
         assert np.allclose(frame.cloud[..., 0], expected_x, atol=1e-12)
@@ -362,7 +362,9 @@ def test_training_item_and_collation(tree):
     assert set(batch.supervision.point_labels) == {"objectness", "instance"}
     assert [[o.object_id for o in objects] for objects in batch.supervision.objects][1] == [3, 12]
     assert dataset.asset_records()[0]["kind"] == "grasp_labels"
-    with pytest.raises(ContractError, match="no upstream-format graspness layout is known"):
+    with pytest.raises(
+        ContractError, match="no graspness layout of the official implementation is known"
+    ):
         build(tree, graspness={"source": "legacy"})
 
 

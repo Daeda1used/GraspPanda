@@ -5,8 +5,8 @@
 # feature is added through a linear layer, so any encoder width fits.
 #
 # Settings to tune:
-# * radius / nsample: the crop gathers raw SCENE points (20 000 per frame in the reference
-#   recipes); both belong to the point density of the input cloud.
+# * radius / nsample: the crop gathers raw scene points (20 000 per frame in the method
+#   configs); both belong to the point density of the input cloud.
 # * hmax: one far end per depth bin of the head (0.01 to 0.04 m for `num_depth: 4`).
 # * seed_residual: projected adds W f of the seed feature f; none is geometry only.
 # * AP: not measured. The preset has probe records only.

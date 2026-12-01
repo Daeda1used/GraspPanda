@@ -12,10 +12,10 @@ writes, into ``--out``:
 
 * ``grasps.npy``: every returned grasp as a ``(G, 17)`` float32 array in the GraspNet
   layout ``[score, width, height, depth, R (9, row-major), t (3), object_id]``, best
-  first, in the camera frame (x right, y down, z forward), metres;
-* ``grasps.png``: the cloud with the ``--top-k`` best grasps, coloured by score rank
+  first, in the camera frame (x right, y down, z forward), meters;
+* ``grasps.png``: the cloud with the ``--top-k`` best grasps, colored by score rank
   from red (lowest shown) to green (highest);
-* ``grasps.gif``: the same, swinging around the scene.
+* ``grasps.gif``: the same, orbiting the scene.
 
 ``--show`` also opens an interactive window; it needs Open3D
 (``pip install -e ".[vis]"``) and a display.
@@ -51,8 +51,8 @@ def register(commands: Any) -> None:
             "(.npy), a picture and an animation."
         ),
         epilog=(
-            "Units: metres. Frame: the camera's optical frame, x right, y down, z forward. "
-            "A 16-bit depth PNG is taken as millimetres unless --depth-scale says otherwise."
+            "Units: meters. Frame: the camera's optical frame, x right, y down, z forward. "
+            "A 16-bit depth PNG is read as millimeters unless --depth-scale sets another scale."
         ),
     )
     parser.add_argument("config", help="config file or name of a shipped config")
@@ -65,7 +65,7 @@ def register(commands: Any) -> None:
     )
     source.add_argument("--depth", metavar="FILE", help="depth image (.png, .tiff or .npy)")
     source.add_argument(
-        "--points", metavar="FILE", help="point cloud (.npy, .ply or .pcd), camera frame, metres"
+        "--points", metavar="FILE", help="point cloud (.npy, .ply or .pcd), camera frame, meters"
     )
     source.add_argument(
         "--frame",
@@ -79,13 +79,13 @@ def register(commands: Any) -> None:
         metavar="fx,fy,cx,cy",
         help="camera intrinsics in pixels, or a file holding them",
     )
-    camera.add_argument("--rgb", metavar="FILE", help="colour image registered to the depth image")
+    camera.add_argument("--rgb", metavar="FILE", help="color image registered to the depth image")
     camera.add_argument("--mask", metavar="FILE", help="object mask (non-zero pixels), same size")
     camera.add_argument(
         "--depth-scale",
         type=float,
         metavar="N",
-        help="depth units per metre (default: 1000 for an integer image, 1 for a float image)",
+        help="depth units per meter (default: 1000 for an integer image, 1 for a float image)",
     )
     camera.add_argument(
         "--table-from-camera", metavar="FILE", help="4 x 4 camera-to-table transform (text file)"
@@ -95,7 +95,7 @@ def register(commands: Any) -> None:
         type=float,
         nargs=6,
         metavar=("XMIN", "YMIN", "ZMIN", "XMAX", "YMAX", "ZMAX"),
-        help="keep only the points inside this box of the camera frame, metres "
+        help="keep only the points inside this box of the camera frame, meters "
         "(six numbers separated by spaces)",
     )
     parser.add_argument(
@@ -103,30 +103,48 @@ def register(commands: Any) -> None:
         action="store_true",
         help="apply the config's collision-filter variant to the predictions",
     )
-    parser.add_argument("--variant", metavar="NAME", help="apply this chain of evaluation.variants")
+    parser.add_argument(
+        "--variant", metavar="NAME", help="apply this variant of evaluation.variants"
+    )
     parser.add_argument(
         "--post",
         nargs="+",
         metavar="STEP",
-        help="post-processing steps applied afterwards, e.g. nms top-k=20 "
-        "gripper-limits=0.08 (presets of `grasppanda compose --list post` or component "
-        "names; name=value sets the main option, name:option=value,... any option)",
+        help="post-processing steps applied after --variant or --collision-filter, e.g. nms "
+        "top-k=20 gripper-limits=0.08. A step is a preset of `grasppanda compose --list post` or a "
+        "component name; name=value sets its main option, name:option=value,... any option",
     )
     parser.add_argument(
         "--top-k", type=int, default=30, metavar="K", help="grasps to draw (default 30)"
     )
     parser.add_argument(
-        "--seed", type=int, metavar="N", help="seed of the point sampling and the model"
+        "--seed",
+        type=int,
+        metavar="N",
+        help="seed of the point sampling and the model (default: the seeds of the config)",
     )
-    parser.add_argument("--device", metavar="NAME", help="auto, cpu, cuda or cuda:N")
+    parser.add_argument(
+        "--device",
+        metavar="NAME",
+        help="auto, cpu, cuda or cuda:N (default: runtime.device of the config)",
+    )
     parser.add_argument(
         "--out", metavar="DIR", help="output directory (default: work_dirs/<config>/demo)"
     )
     parser.add_argument(
-        "--size", type=int, nargs=2, default=(960, 720), metavar=("W", "H"), help="picture size"
+        "--size",
+        type=int,
+        nargs=2,
+        default=(960, 720),
+        metavar=("W", "H"),
+        help="picture size in pixels (default 960 720)",
     )
     parser.add_argument(
-        "--gif-frames", type=int, default=24, metavar="N", help="animation frames; 0 writes none"
+        "--gif-frames",
+        type=int,
+        default=24,
+        metavar="N",
+        help="frames of the animation (default 24; 0 writes no animation)",
     )
     parser.add_argument(
         "--show", action="store_true", help="open an interactive window (needs Open3D)"
@@ -156,8 +174,7 @@ def _one_input(args: argparse.Namespace) -> str:
     if len(chosen) != 1:
         raise InputError(
             "give exactly one input: --example, --depth FILE (with --intrinsics), --points FILE "
-            f"or --frame KEY; got {' and '.join(chosen) or 'none'}. Try --example first: it needs "
-            "no data."
+            f"or --frame KEY; got {' and '.join(chosen) or 'none'}. --example needs no data."
         )
     only_depth = [
         flag
@@ -178,7 +195,7 @@ def _one_input(args: argparse.Namespace) -> str:
         raise InputError(
             "--depth needs --intrinsics fx,fy,cx,cy: the focal lengths and the principal point "
             "of the depth camera in pixels. Without them a depth image cannot become a point "
-            "cloud. Your camera's SDK reports them (RealSense: rs-enumerate-devices -c)."
+            "cloud. The SDK of the camera reports them (RealSense: rs-enumerate-devices -c)."
         )
     if chosen[0] in ("--example", "--frame") and args.workspace:
         raise InputError(f"--workspace cannot be combined with {chosen[0]}")
@@ -224,11 +241,11 @@ def _call_arguments(args: argparse.Namespace, kind: str, inferencer: Any) -> tup
         if scale is None:
             scale = 1000.0 if depth.dtype.kind in "ui" else 1.0
         call.update(depth=depth, intrinsics=io.read_intrinsics(args.intrinsics), depth_scale=scale)
-        unit = {1000.0: "millimetres", 1.0: "metres"}.get(scale, f"1/{scale:g} m")
+        unit = {1000.0: "millimeters", 1.0: "meters"}.get(scale, f"1/{scale:g} m")
         line = f"{args.depth}: {depth.shape[1]} x {depth.shape[0]} {depth.dtype}, read as {unit}"
         if args.rgb:
             call["rgb"] = info["rgb"] = io.read_rgb(args.rgb)
-            line += f"; colour {args.rgb}"
+            line += f"; color {args.rgb}"
         if args.mask:
             call["mask"] = io.read_mask(args.mask)
             line += f"; mask {args.mask}"
@@ -249,7 +266,7 @@ def _call_arguments(args: argparse.Namespace, kind: str, inferencer: Any) -> tup
 
 
 def _frame_colour(inferencer: Any, key: Any) -> np.ndarray | None:
-    """The colour image of a dataset frame, for the picture only; ``None`` if unavailable."""
+    """The color image of a dataset frame, for the picture only; ``None`` if unavailable."""
     from grasppanda.registry import DATASETS
 
     dataset = inferencer.dataset
@@ -263,7 +280,7 @@ def _frame_colour(inferencer: Any, key: Any) -> np.ndarray | None:
 
 
 def _picture_cloud(observation: Any, info: dict[str, Any]) -> tuple[np.ndarray, np.ndarray | None]:
-    """The cloud to draw and its colours: what the pipeline kept, at sensor resolution."""
+    """The cloud to draw and its colors: what the pipeline kept, at sensor resolution."""
     from grasppanda.visualization.viewer import colors_from_image
 
     intrinsics = info["intrinsics"]
@@ -294,7 +311,7 @@ def _picture_cloud(observation: Any, info: dict[str, Any]) -> tuple[np.ndarray, 
     else:
         points = observation.points.coords.cpu().numpy()
     if colors is not None and len(colors) != len(points):
-        colors = None  # the cloud was filtered or cropped; the file's colours no longer line up
+        colors = None  # the cloud was filtered or cropped; the file's colors no longer line up
     if colors is None and rgb is not None and intrinsics is not None:
         colors = colors_from_image(points, rgb, intrinsics)
     if len(points) > _RENDER_POINTS:
@@ -353,7 +370,7 @@ def _draw(
         if caption:
             frames = [_caption(frame, caption) for frame in frames]
         save_gif(frames, out / "grasps.gif")
-        written.append((out / "grasps.gif", f"{args.gif_frames} frames swinging around the scene"))
+        written.append((out / "grasps.gif", f"{args.gif_frames} frames orbiting the scene"))
     return written
 
 
@@ -488,18 +505,18 @@ def _demo(args: argparse.Namespace) -> None:
         print(_grasp_table(grasps_cpu, 10))
         if grasps.frame == "camera":
             print(
-                "camera frame, metres: x right, y down, z forward · approach = first column "
+                "camera frame, meters: x right, y down, z forward · approach = first column "
                 "of the rotation"
             )
         else:
             print(
-                f"frame '{grasps.frame}' (a post-processing step changed it), metres · approach "
+                f"frame '{grasps.frame}' (a post-processing step changed it), meters · approach "
                 "= first column of the rotation · the picture shows the grasps before that step"
             )
     else:
         print(
-            "No grasp was returned. That is a valid result: the detector found nothing it "
-            "would grasp in this cloud" + (" or the filter removed everything." if chain else ".")
+            "No grasp was returned: the detector predicted no grasp in this cloud"
+            + (", or the post-processing removed every grasp." if chain else ".")
         )
     print()
     for index, (path, what) in enumerate(written):
@@ -535,8 +552,8 @@ def run(args: argparse.Namespace) -> int:
             raise  # anything else is a bug and keeps its traceback
         mark = style("✗", "bold", "red", enabled=sys.stderr.isatty())
         print(
-            f"{mark} {reason}\n  One frame needs little memory, so the GPU is probably in use "
-            "by another process: wait for it, or run this on the CPU with --device cpu.",
+            f"{mark} {reason}\n  One frame needs little GPU memory; another process may be "
+            "using the GPU. Wait for it, or run on the CPU with --device cpu.",
             file=sys.stderr,
         )
         return 1

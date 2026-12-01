@@ -331,7 +331,7 @@ def test_an_uploaded_depth_image_in_millimetres_or_in_metres(live, files, tmp_pa
     result = state["result"]
     assert result["input"] == "depth.png" and result["notes"] == []
     assert dict(result["lines"])["input"].startswith(
-        "depth.png: 320 x 180 uint16, read as millimetres"
+        "depth.png: 320 x 180 uint16, read as millimeters"
     )
     assert (
         "--depth depth.png --intrinsics 231.25,231.25,160,90 --workspace -0.25 -0.2 0.35 0.25 0.2 0.8"
@@ -346,7 +346,7 @@ def test_an_uploaded_depth_image_in_millimetres_or_in_metres(live, files, tmp_pa
     state = finished(base, request)
     assert state["state"] == "done", state.get("error")
     result = state["result"]
-    assert "float32, read as metres; colour rgb.png" in dict(result["lines"])["input"]
+    assert "float32, read as meters; color rgb.png" in dict(result["lines"])["input"]
     # No box and no mask: the run says what the config's crop would have done.
     assert any("every pixel with depth is used" in note for note in result["notes"])
 
@@ -406,7 +406,7 @@ def test_weights_that_do_not_fit_and_missing_inputs_fail_in_the_words_of_demo(li
     request = depth_request(files, method="ImageToy", weights="toy_image.pth", workspace=BOX)
     state = finished(base, request)
     assert state["state"] == "failed" and state["error"]["kind"] == "input"
-    assert "ImageToyDetector reads the colour image" in state["error"]["message"]
+    assert "ImageToyDetector reads the color image" in state["error"]["message"]
 
     state = finished(base, example(sets=["post=nope"]))
     assert state["state"] == "failed" and state["error"]["kind"] == "config"
@@ -558,8 +558,6 @@ def test_the_command_describes_the_run_panel(capsys, tmp_path):
 def test_the_documentation_page_shows_the_panel_greyed_with_the_command():
     root = explore.explorer_root()
     script = (root / "explorer.js").read_text(encoding="utf-8")
-    assert (
-        '"grasppanda explore --weights-dir <dir>"' in script and "Runs on your machine." in script
-    )
+    assert '"grasppanda explore --weights-dir <dir>"' in script and "Local server only." in script
     assert '["run", "Run a method", "Run"]' in script
     assert "grasppanda explore --weights-dir" in (root / "index.md").read_text(encoding="utf-8")

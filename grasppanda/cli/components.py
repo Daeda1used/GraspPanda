@@ -1,10 +1,10 @@
-"""``grasppanda components``: the catalogue of what a config can name.
+"""``grasppanda components``: the catalog of what a config can name.
 
 Everything shown is read from the registries and from the classes registered in them:
 the contract attributes the config checker compares (``output``, ``requires``,
 ``support``, ``out_axes``, ``in_axes``, …), what each class says about itself (``status``,
 ``source``, ``extras``, the first sentence of its docstring), and the shipped configs
-that use it. Nothing is maintained by hand, so the catalogue cannot disagree with the
+that use it. Nothing is maintained by hand, so the catalog cannot disagree with the
 code; ``docs/components.md`` is the same data rendered by ``tools/make_component_docs.py``.
 
     grasppanda components                    # every slot, one table each
@@ -82,7 +82,7 @@ SLOTS: dict[str, tuple[str, str]] = {
         "Preprocessing and augmentation steps of a dataset.",
     ),
     "EVALUATORS": ("evaluation.evaluator", "Benchmark protocol: prediction dumps to scores."),
-    "HOOKS": ("hooks[i]", "Extra behaviour around the training loop."),
+    "HOOKS": ("hooks[i]", "Extra behavior around the training loop."),
     "OPTIMIZERS": ("optimizer", "Every optimizer of torch.optim, by its class name."),
     "SCHEDULERS": ("scheduler", "Every scheduler of torch.optim.lr_scheduler, by its class name."),
 }
@@ -128,7 +128,7 @@ FIELD_HELP: dict[str, str] = {
         "must return them."
     ),
     "applies_seed_weights": (
-        "Whether the losses honour a per-seed weight from the assigner. An assigner that "
+        "Whether the losses honor a per-seed weight from the assigner. An assigner that "
         "returns weights is refused next to a stage that would ignore them."
     ),
     "label_format": (
@@ -176,7 +176,7 @@ _NEIGHBOURS: dict[str, tuple[str, ...]] = {
 
 @dataclass(frozen=True)
 class Entry:
-    """One registered component as the catalogue describes it.
+    """One registered component as the catalog describes it.
 
     Attributes:
         registry: Name of the registry that owns it (``BACKBONES``).
@@ -337,7 +337,7 @@ def _yaml(value: Any) -> str:
 def compatibility(entry: Entry) -> dict[str, dict[str, list[str]]]:
     """How a stage of the seed-based skeleton combines with the stages next to it.
 
-    Returns ``{neighbouring registry: {component: problems}}`` where ``problems`` is
+    Returns ``{neighboring registry: {component: problems}}`` where ``problems`` is
     what the contract rules say about the pair with default options (empty = they fit).
     Empty for components that are not stages of the skeleton.
     """
@@ -401,7 +401,7 @@ def _print_slot(registry: str, entries: list[Entry], color: bool, legend: bool =
     head = style(registry, "bold", "cyan", enabled=color)
     print(f"{head}  {style(where, 'bold', enabled=color)}  {role}")
     if not entries:
-        print("  (no registered components yet)\n")
+        print("  (no registered components)\n")
         return
     library = [entry for entry in entries if not entry.in_tree and not entry.summary]
     if library:  # torch classes: names only
@@ -497,12 +497,12 @@ def _print_detail(entry: Entry, color: bool) -> None:
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "components",
-        help="list what a config can name: components, contracts, status, source",
+        help="list the registered components with their contracts, status and source",
         description=(
-            "The catalogue of registered components, generated from the registries: one "
-            "table per slot with each component's contract, status, the paper or method it "
-            "implements and the shipped configs that use it. Name a component to see its "
-            "options and what it can be combined with."
+            "List the registered components, read from the registries, in one table per slot: "
+            "contract, status, the paper or method a component implements and the shipped "
+            "configs that use it. A component name prints its options and the components it "
+            "combines with."
         ),
     )
     parser.add_argument("name", nargs="?", help="describe one component in detail")
@@ -566,6 +566,6 @@ def run(args: argparse.Namespace) -> int:
         _print_slot(registry, members, color, legend=bool(slots))
     print(
         "Details and compatibility of one component: grasppanda components <name>. "
-        "What can replace what: docs/advanced_guides/swapping.md."
+        "Composition rules: docs/advanced_guides/swapping.md."
     )
     return 0

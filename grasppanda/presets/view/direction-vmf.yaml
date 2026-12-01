@@ -10,8 +10,7 @@
 # * label_views: 300 is the lattice the label files are indexed by: the regressed direction
 #   is snapped to it for the label lookup. Training crops use the label frame of the snapped
 #   view, inference crops the frame of the regressed direction (up to 9 degrees apart).
-# * direction_weight: 1.0 is untuned; no AP has been
-#   measured for this stage under any method.
+# * direction_weight: 1.0 is untuned. No AP is measured for this stage.
 # * max_friction: 0.6 must equal the value compact labels were encoded with.
 model:
   view:

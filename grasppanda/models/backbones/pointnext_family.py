@@ -11,23 +11,23 @@ Papers: Lin et al., "Meta Architecture for Point Cloud Analysis", CVPR 2023
 Analysis", CVPR 2023.
 
 Both keep the PointNeXt skeleton of :mod:`.pointnext` (a point-wise stem, stages that
-subsample by a ratio with furthest point sampling and group a ball, a three-neighbour
+subsample by a ratio with furthest point sampling and group a ball, a three-neighbor
 propagation decoder, features on every input point) and change what happens inside a
 stage:
 
-* **PointMetaBase** embeds the neighbour offsets once per stage with a small MLP and
-  *adds* that embedding to the neighbour features before the max-pool, where PointNeXt
+* **PointMetaBase** embeds the neighbor offsets once per stage with a small MLP and
+  *adds* that embedding to the neighbor features before the max-pool, where PointNeXt
   concatenates raw offsets in every block. Its blocks are a point-wise layer, the pooled
   sum, and a point-wise MLP of expansion 1: much cheaper than PointNeXt at equal depth.
 * **PointVector** replaces the max-pool of a block by a vector representation: every
-  channel of a neighbour predicts two angles and a length, which make a 3-vector; the
-  vectors are summed over 8 neighbours and a grouped convolution turns each channel's
+  channel of a neighbor predicts two angles and a length, which make a 3-vector; the
+  vectors are summed over 8 neighbors and a grouped convolution turns each channel's
   3-vector back into a scalar. This is the network the official code builds for scene
   segmentation (its ``flag: 1``).
 
-The compiled samplers and groupers of the upstream are replaced by the reference
-operators of :mod:`grasppanda.ops`; one ball query per stage serves all blocks of the
-stage, which see the same neighbourhoods upstream too.
+The compiled samplers and groupers of the official implementations are replaced by the
+pure-PyTorch operators of :mod:`grasppanda.ops`; one ball query per stage serves all blocks of the
+stage, which see the same neighborhoods in the official implementations too.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ __all__ = ["PointMetaBase", "PointVector"]
 
 
 def _conv_rows(module: nn.Module, grouped: Tensor) -> Tensor:
-    """Apply a 2-D module to ``(M, K, C)`` neighbourhoods and return ``(M, K, C_out)``."""
+    """Apply a 2-D module to ``(M, K, C)`` neighborhoods and return ``(M, K, C_out)``."""
     return module(grouped.permute(2, 0, 1)[None])[0].permute(1, 2, 0)
 
 
@@ -137,7 +137,7 @@ class _VPSA(nn.Module):
                 length * torch.cos(beta),
             ],
             dim=2,
-        )  # (1, C, 3, M, K): the three components of a channel are neighbours for the groups
+        )  # (1, C, 3, M, K): the three components of a channel are neighbors for the groups
         summed = vectors.sum(dim=-1).reshape(1, 3 * self.channels, -1)
         out = self.result(self.tf_zx(summed))[0].T
         return self.relu(out + _rows(self.residual, feats))
@@ -228,11 +228,11 @@ class PointMetaBase(_Family):
 
     The defaults are PointMetaBase-L as published for S3DIS: 4 input channels, width 32
     doubling at each of four stride-4 stages, blocks 1-3-5-3-3 with expansion 1, radius
-    0.1 m doubling per stage, 32 neighbours, 32 output channels (2.7 M parameters with
+    0.1 m doubling per stage, 32 neighbors, 32 output channels (2.7 M parameters with
     the segmentation head). The published XL is ``blocks: [1, 4, 7, 4, 4], width: 64``,
     XXL is ``blocks: [1, 5, 9, 5, 5], width: 64`` (15.3 M and 19.7 M parameters).
 
-    The radius is tuned to rooms voxelised at 4 cm; tabletop clouds need a smaller one
+    The radius is tuned to rooms voxelized at 4 cm; tabletop clouds need a smaller one
     (preset ``pointmetabase``).
 
     Args:
@@ -244,7 +244,7 @@ class PointMetaBase(_Family):
         radius: Ball radius of the first set abstraction. Each stage multiplies it by
             ``radius_scaling``; the blocks of a stage use the radius of the next stage.
         radius_scaling: Growth of the radius per stage.
-        nsample: Neighbours gathered per ball.
+        nsample: Neighbors gathered per ball.
         normalize_dp: Divide grouped offsets by the ball radius.
         decoder_layers: Layers of each propagation level's MLP.
     """
@@ -315,11 +315,11 @@ class PointVector(_Family):
 
     The defaults are PointVector-L as published for S3DIS: 4 input channels, width 32
     doubling at each of four stride-4 stages, blocks 1-3-5-3-3, radius 0.1 m doubling
-    per stage, 32 neighbours in the set abstractions and 8 in the vector blocks, 32
+    per stage, 32 neighbors in the set abstractions and 8 in the vector blocks, 32
     output channels. The published XL is ``blocks: [1, 4, 7, 4, 4], width: 64``.
 
     The official code builds a different network per dataset (``flag``); this is the
-    one for scene segmentation: sum over neighbours, ReLU, no extra batch norm.
+    one for scene segmentation: sum over neighbors, ReLU, no extra batch norm.
 
     Args:
         in_channels: Feature channels per point, at least one.
@@ -330,8 +330,8 @@ class PointVector(_Family):
         radius: Ball radius of the first set abstraction. Each stage multiplies it by
             ``radius_scaling``; the blocks of a stage use the radius of the next stage.
         radius_scaling: Growth of the radius per stage.
-        nsample: Neighbours gathered per ball by the set abstractions.
-        block_nsample: Neighbours of a vector block (the official code fixes 8).
+        nsample: Neighbors gathered per ball by the set abstractions.
+        block_nsample: Neighbors of a vector block (the official code fixes 8).
         normalize_dp: Divide grouped offsets by the ball radius.
         decoder_layers: Layers of each propagation level's MLP.
     """

@@ -12,14 +12,14 @@ that concatenate the encoder feature of the same resolution. In Pointcept this n
 is the backbone of the sparse-convolution baselines and of the methods built on them
 (the published configs include PointGroup, MSC, PPT and CAC).
 
-It is Pointcept's network, not a re-labelled MinkUNet34C: the block counts and widths
-are those of 34C, but here the stride-2 convolution of a stage already changes the
+It is Pointcept's network, not a re-labeled MinkUNet34C: the block counts and widths
+are those of 34C, but in SpUNet the stride-2 convolution of a stage already changes the
 width and every encoder block keeps it, whereas in MinkUNet the stride-2 convolution
 keeps the width and the first block of the stage changes it through a projected
 shortcut. :class:`~grasppanda.models.backbones.sparse_unet.SparseUNet14` is the
-MinkUNet form (one block per stage), as the Graspness reference uses it.
+MinkUNet form (one block per stage), as ``graspness_unofficial`` uses it.
 
-:class:`SpUNet` returns ``dense`` features. Points are quantised to a grid owned by the
+:class:`SpUNet` returns ``dense`` features. Points are quantized to a grid owned by the
 backbone (``grid_size``) as the official data pipeline does it, the network runs on the
 first point of every cell (officially a random one while training), and the feature of
 a cell is handed to every point in it. The official encoder-only mode (``enc_mode``,
@@ -32,9 +32,9 @@ which is spconv's. The one exception is the 1×1 convolution, which the facade d
 as a linear layer: :func:`convert_pointcept_state` re-lays those kernels and nothing
 else, after which a state dict of the official model loads strictly.
 
-Provenance. Written for this code base from the papers and from the behaviour of the
+Provenance. GraspPanda implementation from the papers and the behavior of the
 official implementation in Pointcept
-(``pointcept/models/sparse_unet/spconv_unet_v1m1_base.py``, MIT licence).
+(``pointcept/models/sparse_unet/spconv_unet_v1m1_base.py``, MIT license).
 """
 
 from __future__ import annotations
@@ -132,8 +132,8 @@ class SpUNet(Backbone):
 
     The defaults are the published ScanNet semantic-segmentation model
     (``semseg-spunet-v1m1-0-base``, 39.2 M parameters): 0.02 m voxels, 6 input channels
-    (colour and normal), four stages down and four up, and a 20-channel output. For
-    tabletop clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelise
+    (color and normal), four stages down and four up, and a 20-channel output. For
+    tabletop clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelize
     at 0.005 m).
 
     Args:
@@ -155,7 +155,7 @@ class SpUNet(Backbone):
             encoder part of the file is loaded at construction and reported in the log; the 1×1
             kernels of a Pointcept file are re-laid by :func:`convert_pointcept_state`.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
     """
 
@@ -246,11 +246,11 @@ class SpUNet(Backbone):
         )
 
     def reset_parameters(self) -> None:
-        """Initialise as the official model does.
+        """Initialize as the official model does.
 
         Submanifold convolutions and the 1×1 layers: truncated normal with a standard
         deviation of 0.02, zero bias. Batch norm: identity. The down- and up-sampling
-        convolutions keep the initialisation of the sparse backend.
+        convolutions keep the initialization of the sparse backend.
         """
         for module in self.modules():
             if isinstance(module, (sparse.SubMConv3d, sparse.Linear)):

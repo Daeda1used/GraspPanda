@@ -11,13 +11,13 @@ Decoding (inference and training alike):
    ``min_distance`` pixels *and* within ``min_angle`` of it.
 
 Targets are dense maps built from the per-view grasp labels: a Gaussian per (thinned)
-label centre for the heat-map, and per cell and angle class a soft count with the mean
+label center for the heat-map, and per cell and angle class a soft count with the mean
 offsets of the labels that fall there.
 
-Reference behaviours kept on purpose, each a named option or stated here:
+Settings of the official implementation, each a named option or stated below:
 
 * the candidate window of the last grid row and column stops one pixel short of the
-  image border (the reference clips the window's end to ``size - 1``);
+  image border (the official implementation clips the window's end to ``size - 1``);
 * a cell counts as a positive angle class only from two labels on (the soft count
   ``2 / (1 + exp(-n)) - 1`` is compared with ``positive_count_threshold = 0.5``), while
   the offsets are supervised from one label on;
@@ -50,7 +50,7 @@ EPS = 1e-6
 def gaussian_blur(image: Tensor, kernel_size: int, sigma: float) -> Tensor:
     """Blur ``(B, U, V)`` maps with a ``kernel_size``² Gaussian, reflecting at the border.
 
-    The kernel is the outer product of two normalised 1-D Gaussians sampled at integer
+    The kernel is the outer product of two normalized 1-D Gaussians sampled at integer
     offsets, built in single precision: the arithmetic of torchvision's ``gaussian_blur``.
     """
     if kernel_size % 2 != 1 or kernel_size < 1:
@@ -99,7 +99,7 @@ class HeatmapTargets:
     """Dense targets of the image network for a batch, in its ``(u, v)`` layout.
 
     Attributes:
-        heatmap: ``(B, U, V)`` Gaussians at the label centres, peak 1.
+        heatmap: ``(B, U, V)`` Gaussians at the label centers, peak 1.
         angle: ``(B, K, U/s, V/s)`` soft label count per cell and angle class, in ``[0, 1)``.
         angle_offset, depth_offset, width_offset: ``(B, K, U/s, V/s)`` mean offsets of
             the labels of a cell and class; zero where there is none.
@@ -193,7 +193,7 @@ class HeatmapStage(nn.Module):
         """The partial grasps of one frame of activated ``maps``.
 
         ``candidates`` replaces step 2 by recorded pixels, for comparisons with a
-        reference run.
+        run of the official implementation.
         """
         limit = self.train_max_proposals if training else self.max_proposals
         threshold = self.train_score_threshold if training else self.score_threshold
@@ -292,7 +292,7 @@ class HeatmapStage(nn.Module):
         Args:
             labels: Per-view grasp labels (``centers``, ``theta``, ``width``, ``height``,
                 ``depth``, ``score``; see :mod:`grasppanda.datasets.view_grasps`).
-            depth: ``(H, W)`` sensor depth in metres, zero where invalid.
+            depth: ``(H, W)`` sensor depth in meters, zero where invalid.
             image_size: ``(U, V)`` of the network image.
             subset: Indices of the labels to use when there are more than
                 ``max_labels``; drawn at random when omitted.
@@ -312,7 +312,7 @@ class HeatmapStage(nn.Module):
         theta = np.asarray(labels["theta"], dtype=np.float64)[keep].copy()
         jaw = np.asarray(labels["width"], dtype=np.float64)[keep]
         finger = np.asarray(labels["height"], dtype=np.float64)[keep]
-        surface = np.asarray(labels["depth"], dtype=np.float64)[keep] * 1000.0  # millimetres
+        surface = np.asarray(labels["depth"], dtype=np.float64)[keep] * 1000.0  # millimeters
         if len(theta) > self.max_labels:
             if subset is None:
                 subset = torch.randperm(len(theta))[: self.max_labels].numpy()
@@ -323,7 +323,7 @@ class HeatmapStage(nn.Module):
         theta[outside] = (theta[outside] + math.pi / 2) % math.pi - math.pi / 2
 
         # Corners of the grasp rectangle in sensor pixels, truncated to integers, then
-        # expressed in the network image. Centres and widths are read back from them.
+        # expressed in the network image. Centers and widths are read back from them.
         along = jaw[:, None] / 2 * np.stack([np.cos(theta), -np.sin(theta)], axis=1)
         across = np.stack([-along[:, 1], along[:, 0]], axis=1)
         norm = np.linalg.norm(across, axis=1, keepdims=True)
@@ -393,7 +393,7 @@ class HeatmapStage(nn.Module):
         }
 
     def _peaks(self, middle: np.ndarray, image_size: tuple[int, int]) -> np.ndarray:
-        """Heat-map of Gaussians at the label centres, thinned greedily in label order."""
+        """Heat-map of Gaussians at the label centers, thinned greedily in label order."""
         size_u, size_v = image_size
         radius = self.peak_radius
         diameter = 2 * radius + 1
@@ -424,7 +424,7 @@ class HeatmapStage(nn.Module):
         """Depth offset of each label, ``NaN`` where the sensor has no depth below it.
 
         ``pixel`` is ``(n, 2)`` in the sensor image, ``surface`` the label depth in
-        millimetres. The observed depth is the median of a ``2 depth_window`` square
+        millimeters. The observed depth is the median of a ``2 depth_window`` square
         window whose end is clipped to ``size - 1`` (exclusive).
         """
         height, width = depth.shape

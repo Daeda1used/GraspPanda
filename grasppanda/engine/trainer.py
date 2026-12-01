@@ -57,7 +57,7 @@ def total_loss(outputs: Mapping[str, Tensor], where: str, keys: Sequence[SampleK
     if not terms:
         raise EngineError(
             f"loss() returned {sorted(outputs) or 'nothing'}: no entry starts with 'loss/', "
-            "so there is nothing to optimise."
+            "so there is nothing to optimize."
         )
     for name, value in terms.items():
         if not isinstance(value, Tensor) or value.numel() != 1:

@@ -3,17 +3,17 @@
 #
 # It expects crop features without a depth axis (CylinderGroup, CylinderInteractionGroup,
 # MultiScaleGroup) and is supervised with the dense label grids (NearestLabelAssigner), so it
-# swaps with `swad` under GSNet. Written for this toolbox after the grasp head of FGC-GraspNet
-# (ICRA 2022); no AP is claimed for it.
+# replaces `swad` under GSNet. The layout follows the grasp head of FGC-GraspNet (ICRA 2022).
+# No AP is measured.
 #
 # Settings to tune:
 # * loss weights: 15 for the score and 10 for a regressed width are those of `swad`; 1 for the
 #   class terms is a starting point. The class terms are cross-entropies of order ln 12 and ln 4
-#   at the start: watch `loss/angle` and `loss/depth` beside `loss/score`.
+#   at the start. Compare `loss/angle` and `loss/depth` with `loss/score`.
 # * score_target: log_friction_fixed_range with friction_range [0.1, 1.0], the range of the
 #   GraspNet-1Billion labels. Another label set has another range.
-# * width_decode_gain: 1.2 opens the gripper 20 % wider than learned, as the reference
-#   implementations of this family do; 1.0 decodes what was learned.
+# * width_decode_gain: 1.2 opens the gripper 20 % wider than predicted, as the official
+#   implementations of the seed-based methods do. 1.0 decodes the predicted width.
 # * score_kind. The decoded score is the regressed quality of the chosen cell, not comparable with
 #   the score of another head bundle.
 model:

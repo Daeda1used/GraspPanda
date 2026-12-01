@@ -7,11 +7,11 @@
 # Settings to tune:
 # * temperature: 0.05. Regressed scores lie in about [0, 1]; with temperature 1 the weights
 #   would be nearly uniform and the mean direction meaningless.
-# * top_k: 8 keeps the mean local. With null, all views vote and two separate good regions
-#   average to a direction between them that may be bad.
+# * top_k: 8 keeps the mean local. With null, all views vote, and two separate regions of
+#   high score average to a direction between them.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the
-#   loss terms. No AP has been measured for this stage under any method.
+#   loss terms. No AP is measured for this stage.
 # * label_views: 300 is the lattice the label files are indexed by. The stage ties every
 #   view of its own lattice to the nearest of those 300; it does not create finer labels.
 # * max_friction: 0.6 must equal the value compact labels were encoded with

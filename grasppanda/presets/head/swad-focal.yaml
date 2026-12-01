@@ -8,8 +8,8 @@
 # Settings to tune:
 # * score_loss weight: 15 is the weight of the Smooth-L1 it replaces. The focal term starts near
 #   15 x 0.17 and falls faster; compare `loss/score` with the other terms.
-# * score_target: log_friction_fixed_range, so that a target means the same in every batch.
-#   `log_friction_batch_norm`, the reference quirk of GSNet, also runs.
+# * score_target: log_friction_fixed_range. A target has the same scale in every batch.
+#   `log_friction_batch_norm`, the value of the official GSNet implementation, also trains.
 # * beta: 2.0, the focusing exponent. 0 is the soft-target cross-entropy.
 # * score_kind. The decoded score is sigmoid(output), a quality in [0, 1]: a threshold fitted on
 #   the unbounded score of `swad` does not carry over.
@@ -20,7 +20,7 @@ model:
     num_depth: 4
     depth_step: 0.01
     width_target_scale: 10.0
-    width_decode_gain: 1.2        # reference quirk
+    width_decode_gain: 1.2        # as in the official implementation
     score_target: log_friction_fixed_range
     friction_range: [0.1, 1.0]
     score_loss: {type: QualityFocal, weight: 15.0, beta: 2.0}

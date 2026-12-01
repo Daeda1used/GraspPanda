@@ -6,7 +6,7 @@ seed features that later stages consume, so the stage returns the updated seeds
 together with the chosen approach.
 
 Selection follows ``nn.Module.training``: inference takes the best-scoring view;
-training follows ``train_selection``. The reference *samples* the training view from
+training follows ``train_selection``. The official implementation *samples* the training view from
 the predicted scores, which exposes the crop and the grasp head to more views than the
 arg-max would.
 """
@@ -30,7 +30,7 @@ from .template import ViewTemplate
 
 __all__ = ["TemplateViewStage"]
 
-#: Guards of the two min-max normalisations, as in the reference implementation.
+#: Guards of the two min-max normalizations, as in the official implementation.
 _SELECTION_EPS = 1e-8
 _TARGET_EPS = 1e-5
 
@@ -42,13 +42,13 @@ class TemplateViewStage(ViewStage):
     Args:
         num_views: Size of the view template. The label set must use the same lattice.
         train_selection: How the view is chosen in training mode. ``multinomial`` (the
-            reference) draws one view per seed with probability proportional to the
-            detached scores, min-max normalised per seed; ``argmax`` takes the best
+            official implementation) draws one view per seed with probability proportional to the
+            detached scores, min-max normalized per seed; ``argmax`` takes the best
             view, as inference always does.
-        max_friction: A labelled grasp counts towards the target of its view when its
+        max_friction: A labeled grasp counts towards the target of its view when its
             friction coefficient lies in ``(0, max_friction]``.
         loss: Loss between predicted and target view scores, over all views of the
-            supervised seeds. ``None`` selects the reference, ``SmoothL1`` with weight 100.
+            supervised seeds. ``None`` selects the official loss, ``SmoothL1`` with weight 100.
         in_channels: Channels of the seed features; injected by the detector.
     """
 
@@ -57,7 +57,7 @@ class TemplateViewStage(ViewStage):
     label_formats = ("dense", "compact")
     #: A weight per seed from the assigner weights the views of that seed in the loss.
     applies_seed_weights = True
-    #: The view scores are only ranked and min-max normalised, so a loss that trains them
+    #: The view scores are only ranked and min-max normalized, so a loss that trains them
     #: as logits needs no activation here.
     loss_terms: ClassVar[dict[str, str]] = {"loss": "unit"}
 
@@ -90,7 +90,7 @@ class TemplateViewStage(ViewStage):
         Args:
             seeds: Seeds with ``(M, in_channels)`` features.
             view_index: ``(M,)`` template indices to use instead of selecting. This
-                replays a recorded choice, e.g. the draw of a reference run.
+                replays a recorded choice, e.g. the draw of a run of the official implementation.
 
         Returns:
             The approach (direction, zero-angle template frame, view index, raw view
@@ -136,7 +136,7 @@ class TemplateViewStage(ViewStage):
         """Target view scores ``(M, V)`` from friction grids ``(M, V, A, D)``.
 
         The graspness of a view is the fraction of its angle × depth cells holding a
-        grasp with friction in ``(0, max_friction]``; it is then min-max normalised
+        grasp with friction in ``(0, max_friction]``; it is then min-max normalized
         over the views of each seed.
         """
         good = (view_friction > 0) & (view_friction <= self.max_friction)

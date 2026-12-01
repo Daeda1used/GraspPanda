@@ -18,16 +18,16 @@
 # Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `spunet`
 # * grid_size: 0.005 m, the grid of GSNet, EconomicGrasp and FineGrasp. The class
-#   default, 0.02 m, is for ScanNet rooms. The coarsest voxel is 16 x the grid, 8 cm
-#   here; what grows against SparseUNet14 is the number of 3 x 3 x 3 convolutions per
-#   level, and with it how far a feature reaches.
-# * out_channels: 512, the width of SparseUNet14's output. The published model ends on
+#   default, 0.02 m, is for ScanNet rooms. The coarsest voxel is 16 x the grid, 8 cm.
+#   What grows against SparseUNet14 is the number of 3 x 3 x 3 convolutions per level,
+#   and with it how far a feature reaches.
+# * out_channels: 512, the width of SparseUNet14's output. The published model outputs
 #   20 class scores; `null` returns the 96 channels of the last decoder stage. Compose
 #   sets it to the width of the encoder it replaces.
-# * in_channels: 3 constant ones (the published model reads colour and normal).
-# * learning rate. The recipes of the methods (Adam 1e-3 without warm-up) are set for a
-#   network a third of this depth.
-# * batch size and memory: more per frame than the reference encoder.
+# * in_channels: 3 constant ones (the published model reads color and normal).
+# * learning rate. The recipes of the methods (Adam 1e-3 without warm-up) train a
+#   network of a third of this depth.
+# * batch size and memory: more per frame than SparseUNet14.
 # the base config
 # * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:

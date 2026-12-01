@@ -1,4 +1,4 @@
-"""Fitting predictions to a real gripper and to a robot: opening limits, centring and
+"""Fitting predictions to a real gripper and to a robot: opening limits, centering and
 width from the local cloud, the robot's frame.
 
 ``GripperLimits`` and ``ToFrame`` read only the grasps. ``GripperCentering`` and
@@ -37,9 +37,9 @@ class GripperLimits(PostProcessor):
     grasp it.
 
     Args:
-        max_width: Largest opening, metres; ``None`` uses the gripper of the grasps.
-        min_width: Smallest opening, metres (a gripper that cannot close fully).
-        max_depth: Largest insertion depth, metres; ``None`` does not test it.
+        max_width: Largest opening, meters; ``None`` uses the gripper of the grasps.
+        min_width: Smallest opening, meters (a gripper that cannot close fully).
+        max_depth: Largest insertion depth, meters; ``None`` does not test it.
         mode: ``remove`` or ``clip``.
     """
 
@@ -102,8 +102,8 @@ class GripperCentering(PostProcessor):
     """Shift each grasp along its closing axis so that both fingers travel equally far.
 
     The contact points are the outermost scene points between the fingers; the grasp
-    point moves to the middle between them. A gripper that closes off-centre pushes the
-    object with the finger that arrives first. This is the centring step of AnyGrasp
+    point moves to the middle between them. A gripper that is not centered pushes the
+    object with the finger that arrives first. This is the centering step of AnyGrasp
     (section IV-D: contact points are "the outermost points inside the gripper space").
     Poses change, so run it before a collision filter; nothing is removed and no score
     changes. Contacts hidden from the camera are not seen.
@@ -111,18 +111,18 @@ class GripperCentering(PostProcessor):
     Args:
         cloud: ``full_points`` (before sub-sampling; ``points`` when absent) or
             ``points``.
-        finger_length: Length of the slab along the approach axis, metres.
+        finger_length: Length of the slab along the approach axis, meters.
         min_points: A grasp with fewer points between its fingers is left as it is.
-        max_shift: Largest shift, metres; ``None`` allows up to half the width.
-        voxel_size: The cloud is down-sampled to this edge length first, metres (a full
+        max_shift: Largest shift, meters; ``None`` allows up to half the width.
+        voxel_size: The cloud is down-sampled to this edge length first, meters (a full
             cloud of half a million points against a thousand grasps is slow and adds
             nothing); ``0`` uses every point. ``min_points`` counts the points left.
     """
 
     status = "tested"
     source = (
-        "Generic, written here from the description in AnyGrasp (Fang et al., "
-        "arXiv 2212.08333, section IV-D)"
+        "Generic; GraspPanda implementation of the centering step described in AnyGrasp "
+        "(Fang et al., arXiv 2212.08333, section IV-D)"
     )
     primary = "max_shift"
 
@@ -146,7 +146,7 @@ class GripperCentering(PostProcessor):
 
     @torch.no_grad()
     def shifts(self, grasps: GraspGroup, scene: Tensor) -> Tensor:
-        """``(G,)`` shift along the closing axis, metres; zero where nothing is moved."""
+        """``(G,)`` shift along the closing axis, meters; zero where nothing is moved."""
         out = []
         for start in range(0, len(grasps), CHUNK):
             part = grasps[slice(start, start + CHUNK)]
@@ -178,7 +178,7 @@ class WidthFromCloud(PostProcessor):
 
     For every grasp the points between its fingers are searched up to ``margin`` beyond
     the predicted opening; the new opening is twice the largest distance of such a
-    point from the grasp's centre plane, plus ``2 * clearance``, limited to the
+    point from the grasp's center plane, plus ``2 * clearance``, limited to the
     gripper. A predicted width is a regression (several heads also multiply it by a
     gain of 1.2); the cloud says how wide the thing between the fingers is in this
     frame. ZeroGrasp refines widths from contact distances with the same clearance
@@ -187,22 +187,22 @@ class WidthFromCloud(PostProcessor):
     Poses and scores do not change; run it before a collision filter.
 
     Args:
-        clearance: Free space left on each side, metres.
-        margin: How far beyond the predicted half-opening points are searched, metres.
+        clearance: Free space left on each side, meters.
+        margin: How far beyond the predicted half-opening points are searched, meters.
         mode: ``fit`` sets the measured width; ``shrink`` only ever narrows.
         cloud: ``full_points`` (``points`` when absent) or ``points``.
-        finger_length: Length of the slab along the approach axis, metres.
+        finger_length: Length of the slab along the approach axis, meters.
         min_points: A grasp with fewer points between its fingers keeps its width.
-        min_width: Smallest opening that is written, metres.
-        voxel_size: The cloud is down-sampled to this edge length first, metres; ``0``
+        min_width: Smallest opening that is written, meters.
+        voxel_size: The cloud is down-sampled to this edge length first, meters; ``0``
             uses every point. ``min_points`` counts the points left, and half a voxel is
             added to the measured extent on each side, so the result errs wide.
     """
 
     status = "tested"
     source = (
-        "Generic; the idea of the contact-based width refinement of ZeroGrasp (Iwase et "
-        "al., arXiv 2504.10857), on the sensor cloud alone"
+        "Generic; GraspPanda implementation of the contact-based width refinement of "
+        "ZeroGrasp (Iwase et al., arXiv 2504.10857) on the sensor cloud alone"
     )
     primary = "clearance"
 
@@ -237,7 +237,7 @@ class WidthFromCloud(PostProcessor):
 
     @torch.no_grad()
     def widths(self, grasps: GraspGroup, scene: Tensor) -> Tensor:
-        """``(G,)`` refined openings, metres."""
+        """``(G,)`` refined openings, meters."""
         out = []
         for start in range(0, len(grasps), CHUNK):
             part = grasps[slice(start, start + CHUNK)]
@@ -273,7 +273,7 @@ class ToFrame(PostProcessor):
 
     With ``origin: fingertips`` the grasp point is moved to the middle between the
     fingertips (``translation + depth * approach``) and the depth is set to zero, which
-    is the tool centre point most robot drivers expect; the axes stay x approach,
+    is the tool center point most robot drivers expect; the axes stay x approach,
     y closing, z finger height.
 
     Args:

@@ -2,7 +2,7 @@
 
 The command has no settings of its own. ``--work-dir`` and ``--resume`` are shorthand
 for the overrides ``runtime.work_dir=...`` and ``runtime.resume=...``; they go through
-the same validation and end up in the run snapshot like any other override.
+the same validation and are stored in the run snapshot like any other override.
 
 Distributed training needs no flag either::
 
@@ -23,8 +23,11 @@ __all__ = ["register"]
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "train",
-        help="train a model from a config",
-        description="Train a detector. Every setting lives in the config; see `--opts`.",
+        help="train a detector from a config",
+        description=(
+            "Train a detector from a config. Every setting is read from the config; "
+            "--opts overrides single values."
+        ),
     )
     parser.add_argument("config", help="config file or name of a shipped config")
     parser.add_argument(
@@ -40,7 +43,8 @@ def register(commands: Any) -> None:
         nargs="?",
         const=True,
         metavar="CHECKPOINT",
-        help="shorthand for runtime.resume: the latest checkpoint in the work dir, or a file",
+        help="resume from CHECKPOINT, or from the latest checkpoint in the work directory when "
+        "none is given (shorthand for runtime.resume)",
     )
     parser.set_defaults(handler=run)
 

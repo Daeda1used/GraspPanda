@@ -101,15 +101,15 @@ METHODS: dict[str, str] = {
 #: re-probe that fails differently is noticed.
 KNOWN_FAILURES: dict[str, tuple[str, str]] = {
     "recipe/GraspNet-baseline/hooks/swa": (
-        "not verified: the probe is shorter than the epoch at which averaging starts",
+        "no result: the probe ends before the epoch at which averaging starts",
         "SWAHook.start_epoch is 7, but the run has 5 epochs",
     ),
     "recipe/Scale-Balanced-Grasp/hooks/swa": (
-        "not verified: the probe is shorter than the epoch at which averaging starts",
+        "no result: the probe ends before the epoch at which averaging starts",
         "SWAHook.start_epoch is 7, but the run has 5 epochs",
     ),
     "recipe/HGGD/optimizer/soap": (
-        "not verified: the probe ended with a CUDA illegal memory access",
+        "no result: the probe ends with a CUDA illegal memory access",
         "an illegal memory access was encountered",
     ),
     "recipe/FineGrasp/augment/dropout": (
@@ -121,7 +121,7 @@ KNOWN_FAILURES: dict[str, tuple[str, str]] = {
 #: hash, the same model): cell id → why. They are the method as shipped, not a swap.
 SHIPPED_EQUIVALENTS: dict[str, str] = {
     "family-slot/HGGD/image_encoder/hggd-residual": (
-        "the preset writes out HGGD's own image encoder, parameter for parameter"
+        "the preset states the image encoder of HGGD with the same parameters"
     ),
 }
 #: Detector families of their own, probed as they are.
@@ -364,7 +364,7 @@ class Cell:
         sets: ``slot=choice`` pairs of the compose request; empty for a config as shipped.
         slot: The slot that is replaced, for ``encoder`` and ``stage`` cells.
         component: The component type that is put there.
-        variant: How the cell is labelled in a table: the preset name, or the component
+        variant: How the cell is labeled in a table: the preset name, or the component
             type for constructor defaults.
     """
 
@@ -501,7 +501,7 @@ def family_slots(method: str) -> dict[str, Any]:
 
 def _replaces_an_inner_part(slot: str, choice: str) -> bool:
     """Whether a variant only replaces a part *inside* its stage (the sampler of a proposal,
-    the score that selects) and leaves every contract with the neighbours as it is.
+    the score that selects) and leaves every contract with the neighbors as it is.
 
     Such a variant is measured under every method in the ``stage`` group. In the stage
     sets it would multiply the sets without measuring a new contract, so the sets take

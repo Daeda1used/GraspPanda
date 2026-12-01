@@ -1,7 +1,6 @@
-# Is it the encoder, or the recipe it is trained with? GSNet with the encoder it ships, with
-# Point Transformer V3 and with LitePT, each under the recipe Pointcept trains PTv3 with:
-# AdamW with weight decay, a one-cycle schedule that warms up and ends near zero. The runs
-# under GSNet's own recipe are the cells of the same names of gsnet_encoders.yaml.
+# GSNet with its default encoder, with Point Transformer V3 and with LitePT, each trained with
+# the recipe that Pointcept uses for PTv3: AdamW with weight decay and a one-cycle schedule.
+# The cells of the same names in gsnet_encoders.yaml use the GSNet recipe.
 #
 #   grasppanda sweep projects/encoder_comparison/gsnet_recipe.yaml --dry-run
 #   grasppanda sweep projects/encoder_comparison/gsnet_recipe.yaml --gpus 0,1,2 \

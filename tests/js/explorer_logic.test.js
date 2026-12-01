@@ -52,7 +52,7 @@ function picksOf(record) {
   return picks;
 }
 
-// 1. Every record is reachable by a selection, and the page shows its verdict.
+// 1. Every record is reachable by a selection, and the page shows its probe result.
 for (const record of measured.cells) {
   const result = L.answer(data, record.method, picksOf(record));
   check(result.cell, `${record.id}: no answer`);
@@ -85,7 +85,7 @@ for (const record of measured.cells) {
   if (record.verdict === "fails") check(result.cell.failure.phase, `${record.id}: no phase`);
 }
 
-// 2. A selection without a record is "not measured": a command, and no verdict.
+// 2. A selection without a record has "no record": a command, and no probe result.
 const first = data.methods.find((m) => m.seed_based);
 const slots = first.slots.filter((slot) => slot !== "loss" && (data.options[slot] || []).length);
 let unmeasured = null;
@@ -101,7 +101,7 @@ outer: for (const a of L.choices(data, first.name, slots[0])) {
 }
 check(unmeasured, "no unmeasured pair found: extend the test");
 check(unmeasured.state === "unmeasured" && unmeasured.badge.kind === "none", "unmeasured state");
-check(unmeasured.badge.label === "not measured", "unmeasured label");
+check(unmeasured.badge.label === "no record", "unmeasured label");
 check(unmeasured.compose.startsWith(`grasppanda compose ${first.config} --set `), "command");
 check(unmeasured.probe.includes(unmeasured.output), "probe names the composed file");
 check(unmeasured.parts.length === 2, "one part per changed slot");
@@ -260,7 +260,7 @@ if (contracts) {
         } else if (result.sets.length) {
           check(result.state === "unmeasured", "no record stays unmeasured");
           check(result.badge.kind === (found.ok ? "accepted" : "refused"), "contract badge");
-          check(/contract check/.test(result.badge.label), "the badge says it is the contract check");
+          check(/config check/.test(result.badge.label), "the badge says it is the config check");
           check(found.ok ? result.probe !== "" : result.probe === "" && found.messages.length > 0, "probe and messages");
           found.ok ? accepted++ : refused++;
         }
@@ -530,12 +530,12 @@ for (const entry of data.lanes) {
 }
 check(L.gridRows(data, "backbone").rows.some((row) => row.noRecord), "the scene encoder lists its adapters and wrappers");
 
-// 20. What a record says: what it was measured on only where a probe ran, and that the
-// combination works only where it ran.
+// 20. What a record says: the probe settings only where a probe ran, and the statement on AP
+// only where the probe ran without error.
 for (const cell of data.cells) {
   const said = L.recordSummary(data, cell);
   const measuredOn = said.full.includes(data.measured_on.slice(1));
-  const works = /shows that the combination (works|trains)/.test(said.full);
+  const works = said.full.includes(data.no_accuracy);
   check(said.text, `${cell.id}: a sentence`);
   check(measuredOn === (cell.verdict !== "refused"), `${cell.id}: measured on (${cell.verdict})`);
   check(works === (cell.verdict === "runs" || cell.verdict === "runs-empty"), `${cell.id}: works (${cell.verdict})`);

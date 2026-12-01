@@ -1,6 +1,7 @@
 # Operators
 
-The geometric operators the models are built from, in their pure-PyTorch reference form.
-Compiled backends, conventions and speed: [Operators and backends](../advanced_guides/operators.md).
+The geometric operators of the models in their pure-PyTorch reference implementation.
+[Operators and backends](../advanced_guides/operators.md) describes the compiled backends,
+the conventions and the benchmark.
 
 ::: grasppanda.ops

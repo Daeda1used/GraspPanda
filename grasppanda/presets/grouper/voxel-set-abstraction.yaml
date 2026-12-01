@@ -8,8 +8,8 @@
 # Settings to tune:
 # * radii / nsample: balls over the raw scene cloud (20 000 points per frame); they belong
 #   to its point density.
-# * scene_features: true reads the dense features of the scene points as well; only a
-#   dense encoder returns them.
+# * scene_features: true also reads the dense features of the scene points; only a dense
+#   encoder returns them.
 # * out_channels: the width the head bundle is built for (256).
 # * AP: not measured. The preset has probe records only.
 model:

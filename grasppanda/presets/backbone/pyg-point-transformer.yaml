@@ -1,15 +1,15 @@
 # Point Transformer vector-attention layers, at full resolution, through PyTorch Geometric.
 #
-# A bridge: the layer is `torch_geometric.nn.PointTransformerConv`
-# (Point Transformer, ICCV 2021). The stack around it (stem, three layers with batch
-# norm and residuals, 256-channel output) is GraspPanda's and is not a published
-# network. Needs `pip install -e ".[torch_geometric]"`. No AP is claimed.
+# A bridge: the layer is `torch_geometric.nn.PointTransformerConv` (Point Transformer,
+# ICCV 2021). The stack around it (stem, three layers with batch norm and residuals,
+# 256-channel output) is GraspPanda's and is not a published network. Needs
+# `pip install -e ".[torch_geometric]"`. No AP is measured.
 #
 # Source: PyTorch Geometric's PointTransformerConv, the layer of Point Transformer (ICCV 2021).
 #
 # Settings to tune:
-# * k: 16 neighbours on one spatial graph per frame. There is no subsampling, so three
-#   layers reach three hops: a few centimetres at 5 mm point spacing.
+# * k: 16 neighbors on one spatial graph per frame. There is no subsampling, so three
+#   layers reach three hops: a few centimeters at 5 mm point spacing.
 #   The published network subsamples between layers; this stack does not.
 # * channels: [64, 64, 128]; one width per layer, any values.
 # * in_channels: 3 constant ones, with the coordinates put in front of them.

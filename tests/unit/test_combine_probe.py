@@ -802,7 +802,7 @@ def test_the_scene_batch_has_every_label_at_the_sizes_asked_for():
     assert torch.equal(observation.point_feats[:, :3], observation.points.coords)
     assert observation.rgb is None and len(observation.keys) == 2
     depth = observation.points.coords[:, 2]
-    assert float(depth.min()) > 0.2 and float(depth.max()) < 1.5  # metres, a table top
+    assert float(depth.min()) > 0.2 and float(depth.max()) < 1.5  # meters, a table top
     assert set(supervision.point_labels) == {"objectness", "graspness"}
     assert 0 < int(supervision.point_labels["objectness"].sum()) < 1000
     for frame in range(2):
@@ -840,7 +840,7 @@ def test_the_command_prints_the_numbers_and_one_verdict(capsys):
         "frames of the config's dataset · 4 per iteration",
         "as `grasppanda train` with data.train.num_workers=0",
         "trained     4 of 4 iterations",
-        "measured on this machine now",
+        "measured in this run",
         "loss/score",
         "predicted   1 frame(s)",
         "✓ runs: trained 4 iterations on 16 frames of the dataset and predicted on 1 frame(s)",
@@ -856,7 +856,7 @@ def test_the_command_prints_the_numbers_and_one_verdict(capsys):
     # The help defines every verdict with its exit status and says what a probe needs.
     for name in VERDICTS:
         assert f"\n  {name} " in text, name
-    for fragment in ("exit status", "what it needs", "a probe is one run", "--split sample"):
+    for fragment in ("exit status", "requirements", "a probe is one run", "--split sample"):
         assert fragment in text, fragment
 
 

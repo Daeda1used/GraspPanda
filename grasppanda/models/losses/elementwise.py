@@ -6,7 +6,7 @@ change neither the target structure nor the set of supervised elements.
 
 Every primitive returns ``weight × mean`` over the selected elements, so a stage can put
 the result under a ``loss/…`` key directly. With nothing selected the result is a zero
-that still depends on the prediction (the reference implementations would produce NaN
+that still depends on the prediction (the official implementations produce NaN
 from an empty mean and poison the step). A stage may also pass per-element ``weights``;
 the mean is then the weighted mean over the selected elements.
 """

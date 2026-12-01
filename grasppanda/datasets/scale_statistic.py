@@ -84,7 +84,7 @@ class ScaleStatisticConfig:
         if self.source == "legacy_import" and len(self.reference_sha256 or "") != 64:
             found.append(
                 "`scale_statistic.reference_sha256` (64 hex digits) is required for "
-                "source: legacy_import; it says which reference file is meant."
+                "source: legacy_import; it names the statistic file of the official implementation."
             )
         if self.source == "native" and self.reference_sha256 is not None:
             found.append("`scale_statistic.reference_sha256` belongs to source: legacy_import.")
@@ -143,8 +143,8 @@ def read_reference_statistic(path: str | os.PathLike[str]) -> tuple[np.ndarray, 
             edges = np.asarray(content["interval"], dtype=np.float64)
         except (ValueError, KeyError, TypeError, IndexError, pickle.UnpicklingError) as error:
             raise AssetError(
-                f"{path} is not a scale statistic in the reference's format (a saved mapping "
-                f"with 'num' and 'interval'): {error}"
+                f"{path} is not a scale statistic in the format of the official implementation "
+                f"(a saved mapping with 'num' and 'interval'): {error}"
             ) from error
     _check(edges, counts, str(path))
     return edges, counts
@@ -235,8 +235,8 @@ class ScaleStatisticStore:
         digest = _sha256(Path(path))
         if digest != self.config.reference_sha256:
             raise AssetError(
-                f"{path} has SHA-256 {digest}, but the configuration names the reference file "
-                f"{self.config.reference_sha256}"
+                f"{path} has SHA-256 {digest}, but `scale_statistic.reference_sha256` of the "
+                f"configuration is {self.config.reference_sha256}"
             )
         edges, counts = read_reference_statistic(path)
         self.save(edges, counts, source_file=Path(path).name)

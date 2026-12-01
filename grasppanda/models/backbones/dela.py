@@ -7,25 +7,26 @@ Paper: Chen, Xia, Zu, Cao, Zhu, Wang, Liu, Lu, "Decoupled Local Aggregation for 
 Cloud Learning", arXiv 2308.16532 (2023).
 
 Most point networks recompute relative positions in every layer. DeLA encodes the
-neighbour offsets *once per stage* (a small MLP and a max-pool over the ``k`` nearest
-neighbours) and then alternates point-wise MLPs with a parameter-light "edge
-max-pooling" ``max_j f_j - f_i`` over the same neighbours. Stages live on a grid
+neighbor offsets *once per stage* (a small MLP and a max-pool over the ``k`` nearest
+neighbors) and then alternates point-wise MLPs with a parameter-light "edge
+max-pooling" ``max_j f_j - f_i`` over the same neighbors. Stages live on a grid
 pyramid (each level keeps one point per cell of a coarser grid); every stage projects
 its features to a common width, copies them back to the input points through the
 nearest kept point, and the copies are summed. Features on every input point:
 ``output = "dense"``.
 
-Differences from the upstream, each because the slot needs it:
+Differences from the official implementation, each required by the slot:
 
-* the upstream builds neighbour lists, grid subsampling and back-projection indices in
-  its data pipeline with compiled code; here the model builds them, per cloud of the
+* the official implementation builds neighbor lists, grid subsampling and
+  back-projection indices in its data pipeline with compiled code; the model builds
+  them, per cloud of the
   packed batch, with the operators of :mod:`grasppanda.ops`;
 * a cell is represented by its first point in input order, in training too (the
-  upstream picks a random point of the cell while training);
-* the auxiliary loss of the upstream (regressing relative coordinates from feature
+  official implementation picks a random point of the cell while training);
+* the auxiliary loss of the official implementation (regressing relative coordinates from feature
   differences) is not built: a backbone of this slot returns features only;
 * stochastic depth is left out;
-* the hidden unit of length of the upstream (coordinates multiplied by 40 for a 4 cm
+* the hidden unit of length of the official implementation (coordinates multiplied by 40 for a 4 cm
   grid) is derived from ``grid_size[0]``.
 """
 
@@ -51,8 +52,8 @@ __all__ = ["DeLA"]
 @torch.no_grad()
 def _knn_padded(coords: Tensor, sizes: Sequence[int], k: int) -> Tensor:
     """``(N, k)`` rows of the nearest points inside each cloud. A cloud with fewer than
-    ``k`` points repeats its nearest neighbour (the point itself), which a max-pool over
-    the neighbours does not notice."""
+    ``k`` points repeats its nearest neighbor (the point itself), which a max-pool over
+    the neighbors does not notice."""
     found, start = [], 0
     for size in sizes:
         block = coords[start : start + size][None]
@@ -185,7 +186,7 @@ class _Stage(nn.Module):
                 nn.init.constant_(self.skip_proj[1].weight, 0.3)
 
     def embed(self, scaled: Tensor, feats: Tensor | None, neighbours: Tensor) -> Tensor:
-        """Encode the neighbour offsets (and, in the first stage, the input features)."""
+        """Encode the neighbor offsets (and, in the first stage, the input features)."""
         count, k = neighbours.shape
         nbr = scaled[neighbours] - scaled[:, None, :]
         if feats is not None:
@@ -199,18 +200,18 @@ class DeLA(Backbone):
     """DeLA: decoupled local aggregation on a grid pyramid, features on every input point.
 
     The defaults are the S3DIS model of the official repository: four stages on grids
-    of 0.04 / 0.08 / 0.16 / 0.32 m, 24 neighbours, depths 4-4-8-4, widths 64 to 512,
+    of 0.04 / 0.08 / 0.16 / 0.32 m, 24 neighbors, depths 4-4-8-4, widths 64 to 512,
     256 output channels.
 
     Args:
         in_channels: Feature channels per point besides the coordinates. They enter
-            the first stage next to the neighbour offsets.
+            the first stage next to the neighbor offsets.
         grid_size: One entry per stage. The first is the point spacing of the input
             cloud and only sets the unit in which offsets are encoded (an offset of
-            ``grid_size[0]`` becomes 1.6, as upstream); the others are the cell sizes
-            the cloud is subsampled to for the later stages. Level sizes therefore
-            depend on the frame.
-        k: Neighbours of every stage.
+            ``grid_size[0]`` becomes 1.6, as in the official implementation); the others
+            are the cell sizes the cloud is subsampled to for the later stages. Level
+            sizes therefore depend on the frame.
+        k: Neighbors of every stage.
         depths: Local aggregation layers of every stage.
         dims: Width of every stage.
         nbr_dims: Hidden widths of the offset embedding (first stage, later stages).

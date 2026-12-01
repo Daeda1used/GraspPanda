@@ -3,19 +3,19 @@
 # The released file `ptv3-scannet200` (554 MB, supervised semantic segmentation of
 # ScanNet200) loads key for key into PTv3. Fetch it first: the error of a missing file
 # prints the command. `ptv3-s3dis-rpe` and `ptv3-nuscenes` load the same way with the
-# options their rows in docs/slots/scene_encoders_sparse.md give.
-# No grasp result is claimed for this initialisation.
+# options of their rows in the "Released encoder weights" table of
+# docs/slots/scene_encoders_transformer.md. No AP is measured with these weights.
 #
 # Settings to tune:
 # * pretrained_mismatch: skip. One tensor does not come from the file: the stem kernel
-#   (the release reads colour and normal, 6 channels; the grasp methods feed 3 constant
-#   ones). With `in_channels: 6` and real colour and normal the load is strict.
+#   (the release reads color and normal, 6 channels; the grasp methods feed 3 constant
+#   ones). With `in_channels: 6` and real color and normal the load is strict.
 # * grid_size: 0.005 m, the grid of GSNet, EconomicGrasp and FineGrasp; the weights were
 #   trained on rooms at 0.02 m. Attention patches are counted in voxels (1024), so the grid
 #   mostly changes how many points share a voxel and what the stem convolution sees.
 # * output width: 64 channels, as in the `ptv3` preset; the stages are built that wide.
-# * optimizer and schedule: fine-tuning a transformer usually takes AdamW, a lower rate
-#   and warm-up; the base method's recipe was tuned for its own encoder.
+# * optimizer and schedule: the base method's. The recipe preset `finetune-encoder`
+#   trains a pretrained encoder with layer-wise decay, warm-up and cosine.
 # * loading a grasp checkpoint trained from this preset builds the encoder first: keep
 #   the released file in place or set `pretrained: null` (the checkpoint holds the encoder).
 model:
@@ -24,4 +24,4 @@ model:
     in_channels: 3                # constant ones; geometry enters through the grid
     grid_size: 0.005
     pretrained: ptv3-scannet200
-    pretrained_mismatch: skip     # the stem keeps its initialisation
+    pretrained_mismatch: skip     # the stem keeps its initialization

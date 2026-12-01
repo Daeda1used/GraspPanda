@@ -4,23 +4,23 @@
    grid. Each cell is back-projected with the sensor depth at its corner pixel; every
    scene point then takes, channel by channel, the maximum over its ``k`` nearest cells
    *in 3-D*.
-2. **Lifting.** A partial grasp's centre is its pixel back-projected at the sensor depth
+2. **Lifting.** A partial grasp's center is its pixel back-projected at the sensor depth
    plus the predicted depth offset. A pixel without depth borrows the median of the
    valid depths around it.
-3. **Regions.** All scene points closer to the centre than the grasp's metric width form
+3. **Regions.** All scene points closer to the center than the grasp's metric width form
    its region: an unrotated ball, since nothing is known yet about the out-of-plane
    rotation. Regions with too few points are dropped; small ones are re-sampled with
    replacement; all are jittered and reduced to a fixed size by furthest point sampling
-   from a random start; coordinates are expressed relative to the centre.
+   from a random start; coordinates are expressed relative to the center.
 
-Reference behaviours kept on purpose, each a named option:
+Settings of the official implementation, each a named option:
 
-* ``zero_depth_centres: append`` — the reference appends the centres of pixels without
-  depth to the *end* of the centre list while the grasp attributes keep their order, so
-  after such a pixel centres and attributes are paired off by one. ``in_place`` keeps
-  every centre with its own grasp.
+* ``zero_depth_centres: append`` — the official implementation appends the centers of pixels without
+  depth to the *end* of the center list while the grasp attributes keep their order, so
+  after such a pixel centers and attributes are paired off by one. ``in_place`` keeps
+  every center with its own grasp.
 * the jitter and the random start are applied at inference too, so two runs of the
-  reference on one frame differ; here the draws can be supplied (:class:`RegionDraws`).
+  official implementation on one frame differ; the draws can be supplied (:class:`RegionDraws`).
 """
 
 from __future__ import annotations
@@ -45,13 +45,13 @@ def cell_points(depth: Tensor, intrinsics: Tensor, shape: tuple[int, int]) -> Te
     """``(U', V', 3)`` camera-frame points of the cells of a coarse ``(u, v)`` grid.
 
     Cell ``(i, j)`` is represented by the pixel ``(i W / U', j H / V')`` of the
-    ``(H, W)`` depth image (nearest-neighbour reduction); a pixel without depth lands on
-    the camera centre.
+    ``(H, W)`` depth image (nearest-neighbor reduction); a pixel without depth maps to
+    the camera center.
     """
     cells_u, cells_v = shape
     width = depth.shape[1]
     reduced = F.interpolate(depth[None, None].float(), size=(cells_v, cells_u), mode="nearest")
-    z = reduced[0, 0].T  # (U', V'), metres
+    z = reduced[0, 0].T  # (U', V'), meters
     factor = width / cells_u
     fx, fy = float(intrinsics[0, 0]), float(intrinsics[1, 1])
     cx, cy = float(intrinsics[0, 2]), float(intrinsics[1, 2])
@@ -102,11 +102,11 @@ class RegionStage(nn.Module):
         intrinsics: Tensor,
         image_size: tuple[int, int],
     ) -> Tensor:
-        """``(P, 3)`` float64 centres of the partial grasps of ONE frame, camera frame.
+        """``(P, 3)`` float64 centers of the partial grasps of ONE frame, camera frame.
 
         Args:
             grasps: Proposals of the frame; ``pixel`` is in the network image.
-            depth: ``(H, W)`` sensor depth of the frame, metres.
+            depth: ``(H, W)`` sensor depth of the frame, meters.
             intrinsics: ``(3, 3)`` camera matrix of the sensor image.
             image_size: ``(U, V)`` of the network image.
         """
@@ -136,7 +136,8 @@ class RegionStage(nn.Module):
             present = window[window > 0]
             if len(present) == 0:
                 # No depth anywhere near: the mean of the whole image, in single
-                # precision and without the predicted offset (the reference's fallback).
+                # precision and without the predicted offset (the fallback of the official
+                # implementation).
                 z0 = millimetres.mean() / 1000.0
                 fixed.append(torch.stack([z0 / fx * (pu - cx), z0 / fy * (pv - cy), z0]).double())
             else:
@@ -157,16 +158,17 @@ class RegionStage(nn.Module):
         intrinsics: Tensor,
         scale: float,
     ) -> Tensor:
-        """``(P,)`` metric jaw opening of each partial grasp at its centre depth, float32.
+        """``(P,)`` metric jaw opening of each partial grasp at its center depth, float32.
 
         The opening is ``width`` pixels of the network image (``scale`` sensor pixels
-        each) along the in-plane direction ``theta``, seen at the centre's depth.
+        each) along the in-plane direction ``theta``, seen at the center's depth.
         """
         fx, fy = float(intrinsics[0, 0]), float(intrinsics[1, 1])
         cx, cy = float(intrinsics[0, 2]), float(intrinsics[1, 2])
         z = centre[:, 2].double() * 1000.0 * scale / 1000.0
         # The opening is measured from the principal point truncated to a whole pixel
-        # (the reference keeps it in an integer array); only the rounding depends on it.
+        # (the official implementation keeps it in an integer array); only the rounding
+        # depends on it.
         base_u, base_v = float(int(cx)), float(int(cy))
         open_u = base_u - grasps.width.double() / 2 * torch.cos(grasps.theta.double())
         open_v = base_v + grasps.width.double() / 2 * torch.sin(grasps.theta.double())
@@ -200,14 +202,14 @@ class RegionStage(nn.Module):
 
         Args:
             scene: ``(N, 3 + C)`` scene points with their attached features.
-            centre: ``(P, 3)`` float64 region centres.
+            centre: ``(P, 3)`` float64 region centers.
             radius: ``(P,)`` ball radii.
             draws: Random choices to replay; drawn when omitted.
 
         Returns:
-            ``(regions, kept, support)``: ``(R, S, 3 + C)`` regions of the centres that
-            have enough support, coordinates relative to their centre; the ``(P,)`` mask
-            of those centres; and the ``(P,)`` number of scene points in each ball.
+            ``(regions, kept, support)``: ``(R, S, 3 + C)`` regions of the centers that
+            have enough support, coordinates relative to their center; the ``(P,)`` mask
+            of those centers; and the ``(P,)`` number of scene points in each ball.
         """
         size = self.num_points
         count, channels = len(centre), scene.shape[1]
@@ -217,8 +219,8 @@ class RegionStage(nn.Module):
                 torch.zeros(0, dtype=torch.bool, device=scene.device),
                 torch.zeros(0, dtype=torch.long, device=scene.device),
             )
-        # Distances in double precision through the expanded square, as the reference
-        # forms them; rounding there decides membership of points on the boundary.
+        # Distances in double precision through the expanded square, as the official
+        # implementation forms them; rounding there decides membership of points on the boundary.
         p1, p2 = centre.double(), scene[:, :3].double()
         squared = -2 * (p1 @ p2.T) + p1.square().sum(1)[:, None] + p2.square().sum(1)[None, :]
         inside = squared.sqrt() < radius.double()[:, None]
@@ -295,7 +297,7 @@ class RegionStage(nn.Module):
             grasps: Partial grasps of the batch, not yet lifted.
             points: Per frame, the ``(N, 3)`` scene cloud.
             features: ``(B, C, U', V')`` feature map of the image network.
-            depth: ``(B, H, W)`` sensor depth, metres.
+            depth: ``(B, H, W)`` sensor depth, meters.
             intrinsics: ``(B, 3, 3)`` camera matrices of the sensor images.
             image_size: ``(U, V)`` of the network image.
             draws: Per frame, the random choices to replay.

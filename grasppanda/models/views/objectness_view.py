@@ -5,13 +5,13 @@ to ``2 + V`` values: two objectness logits ("does this seed lie on an object?") 
 score per template view. The best-scoring view is chosen in training and in inference
 alike.
 
-Objectness lives here, not in a proposal stage, for two reasons. The reference network
+Objectness lives here, not in a proposal stage, for two reasons. The official network
 computes both from a shared trunk and one output layer, so they cannot be given to two
 stages without changing the function. And nothing is *selected* with it: every seed
 goes through the crop and the head; objectness only masks losses and, in evaluation
 mode, marks background seeds so that no grasp is emitted for them.
 
-Targets (reference behaviour):
+Targets (settings of the official implementation):
 
 * objectness: the label of the scene point the seed was taken from;
 * view score: the best score target of the view over its angle × depth grid, with the
@@ -83,30 +83,30 @@ class ObjectnessViewStage(ViewStage):
 
     Args:
         num_views: Size of the view template. The label set must use the same lattice.
-            The second hidden layer is ``2 + num_views`` wide, as in the reference.
+            The second hidden layer is ``2 + num_views`` wide, as in the official implementation.
         reject_background: In evaluation mode, mark a seed whose objectness arg-max is
-            "background" as invalid, so that no grasp is decoded for it. Reference
-            value: true. Training never rejects: losses are masked by labels.
+            "background" as invalid, so that no grasp is decoded for it. Official
+            implementation: true. Training never rejects: losses are masked by labels.
         score_target: Which friction level maps to score 0 in the view target, see
-            :mod:`grasppanda.models.heads.friction`. Reference value
+            :mod:`grasppanda.models.heads.friction`. Official implementation:
             ``log_friction_batch_max``. The head bundle must use the same setting.
         max_friction: The level used by ``log_friction_fixed_max``.
         good_view_score: A predicted view score at or above this value on an object
             seed is counted in ``metric/good_view_predictions``. Logging only; the
-            reference counts with 0.7.
+            official implementation counts with 0.7.
         min_graspable_views: With a number ``n``, a seed counts as a positive of the
             objectness target, and has its view scores supervised, only if it lies on an
             object *and* more than ``n`` of its views have a target above
             ``graspable_score``. ``None`` (GraspNet-baseline) uses the object label
             alone; Scale-Balanced-Grasp uses 10.
         graspable_score: View target above which a view counts for
-            ``min_graspable_views``. Reference value 0.1.
+            ``min_graspable_views``. Official implementation: 0.1.
         objectness_loss: Loss on the objectness logits of every seed. ``None`` selects
-            the reference, ``CrossEntropy`` with weight 1.
+            the official loss, ``CrossEntropy`` with weight 1.
         view_loss: Loss between predicted and target view scores, over all views of the
-            supervised seeds. ``None`` selects the reference, ``MSE`` with weight 1.
+            supervised seeds. ``None`` selects the official loss, ``MSE`` with weight 1.
         in_channels: Channels of the seed features; injected by the detector.
-        gripper: Gripper the labels are read for; injected by the detector. A labelled
+        gripper: Gripper the labels are read for; injected by the detector. A labeled
             grasp wider than its ``max_width`` does not count towards a view target.
     """
 

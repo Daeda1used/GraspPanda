@@ -2,14 +2,14 @@
 #
 # An adapter wraps another encoder (`backbone:`); it is not an encoder itself. Compose
 # inserts it when a dense encoder meets a proposal that takes the encoder's subsample as
-# the seed set, and says so. It keeps `npoint` points of every cloud by furthest point
-# sampling of the scene coordinates and returns the wrapped encoder's features there;
-# nothing is learned and nothing is interpolated.
+# the seed set, and reports it. It keeps `npoint` points of every cloud by furthest
+# point sampling of the scene coordinates and returns the wrapped encoder's features
+# there; nothing is learned and nothing is interpolated.
 #
 # Settings to tune:
 # * npoint: the number of seeds. Compose sets it to `model.proposal.num_seeds`.
 # * sampling rules. With the `fps_tie_break` and `fps_skip_near_origin` of the encoder it
-#   replaces, the adapter keeps exactly the points that encoder ends on, in the same order
+#   replaces, the adapter keeps the points that this encoder keeps, in the same order
 #   (tests/unit/test_backbone_subsample.py): the swap changes the features of the seeds
 #   and leaves the seeds where they were. Compose copies both from the base config.
 # * where the seeds are. They are spread evenly over the cloud, table included; seed

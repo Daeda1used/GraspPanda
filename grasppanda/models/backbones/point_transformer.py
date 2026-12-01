@@ -1,6 +1,6 @@
 # Copyright (c) 2023 Pointcept
 # Adapted for GraspPanda from https://github.com/Pointcept/Pointcept @ 1342eda (MIT)
-"""Point Transformer V1 and V2: vector attention over k nearest neighbours.
+"""Point Transformer V1 and V2: vector attention over k nearest neighbors.
 
 Papers: Zhao, Jiang, Jia, Torr, Koltun, "Point Transformer", ICCV 2021; Wu, Lao, Jiang,
 Liu, Zhao, "Point Transformer V2: Grouped Vector Attention and Partition-based
@@ -10,10 +10,10 @@ Both are U-Nets that return one feature per input point (``dense``). They differ
 how they change resolution and in the attention layer:
 
 * :class:`PointTransformerV1` subsamples by furthest point sampling with a ratio, pools
-  the k nearest neighbours of every sample, and goes back up by three-neighbour
+  the k nearest neighbors of every sample, and goes back up by three-neighbor
   interpolation. Its attention predicts one weight per group of ``share_planes``
   channels.
-* :class:`PointTransformerV2` pools all points of a grid cell (cell edges in metres,
+* :class:`PointTransformerV2` pools all points of a grid cell (cell edges in meters,
   one per stage) and un-pools by sending a cell's feature back to its points. Its
   attention predicts one weight per group of channels from the difference of key and
   query plus an encoding of the offset.
@@ -24,8 +24,8 @@ Provenance. The module trees, parameter names and arithmetic are those of
 the Pointcept README recommends), without their classification heads. What differs:
 the compiled ``pointops`` queries, ``torch_geometric.voxel_grid`` and ``torch_scatter``
 are replaced by the operators of :mod:`grasppanda.ops` and ``scatter_reduce``; a cloud
-with fewer points than neighbours is handled by a mask in both models (upstream V1 has
-no such case, upstream V2 masks after the soft-max, as here). Neither repository
+with fewer points than neighbors is handled by a mask in both models (Pointcept's V1
+has no such case, its V2 masks after the soft-max, as GraspPanda does). Neither repository
 released weights for these models; they start from random weights.
 """
 
@@ -59,7 +59,7 @@ def _neighbours(
 
     Returns:
         ``(distance, index, valid)``: ``(M, k)`` each. A cloud with fewer than ``k``
-        support points repeats its nearest neighbour in the missing columns and marks
+        support points repeats its nearest neighbor in the missing columns and marks
         them ``False`` in ``valid``; ``valid`` is ``None`` when nothing is missing.
     """
     distances, indices, valids = [], [], []
@@ -98,7 +98,7 @@ def _batch_index(sizes: Sequence[int], device: torch.device) -> Tensor:
 
 
 class _PointBatchNorm(nn.Module):
-    """Batch norm over the channels of ``(M, C)`` rows or ``(M, K, C)`` neighbourhoods."""
+    """Batch norm over the channels of ``(M, C)`` rows or ``(M, K, C)`` neighborhoods."""
 
     def __init__(self, channels: int) -> None:
         super().__init__()
@@ -111,7 +111,7 @@ class _PointBatchNorm(nn.Module):
 
 
 class _NeighbourNorm(nn.BatchNorm1d):
-    """Batch norm over the channels of ``(M, K, C)`` (named ``LayerNorm1d`` upstream)."""
+    """Batch norm over the channels of ``(M, K, C)`` (named ``LayerNorm1d`` in Pointcept)."""
 
     def forward(self, x: Tensor) -> Tensor:
         return super().forward(x.transpose(1, 2)).transpose(1, 2)
@@ -184,7 +184,7 @@ class _V1Bottleneck(nn.Module):
 
 
 class _V1Down(nn.Module):
-    """Stride 1: a linear embedding. Otherwise: furthest point sample, pool k neighbours."""
+    """Stride 1: a linear embedding. Otherwise: furthest point sample, pool k neighbors."""
 
     def __init__(self, in_planes: int, out_planes: int, stride: int, nsample: int) -> None:
         super().__init__()
@@ -261,7 +261,7 @@ class PointTransformerV1(Backbone):
     The defaults are ``PointTransformer-Seg26`` of Pointcept: five stages of 32 to 512
     channels, one attention block each, sub-sampling by 4 between stages. ``blocks``
     gives the larger published models: ``[1, 2, 2, 2, 2]`` is Seg38 and
-    ``[1, 2, 3, 5, 2]`` Seg50 (the model of the paper). Neighbourhoods are counted in
+    ``[1, 2, 3, 5, 2]`` Seg50 (the model of the paper). Neighborhoods are counted in
     points, so the encoder has no unit of length to re-tune; its receptive field
     follows the density of the cloud.
 
@@ -273,7 +273,7 @@ class PointTransformerV1(Backbone):
         planes: Channels of every stage.
         blocks: Attention blocks per stage.
         strides: Sub-sampling ratio of every stage; the first must be 1.
-        nsamples: Neighbours of the attention (and of the pooling) of every stage.
+        nsamples: Neighbors of the attention (and of the pooling) of every stage.
         share_planes: Channels that share one attention weight.
     """
 
@@ -458,7 +458,7 @@ class _V2Block(nn.Module):
 
 
 class _V2Blocks(nn.Module):
-    """Blocks of one resolution; they share one neighbour query."""
+    """Blocks of one resolution; they share one neighbor query."""
 
     def __init__(
         self,
@@ -570,8 +570,8 @@ class PointTransformerV2(Backbone):
     """Point Transformer V2 U-Net with features on every input point.
 
     The defaults are ``PT-v2m2`` of Pointcept with the stage sizes of its ScanNet
-    config: grouped vector attention over 16 nearest neighbours, four grid poolings,
-    un-pooling through the stored cell of every point. ``grid_sizes`` are metres: the
+    config: grouped vector attention over 16 nearest neighbors, four grid poolings,
+    un-pooling through the stored cell of every point. ``grid_sizes`` are meters: the
     defaults suit rooms sampled at 2 cm, a table-top cloud needs smaller cells.
 
     Args:
@@ -582,15 +582,15 @@ class PointTransformerV2(Backbone):
         patch_embed_depth: Attention blocks at full resolution before the first pooling.
         patch_embed_channels: Their width.
         patch_embed_groups: Their attention groups.
-        patch_embed_neighbours: Their neighbours.
+        patch_embed_neighbours: Their neighbors.
         enc_depths: Attention blocks of every encoder stage.
         enc_channels: Width of every encoder stage.
         enc_groups: Attention groups of every encoder stage; each divides the width.
-        enc_neighbours: Neighbours of every encoder stage.
+        enc_neighbours: Neighbors of every encoder stage.
         dec_depths: Attention blocks of every decoder stage, finest first.
         dec_channels: Width of every decoder stage.
         dec_groups: Attention groups of every decoder stage.
-        dec_neighbours: Neighbours of every decoder stage.
+        dec_neighbours: Neighbors of every decoder stage.
         grid_sizes: Cell edge of every pooling, in the unit of the coordinates.
         attn_qkv_bias: Bias in the query, key and value projections.
         pe_multiplier: Multiply the relation by an encoding of the offset (``PT-v2m1``).

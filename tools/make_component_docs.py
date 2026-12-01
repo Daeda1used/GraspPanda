@@ -1,25 +1,23 @@
-"""Generate the component catalogue and the compatibility tables of the documentation.
+"""Generate the registered-class catalogue and the composition tables of the documentation.
 
-Both are read from the registries, the contract rules and the shipped configs, so they
-cannot drift from the code:
+The pages are read from the registries, the contract rules and the configs under ``configs/``:
 
-* ``docs/components.md`` (*Registered classes*) is written whole: per registry, the
-  scope of the slot it fills and, folded, every registered class with its contract,
-  status, source and the shipped configs that use it (the page form of ``grasppanda
-  components``).
-* ``docs/advanced_guides/swapping.md`` (*Composition rules*) is prose with generated regions
-  between ``<!-- generated:NAME:begin -->`` and ``<!-- generated:NAME:end -->`` markers:
-  which encoder fits which seed-based method as it is or in an adapter, which pairs of
-  stages the contracts allow, and how many sets of stages they accept.
-* ``docs/advanced_guides/stage_sets.json`` holds every legal set of stages, one per line,
-  beside the page.
+* ``docs/components.md`` (*Registered classes*) is written whole: per registry, the config
+  key it fills and, folded, every registered class with its contract attributes, status,
+  source and the configs that use it (the page form of ``grasppanda components``).
+* ``docs/advanced_guides/swapping.md`` (*Composition rules*) is hand-written text with
+  generated regions between ``<!-- generated:NAME:begin -->`` and
+  ``<!-- generated:NAME:end -->`` markers: the refusal kinds, the placement of each scene
+  encoder under each seed-based method, the stage pairs that the rules accept, the number
+  of legal sets of stages and the composed configs under ``configs/experimental/``.
+* ``docs/advanced_guides/stage_sets.json`` holds every legal set of stages, one per line.
 
-Run it after adding or changing a component, a contract attribute or a shipped config::
+Run it after adding or changing a component, a contract attribute or a config::
 
     python -m tools.make_component_docs           # rewrite
     python -m tools.make_component_docs --check   # exit 1 and name what is stale
 
-``tests/unit/test_components_catalogue.py`` runs the check, so a stale page fails CI.
+``tests/unit/test_components_catalogue.py`` runs the check.
 """
 
 from __future__ import annotations
@@ -37,7 +35,6 @@ from typing import Any
 
 from grasppanda.cli.components import (
     CONTRACT_FIELDS,
-    FIELD_HELP,
     SLOTS,
     Entry,
     collect,
@@ -144,11 +141,110 @@ def _indent(lines: list[str]) -> list[str]:
     return [f"    {line}".rstrip() for line in lines]
 
 
+#: Registry → (config key, what its classes do), as the page states it.
+REGISTRY_TEXT = {
+    "DETECTORS": ("model", "A complete method. A seed-based detector holds the six stages below."),
+    "BACKBONES": ("model.backbone", "Point cloud to features, on every point or on a subsample."),
+    "IMAGE_ENCODERS": ("model.image_encoder", "RGB or RGB-D image to feature maps."),
+    "PROPOSALS": ("model.proposal", "Scene features to seed points."),
+    "SAMPLERS": (
+        "model.proposal.sampler",
+        "Selection of the seeds among the candidate points of a proposal.",
+    ),
+    "VIEWS": ("model.view", "One approach direction per seed."),
+    "ASSIGNERS": ("model.assigner", "Matching of seeds and views to grasp labels, in training."),
+    "GROUPERS": ("model.grouper", "One local crop per seed, aligned with its approach direction."),
+    "HEADS": ("model.head", "Prediction layers, target encoder, loss and decoder as one unit."),
+    "LOSSES": ("<stage>.<name>_loss", "Loss of one predicted quantity of a stage."),
+    "POSTPROCESSORS": (
+        "evaluation.variants.<name>[i]",
+        "Filtering and reordering of the predicted grasps at inference.",
+    ),
+    "DATASETS": ("data.<split>.dataset", "Frames with optional supervision."),
+    "TRANSFORMS": (
+        "data.<split>.dataset.preprocess[i]",
+        "Preprocessing and augmentation steps of a dataset, also under `transforms[i]`.",
+    ),
+    "EVALUATORS": ("evaluation.evaluator", "Benchmark protocol from prediction files to scores."),
+    "HOOKS": ("hooks[i]", "Actions around the training loop."),
+    "OPTIMIZERS": ("optimizer", "The optimizers of `torch.optim`, by class name."),
+    "SCHEDULERS": ("scheduler", "The schedulers of `torch.optim.lr_scheduler`, by class name."),
+}
+#: Contract attribute → its definition on the page.
+FIELD_TEXT = {
+    "required_inputs": "Observation fields that the detector reads. The dataset provides them.",
+    "needs_supervision": (
+        "Fields of the training supervision that the component reads, each with the option "
+        "that enables it (`objects` are the dense label grids). The config check compares "
+        "them with the fields that the training dataset serves."
+    ),
+    "output": (
+        "Location of the returned features: `dense` on every input point, `subsampled` on a "
+        "furthest-point subsample. A proposal reads one kind."
+    ),
+    "requires": "Kind of scene features that the proposal reads: `dense`, `subsampled` or `any`.",
+    "seed_scores": (
+        "Per-seed scores that the stage predicts and supervises. Each score has one owner per "
+        "detector."
+    ),
+    "needs": (
+        "Inputs of the sampler besides the coordinates: `scores` (one value per candidate), "
+        "`feats` (the scene features). The proposal provides them."
+    ),
+    "label_formats": "Kinds of matched labels from which the view stage computes its targets.",
+    "needs_matched": (
+        "Optional fields of the matched labels that the stage reads. The assigner returns them."
+    ),
+    "applies_seed_weights": (
+        "Whether the losses apply the per-seed weight of the assigner. A stage without it "
+        "gives a warning next to an assigner that returns weights."
+    ),
+    "label_format": (
+        "Kind of matched labels: `dense` (angle × depth grids per view) or `compact` (one "
+        "grasp per point and view). Assigner and head bundle use the same kind."
+    ),
+    "optional_outputs": (
+        "Optional fields of the matched labels that the assigner returns, each with the "
+        "option that enables it."
+    ),
+    "support": (
+        "Points that a crop gathers: `seeds` (the seeds with their learned features) or "
+        "`scene` (raw scene coordinates)."
+    ),
+    "out_axes": "Named axes of the crop features. They equal `in_axes` of the head bundle.",
+    "in_axes": "Named axes of the crop features that the head bundle reads.",
+    "score_kind": (
+        "Meaning of the decoded grasp score. Scores of different kinds are not comparable."
+    ),
+    "accepts": (
+        "Kinds of loss term that the loss fits: `class` (logits against class indices), "
+        "`unit` (a target in [0, 1]), `value` (an unbounded target), `bins` (logits against "
+        "a fractional bin position)."
+    ),
+    "prediction": "Form in which the loss reads a `unit` term: `value` or `logit`.",
+}
+assert set(REGISTRY_TEXT) == set(SLOTS), "a registry without its text on the page"
+assert {name for fields in CONTRACT_FIELDS.values() for name in fields} <= set(FIELD_TEXT)
+#: Verification level → its definition, in the order of the page.
+STATUS_TEXT = {
+    "weights-verified": (
+        "Released weights load with strict key matching, and the outputs match the official "
+        "implementation ([Encoder verification](model_zoo_backbones.md))."
+    ),
+    "tested": "Unit tests on the CPU cover the contract and the behavior of the class.",
+    "bridge": (
+        "Adapter around a library of an optional extra. The unit tests cover the adapter: "
+        "contract, shapes, gradients."
+    ),
+    "—": "The class declares no status.",
+}
+
+
 def _registry_head(registry: str) -> str:
-    """The line under a registry's heading: where it is written, what it does, the methods
-    its slot applies to and the page of its options."""
-    where, role = SLOTS[registry]
-    text = f"`{where}` — {role}"
+    """The line under a registry's heading: its config key, what its classes do, the
+    methods its slot applies to and the page of its options."""
+    where, role = REGISTRY_TEXT[registry]
+    text = f"Config key: `{where}`. {role}"
     slot = REGISTRY_SLOTS.get(registry)
     if slot is None:
         return text
@@ -164,55 +260,47 @@ def components_page() -> str:
     for entry in entries:
         if entry.in_tree or entry.registry in ("OPTIMIZERS", "SCHEDULERS"):
             by_registry.setdefault(entry.registry, []).append(entry)
+    statuses = {entry.status or "—" for members in by_registry.values() for entry in members}
+    if statuses - set(STATUS_TEXT):
+        raise SystemExit(f"status without a definition: {sorted(statuses - set(STATUS_TEXT))}")
     lines = [
         "<!-- Generated by tools/make_component_docs.py from the registries. Do not edit by",
         "     hand: run `python -m tools.make_component_docs` after changing a component. -->",
         "",
         "# Registered classes",
         "",
-        "Everything a config can name with `type:`, registry by registry, generated from the "
-        "registries, from what each class declares about itself and from the shipped configs. "
-        "A chip says which methods the slot applies to; the toolbox's own registries have none. "
-        "The same tables in a terminal:",
+        "The classes that a config names with `type:`, by registry. The tables are generated "
+        "from the registries, the contract attributes of each class and the configs under "
+        "`configs/`.",
         "",
         "```bash",
         "grasppanda components                    # every registry",
-        "grasppanda components --slot backbones   # one registry, its columns explained",
-        "grasppanda components PTv3               # one class: options, configs, fits",
-        "grasppanda components --json             # for scripts",
+        "grasppanda components --slot backbones   # one registry",
+        "grasppanda components PTv3               # one class with its options and configs",
+        "grasppanda components --json             # JSON output",
         "```",
         "",
-        "Which class can replace which: [Composition rules](advanced_guides/swapping.md). What "
-        "was measured for every option under every method: "
-        "[Measured combinations](advanced_guides/measured_combinations.md).",
+        "[Composition rules](advanced_guides/swapping.md) lists the rules that compare the "
+        "contract attributes. [Measured combinations](advanced_guides/measured_combinations.md) "
+        "lists the probe results of each option under each method.",
         "",
-        '??? note "How to read the tables"',
+        "## Columns",
         "",
-        *_indent(
-            [
-                "- **Contract columns** (between the name and the status) are the class "
-                "attributes the config checker compares before anything is built. Each registry "
-                "explains its own.",
-                "- **Status** is what has been proven. `tested`: unit tests on CPU cover the "
-                "class's contract and behaviour; for the stages of a ported method, the method's "
-                "README says how it was compared with the reference implementation. "
-                "`weights-verified`: additionally, weights released by the authors load strictly "
-                "and the outputs match the official implementation; the measured difference is "
-                "on [Encoder verification](model_zoo_backbones.md). "
-                "`bridge`: an adapter around a library installed as an optional extra; the "
-                "library's own code runs, and the tests here cover the adapter (contract, shapes, "
-                "gradients), not the library. `—`: the class declares no status. No status is a "
-                "claim about grasp-detection accuracy.",
-                "- **Source** is the paper, method or library the class implements, and where the "
-                "code comes from: written for GraspPanda from the paper and the behaviour of the "
-                "reference code (the ported methods; licences and commits of the references are "
-                "in the method READMEs), a bridge to a library, or adapted from permissively "
-                "licensed code (listed in `THIRD_PARTY_NOTICES.md`).",
-                '- **Needs** lists optional dependencies (`pip install -e ".[...]"`).',
-                "- **Shipped configs** are the runnable configs under `configs/` whose resolved "
-                "tree names the class.",
-            ]
-        ),
+        "- **Class**: The registered name, the value of `type:`.",
+        "- **Contract attributes**: The class attributes that the contract rules compare. "
+        "Each registry defines its own.",
+        "- **Status**: The verification level of the class ([Status](#status)).",
+        "- **Source**: The paper, method or library that the class implements, and the origin "
+        "of the code. Third-party code is listed in `THIRD_PARTY_NOTICES.md`.",
+        "- **Description**: The first sentence of the class docstring.",
+        '- **Extras**: Optional dependencies, installed with `pip install -e ".[<extra>]"`.',
+        "- **Configs**: The configs under `configs/` whose resolved tree names the class.",
+        "",
+        "## Status",
+        "",
+        *(f"- `{value}`: {text}" for value, text in STATUS_TEXT.items()),
+        "",
+        "A status carries no information on grasp-detection AP.",
         "",
     ]
     for registry in [name for name in SLOTS if name in by_registry]:
@@ -222,7 +310,7 @@ def components_page() -> str:
             # Which classes exist depends on the installed PyTorch, so the page does not
             # list them: it would differ from one environment to the next.
             lines += [
-                "Named by class, whatever the installed PyTorch provides; "
+                "Any class of the installed PyTorch, by name. "
                 f"`grasppanda components --slot {registry.lower()}` lists them.",
                 "",
             ]
@@ -231,8 +319,8 @@ def components_page() -> str:
                 continue
         fields = CONTRACT_FIELDS.get(registry, ())
         with_needs = any(entry.extras for entry in members)
-        headers = ["Component", *(f"`{name}`" for name in fields), "Status", "Source"]
-        headers += ["What it is"] + (["Needs"] if with_needs else []) + ["Shipped configs"]
+        headers = ["Class", *(f"`{name}`" for name in fields), "Status", "Source"]
+        headers += ["Description"] + (["Extras"] if with_needs else []) + ["Configs"]
         rows = []
         for entry in members:
             row = [f"`{entry.name}`"]
@@ -243,10 +331,9 @@ def components_page() -> str:
                 row += [_needs(entry.extras)]
             row += ["<br>".join(f"`{config}`" for config in entry.used_by) or "—"]
             rows.append(row)
-        body = [f"- `{name}`: {FIELD_HELP[name]}" for name in fields] + ([""] if fields else [])
+        body = [f"- `{name}`: {FIELD_TEXT[name]}" for name in fields] + ([""] if fields else [])
         body += ["<div data-search-exclude markdown>", "", *_table(headers, rows), "", "</div>"]
-        noun = "class" if len(members) == 1 else "classes"
-        lines += [f'??? note "{len(members)} registered {noun}"', "", *_indent(body), ""]
+        lines += ['??? note "Classes"', "", *_indent(body), ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -415,7 +502,7 @@ def _first_sentence(message: str) -> str:
 
 
 def pair_table(row_slot: str, column_slot: str) -> Iterator[str]:
-    """A Markdown table of pairwise verdicts with the reasons numbered below it."""
+    """A Markdown table of pairwise results with the reasons numbered below it."""
     variants = stage_variants()
     reasons: list[str] = []
     rows = []
@@ -457,7 +544,7 @@ def method_models() -> dict[str, dict[str, Any]]:
 
 def method_encoder_verdicts() -> dict[str, dict[str, str]]:
     """Encoder → method → "" (its kind fits as is), an adapter name, or "refused": the
-    verdicts of :func:`encoder_verdicts` on the shipped model of each method."""
+    results of :func:`encoder_verdicts` on the shipped model of each method."""
     wrap, models = adapters(), method_models()
     verdicts: dict[str, dict[str, str]] = {}
     for name in in_tree("BACKBONES"):
@@ -479,9 +566,8 @@ def method_encoder_verdicts() -> dict[str, dict[str, str]]:
 def _encoders_region() -> str:
     verdicts = method_encoder_verdicts()
     methods = list(method_models())
-    wrap = adapters()
     entries = {entry.name: entry for entry in collect(["BACKBONES"], in_tree_only=True)}
-    headers = ["Encoder", "`output`", "Width", "Status", "Needs", *methods]
+    headers = ["Encoder", "`output`", "Width", "Status", "Extras", *methods]
     rows = []
     for name, per_method in verdicts.items():
         entry = entries[name]
@@ -501,59 +587,43 @@ def _encoders_region() -> str:
         {name for name, per_method in verdicts.items() if "refused" in per_method.values()}
     )
     summary = (
-        f"{len(verdicts)} registered scene encoders: "
+        f"The registry holds {len(verdicts)} scene encoders besides adapters and wrappers: "
         + ", ".join(f"{count} return `{kind}` features" for kind, count in sorted(kinds.items()))
         + ". "
     )
     if refused:
         summary += (
-            "Refused under at least one method even with an adapter: "
+            "Refused under at least one method, also inside an adapter: "
             + ", ".join(f"`{name}`" for name in refused)
             + "."
         )
     else:
         summary += (
-            "Every one passes the contract under every seed-based method: as it is where its "
-            "output is what the method's proposal needs, otherwise inside the adapter that "
-            "`grasppanda compose` inserts ("
-            + " or ".join(f"`{name}`" for name in wrap.values())
-            + ")."
+            "The rules accept each encoder under each seed-based method, alone or inside "
+            "the adapter that `grasppanda compose` inserts."
         )
+    widths = method_seed_widths()
     legend = [
-        f"{YES}: the features of `model.backbone: {{type: <Encoder>}}` live where the proposal "
-        "of the method needs them. *in `Adapter`*: the bare swap is refused with a message "
-        "that names the adapter; `model.backbone: {type: <Adapter>, backbone: {type: "
-        "<Encoder>}}` passes that rule.",
-        "",
-        "Adapters: "
-        + "; ".join(
-            f"`{name}` turns any encoder into a `{kind}` one" for kind, name in wrap.items()
-        )
-        + ".",
-        "",
-        "*Width* is the number of channels the encoder returns with its constructor "
-        "defaults, as it declares it (`Backbone.output_channels`); `(out_channels)` marks an "
-        "encoder that has an option of that name to set it. The other stages take whatever "
-        "width arrives, with these exceptions among the methods as shipped: "
-        + (
-            "; ".join(
-                f"{method} needs **{width}** channels (`{grouper}` adds the seed features "
-                "to its crop features)"
-                for method, (width, grouper) in method_seed_widths().items()
-            )
-            or "none"
-        )
-        + ". An encoder of another width is refused there by the config check, with both "
-        "numbers and the ways out; `grasppanda compose` takes one of them by itself (the "
-        "encoder's `out_channels`, or the projected variant of the grouper). *once built*: "
-        "the width follows from a library model or a layout that only the constructor "
-        "resolves, so the check builds the encoder once, without released weights.",
+        f"- {YES}: the encoder output is the kind of features that the proposal of the "
+        "method reads.",
+        "- in `<adapter>`: the rules refuse the encoder alone and accept "
+        "`{type: <adapter>, backbone: {type: <encoder>}}`.",
+        "- Width: the output channels with the constructor defaults "
+        "(`Backbone.output_channels`). `(out_channels)` marks an encoder with an option of "
+        "that name. `once built`: the width is known after the encoder is built.",
+        "- Status: the verification level ([Registered classes](../components.md#status)).",
+    ]
+    legend += [
+        f"- `{grouper}` of {method} adds the seed features to its crop features and "
+        f"requires an encoder width of {width} channels. `grasppanda compose` sets "
+        "`out_channels` of the encoder or selects the projected variant of the grouper."
+        for method, (width, grouper) in widths.items()
     ]
     return "\n".join(
         [
             summary,
             "",
-            '??? note "Every encoder under every method"',
+            '??? note "Scene encoders under each method"',
             "",
             *_indent(
                 [
@@ -654,17 +724,17 @@ def _stage_sets_region() -> str:
     ]
     return "\n".join(
         [
-            f"The contracts accept **{len(legal)} of {total}** combinations of the registered "
-            "stage classes (an assigner counts twice when it has options that switch optional "
-            "fields on, a proposal when it has an option that leaves a seed score to the view "
-            "stage). By head bundle and kind of encoder output:",
+            f"The rules accept **{len(legal)} of {total}** combinations of the registered "
+            "stage classes. An assigner with options that enable optional fields counts as "
+            "two variants. A proposal with an option that leaves a seed score to the view "
+            "stage counts as two variants.",
             "",
-            *_table(["Head bundle", *(f"`{kind}` encoder" for kind in kinds), "Shipped by"], rows),
+            *_table(["Head bundle", *(f"`{kind}` encoder" for kind in kinds), "Methods"], rows),
             "",
-            f"Every set, one per line: [stage_sets.json]({STAGE_SETS.name}) (the stage classes "
-            "by index into `variants`; `methods` holds the set of each method as shipped). A "
-            "sample of them was trained on real frames: "
-            "[Sets of stages](measured_combinations.md#sets-of-stages).",
+            f"[{STAGE_SETS.name}]({STAGE_SETS.name}) lists every set, one per line, as indices "
+            "into `variants`. `methods` holds the set of each method config. "
+            "[Sets of stages](measured_combinations.md#sets-of-stages) lists the probe results "
+            "of a sample of the sets.",
         ]
     )
 
@@ -679,11 +749,10 @@ def stage_sets_json() -> str:
     }
     head = {
         "about": (
-            "Every combination of stage variants the contract rules of the seed-based skeleton "
-            "accept (tools/make_component_docs.py; docs/advanced_guides/swapping.md). A set is "
-            "the index of its variant in `variants`, slot by slot in the order of `slots`. "
-            "Accepted by the contracts is not measured: a sample was probed on real frames "
-            "(docs/advanced_guides/measured_combinations.md)."
+            "Combinations of stage variants of the seed-based methods that the contract rules "
+            "accept. Each set holds the index of its variant in `variants`, slot by slot in "
+            "the order of `slots`. Generated by tools/make_component_docs.py. Probe results of "
+            "a sample: docs/advanced_guides/measured_combinations.json."
         ),
         "slots": list(SLOT_ORDER),
         "variants": variants,
@@ -700,11 +769,81 @@ def stage_sets_json() -> str:
     )
 
 
+#: Refusal kind → (meaning, resolution), in the order of ``REFUSAL_KINDS``.
+KIND_TEXT = {
+    "structural": (
+        "The components do not work together with any options.",
+        "Select another component for one of the two slots.",
+    ),
+    "not-implemented": (
+        "No registered component joins the two stages.",
+        "Select another component for one of the two slots.",
+    ),
+    "fixed-by-compose": (
+        "An adapter or an option that the config does not contain resolves the refusal.",
+        "Compose the config with `grasppanda compose`, or add the adapter or option that the "
+        "message names.",
+    ),
+    "not-a-combination": (
+        "Two options of the config disagree, or an option is missing.",
+        "Set the option that the message names, or select the preset of the component.",
+    ),
+    "policy": (
+        "The component runs model code from a hub repository.",
+        "Set `accept_remote_code: true` in the node of the component.",
+    ),
+}
+
+
+def _refusals_region() -> str:
+    from grasppanda.combine.reach import REFUSAL_WORDS
+    from grasppanda.config.errors import REFUSAL_KINDS
+
+    if set(KIND_TEXT) != set(REFUSAL_KINDS) or set(REFUSAL_WORDS) != set(REFUSAL_KINDS):
+        raise SystemExit(f"refusal kinds without a text: {sorted(REFUSAL_KINDS)}")
+    rows = [[f"`{kind}`", REFUSAL_WORDS[kind], *KIND_TEXT[kind]] for kind in REFUSAL_KINDS]
+    return "\n".join(_table(["Kind", "Label", "Meaning", "Resolution"], rows))
+
+
+#: Composed configs of the repository, beside the method configs.
+EXPERIMENTAL = REPO / "configs" / "experimental"
+
+
+def experimental_configs() -> list[tuple[str, str, str]]:
+    """(method, config name, request) of every composed config in ``configs/experimental/``,
+    read from the header that ``grasppanda compose`` writes."""
+    found = []
+    for path in sorted(EXPERIMENTAL.glob("*.yaml")):
+        header: dict[str, str] = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("#"):
+                break
+            match = re.match(r"#\s+(base|set)\s+(.+)$", line)
+            if match and match.group(1) not in header:
+                header[match.group(1)] = match.group(2).strip()
+        if "base" not in header or "set" not in header:
+            raise SystemExit(f"{path}: no compose header (base, set)")
+        method = re.search(r"\(([^;)]+)", header["base"])
+        found.append((method.group(1) if method else "—", path.stem, header["set"]))
+    return found
+
+
+def _configs_region() -> str:
+    rows = []
+    for method, name, request in experimental_configs():
+        pairs = re.findall(r"(\S+) `([^`]+)`", request)
+        sets = ", ".join(f"`{slot}={option}`" for slot, option in pairs) or request
+        rows.append([method, f"`experimental/{name}`", sets])
+    return "\n".join(_table(["Method", "Config", "`--set`"], rows))
+
+
 def swapping_regions() -> dict[str, str]:
     return {
+        "refusals": _refusals_region(),
         "encoders": _encoders_region(),
         "pairs": _pairs_region(),
         "stage-sets": _stage_sets_region(),
+        "configs": _configs_region(),
     }
 
 

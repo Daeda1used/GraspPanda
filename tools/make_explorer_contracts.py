@@ -1,28 +1,25 @@
-"""Generate the contract answers of the combination explorer.
+"""Generate the stored config-check answers of the explorer.
 
-The explorer answers a selection from the measured records. Most selections of two slots
-have no record, and for those the page can still say one thing that is a fact: what
-``grasppanda compose`` answers. This tool asks it, for every method, for every option of a
-slot alone and for every pair of options of two different slots, and writes the answers
-into ``docs/explorer/explorer_contracts.json``: accepted (with the adapter compose
-inserted, if any) or refused with the messages, whole, and the kind of the refusal. The
-slots of the training recipe (optimizer, schedule, hooks, augmentation) are asked alone and
-in pairs among themselves; a recipe option together with a stage is not stored (it would
-double the file and the time for an answer the contract rules give on the stage alone), so
-the page says "not measured" there and prints the commands.
+The explorer answers a selection from the probe records. For a selection without a record,
+the page shows the answer of ``grasppanda compose``. This tool asks compose, for every
+method, for every option of a slot alone and for every pair of options of two different
+slots, and writes the answers to ``docs/explorer/explorer_contracts.json``: accepted (with
+the adapter that compose inserted, if any), or refused with the messages and the kind of
+the refusal. The slots of the training recipe (optimizer, schedule, hooks, augmentation)
+are asked alone and in pairs among themselves. A recipe option together with a stage is
+not stored, and the page prints the commands for it.
 
-Nothing is trained and no dataset is read: this is the check of the contract rules and of
-the config, the same call ``grasppanda compose`` makes. The page shows it as a second
-tier, "contract check", never as a measured verdict.
+No model is trained and no dataset is read: the answer is the config check that
+``grasppanda compose`` runs. The page shows it as a config check, apart from the probe
+results.
 
     python -m tools.make_explorer_contracts            # rewrite (a few minutes, --jobs N)
     python -m tools.make_explorer_contracts --sample 40 # exit 1 when 40 answers drawn from
                                                         # the file differ from compose now
 
-``tests/unit/test_explorer.py`` runs the sample check, so answers that went stale with a
-change of the contract rules fail CI; an option added since the last run simply has no
-contract answer on the page until this tool runs again. Run ``python -m
-tools.make_explorer`` first: the options are read from its file.
+``tests/unit/test_explorer.py`` runs the sample check. An option added after the last run
+has no stored answer until this tool runs again. Run ``python -m tools.make_explorer``
+first: the options are read from its file.
 """
 
 from __future__ import annotations
@@ -145,8 +142,9 @@ def build(jobs: int) -> dict[str, Any]:
     return {
         "generated_by": "tools/make_explorer_contracts.py; do not edit by hand",
         "what": (
-            "What `grasppanda compose` answers for one option alone and for two options of "
-            "two slots: accepted, or refused with the messages. No probe, no training."
+            "Answers of `grasppanda compose` for each option alone and for each pair of "
+            "options of two slots: accepted, or refused with the messages. No probe or "
+            "training."
         ),
         "counts": {
             "answers": len(todo),

@@ -59,7 +59,7 @@ class FurthestPointSubsample(Backbone):
         fps_tie_break: Which point is sampled when several are equally far from the
             points chosen so far: ``lowest_index`` takes the first, ``pointnet2_cuda``
             follows the order of that lineage's sampling kernel (what the
-            GraspNet-baseline reference config uses).
+            GraspNet-baseline config uses).
         in_channels: Leave unset to take it from the wrapped backbone. A parent that
             injects it has it passed down, and the wrapped backbone's config must agree.
     """

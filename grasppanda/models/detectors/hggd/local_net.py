@@ -7,8 +7,8 @@ max-pooled into one vector. That vector is joined with an embedding of the parti
 grasp ``(theta, width, depth offset)`` and read out twice: one logit per rotation
 anchor, and one 3-D offset per rotation anchor.
 
-The side input enters in the units the reference feeds it: radians, pixels of the
-network image and **millimetres**; trained weights depend on that scale.
+The side input enters in the units the official implementation feeds it: radians, pixels of the
+network image and **millimeters**; trained weights depend on that scale.
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ class LocalNet(nn.Module):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """He initialisation of the layers outside the point branch; biases zero there."""
+        """He initialization of the layers outside the point branch; biases zero there."""
         for module in (
             self.reduce,
             self.info,

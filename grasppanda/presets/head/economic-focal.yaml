@@ -6,12 +6,11 @@
 # `kornia`.
 #
 # Settings to tune:
-# * gamma: 2.0 on all three class terms. The quality classes are the unbalanced ones (class 0
-#   holds 'no usable grasp' and the worst level); angle and depth may do as well with the plain
-#   cross-entropy.
-# * decode_argmax: supervised differs from the reference (`all_logits`); it keeps a seed from
-#   being decoded to the never-supervised extra class.
-# * loss weights: 1 as for the cross-entropies they replace; a focal term is smaller by its
+# * gamma: 2.0 on all three class terms. The quality classes are unbalanced: class 0 holds
+#   'no usable grasp' and the worst level.
+# * decode_argmax: supervised (official implementation: `all_logits`). A seed is not decoded
+#   to the extra class, which receives no supervision.
+# * loss weights: 1, as for the cross-entropies they replace. A focal term is smaller by its
 #   modulating factor.
 # * score_kind. The decoded score is a weighted sum of raw logits, as in `economic`.
 model:
@@ -22,10 +21,10 @@ model:
     depth_step: 0.01
     num_score: 6
     width_target_scale: 10.0
-    width_decode_gain: 1.2        # reference quirk
-    unmatched_class: true         # reference quirk
+    width_decode_gain: 1.2        # as in the official implementation
+    unmatched_class: true         # as in the official implementation
     decode_argmax: supervised
-    score_decode: logit_weighted  # reference quirk
+    score_decode: logit_weighted  # as in the official implementation
     token_channels: 64
     attention_heads: 1
     attention_dropout: 0.05

@@ -48,7 +48,7 @@ def _env(name: str, default: int) -> int:
 
 
 def world_size() -> int:
-    """Number of processes of this run: the initialised group, else what the launcher says."""
+    """Number of processes of this run: the initialized group, else what the launcher says."""
     if dist.is_available() and dist.is_initialized():
         return dist.get_world_size()
     return max(_env("WORLD_SIZE", 1), 1) if "LOCAL_RANK" in os.environ else 1
@@ -93,14 +93,14 @@ def sync_batchnorm(model: nn.Module, device: torch.device) -> nn.Module:
     """Convert batch-norm layers so that their statistics span all processes.
 
     With one process plain batch norm already sees the whole batch, so the model is
-    returned unchanged. PyTorch implements the synchronised layer for CUDA only.
+    returned unchanged. PyTorch implements the synchronized layer for CUDA only.
     """
     if not is_distributed():
         return model
     if device.type != "cuda":
         raise EngineError(
             "train.sync_bn is set, but this run uses several CPU processes and PyTorch "
-            "synchronises batch norm on CUDA only. Unset train.sync_bn or run on GPUs."
+            "synchronizes batch norm on CUDA only. Unset train.sync_bn or run on GPUs."
         )
     return nn.SyncBatchNorm.convert_sync_batchnorm(model)
 

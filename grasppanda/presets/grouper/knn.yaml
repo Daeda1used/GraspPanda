@@ -1,10 +1,10 @@
 # LocalGroup over the 16 nearest seeds of every seed, as DGCNN gathers neighbors.
 #
-# A k-nearest-neighbour crop (Wang et al., DGCNN, TOG 2019) has no radius: every crop has
+# A k-nearest-neighbor crop (Wang et al., DGCNN, TOG 2019) has no radius: every crop has
 # exactly `nsample` members, near or far, so sparse regions reach further.
 #
 # Settings to tune:
-# * nsample: k. With 1024 seeds per frame 16 neighbours span a few centimetres on an
+# * nsample: k. With 1024 seeds per frame 16 neighbors span a few centimeters on an
 #   object and much more on the table; raise it with the seed count.
 # * radius: only the unit the offsets are divided by; hmin and hmax are not read.
 # * mlp_channels: the last width is the width the head bundle is built for (256).

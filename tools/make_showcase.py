@@ -2,26 +2,28 @@
 
 ``resources/showcase-{light,dark}.svg`` (and the same files under ``docs/assets/`` for the
 documentation) are one loop of twenty-five seconds: a terminal in which a combination is
-composed, a wrong swap is refused with the conflict and the fix, and a probe ends with its
-verdict, under the pipeline of the method whose slots flip to the chosen options. They are
-SVG files animated with CSS keyframes: no script, no font download, a few dozen kilobytes.
+composed, a wrong swap is refused with the conflict and the fix, and a probe reports its
+result, under the pipeline of the method whose slots change to the chosen options. They
+are SVG files animated with CSS keyframes: no script, no font download, a few dozen
+kilobytes.
 
 The method is :data:`METHOD` and the combination :data:`SWAP`, a cell of the measured grid
-(:data:`RECORD`) whose record says ``runs``: the picture shows a combination that was
-measured, on a method that is one of six. ``tests/unit/test_showcase.py`` holds the record,
-the composed config hash and the pictures to it.
+(:data:`RECORD`) whose record says ``runs``. ``tests/unit/test_showcase.py`` compares the
+record, the composed config hash and the pictures.
 
-Every line of terminal text is real output. ``resources/showcase_transcript.json`` holds
-what three commands printed, whole; the picture shows a selection of those lines
-(:data:`SCENES`), and :func:`shown` refuses a line that is not in the transcript. Lines
-are dropped, never invented; a line that is too long for the picture is wrapped at a
-word. Shown still (no animation, or reduced motion asked for), the picture is its last
-frame: the probe with its verdict.
+Every line of terminal text is command output. ``resources/showcase_transcript.json``
+holds what the three commands printed, whole; the picture shows a selection of those lines
+(:data:`SCENES`), and :func:`shown` refuses a line that is not in the transcript. A line
+that is too long for the picture is wrapped at a word. Shown still (no animation, or
+reduced motion requested), the picture is its last frame: the probe with its result.
 
-    python -m tools.make_showcase            # rewrite the two pictures from the transcript
-    python -m tools.make_showcase --check    # exit 1 when a picture is stale
-    python -m tools.make_showcase --capture  # run the three commands again (needs
-                                             # GraspNet-1Billion and a GPU for the probe)
+    python -m tools.make_showcase                            # write the two pictures
+    python -m tools.make_showcase --check                    # exit 1 when a picture is stale
+    python -m tools.make_showcase --capture                  # run the three commands again
+    python -m tools.make_showcase --capture compose refuse   # run these commands only
+
+``compose`` and ``refuse`` run on the CPU without a dataset; ``probe`` needs
+GraspNet-1Billion and a GPU.
 
 To show another method, set :data:`METHOD`, :data:`SWAP`, :data:`REFUSED` and
 :data:`RECORD`, capture, and adjust the line patterns of :data:`SCENES` to its output.
@@ -65,9 +67,8 @@ RECORD = "cross/FineGrasp/point-transformer-v1+cylinder-invres"
 REFUSED = "view=objectness-view"
 #: The file the combination is written to.
 COMPOSED = "finegrasp_ptv1_invres.yaml"
-#: The line in the title bar of the terminal. The exact version the transcript was
-#: captured with is in the transcript file; it names a development build.
-CAPTION = "real output of grasppanda compose and probe · lines dropped, none invented"
+#: The line in the title bar of the terminal.
+CAPTION = "excerpt of the output of grasppanda compose and grasppanda probe"
 #: The three commands, as a user types them after ``grasppanda``.
 COMMANDS: dict[str, list[str]] = {
     "compose": [
@@ -135,24 +136,23 @@ STEP, HOLD = 0.7, 3.0
 # ----------------------------------------------------------------------------- capture
 
 
-def capture() -> dict[str, Any]:
-    """Run the three commands in an empty directory and return what they printed."""
-    import grasppanda
+def capture(names: list[str] | None = None) -> dict[str, Any]:
+    """Run the named commands (default: all three, in order) in an empty directory and
+    return the transcript with their output; the other commands keep their records.
 
+    ``probe`` reads the file that ``compose`` writes, so a capture of ``probe`` runs
+    ``compose`` first.
+    """
     env = {**os.environ, "NO_COLOR": "1", "COLUMNS": "100", "PYTHONPATH": str(REPO)}
     env.pop("FORCE_COLOR", None)
-    from grasppanda.config import git_info
-
-    git = git_info()
-    commit = (git.get("commit") or "")[:7] + ("+dirty" if git.get("dirty") else "")
-    # The version string is whatever the last build wrote; the commit names the code.
-    found: dict[str, Any] = {
-        "grasppanda": grasppanda.__version__,
-        "commit": commit or None,
-        "commands": {},
-    }
+    wanted = list(COMMANDS) if not names else [name for name in COMMANDS if name in names]
+    if "probe" in wanted and "compose" not in wanted:
+        wanted.insert(0, "compose")
+    previous = transcript()["commands"] if TRANSCRIPT.is_file() else {}
+    found: dict[str, Any] = {"commands": dict(previous)}
     with tempfile.TemporaryDirectory() as directory:
-        for name, args in COMMANDS.items():
+        for name in wanted:
+            args = COMMANDS[name]
             done = subprocess.run(
                 [sys.executable, "-m", "grasppanda.cli.main", *args],
                 cwd=directory,
@@ -392,7 +392,7 @@ def svg(dark: bool) -> str:
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
         f'height="{height}" role="img" aria-label="GraspPanda: a combination is composed, a wrong '
-        'swap is refused with the conflict and the fix, and a probe ends with its verdict">',
+        'swap is refused with the conflict and the fix, and a probe reports its result">',
         "<style>/*KEYFRAMES*/</style>",
         f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="{page["bg"]}" '
         f'stroke="{page["line"]}" stroke-width="2"/>',
@@ -403,8 +403,8 @@ def svg(dark: bool) -> str:
     parts.append(
         f'<text x="{left}" y="42" font-family="{SANS}" font-size="24" font-weight="700">'
         f'<tspan fill="{page["brand"]}">GraspPanda</tspan>'
-        f'<tspan fill="{page["muted"]}" font-weight="400" font-size="21">  ·  {METHOD}, one of '
-        f"{len(_docs_chips().methods())} methods: every stage is a slot</tspan></text>"
+        f'<tspan fill="{page["muted"]}" font-weight="400" font-size="21">  ·  the stages of '
+        f"{METHOD}</tspan></text>"
     )
     starts, moment = {}, 0.0
     for name, scene in SCENES.items():
@@ -562,10 +562,17 @@ def stale() -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--check", action="store_true", help="do not write; exit 1 when stale")
-    parser.add_argument("--capture", action="store_true", help="run the commands again first")
+    parser.add_argument(
+        "--capture",
+        nargs="*",
+        choices=tuple(COMMANDS),
+        metavar="COMMAND",
+        help="run these commands again first and replace their output in the transcript "
+        f"(default: all of {', '.join(COMMANDS)}; probe needs GraspNet-1Billion and a GPU)",
+    )
     args = parser.parse_args(argv)
-    if args.capture:
-        found = capture()
+    if args.capture is not None:
+        found = capture(args.capture)
         TRANSCRIPT.write_text(
             json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
         )

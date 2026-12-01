@@ -4,8 +4,7 @@
 # The wrapped crop is GSNet's seed cylinder. It is computed once per seed and repeated
 # for every depth bin with a learned embedding of the bin. It lets any (seed, channel)
 # grouper feed the head bundle of GraspNet-baseline and Scale-Balanced-Grasp. The crop
-# does not depend on the depth: only the embedding tells the bins apart, which is weaker
-# than a crop per depth.
+# does not depend on the depth; only the embedding tells the bins apart.
 #
 # Settings to tune:
 # * num_depth: the `num_depth` of the head bundle (4).

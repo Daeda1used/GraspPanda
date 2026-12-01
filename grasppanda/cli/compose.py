@@ -12,9 +12,10 @@
 
 The command builds the combination from the base config and the presets, fits a new
 encoder to what the method feeds and expects, inserts the encoder adapter the contracts
-ask for (and says so), runs the config check and prints the verdict of the contract rules
-stage by stage. An accepted combination is written as a child config whose header says
-how it was made; a refused one prints the conflict and the fix, and nothing is written.
+ask for (and lists it), runs the config check and prints the result of the contract rules
+stage by stage. An accepted combination is written as a child config whose header holds
+the command and the inserted settings; a refused one prints the conflict and the fix, and
+nothing is written.
 
 Exit status: 0 accepted, 1 refused by the contracts or the config check, 2 the request
 itself is wrong (unknown slot, preset or component; a detector without slots; a base that
@@ -49,14 +50,14 @@ A choice is a preset (`grasppanda compose --list`) or a registered component by 
 `--set labels=dense|compact` sets the label set of the training data (by default the
 head bundle's), `--unset key.path` puts an option back to the default of its component.
 
-compose inserts what lifts a refusal and says so: an encoder adapter, an axis adapter
-between grouper and head, the projected grouper, the assigner options a stage reads,
-graspness only for a proposal next to a view stage that owns objectness, the decode
-option of a head, the label set of the head in the data recipe. `--no-adapter` does none
-of these. Every refusal says why in brackets (`refusal_kinds` in --json): structural
-(incompatible by design), not-implemented (not supported), fixed-by-compose (requires a
-setting that compose adds), not-a-combination (requires the settings of a preset) or policy
-(requires consent).
+compose inserts the settings that resolve a refusal and lists them in its report: an
+encoder adapter, an axis adapter between grouper and head, the projected grouper, the
+assigner options a stage reads, graspness only for a proposal next to a view stage that
+owns objectness, the decode option of a head, the label set of the head in the data
+recipe. `--no-adapter` inserts none of these. Each refusal names its kind in brackets
+(`refusal_kinds` in --json): structural (incompatible by design), not-implemented (not
+supported), fixed-by-compose (requires a setting that compose adds), not-a-combination
+(requires the settings of a preset) or policy (requires consent).
 
 examples (one per method):
   grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list view
@@ -72,7 +73,7 @@ examples (one per method):
 
 the base is a config that inherits fragments only, like the method configs under configs/
 (a chain is two levels deep). A config that was composed is composed again from its own
-base with both requests merged. Without -o the verdict is printed and nothing is written.
+base with both requests merged. Without -o the report is printed and no file is written.
 
 exit status:
   0  accepted (and written, with -o)
@@ -91,15 +92,17 @@ def register(commands: Any) -> None:
         "compose",
         help="compose a config from a base config and presets, and check it",
         description=(
-            "Compose a child config: a base config with one component per --set, taken from\n"
-            "a preset or from the registry. The contract rules and the config check decide\n"
-            "whether it is written."
+            "Compose a child config from a base config and one preset or registered component\n"
+            "per --set. The contract rules and the config check decide whether the config is\n"
+            "written."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     command_parser(parser)
-    parser.add_argument("-o", "--output", metavar="FILE", help="write the composed config here")
+    parser.add_argument(
+        "-o", "--output", metavar="FILE", help="file to write the composed config to"
+    )
     parser.add_argument("--force", action="store_true", help="with -o: replace FILE when it exists")
     parser.add_argument(
         "--list",
@@ -107,8 +110,9 @@ def register(commands: Any) -> None:
         nargs="?",
         const="all",
         metavar="SLOT",
-        help="list the presets (of one slot, or all) and the components without one; after "
-        "a method config: the options of its slots, with what was measured for each",
+        help="list the presets of one slot (or of all slots) and the components without a "
+        "preset; after a method config, list the options of its slots with the recorded "
+        "results of each",
     )
     parser.add_argument("--show", metavar="SLOT=PRESET", help="print one preset file")
     parser.add_argument("--json", action="store_true", help="machine-readable report")
@@ -139,7 +143,8 @@ LIST_HEADER = (
     "Slots and their presets. Each slot names the methods it applies to. `runs under`: the\n"
     "methods the preset ran under on real frames, of those it is a swap under (a method that\n"
     "ships it is not counted; one short probe per method on GraspNet-1Billion RealSense).\n"
-    "The options of one method, with every level: grasppanda compose <method config> --list."
+    "The options of one method, with every verification level:\n"
+    "grasppanda compose <method config> --list."
 )
 
 
@@ -312,7 +317,7 @@ def _report(composition: Any, written: Path | None, color: bool) -> None:
         print(table(["slot", "component", "from"], rows, enabled=color))
         print()
     if composition.actions:
-        print(style("what compose did", "bold", enabled=color))
+        print(style("changes made by compose", "bold", enabled=color))
         for action in composition.actions:
             _paragraph("•", action)
         print()
@@ -338,8 +343,8 @@ def _report(composition: Any, written: Path | None, color: bool) -> None:
     else:
         _paragraph(
             "-",
-            f"contracts: {composition.detector} is not built on the seed-based skeleton, so "
-            "there are no stage contracts to compare; the config check below is the verdict.",
+            f"contracts: {composition.detector} is not built on the seed-based skeleton and "
+            "has no stage contracts; the config check below decides.",
         )
     print()
     print(style("config check", "bold", enabled=color))
@@ -430,7 +435,7 @@ def run(args: argparse.Namespace) -> int:
 
         configs = "\n".join(f"  {config}" for config in methods().values())
         print(
-            "compose needs a base config (or --list / --show): a config of yours, or one of "
+            "compose needs a base config (or --list / --show): a config file, or one of "
             f"the method configs\n{configs}\n"
             "and one --set per slot: grasppanda compose <method config> --set <slot>=<option>. "
             "The slots and their options: grasppanda compose --list.",
@@ -463,7 +468,7 @@ def run(args: argparse.Namespace) -> int:
             written.unlink()
             return wrong(
                 f"the file written to {written} does not load to the config that was checked; "
-                "it was removed. Please report this with the command."
+                "it was removed. Report this as a bug, with the command."
             )
     text = composition.text(written)
     if args.json:

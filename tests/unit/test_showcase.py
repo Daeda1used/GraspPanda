@@ -1,5 +1,5 @@
-"""The animated showcase shows real output of a measured combination on one of the
-methods, and is what its tool writes (for the README and for the documentation)."""
+"""The animated showcase shows the output of a measured combination of one method, and
+is what its tool writes (for the README and for the documentation)."""
 
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ def test_the_pictures_are_plain_animated_svg(tool):
         path = RESOURCES / name
         text = path.read_text(encoding="utf-8")
         assert path.stat().st_size < 900_000
-        assert f"{tool.METHOD}, one of 6 methods" in html.unescape(text)
+        assert f"the stages of {tool.METHOD}" in html.unescape(text)
         assert "@keyframes" in text and "infinite" in text
         assert "<script" not in text and "href=" not in text and "url(" not in text
         assert "@font-face" not in text and "@import" not in text
@@ -126,7 +126,7 @@ def test_the_picture_reads_at_the_pace_of_a_reader_and_stands_still_complete(too
         text = (RESOURCES / name).read_text(encoding="utf-8")
         assert "prefers-reduced-motion:reduce" in text and "animation:none" in text
         # Without the animation an element shows with its own opacity: the last scene
-        # (the probe and its verdict) is 1, everything else 0.
+        # (the probe and its result) is 1, everything else 0.
         still = dict(re.findall(r"\.(k\d+)\{opacity:([01]);", text))
         verdict = re.search(r'<text class="(k\d+)"[^>]*>✓\xa0runs:', html.unescape(text))
         assert verdict and still[verdict.group(1)] == "1"

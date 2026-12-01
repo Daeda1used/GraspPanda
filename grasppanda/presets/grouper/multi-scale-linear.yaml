@@ -6,9 +6,9 @@
 # crops with EconomicGrasp's module instead.
 #
 # Settings to tune:
-# * radius: 0.07 m, the largest crop; `radius_scales` gives 0.0175, 0.035, 0.0525 and 0.07
-#   m. The crops gather among the seeds, so the radii belong to the proposal.
-# * fusion: linear here; max and mean are the other values.
+# * radius: 0.07 m, the largest crop; `radius_scales` gives 0.0175, 0.035, 0.0525 and
+#   0.07 m. The crops gather among the seeds, so the radii belong to the proposal.
+# * fusion: linear; max and mean are the other values.
 # * branch: any seeds-support grouper with a `radius` (LocalGroup, CylinderGroup, ...).
 # * AP: not measured. The preset has probe records only.
 model:

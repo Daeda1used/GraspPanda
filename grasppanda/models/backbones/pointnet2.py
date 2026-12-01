@@ -12,23 +12,23 @@ Two registered forms share one engine:
   levels, 1024 seeds with 256 channels.
 * :class:`PointNet2Dense` propagates all the way back to the input points
   (``output = "dense"``). Its defaults are the semantic-segmentation network of the
-  paper as published in the authors' repository.
+  paper as published in the official repository.
 
 Why the details are spelled out as constructor arguments: PointNet++ exists in two
-lineages that differ in ways a checkpoint notices. The authors' TensorFlow code groups
+lineages that differ in ways a checkpoint notices. The official TensorFlow code groups
 raw offsets and interpolates with inverse *squared* distance (the paper's ``p = 2``).
 The PyTorch lineage (Pointnet2_PyTorch, then VoteNet, then GraspNet-baseline) can divide
 the grouped offsets by the ball radius, interpolates with inverse distance (``p = 1``),
 and its sampling kernel never picks a point closer than about 3 cm to the origin. Each
 difference is a named argument whose default is what the published configuration does.
 
-Provenance. Written for this code base on the reference operators of
+Provenance. GraspPanda implementation on the pure-PyTorch operators of
 :mod:`grasppanda.ops`. The module tree and parameter names (``sa1.mlp_module.layer0.conv``,
 ``fp1.mlp.layer0.bn.bn`` ...) deliberately follow VoteNet's ``Pointnet2Backbone``
-(Facebook Research, MIT licence), which builds on Erik Wijmans' Pointnet2_PyTorch (public
+(Facebook Research, MIT license), which builds on Erik Wijmans' Pointnet2_PyTorch (public
 domain), so that state dicts of that lineage load without renaming. GraspNet-baseline
-itself is under a non-commercial licence: only its published hyper-parameters are used
-here, and its released weights are an evaluation aid, not part of this project.
+itself is under a non-commercial license: this module uses only its published
+hyper-parameters, and its released weights serve evaluation and are not distributed.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class _SharedMLP(nn.Sequential):
 
 
 class _SetAbstraction(nn.Module):
-    """Sample centres, group a ball around each, run a shared MLP and max-pool."""
+    """Sample centers, group a ball around each, run a shared MLP and max-pool."""
 
     def __init__(
         self,
@@ -271,7 +271,7 @@ class PointNet2(_PointNet2):
     """PointNet++ (SSG) returning features on a furthest-point subsample of the scene.
 
     The defaults are the GraspNet-baseline backbone: abstraction to 2048 / 1024 / 512 /
-    256 points with radii 0.04 / 0.1 / 0.2 / 0.3 m and 64 / 32 / 16 / 16 neighbours,
+    256 points with radii 0.04 / 0.1 / 0.2 / 0.3 m and 64 / 32 / 16 / 16 neighbors,
     then two propagation levels back to the 1024-point set, 256 channels. Coordinates
     are the only input (``in_channels = 0``); extra per-point features are concatenated
     after the grouped offsets when ``in_channels > 0``.
@@ -284,7 +284,7 @@ class PointNet2(_PointNet2):
         in_channels: Feature channels per point besides the coordinates.
         npoints: Points kept by each set-abstraction level.
         radii: Ball radius of each level, in the unit of the coordinates.
-        nsamples: Neighbours gathered per ball; a ball with fewer points repeats its
+        nsamples: Neighbors gathered per ball; a ball with fewer points repeats its
             first hit.
         sa_mlps: Layer widths of each level's shared MLP.
         fp_mlps: Layer widths of each propagation level, coarsest first. With ``k``
@@ -362,10 +362,10 @@ class PointNet2Dense(_PointNet2):
     """PointNet++ (SSG) propagated back to every input point.
 
     The defaults are the semantic-segmentation network of the paper
-    (``pointnet2_sem_seg`` in the authors' repository): abstraction to 1024 / 256 / 64 /
-    16 points with radii 0.1 / 0.2 / 0.4 / 0.8 m and 32 neighbours, four propagation
+    (``pointnet2_sem_seg`` in the official repository): abstraction to 1024 / 256 / 64 /
+    16 points with radii 0.1 / 0.2 / 0.4 / 0.8 m and 32 neighbors, four propagation
     levels, 128 output channels, raw grouped offsets and inverse squared distance
-    interpolation. Those radii suit room-scale scans; for tabletop clouds in metres
+    interpolation. Those radii suit room-scale scans; for tabletop clouds in meters
     override ``npoints`` and ``radii`` (the :class:`PointNet2` values are a sensible
     start).
 

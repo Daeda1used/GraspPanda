@@ -1,8 +1,8 @@
 """Base classes of the model slots.
 
 Each base is bound to one registry and states the contract its subclasses declare.
-The contracts are what the config checker compares before anything is constructed;
-see ``docs/design/ARCHITECTURE.md`` §8.
+The contracts are what the config checker compares before anything is constructed
+(``docs/design/ARCHITECTURE.md``, "Stage contracts").
 
 Besides its contract, every registered component describes itself with three class
 attributes that ``grasppanda components`` and ``docs/components.md`` are generated from:
@@ -107,7 +107,7 @@ class BaseGraspDetector(nn.Module):
 
     The outer contract every detector family shares. ``predict`` receives an
     :class:`Observation` only; ground truth is reachable solely through the
-    ``supervision`` argument of ``loss``. Train and eval behaviour follow
+    ``supervision`` argument of ``loss``. Train and eval behavior follow
     ``nn.Module.training``.
 
     A detector that needs parameter groups or several optimizers may define
@@ -237,11 +237,10 @@ class Proposal(nn.Module):
     ) -> Mapping[str, Any] | str | None:
         """How a stage configured with ``options`` leaves ``score`` to another stage.
 
-        A config node (with its ``type``) of the stage that does not predict it, which
-        ``grasppanda compose`` puts in when the view stage owns the score; a sentence saying
-        why it cannot as configured; or ``None`` when it has no such option. The contract
-        rules name what is returned, so the default (``None``) is what a stage says that
-        has never been asked.
+        Returns a config node (with its ``type``) of the stage that does not predict it,
+        which ``grasppanda compose`` puts in when the view stage owns the score; a sentence
+        that states why the configured stage cannot leave it; or ``None`` when the stage has
+        no such option (the default). The contract rules quote what is returned.
         """
         return None
 
@@ -250,15 +249,18 @@ class Proposal(nn.Module):
 class ViewStage(nn.Module):
     """Chooses one approach direction per seed. Owns its targets and its loss.
 
-    ``label_formats`` lists the kinds of matched labels the stage can encode its targets
-    from (the assigner's ``label_format`` must be one of them); ``needs_matched`` the
-    optional fields of the matched labels it cannot work without; ``seed_scores`` what
-    it adds to ``SeedSet.scores``; ``applies_seed_weights`` whether its loss honours a
-    per-seed weight returned by the assigner; ``loss_terms`` the kind of every loss
-    option it has (see :class:`Loss`).
-    per-seed weight returned by the assigner. A view stage sees the labels through the
-    assigner only; ``needs_supervision`` names what the labels behind a field it reads
-    must carry (see :attr:`BaseGraspDetector.needs_supervision`).
+    Class attributes:
+
+    * ``label_formats``: the kinds of matched labels the stage encodes its targets from;
+      the assigner's ``label_format`` must be one of them.
+    * ``needs_matched``: the optional fields of the matched labels the stage requires.
+    * ``seed_scores``: the scores the stage adds to ``SeedSet.scores``.
+    * ``applies_seed_weights``: whether its loss applies a per-seed weight returned by
+      the assigner.
+    * ``loss_terms``: the kind of every loss option (see :class:`Loss`).
+    * ``needs_supervision``: what the labels behind a field the stage reads must carry
+      (see :attr:`BaseGraspDetector.needs_supervision`). A view stage reads the labels
+      through the assigner only.
     """
 
     seed_scores: ClassVar[tuple[str, ...]] = ()
@@ -276,7 +278,7 @@ class ViewStage(nn.Module):
 
 @GROUPERS.base
 class Grouper(nn.Module):
-    """Gathers a local neighbourhood per seed.
+    """Gathers a local neighborhood per seed.
 
     ``support`` says which points are grouped; ``out_axes`` names the axes of the
     returned features so that a head never has to guess (or squeeze) them. A grouper
@@ -332,13 +334,12 @@ class Assigner:
 class HeadBundle(nn.Module):
     """Head + target encoder + loss + decoder, swapped as one unit.
 
-    The four parts share one grasp parameterization, so they cannot be mixed across
-    bundles. ``score_kind`` names the meaning of the scores the decoder emits.
-    ``label_format`` is the kind of matched labels the bundle is supervised with (the
-    assigner must return the same); ``needs_matched``, ``applies_seed_weights`` and
-    ``loss_terms`` mean what they mean on :class:`ViewStage`. A bundle whose terms depend
+    The four parts share one grasp parameterization and are not mixed across bundles.
+    ``score_kind`` names the meaning of the scores the decoder emits. ``label_format`` is
+    the kind of matched labels the bundle is supervised with; the assigner must return the
+    same. ``needs_matched``, ``applies_seed_weights``, ``loss_terms`` and
+    ``needs_supervision`` are defined as on :class:`ViewStage`. A bundle whose terms depend
     on its options defines ``loss_terms_for(options)`` beside the attribute.
-    ``needs_supervision`` mean what they mean on :class:`ViewStage`.
     """
 
     in_axes: ClassVar[tuple[str, ...]]

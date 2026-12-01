@@ -246,7 +246,7 @@ information on AP.
       data        8 frames of the config's dataset · 2 per iteration
       probe       as `grasppanda train` with data.train.dataset.split=sample data.train.num_workers=0 evaluation.interval=0 evaluation.save_best=null train.epochs=5 data.val.dataset.split=sample data.val.dataset.frame_step=4 data.val.num_workers=0
       device      cuda
-      trained     20 of 20 iterations · 0.22 s per iteration (median, without data; data 0.20 s), measured on this machine now
+      trained     20 of 20 iterations · 0.22 s per iteration (median, without data; data 0.20 s), measured in this run
       memory      peak 4.1 GiB on the GPU, this process
       losses      first → last · fall from the first active value to the mean of the last quarter
         loss/objectness             0.7379 → 0.3549       fell 43 %

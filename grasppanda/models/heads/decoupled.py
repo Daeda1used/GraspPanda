@@ -4,15 +4,15 @@
 takes the arg-max cell. Here the questions are separated, as in the grasp head of
 FGC-GraspNet: the *score grid* still says how good every cell is, but *which* angle and
 *which* depth to use is answered by two outputs of their own, and the width is predicted
-once per depth bin instead of once per cell. The bundle is written for this toolbox from
-that idea (no upstream code); what each quantity is, a class or a regressed number, is
+once per depth bin instead of once per cell. The bundle implements
+that idea without code of FGC-GraspNet; what each quantity is, a class or a regressed number, is
 an option, so the same bundle also answers "classification or regression" for depth and
 width:
 
 * ``depth: class`` classifies the depth bin, ``regression`` regresses the depth in
   units of ``depth_step`` and decodes a continuous depth;
 * ``width: regression`` regresses one width per depth bin, ``class`` classifies it into
-  ``width_bins`` equal bins of the gripper opening and decodes the bin centre, ``bins``
+  ``width_bins`` equal bins of the gripper opening and decodes the bin center, ``bins``
   predicts a distribution over the same bins, trains it with a distribution focal loss
   and decodes its expectation.
 
@@ -56,7 +56,7 @@ from .codec import AngleDepthCodec
 
 __all__ = ["DecoupledGridHead", "DecoupledPredictions", "DecoupledTargets"]
 
-#: Guard of the score normalisation, as in ``SWADHead``.
+#: Guard of the score normalization, as in ``SWADHead``.
 _SCORE_EPS = 1e-6
 #: ``width`` / ``depth`` option → kind of the loss term it makes.
 _WIDTH_TERMS = {"regression": "value", "class": "class", "bins": "bins"}
@@ -114,7 +114,7 @@ class DecoupledGridHead(HeadBundle):
     Args:
         num_angle: In-plane angle bins of the grid (owned by the codec).
         num_depth: Depth bins of the grid (owned by the codec).
-        depth_step: Metres between depth bins.
+        depth_step: Meters between depth bins.
         hidden_channels: Width of the two hidden layers.
         depth: ``class`` classifies the depth bin; ``regression`` regresses the depth in
             units of ``depth_step`` and decodes a continuous depth within the range of
@@ -125,12 +125,12 @@ class DecoupledGridHead(HeadBundle):
         width_bins: Number of width bins between 0 and the gripper opening, for
             ``width: class`` and ``bins``. The bin positions are ``k / (width_bins - 1)``
             of the opening.
-        width_target_scale: Width targets of ``width: regression`` are metres times this
+        width_target_scale: Width targets of ``width: regression`` are meters times this
             factor.
-        width_decode_gain: Factor on decoded widths. 1.2 is what the reference
+        width_decode_gain: Factor on decoded widths. 1.2 is what the official
             implementations of this family apply; 1.0 decodes what was learned.
         score_target: How label frictions become score targets, as in ``SWADHead``.
-            ``log_friction_fixed_range`` (the default here) normalises with the constant
+            ``log_friction_fixed_range`` (the default of this head) normalizes with the constant
             ``friction_range``; ``log_friction_batch_norm`` with the extrema of the
             supervised cells of the batch.
         friction_range: ``(min, max)`` friction of ``log_friction_fixed_range``. The
@@ -152,9 +152,9 @@ class DecoupledGridHead(HeadBundle):
     score_kind = "predicted_quality"
     status = "tested"
     source = (
-        "after the grasp head of FGC-GraspNet (Lu et al., ICRA 2022), written here; width "
-        "bins with the distribution focal loss of Generalized Focal Loss (Li et al., "
-        "NeurIPS 2020)"
+        "GraspPanda implementation of a grasp head modeled on FGC-GraspNet (Lu et al., "
+        "ICRA 2022); width bins with the distribution focal loss of Generalized Focal Loss "
+        "(Li et al., NeurIPS 2020)"
     )
     #: A weight per seed from the assigner weights all four losses.
     applies_seed_weights = True
@@ -320,7 +320,7 @@ class DecoupledGridHead(HeadBundle):
         angle, depth = self.codec.split_cell(cell)
         seed_mask = matched.valid & (top > 0)
         at_angle = angle[:, None, None].expand(-1, 1, self.codec.num_depth)
-        width = matched.width.gather(1, at_angle).squeeze(1)  # (M, D), metres
+        width = matched.width.gather(1, at_angle).squeeze(1)  # (M, D), meters
         width_mask = seed_mask[:, None] & (score.gather(1, at_angle).squeeze(1) > 0)
         if self.width == "regression":
             width = self.codec.encode_width(width)

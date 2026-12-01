@@ -1,15 +1,14 @@
 # Seed cylinder crop with the edge feature of DGCNN: each neighbor also sees how its
 # features differ from the seed's (LocalGroup).
 #
-# The crop is GSNet's seed cylinder. Every neighbour is encoded from
+# The crop is GSNet's seed cylinder. Every neighbor is encoded from
 # `[offset, f_j - f_i, f_i]` (EdgeConv, Wang et al., TOG 2019) instead of `[offset, f_j]`:
-# the crop sees how the neighbours differ from the seed. Offset-driven aggregation of this
-# kind is what DOGraspNet reports for grasping; its code is under non-commercial terms and
-# was not used.
+# the crop sees how the neighbors differ from the seed. DOGraspNet uses offset-driven
+# aggregation of this kind for grasping.
 #
 # Settings to tune:
-# * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
-#   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
+# * radius / hmin / hmax: the crop gathers among the seeds (1024 per frame in the shipped
+#   recipes), at most `nsample` of them: how many neighbors a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
 #   size.
 # * mlp_channels: the last width is the width the head bundle is built for (256).
@@ -22,5 +21,5 @@ model:
     hmin: -0.02
     hmax: 0.04
     nsample: 16
-    encoder: edge                 # [offset, f_j - f_i, f_i] per neighbour
+    encoder: edge                 # [offset, f_j - f_i, f_i] per neighbor
     mlp_channels: [256, 256]

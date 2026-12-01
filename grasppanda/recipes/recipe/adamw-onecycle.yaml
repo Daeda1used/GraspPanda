@@ -3,7 +3,7 @@
 #
 # Pointcept (configs/scannet/semseg-pt-v3m1-0-base.py): AdamW lr 6e-3, weight decay 0.05,
 # OneCycleLR with pct_start 0.05, div_factor 10, final_div_factor 1000, mixed precision on. Mixed
-# precision is left off here (`--set hooks=amp` adds it).
+# precision is off in this preset (`--set hooks=amp` adds it).
 #
 # Source: Pointcept's PTv3 recipe.
 #

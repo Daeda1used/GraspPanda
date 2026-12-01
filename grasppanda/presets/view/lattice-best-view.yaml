@@ -7,8 +7,8 @@
 # Settings to tune:
 # * target: best_view changes the meaning of the outputs to logits; the loss must be a
 #   classification loss (CrossEntropy).
-# * train_selection: argmax. Sampling from min-max normalised logits is GSNet's rule for
-#   regressed scores; with logits the arg-max is the plain choice.
+# * train_selection: argmax. GSNet samples from min-max normalized regressed scores; a
+#   classified best view is taken by arg-max.
 # * loss weight: 1.0 is untuned. On a symmetric object two distant views can tie and the
 #   target flips between them.
 # * label_views: 300 is the lattice the label files are indexed by. The stage ties every

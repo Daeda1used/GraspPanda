@@ -1,6 +1,6 @@
 """Strict validation, run before any dataset is opened or any module is built.
 
-Three layers (``docs/design/ARCHITECTURE.md`` §5.3):
+Three layers (``docs/design/ARCHITECTURE.md``, "Validation"):
 
 1. schema - top-level and fixed-structure keys;
 2. component signatures - every ``{type: X, ...}`` node against ``X.__init__``;

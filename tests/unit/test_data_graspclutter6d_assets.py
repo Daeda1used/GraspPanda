@@ -74,7 +74,7 @@ def test_images_are_read_only_when_asked_for(tree):  # noqa: F811
 def test_a_colour_image_of_the_wrong_size_is_rejected(tree):  # noqa: F811
     directory = tree["root"] / "scenes/000005/rgb"
     (directory / "000002.png").write_bytes((directory / "000003.png").read_bytes())
-    with pytest.raises(ContractError, match=r"colour image 000002.png is \(40, 56, 3\)"):
+    with pytest.raises(ContractError, match=r"color image 000002.png is \(40, 56, 3\)"):
         build(tree, load_labels=False, images=["rgb"])[0]
 
 

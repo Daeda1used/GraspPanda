@@ -2,14 +2,14 @@
 #
 # The same adapter as `image-painted` for encoders that return features on a subsample
 # (`subsampled`): PointNet2, PointNet2Transformer. Compose does not insert it and
-# `--set backbone=` does not take it: copy the node into `model.backbone` of a config of
-# your own (docs/slots/image_encoders.md has the complete fragment).
+# `--set backbone=` does not take it: copy the node into `model.backbone` of a config
+# file (complete fragment: docs/slots/image_encoders.md).
 #
 # Settings to tune:
 # * the dataset. Every split needs `images: [rgb]`, and the training transforms must not
 #   move the cloud: remove RandomFlip and RandomRotation (a dataset that serves images
-#   refuses them). Training without that augmentation is a different recipe from the base
-#   method's; no AP is claimed.
+#   refuses them). Training without that augmentation differs from the recipe of the base
+#   method. No AP is measured.
 # * backbone.in_channels: what the detector feeds plus `paint_channels`. GraspNet-baseline
 #   feeds coordinates only (0), so the wrapped PointNet++ reads the 32 painted channels.
 # * fusion: with `output` the image features are sampled at the pixels of the 1024

@@ -18,12 +18,12 @@ def view_graspness(
     num_views: int,
     owner: str,
 ) -> tuple[Tensor, Tensor, Tensor | None]:
-    """Graspness of every labelled view of every seed, from either label format.
+    """Graspness of every labeled view of every seed, from either label format.
 
     Dense labels: the fraction of the angle × depth cells of a view that hold a grasp
     with friction in ``(0, max_friction]`` (the view-wise graspness of GSNet, before
-    its normalisation). Compact labels carry that quantity already encoded (min-max
-    normalised per seed) for one friction level, which must be ``max_friction``.
+    its normalization). Compact labels carry that quantity already encoded (min-max
+    normalized per seed) for one friction level, which must be ``max_friction``.
 
     Returns:
         ``(M, V)`` graspness in label-view order, the ``(M,)`` seeds that supervise a

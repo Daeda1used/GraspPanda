@@ -1,4 +1,4 @@
-"""``grasppanda probe``: check in about a minute that a config really trains and predicts.
+"""``grasppanda probe``: train a config for a few iterations, predict, and report the result.
 
     grasppanda probe experimental/graspnet-baseline_sunet14-fps_g1b-realsense_18e
     grasppanda probe my_config.yaml --iters 20 --frames 8 --json
@@ -9,7 +9,7 @@ recipe, predicts on a few frames and reports what it saw: parameters, time and m
 every loss term first and last with its fall and flags, the fraction of real seeds, the
 units of the model without a gradient and the parts that did not change, the grasps per
 frame and their scores, the decay of the learning rate, any non-finite value. It ends
-with one verdict:
+with one result:
 
     runs            trained and predicted on real frames, all finite, seeds every iteration
     runs-empty      as runs, but no probed frame has a grasp
@@ -18,11 +18,11 @@ with one verdict:
     refused         the config check refused the config; its messages are printed
     wired           no real frame was read: a wiring check on a synthetic scene passed
 
-Without the dataset, or without the label assets of its frames, the probe says what is
-missing and how to build it, runs the synthetic wiring check and reports ``wired`` (exit
-status 3), never ``runs``. Exit status: 0 runs or runs-empty (or ``wired`` with
-``--synthetic``), 1 runs-unstable or fails, 2 refused or a request that cannot be run,
-3 wired as a fallback.
+Without the dataset, or without the label assets of its frames, the probe prints what is
+missing and the command that builds it, runs the synthetic wiring check and reports
+``wired`` (exit status 3), never ``runs``. Exit status: 0 runs or runs-empty (or ``wired``
+with ``--synthetic``), 1 runs-unstable or fails, 2 refused or a request that cannot be
+run, 3 wired as a fallback.
 
 A probe is one run, and training on a GPU is not repeatable: see
 :mod:`grasppanda.combine.probe`.
@@ -41,7 +41,7 @@ __all__ = ["register"]
 
 
 EPILOG = """\
-verdicts (exactly one is reported) and exit status:
+results (one per probe) and exit status:
   runs           0  built, trained every iteration on real frames with finite losses and
                     real seeds, every part got a gradient, predicted one grasp group per
                     frame and at least one grasp
@@ -54,19 +54,19 @@ verdicts (exactly one is reported) and exit status:
   refused        2  the config check refused the config (as `print-config --check --for
                     train`); nothing was built
   wired          3  no real frame was read (0 with --synthetic): the stages connect on a
-                    synthetic scene with random labels; this says nothing about real data
+                    synthetic scene with random labels; real data is not tested
 A request that cannot be run (a count below 1, an unknown --split) also exits with 2.
 
-what it needs: the dataset of the config and the label assets of the probed frames, which
+requirements: the dataset of the config and the label assets of the probed frames, which
 for the split `sample` are small (`grasppanda prepare <dataset> --check --split sample
---config <config>` lists them). Without them the probe says what is missing and how to
-build it, runs the synthetic check and reports `wired`, never `runs`.
+--config <config>` lists them). Without them the probe prints what is missing and the
+command that builds it, runs the synthetic check and reports `wired`, never `runs`.
 
-reported, not judged (`--json` has every iteration): per loss term the fall from its
-first active value to the mean of its last quarter and the flags flat, rising,
-zero_at_end, constant; the units of the model (sub-modules at depth 2) that never got a
-gradient and the parts whose weights did not change; the score of the predicted grasps;
-the learning rate at the last step relative to the first.
+reported without effect on the result (`--json` holds every iteration): per loss term
+the fall from its first active value to the mean of its last quarter and the flags flat,
+rising, zero_at_end, constant; the units of the model (sub-modules at depth 2) that never
+got a gradient and the parts whose weights did not change; the score of the predicted
+grasps; the learning rate at the last step relative to the first.
 
 the learning rate (--schedule): `recipe`, the default, runs the config's scheduler over
 the few epochs of the probe (train.epochs = ceil(iterations / iterations per epoch)), so a
@@ -81,7 +81,7 @@ config hash is the same either way.
 
 a probe is one run. The config hash, the parameter count and the first losses repeat;
 later losses, seed fractions and grasp counts differ from run to run, and a combination
-near the edge can be `runs` in one probe and `runs-unstable` (or `runs-empty`) in the next.
+can be `runs` in one probe and `runs-unstable` (or `runs-empty`) in the next.
 
 examples:
   grasppanda probe graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e
@@ -110,7 +110,7 @@ def register(commands: Any) -> None:
         help="train a few iterations on dataset frames, predict, and report the result",
         description=(
             "Build the detector, train a few iterations on real frames, predict, and report\n"
-            "one verdict: runs, runs-empty, runs-unstable, fails, refused or wired."
+            "one result: runs, runs-empty, runs-unstable, fails, refused or wired."
         ),
         epilog=EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -138,14 +138,14 @@ def register(commands: Any) -> None:
     parser.add_argument(
         "--split", default="sample", help="split the frames are taken from (default: sample)"
     )
-    parser.add_argument("--device", help="overrides runtime.device, e.g. cpu or cuda:1")
+    parser.add_argument("--device", help="device, shorthand for runtime.device, e.g. cpu or cuda:1")
     parser.add_argument(
         "--workers", type=_at_least(0), default=0, help="data loader processes (default 0: none)"
     )
     parser.add_argument(
         "--synthetic",
         action="store_true",
-        help="skip real frames: only the wiring check on a synthetic scene (verdict `wired`)",
+        help="run only the wiring check on a synthetic scene, without real frames (result `wired`)",
     )
     parser.add_argument(
         "--schedule",
@@ -199,7 +199,7 @@ def _print(report: Any, color: bool) -> None:
             row("data", f"{frames} frames of the config's dataset · {batch} per iteration")
         row("probe", "as `grasppanda train` with " + " ".join(report.probe_overrides))
     elif report.data == "synthetic":
-        row("data", "SYNTHETIC scene with random labels: a wiring check, not a result")
+        row("data", "SYNTHETIC scene with random labels (wiring check only)")
     if report.device:
         row("device", report.device)
     for note in report.notes:
@@ -209,7 +209,7 @@ def _print(report: Any, color: bool) -> None:
         if report.seconds_per_iteration is not None:
             timing = (
                 f" · {report.seconds_per_iteration:.2f} s per iteration (median, without "
-                f"data; data {report.seconds_data:.2f} s), measured on this machine now"
+                f"data; data {report.seconds_data:.2f} s), measured in this run"
             )
         row("trained", f"{report.iterations} of {report.iterations_requested} iterations{timing}")
         if report.peak_gpu_mib is not None:
@@ -282,7 +282,7 @@ def _print(report: Any, color: bool) -> None:
         mark = style("∅", "bold", "yellow", enabled=color)
     print(f"{mark} {style(report.verdict, 'bold', enabled=color)}: {report.detail}")
     if report.verdict == "wired" and report.fallback:
-        print("  Real frames were not probed; `wired` says only that the stages connect.")
+        print("  Real frames were not probed; `wired` means only that the stages connect.")
     print(f"  ({report.seconds:.0f} s)")
 
 

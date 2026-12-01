@@ -1,4 +1,4 @@
-"""The encoder of HGGD's reference image network.
+"""The encoder of the image network of HGGD.
 
 It has the *block layout* of ResNet-34 (basic blocks, ``[3, 4, 6, 3]``) and nothing else
 of it: the stem keeps its stride-2 convolution but has no pooling, every stage halves the
@@ -49,9 +49,9 @@ class HGGDResidualEncoder(ImageEncoder):
 
     Five maps at strides 2, 4, 8, 16 and 32. The input is HGGD's ``[depth, R, G, B]``
     image as its detector lays it out (``(B, 4, U, V)`` with ``u`` along the width); the
-    network is trained from scratch on it, so nothing is normalised or re-ordered. Built
-    alone, the weights have PyTorch's default initialisation; HGGD's image network
-    applies the He initialisation of the reference to it (:meth:`reset_parameters`).
+    network is trained from scratch on it, so nothing is normalized or re-ordered. Built
+    alone, the weights have PyTorch's default initialization; HGGD's image network
+    applies the He initialization of the official implementation to it (:meth:`reset_parameters`).
 
     Args:
         in_channels: Channels of the input image.
@@ -92,7 +92,7 @@ class HGGDResidualEncoder(ImageEncoder):
         self.out_strides = (2, 4, 8, 16, 32)
 
     def reset_parameters(self) -> None:
-        """He initialisation by fan-out, as the reference applies it."""
+        """He initialization by fan-out, as the official implementation applies it."""
         for module in self.modules():
             if isinstance(module, nn.Conv2d):
                 fan_out = module.kernel_size[0] * module.kernel_size[1] * module.out_channels

@@ -7,7 +7,7 @@ Decoding keeps the best-scoring cell of each seed, so every seed yields one gras
 The bundle owns the prediction layers, the target encoder, the loss and the decoder,
 all tied to one :class:`AngleDepthCodec`. None of the four can be swapped alone.
 
-Targets (reference behaviour, each a named option):
+Targets (settings of the official implementation, each a named option):
 
 * ``score_target = log_friction_batch_norm``: a label friction ``μ`` (lower is better)
   becomes ``log(μ_max / μ) / (log(μ_max / μ_min) + 1e-6)``, where the extrema are taken
@@ -17,7 +17,7 @@ Targets (reference behaviour, each a named option):
 * Cells without a usable grasp (``μ ≤ 0``, or a width beyond the gripper) get score
   target 0. The width is supervised only where the score target is positive, which
   also excludes the worst friction level present (its target is exactly 0).
-* Width targets are metres × ``width_target_scale``; the decoder additionally applies
+* Width targets are meters × ``width_target_scale``; the decoder additionally applies
   ``width_decode_gain`` (see the codec).
 """
 
@@ -48,7 +48,7 @@ from .codec import AngleDepthCodec
 
 __all__ = ["SWADHead", "SWADPredictions", "SWADTargets"]
 
-#: Guard of the score normalisation, as in the reference implementation.
+#: Guard of the score normalization, as in the official implementation.
 _SCORE_EPS = 1e-6
 
 
@@ -89,18 +89,18 @@ class SWADHead(HeadBundle):
     Args:
         num_angle: In-plane angle bins of the grid (owned by the codec).
         num_depth: Depth bins of the grid (owned by the codec).
-        depth_step: Metres between depth bins.
-        width_target_scale: Width targets are metres times this factor.
-        width_decode_gain: Factor on predicted widths in the decoder only. Reference
-            value 1.2; 1.0 decodes exactly what was regressed.
+        depth_step: Meters between depth bins.
+        width_target_scale: Width targets are meters times this factor.
+        width_decode_gain: Factor on predicted widths in the decoder only. Official
+            implementation: 1.2; 1.0 decodes exactly what was regressed.
         score_target: How label frictions become score targets, see the module
-            docstring. Reference value ``log_friction_batch_norm``.
+            docstring. Official implementation: ``log_friction_batch_norm``.
         friction_range: ``(μ_min, μ_max)`` used by ``log_friction_fixed_range``. The
             default is the range of the GraspNet-1Billion labels.
         score_loss: Loss on the score grid of supervised seeds. ``None`` selects the
-            reference, ``SmoothL1`` with weight 15.
+            official loss, ``SmoothL1`` with weight 15.
         width_loss: Loss on the width grid where the score target is positive.
-            ``None`` selects the reference, ``SmoothL1`` with weight 10.
+            ``None`` selects the official loss, ``SmoothL1`` with weight 10.
         in_channels: Channels of the crop features; injected by the detector.
         gripper: Gripper the decoded grasps refer to; injected by the detector. Its
             ``max_width`` bounds usable labels and decoded widths.

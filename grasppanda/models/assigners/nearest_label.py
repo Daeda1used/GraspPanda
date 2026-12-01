@@ -15,11 +15,11 @@ For every frame it
    grids of all views (the view stage derives its target from them), and the crop
    frame ``R_object · R_template[view]``.
 
-Step 4 is why training and inference crops differ in the reference: the training crop
+Step 4 is why training and inference crops differ in the official implementation: the training crop
 frame comes from the labels, the inference crop frame from the camera-frame template.
 
 What differs between the methods that share this matching is a parameter here: whether
-a match has a distance limit, where the training crop is centred, which seeds are
+a match has a distance limit, where the training crop is centered, which seeds are
 supervised, and whether the widths of all views are returned as well. A label set that
 carries grasp tolerance has it sliced like the widths.
 
@@ -53,7 +53,7 @@ from .matched import MatchedLabels
 
 __all__ = ["NearestLabelAssigner"]
 
-#: Seeds processed per nearest-neighbour block; bounds the pairwise-distance tensor.
+#: Seeds processed per nearest-neighbor block; bounds the pairwise-distance tensor.
 _CHUNK = 256
 #: Seeds whose label grids are read in one pass; bounds the memory of the gathers
 #: (4096 seeds of the GraspNet-1Billion grid are 236 MiB per grid).
@@ -65,20 +65,20 @@ class NearestLabelAssigner(Assigner):
     """Nearest annotated grasp point per seed, labels sliced at the chosen view.
 
     Args:
-        max_match_distance: A seed further than this from its label point (metres) is
-            excluded from the losses. ``None`` (the Graspness reference) accepts every
+        max_match_distance: A seed further than this from its label point (meters) is
+            excluded from the losses. ``None`` (``graspness_unofficial``) accepts every
             match, so a seed on the table still receives a full label grid.
-        crop_centre: Where the training crop of a seed is centred: at the ``seed``
-            itself (Graspness reference) or at the matched ``label_point``.
+        crop_centre: Where the training crop of a seed is centered: at the ``seed``
+            itself (``graspness_unofficial``) or at the matched ``label_point``.
         padded_seeds: Whether seeds that merely repeat another seed of their frame
             (padding of a frame with too few candidates) are counted in the losses.
-            ``count`` reproduces the reference, whose loss means run over all seed
+            ``count`` reproduces the official implementation, whose loss means run over all seed
             slots; ``ignore`` supervises real seeds only. Slots of a frame without any
             real seed are never counted.
-        supervise: Which seeds take part in the view and grasp losses. ``all`` (the
-            Graspness reference) supervises every seed. ``object_seeds`` (the
-            GraspNet-baseline reference) supervises a seed only if its scene point is
-            labelled as object in ``supervision.point_labels['objectness']``; the label
+        supervise: Which seeds take part in the view and grasp losses. ``all``
+            (``graspness_unofficial``) supervises every seed. ``object_seeds`` (the
+            official GraspNet-baseline implementation) supervises a seed only if its scene point is
+            labeled as object in ``supervision.point_labels['objectness']``; the label
             of every seed is then returned as ``MatchedLabels.on_object``.
         view_widths: Also return the widths of every view (``MatchedLabels.view_width``).
             A view target that discards grasps wider than the gripper needs them.

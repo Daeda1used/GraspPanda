@@ -2,7 +2,7 @@
 
 ``--weights``, ``--split`` and ``--work-dir`` are shorthand for the overrides
 ``runtime.load_from=...``, ``evaluation.split=...`` and ``runtime.work_dir=...``. Which
-frames a split holds is the dataset's business: change it with
+frames a split holds is a setting of the dataset: change it with
 ``--opts data.test.dataset.<parameter>=...``.
 """
 
@@ -22,7 +22,7 @@ SECTIONS = ("train", "val", "test")
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "test",
-        help="evaluate weights under the configured protocol",
+        help="evaluate weights on a split and write result records",
         description=(
             "Predict on a split, apply every post-processing variant of evaluation.variants "
             "and score each with the configured evaluator. Writes one result record per variant."
@@ -30,7 +30,10 @@ def register(commands: Any) -> None:
     )
     parser.add_argument("config", help="config file or name of a shipped config")
     parser.add_argument(
-        "--weights", metavar="PATH", help="shorthand for runtime.load_from=PATH (required once)"
+        "--weights",
+        metavar="PATH",
+        help="weights file, shorthand for runtime.load_from=PATH (required unless the config "
+        "sets runtime.load_from)",
     )
     parser.add_argument(
         "--split",
@@ -42,9 +45,9 @@ def register(commands: Any) -> None:
         "--post",
         nargs="+",
         metavar="STEP",
-        help="also score the variant `post`: this chain of post-processing steps, e.g. "
-        "collision nms top-k=50 (presets of `grasppanda compose --list post`, or component "
-        "names; name=value sets the main option, name:option=value,... any option)",
+        help="also score a variant named `post` that applies these post-processing steps, e.g. "
+        "collision nms top-k=50. A step is a preset of `grasppanda compose --list post` or a "
+        "component name; name=value sets its main option, name:option=value,... any option",
     )
     parser.add_argument(
         "--opts", nargs="+", default=[], metavar="KEY=VALUE", help="override config values"

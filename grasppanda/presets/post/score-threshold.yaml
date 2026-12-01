@@ -10,7 +10,7 @@
 # Settings to tune:
 # * threshold: 0.5 with mode quantile keeps the best 50 %. With mode absolute it is a score, to
 #   be chosen per method from the scores of a few frames.
-# * min_keep: 1, so that a frame never ends without a candidate.
+# * min_keep: 1 keeps at least one grasp per frame.
 evaluation:
   variants:
     post:

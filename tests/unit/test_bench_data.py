@@ -54,10 +54,10 @@ def test_payload_counts_arrays_tensors_and_strings_however_nested():
 
 def test_summary_and_table_report_best_and_median():
     trials = [{"loader frames/s": 4.0, "iteration s": 1.5}, {"loader frames/s": 6.0}]
-    summary = bench_data.summarise(trials)
+    summary = bench_data.summarize(trials)
     assert summary["loader frames/s"] == {"min": 4.0, "median": 5.0, "max": 6.0}
     assert summary["iteration s"]["median"] == 1.5
-    fast = bench_data.summarise([{"loader frames/s": 20.0, "iteration s": 0.5}])
+    fast = bench_data.summarize([{"loader frames/s": 20.0, "iteration s": 0.5}])
     text = bench_data.render({"dense": summary, "deferred": fast}, markdown=True)
     lines = text.splitlines()
     assert lines[0] == "| measure (best / median) | dense | deferred | ratio of medians |"

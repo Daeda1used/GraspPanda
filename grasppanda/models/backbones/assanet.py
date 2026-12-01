@@ -9,16 +9,16 @@ Paper: Qian, Hammoud, Li, Thabet, Ghanem, "ASSANet: An Anisotropic Separable Set
 Abstraction for Efficient Point Cloud Representation Learning", NeurIPS 2021
 (spotlight).
 
-PointNet++ runs its shared MLP on every neighbour of every centre. ASSANet separates
-the two: point-wise layers run once per point *before* grouping, the neighbours are
-then reduced, and the remaining layers run once per centre. To keep the reduction
-sensitive to direction, each neighbour feature is multiplied by its three offset
+PointNet++ runs its shared MLP on every neighbor of every center. ASSANet separates
+the two: point-wise layers run once per point *before* grouping, the neighbors are
+then reduced, and the remaining layers run once per center. To keep the reduction
+sensitive to direction, each neighbor feature is multiplied by its three offset
 coordinates before the mean (the "anisotropic" part), so a channel becomes three. A
 residual connection goes around each abstraction, and the two scales of a level run
 one after the other (the second on the points the first kept).
 
 Encoder and decoder, features on every input point: ``output = "dense"``. The compiled
-samplers and groupers of the upstream are replaced by :mod:`grasppanda.ops`.
+samplers and groupers of OpenPoints are replaced by :mod:`grasppanda.ops`.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ class _ASSA(nn.Module):
         offset = coords[neighbours] - centres[:, None, :]
         if self.normalize_dp:
             offset = offset / self.radius
-        # (M, K, 3, C): every neighbour feature times each of its offset coordinates.
+        # (M, K, 3, C): every neighbor feature times each of its offset coordinates.
         grouped = offset[..., None] * feats[neighbours][:, :, None, :]
         if self.reduction == "mean":
             reduced = grouped.mean(dim=1)
@@ -146,29 +146,29 @@ class ASSANet(Backbone):
     The defaults are ASSANet as published for S3DIS in the PointNeXt model zoo: 4 input
     channels, a 16-channel stem with one aggregation at full resolution, four stride-4
     levels with two scales each (radii 0.1 / 0.2 m doubling per level, 16 and 32
-    neighbours), a four-level propagation decoder, 64 output channels; 2.4 M parameters
+    neighbors), a four-level propagation decoder, 64 output channels; 2.4 M parameters
     with the segmentation head.
 
     Args:
         in_channels: Feature channels per point, at least one.
         use_xyz: Append the point coordinates to the input features of the first layer.
             Needed when the features are the same on every point (the constant ones of
-            most grasp methods): batch normalisation of a constant is zero, so without
+            most grasp methods): batch normalization of a constant is zero, so without
             coordinates the stem returns zeros and no gradient reaches the encoder.
-            ``False`` is the published layout (colour and height as features).
+            ``False`` is the published layout (color and height as features).
         width: Channels of the stem.
         stem_layers: Layers of the aggregation at full resolution that follows the
             stem; 0 leaves it out.
         strides: Subsampling ratio of every level.
         radii: Ball radii of every level, one per scale, in the unit of the coordinates.
-        nsamples: Neighbours gathered per ball, per level and scale. With ``mean`` or
+        nsamples: Neighbors gathered per ball, per level and scale. With ``mean`` or
             ``sum`` a ball that holds fewer points counts its first hit several times
-            (the padding rule of the ball query, as upstream).
+            (the padding rule of the ball query, as in OpenPoints).
         mlps: Layer widths per level and scale.
         fp_mlps: Layer widths of every propagation level, finest first (the order of
-            the upstream config); the widths of a level must be equal.
+            the OpenPoints config); the widths of a level must be equal.
         normalize_dp: Divide grouped offsets by the ball radius.
-        reduction: How the anisotropic neighbour features are reduced.
+        reduction: How the anisotropic neighbor features are reduced.
     """
 
     output = "dense"

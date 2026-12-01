@@ -9,14 +9,14 @@ scene (its "economic supervision"). Definition, following the reference generato
    ``<= point_friction_threshold`` are dropped.
 2. The view graspness of a kept point is, per view, the fraction of its angle × depth
    cells that hold a usable grasp of friction ``<= view_friction_threshold``, min-max
-   normalised over the views of the point (with ``1e-5`` in the denominator). This is
+   normalized over the views of the point (with ``1e-5`` in the denominator). This is
    the target of the view stage, computed here because step 3 destroys its input.
 3. Per point and view, only the best cell survives: the usable grasp no wider than
    ``max_width`` with the highest quality ``1.1 - friction``. Ties go to the first depth
    and then to the first angle. A view without such a grasp keeps cell (0, 0) with
    quality 0.
 4. The survivors are stored as small integers: angle bin, depth bin, quality in tenths
-   and width in truncated millimetres.
+   and width in truncated millimeters.
 
 Differences from the reference files, none of which changes a value:
 
@@ -55,7 +55,7 @@ __all__ = [
 
 #: Arrays of a scene shard that hold one value per (point, view).
 VIEW_ARRAYS = ("view_graspness", "angle", "depth", "score", "width")
-#: Guard of the view-graspness normalisation, as in the reference generator.
+#: Guard of the view-graspness normalization, as in the reference generator.
 _VIEW_EPS = np.float32(1e-5)
 #: Quality of a grasp is this constant minus its friction coefficient.
 _QUALITY_OFFSET = np.float32(1.1)
@@ -76,7 +76,7 @@ class CompactLabelConfig:
         view_friction_threshold: A usable grasp counts towards the view graspness when
             its friction is in ``(0, view_friction_threshold]``. The reference uses
             0.6; the view stage of the model must be configured with the same value.
-        max_width: Grasps wider than this (metres) cannot become the kept grasp of a
+        max_width: Grasps wider than this (meters) cannot become the kept grasp of a
             view. The reference uses 0.1, the opening of the benchmark gripper.
     """
 
@@ -200,8 +200,8 @@ def from_reference_arrays(archive: Mapping[str, np.ndarray]) -> dict[str, np.nda
     }
     if not (np.sort(order, axis=1) == np.arange(order.shape[1])).all():
         raise AssetError(
-            "the reference file keeps a subset of the views of a point; only files with "
-            "every view are supported"
+            "the file of the official implementation keeps a subset of the views of a point; "
+            "only files with every view are supported"
         )
     for name, source in (
         ("angle", "rotations"),
@@ -402,7 +402,7 @@ def generate_compact_labels(
     instances = dataset.scene_labels(scene)
     if len(instances) != len(object_ids):
         raise AssetError(
-            f"scene {scene}: {len(instances)} labelled instances for {len(object_ids)} objects"
+            f"scene {scene}: {len(instances)} labeled instances for {len(object_ids)} objects"
         )
     parts: dict[str, list[np.ndarray]] = {name: [] for name in ("points", "instance", *VIEW_ARRAYS)}
     kept = []

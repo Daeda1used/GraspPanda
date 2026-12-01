@@ -1,4 +1,4 @@
-# Keep grasps that approach within 60 degrees of the table normal: from above.
+# Keep grasps that approach the table from above, within 60 degrees of its normal.
 #
 # Rejects grasps from below the table and grasps flatter than 30 degrees above it. The table is
 # the largest plane of the cloud, fitted per frame; no calibration.

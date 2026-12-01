@@ -5,7 +5,7 @@
 * :mod:`~grasppanda.combine.compose`: a base config plus ``slot=choice`` pairs → a
   checked child config (``grasppanda compose``);
 * :mod:`~grasppanda.combine.probe`: build, train a few iterations on real frames,
-  predict, one verdict (``grasppanda probe``);
+  predict, one result (``grasppanda probe``);
 * :mod:`~grasppanda.combine.grid`: the combinations that are probed for the measured
   compatibility page.
 

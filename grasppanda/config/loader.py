@@ -1,6 +1,6 @@
 """YAML loading: inheritance, type-aware merge, command-line overrides, interpolation.
 
-Rules implemented here (``docs/design/ARCHITECTURE.md`` §5.2, §5.4):
+Rules implemented here (``docs/design/ARCHITECTURE.md``, "Loading and merging"):
 
 1. ``_base_`` chains are at most two hops deep. An entry is a path relative to the file
    or, when no such file exists, the name of a shipped config.

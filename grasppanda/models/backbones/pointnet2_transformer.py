@@ -14,13 +14,14 @@ points ``j`` among the points of its level (itself included):
     a_ij = softmax_j(γ(W_q x_i − W_k x_j + δ_ij) / sqrt(C))        per channel
     y_i = W_o Σ_j a_ij ⊙ (W_v x_j + δ_ij) + f_i   residual
 
-It has no normalisation layer.
+It has no normalization layer.
 
-Provenance. Written for this code base on the reference operators of
+Provenance. GraspPanda implementation on the pure-PyTorch operators of
 :mod:`grasppanda.ops`; the set-abstraction levels are those of
 :mod:`grasppanda.models.backbones.pointnet2`. Scale-Balanced-Grasp is under a
-non-commercial licence: only its published hyper-parameters and the behaviour of its
-network are used here, and its released weights are an evaluation aid.
+non-commercial license: this module uses only its published hyper-parameters and the
+behavior of its network, and its released weights serve evaluation and are not
+distributed.
 """
 
 from __future__ import annotations
@@ -77,7 +78,7 @@ class _VectorAttention(nn.Module):
         weight = self.attention(
             self.query(embedded)[:, None, :] - self.key(embedded)[index] + position
         )
-        weight = torch.softmax(weight / math.sqrt(self.channels), dim=1)  # over the neighbours
+        weight = torch.softmax(weight / math.sqrt(self.channels), dim=1)  # over the neighbors
         mixed = (weight * (self.value(embedded)[index] + position)).sum(dim=1)
         return self.project(mixed) + feats
 
@@ -87,7 +88,7 @@ class PointNet2Transformer(Backbone):
     """PointNet++ set abstraction interleaved with point-transformer layers.
 
     The defaults are the backbone of Scale-Balanced-Grasp: abstraction to 2048 and 1024
-    points with radii 0.04 / 0.1 m and 64 / 32 neighbours (the first two levels of the
+    points with radii 0.04 / 0.1 m and 64 / 32 neighbors (the first two levels of the
     GraspNet-baseline backbone), an attention layer over 16 nearest points after each,
     256 output channels on the 1024-point set.
 
@@ -98,7 +99,7 @@ class PointNet2Transformer(Backbone):
         in_channels: Feature channels per point besides the coordinates.
         npoints: Points kept by each set-abstraction level.
         radii: Ball radius of each level, in the unit of the coordinates.
-        nsamples: Neighbours gathered per ball; a ball with fewer points repeats its
+        nsamples: Neighbors gathered per ball; a ball with fewer points repeats its
             first hit.
         sa_mlps: Layer widths of each level's shared MLP. The attention layer of a
             level works on the last width.
@@ -109,10 +110,10 @@ class PointNet2Transformer(Backbone):
             lineage, which never selects a point with squared norm ≤ 1e-3 after the
             first one.
         fps_tie_break: Which point is sampled when several are equally far from the
-            points chosen so far: ``pointnet2_cuda`` (reference) follows the order of
+            points chosen so far: ``pointnet2_cuda`` (official) follows the order of
             that lineage's sampling kernel, ``lowest_index`` takes the first. The order
             of the sampled points matters here: a level keeps the first points of the
-            level before it, and the attention layers index neighbours by position.
+            level before it, and the attention layers index neighbors by position.
     """
 
     output = "subsampled"

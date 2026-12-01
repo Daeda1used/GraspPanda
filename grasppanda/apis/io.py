@@ -1,6 +1,6 @@
 """Reading the files a camera or a point-cloud tool writes, without extra dependencies.
 
-Depth and colour images go through Pillow; point clouds are read from ``.npy``,
+Depth and color images go through Pillow; point clouds are read from ``.npy``,
 ``.ply`` and ``.pcd`` by the small parsers below. Every reader returns plain NumPy arrays
 and raises :class:`~grasppanda.apis.inferencer.InputError` with the reason when a file
 is not what its name says.
@@ -44,16 +44,16 @@ def read_depth(path: str | Path) -> np.ndarray:
     if depth.ndim != 2:
         raise InputError(
             f"{path} has {depth.shape[2]} channels, so it is a picture of depth, not a depth "
-            "image. A depth image is single-channel, usually 16-bit PNG in millimetres."
+            "image. A depth image is single-channel, usually 16-bit PNG in millimeters."
         )
     return depth
 
 
 def read_rgb(path: str | Path) -> np.ndarray:
-    """A colour image as ``(H, W, 3)`` uint8."""
+    """A color image as ``(H, W, 3)`` uint8."""
     from PIL import Image
 
-    with Image.open(_existing(path, "colour image")) as image:
+    with Image.open(_existing(path, "color image")) as image:
         return np.array(image.convert("RGB"))
 
 
@@ -197,7 +197,7 @@ def _read_pcd(path: Path) -> tuple[np.ndarray, np.ndarray | None]:
         column = np.frombuffer(data, dtype=dtype, count=total, offset=offset)
     else:
         raise InputError(
-            f"{path} stores its points as '{layout}', which is not supported here. Save it as "
+            f"{path} stores its points as '{layout}', which is not supported. Save it as "
             "binary or ascii (for example with `pcl_convert_pcd_ascii_binary`), or as .ply."
         )
     points = np.stack([column["x"], column["y"], column["z"]], axis=1).astype(np.float64)
@@ -213,22 +213,22 @@ def _read_pcd(path: Path) -> tuple[np.ndarray, np.ndarray | None]:
 
 
 def read_points(path: str | Path) -> tuple[np.ndarray, np.ndarray | None]:
-    """A point cloud file as ``(N, 3)`` float64 and, when the file has them, ``(N, 3)`` uint8 colours.
+    """A point cloud file as ``(N, 3)`` float64 and, when the file has them, ``(N, 3)`` uint8 colors.
 
-    ``.npy`` holds ``(N, 3)`` points or ``(N, 6)`` points and colours; ``.ply`` and ``.pcd``
+    ``.npy`` holds ``(N, 3)`` points or ``(N, 6)`` points and colors; ``.ply`` and ``.pcd``
     may be ASCII or binary. Units and frame are the file's own: the inferencer expects
-    metres in the camera frame.
+    meters in the camera frame.
     """
     path = _existing(path, "point cloud")
     suffix = path.suffix.lower()
     if suffix == ".npy":
         array = np.load(path)
-        if array.ndim == 3 and array.shape[2] >= 3:  # an organised cloud (H, W, 3)
+        if array.ndim == 3 and array.shape[2] >= 3:  # an organized cloud (H, W, 3)
             array = array.reshape(-1, array.shape[2])
         if array.ndim != 2 or array.shape[1] not in (3, 6):
             raise InputError(
                 f"{path} holds an array of shape {array.shape}; expected (N, 3) points or "
-                "(N, 6) points and colours"
+                "(N, 6) points and colors"
             )
         colours = _colours(array[:, 3:6]) if array.shape[1] == 6 else None
         return array[:, :3].astype(np.float64), colours

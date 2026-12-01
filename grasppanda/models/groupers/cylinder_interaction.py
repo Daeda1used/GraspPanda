@@ -1,15 +1,15 @@
-"""Cylinder crop among the seeds whose neighbours interact before they are pooled.
+"""Cylinder crop among the seeds whose neighbors interact before they are pooled.
 
 The crop of EconomicGrasp. It starts as :class:`CylinderGroup` does (the same cylinder
-query among the seeds and the same shared MLP per neighbour) and then, instead of
+query among the seeds and the same shared MLP per neighbor) and then, instead of
 pooling at once,
 
-1. appends the coordinates of the crop centre to every neighbour, in the frame of the
+1. appends the coordinates of the crop center to every neighbor, in the frame of the
    scene cloud (so the crop feature knows where in the camera frame it sits, which the
-   centred and rotated offsets alone do not say);
-2. lets the neighbours of a crop attend to each other
+   centered and rotated offsets alone do not say);
+2. lets the neighbors of a crop attend to each other
    (:class:`~grasppanda.models.interaction.TokenInteraction`);
-3. applies a second shared MLP and takes the maximum over the neighbours.
+3. applies a second shared MLP and takes the maximum over the neighbors.
 """
 
 from __future__ import annotations
@@ -30,16 +30,16 @@ __all__ = ["CylinderInteractionGroup"]
 
 @GROUPERS.register()
 class CylinderInteractionGroup(CylinderGroup):
-    """:class:`CylinderGroup` with self-attention among the neighbours of each crop.
+    """:class:`CylinderGroup` with self-attention among the neighbors of each crop.
 
     Args:
-        radius: Cylinder radius in metres.
-        hmin: Lower end of the cylinder along the approach axis, metres.
-        hmax: Upper end of the cylinder along the approach axis, metres.
-        nsample: Neighbours per crop; they are the tokens of the attention.
+        radius: Cylinder radius in meters.
+        hmin: Lower end of the cylinder along the approach axis, meters.
+        hmax: Upper end of the cylinder along the approach axis, meters.
+        nsample: Neighbors per crop; they are the tokens of the attention.
         mlp_channels: Widths of the shared MLP before the interaction.
-        centre_coordinates: Append the crop centre's coordinates (scene frame, metres)
-            to every neighbour before the interaction, as the reference does. ``False``
+        centre_coordinates: Append the crop center's coordinates (scene frame, meters)
+            to every neighbor before the interaction, as the official implementation does. ``False``
             keeps the crop feature independent of where the crop sits.
         attention_heads: Heads of the interaction block.
         attention_dropout: Dropout on its attention weights during training.
@@ -68,7 +68,7 @@ class CylinderInteractionGroup(CylinderGroup):
         if not post_mlp_channels:
             raise ValueError("CylinderInteractionGroup needs at least one post-interaction width")
         self.centre_coordinates = centre_coordinates
-        #: Token layout of the interaction: [shared-MLP feature | centre xyz].
+        #: Token layout of the interaction: [shared-MLP feature | center xyz].
         self.token_channels = mlp_channels[-1] + (3 if centre_coordinates else 0)
         self.interaction = TokenInteraction(self.token_channels, attention_heads, attention_dropout)
         widths = [self.token_channels, *post_mlp_channels]
@@ -76,7 +76,7 @@ class CylinderInteractionGroup(CylinderGroup):
         self.out_channels = post_mlp_channels[-1]
 
     def tokens(self, support: PointFeatures, centres: Tensor, rotation: Tensor) -> Tensor:
-        """Neighbour tokens before the interaction: ``(M, nsample, token_channels)``."""
+        """Neighbor tokens before the interaction: ``(M, nsample, token_channels)``."""
         grouped = self.group(support, centres, rotation)
         seeds, neighbours, channels = grouped.shape
         hidden = self.mlp(grouped.reshape(seeds * neighbours, channels))

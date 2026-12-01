@@ -1,12 +1,12 @@
 # The encoder of Depth Anything V2 Small (a DINOv2 ViT-S/14) through transformers.
 #
 # 22.1 M parameters; the four layers its depth head reads, as maps at stride 14, width 384. A
-# DINOv2 fine-tuned to predict depth from colour: geometry-aware features from the colour image
+# DINOv2 fine-tuned to predict depth from color: geometry-aware features from the color image
 # alone. Weights: `depth-anything/Depth-Anything-V2-Small-hf`, Apache-2.0 (hub card). The Base and
 # Large checkpoints are CC BY-NC 4.0.
 #
 # Settings to tune:
-# * depth: rgb_only. The network sees colour only, so the heat-map loses the depth cue HGGD's own
+# * depth: rgb_only. The network sees color only, so the heat-map loses the depth cue HGGD's own
 #   encoder has; depth still reaches the region stage as points. `fourth_channel` adds a depth
 #   filter to the first convolution (zero at the start, trained from scratch: no library ships
 #   RGB-D-pretrained weights), `depth_stem` a small stem of its own.
@@ -18,8 +18,8 @@
 #   be learned by the decoder.
 # * model.encoder.decoder_channels (default 64): width of the pyramid decoder that follows this
 #   encoder and of the feature map of the region stage.
-# * optimizer: HGGD's recipe trains a 1.6 M-parameter network from scratch. A pretrained encoder
-#   usually wants a smaller learning rate than the decoder, or `frozen: true`.
+# * optimizer: HGGD's recipe trains a 1.6 M-parameter network from scratch. Options for a
+#   pretrained encoder: a smaller learning rate than the decoder, or `frozen: true`.
 # * AP: not measured. The probe record of this preset covers 20 training iterations.
 model:
   image_encoder:

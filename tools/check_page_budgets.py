@@ -37,13 +37,15 @@ BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
     "section": (700, 15, 2000, 60),
     "get-started": (700, 30, 2500, 60),
     "method": (700, 24, 3000, 250),
-    "slot": (1000, 40, 6000, 120),
+    "slot": (900, 30, 2800, 110),
     "guide": (2200, 90, 2400, 90),
     "benchmark": (1200, 40, 12000, 400),
-    "reference": (1500, 40, 12000, 400),
+    "reference": (1500, 40, 2500, 120),
     "long-reference": (1500, 40, None, None),
+    "architecture": (3000, 170, 3000, 170),
     "readme": (1300, 45, 3000, 80),
     "config-readme": (750, 24, 750, 24),
+    "project-readme": (900, 40, 900, 40),
     "exempt": (None, None, None, None),
 }
 #: The longest visible code block of a guide, a method page or a slot page, in lines.
@@ -100,7 +102,7 @@ KINDS: dict[str, str] = {
     "user_guides/analysis.md": "guide",
     "user_guides/combinations.md": "guide",
     "advanced_guides/add_component.md": "guide",
-    "evidence/index.md": "section",
+    "evidence/index.md": "benchmark",
     "model_zoo.md": "benchmark",
     "advanced_guides/measured_combinations.md": "benchmark",
     "advanced_guides/learns_like_reference.md": "benchmark",
@@ -115,12 +117,20 @@ KINDS: dict[str, str] = {
     "api/registry.md": "exempt",
     "api/structures.md": "exempt",
     "api/ops.md": "exempt",
-    "design/ARCHITECTURE.md": "long-reference",
+    "design/ARCHITECTURE.md": "architecture",
     "faq.md": "reference",
     "changelog.md": "long-reference",
 }
 #: Files outside ``docs/`` that are pages too (GitHub shows them), and their kind.
-OUTSIDE = {"README.md": "readme", "README_zh-CN.md": "readme"}
+OUTSIDE = {
+    "README.md": "readme",
+    "README_zh-CN.md": "readme",
+    "projects/README.md": "project-readme",
+    "projects/example_project/README.md": "project-readme",
+    "projects/encoder_comparison/README.md": "project-readme",
+    "projects/finegrasp_ablation/README.md": "project-readme",
+    "projects/hggd_labels/README.md": "project-readme",
+}
 
 SNIPPET = re.compile(r'^([ \t]*)--8<--[ \t]+"([^"]+)"[ \t]*$', re.M)
 CJK = re.compile("[\u3000-\u9fff\uff00-\uffef]")

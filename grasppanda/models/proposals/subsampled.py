@@ -39,7 +39,7 @@ class SubsampledSeeds(Proposal):
     Args:
         num_seeds: Seeds per frame. The backbone decides how many points it keeps; this
             value states what the rest of the model was configured for and a backbone
-            that returns another number is an error. Reference value: 1024.
+            that returns another number is an error. Official implementation: 1024.
     """
 
     requires = "subsampled"

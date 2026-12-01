@@ -1,10 +1,10 @@
 """Cylinder crops over the scene cloud, one per insertion depth.
 
-For every seed the grouper gathers, from the *scene points*, the neighbours inside a
+For every seed the grouper gathers, from the *scene points*, the neighbors inside a
 cylinder aligned with the chosen approach direction, once for each depth bin: all
-cylinders of a seed share the centre, the radius and the near end, and differ in how
-far they reach along the approach axis. The offsets of the neighbours, expressed in the
-crop frame, are reduced by a shared MLP and a max over neighbours. The result keeps the
+cylinders of a seed share the center, the radius and the near end, and differ in how
+far they reach along the approach axis. The offsets of the neighbors, expressed in the
+crop frame, are reduced by a shared MLP and a max over neighbors. The result keeps the
 depth axis: ``(seed, depth, channel)``, one feature vector per (seed, depth bin).
 
 This is the crop of GraspNet-baseline. Two things set it apart from
@@ -42,26 +42,26 @@ __all__ = ["DepthCylinderGroup", "DepthCylinderProjectionGroup"]
 class DepthCylinderGroup(Grouper):
     """Approach-aligned cylinders of increasing reach over the scene cloud.
 
-    A scene point ``p`` belongs to the crop of depth bin ``d`` of a seed with centre
+    A scene point ``p`` belongs to the crop of depth bin ``d`` of a seed with center
     ``c`` and crop frame ``R`` when ``o = Rᵀ (p - c)`` satisfies ``hmin < o.x < hmax[d]``
     and ``o.y² + o.z² < r²``; column 0 of ``R`` is the approach axis and ``r`` is
     ``radius`` times the scale of the crop. The first ``nsample`` members in index order
     are used and missing slots repeat the first. A cylinder without any member is filled
-    with scene point 0 of its frame, as the reference kernel does, so its feature
-    describes one far-away point rather than being zero. The feature of a neighbour is
-    ``o`` in metres (``o / r`` with ``normalize_offsets``).
+    with scene point 0 of its frame, as the official kernel does, so its feature
+    describes one far-away point rather than being zero. The feature of a neighbor is
+    ``o`` in meters (``o / r`` with ``normalize_offsets``).
 
     Args:
-        radius: Cylinder radius in metres.
-        hmin: Near end of every cylinder along the approach axis, metres (negative =
-            behind the crop centre).
-        hmax: Far end of the cylinder of each depth bin, metres, increasing. Its length
-            is the size of the depth axis; the reference uses the insertion depths of
+        radius: Cylinder radius in meters.
+        hmin: Near end of every cylinder along the approach axis, meters (negative =
+            behind the crop center).
+        hmax: Far end of the cylinder of each depth bin, meters, increasing. Its length
+            is the size of the depth axis; the official implementation uses the insertion depths of
             the label grid, 0.01 to 0.04.
-        nsample: Neighbours per cylinder.
+        nsample: Neighbors per cylinder.
         mlp_channels: Widths of the shared MLP; the last one is ``out_channels``.
-        normalize_offsets: Divide the offsets by the radius of their crop. Reference
-            value: false.
+        normalize_offsets: Divide the offsets by the radius of their crop. Official
+            implementation: false.
         radius_scales: One crop per entry, with radius ``radius * scale`` and an MLP of
             its own. With more than one, the features of all crops of a (seed, depth)
             are concatenated in this order and fused by a linear layer. GraspNet-baseline
@@ -164,7 +164,7 @@ class DepthCylinderGroup(Grouper):
 
     @property
     def radii(self) -> tuple[float, ...]:
-        """Radius of every crop, metres."""
+        """Radius of every crop, meters."""
         return tuple(self.radius * scale for scale in self.radius_scales)
 
     def neighbours(self, support: PointFeatures, centres: Tensor, rotation: Tensor) -> Tensor:
@@ -174,7 +174,7 @@ class DepthCylinderGroup(Grouper):
         Args:
             support: The scene set (any features on it are not used: the crop is
                 geometry only).
-            centres: ``(M, 3)`` crop centre of every seed, ``M = B * S``.
+            centres: ``(M, 3)`` crop center of every seed, ``M = B * S``.
             rotation: ``(M, 3, 3)`` crop frame of every seed.
         """
         coords, centre, frame = self._dense(support, centres, rotation)
@@ -201,11 +201,11 @@ class DepthCylinderGroup(Grouper):
         rotation: Tensor,
         neighbours: Tensor | None = None,
     ) -> Tensor:
-        """Gather the neighbourhoods: ``(M, scales, num_depth, nsample, 3)`` offsets in the
+        """Gather the neighborhoods: ``(M, scales, num_depth, nsample, 3)`` offsets in the
         crop frame.
 
         ``neighbours`` replaces the cylinder query by recorded indices (the result of
-        :meth:`neighbours`, possibly from a reference implementation); membership of a
+        :meth:`neighbours`, possibly from the official implementation); membership of a
         point on a cylinder boundary is decided by the last bit of a float32 product.
         """
         coords, centre, frame = self._dense(support, centres, rotation)
@@ -217,7 +217,7 @@ class DepthCylinderGroup(Grouper):
             raise ContractError(f"neighbours must be {shape}, got {tuple(neighbours.shape)}")
         flat = neighbours.to(coords.device).long().reshape(batch, seeds, -1)
         offset = group_points(coords, flat) - centre[:, :, None, :]
-        local = torch.matmul(offset, frame)  # row vectors: Rᵀ (p - c) for every neighbour
+        local = torch.matmul(offset, frame)  # row vectors: Rᵀ (p - c) for every neighbor
         local = local.reshape(batch * seeds, *shape[2:], 3)
         if self.normalize_offsets:
             local = local / local.new_tensor(self.radii)[None, :, None, None, None]
@@ -234,10 +234,10 @@ class DepthCylinderGroup(Grouper):
         """Crop features ``(M, num_depth, out_channels)`` with axes ``(seed, depth, channel)``.
 
         Args:
-            support, centres, rotation: As in :meth:`neighbours`.
+            support, centers, rotation: As in :meth:`neighbours`.
             seed_feats: ``(M, in_channels)`` features of the seeds; required with a seed
                 residual and refused without one.
-            neighbours: Recorded neighbour indices, see :meth:`group`.
+            neighbours: Recorded neighbor indices, see :meth:`group`.
         """
         name = type(self).__name__
         grouped = self.group(support, centres, rotation, neighbours)
@@ -301,14 +301,14 @@ class DepthCylinderProjectionGroup(DepthCylinderGroup):
     The crop of Scale-Balanced-Grasp adds ``sigmoid(W f) * f`` of the seed feature ``f`` to
     its crop features, so its encoder must return the width of the crops. Here a linear
     layer ``in_channels -> out_channels`` maps the seed feature first: ``g = P f``, then
-    ``sigmoid(W g) * g`` is added. The reference model has no such layer; this grouper is
+    ``sigmoid(W g) * g`` is added. The official model has no such layer; this grouper is
     what ``grasppanda compose`` puts in its place under an encoder of another width.
 
     Args:
-        radius: Cylinder radius in metres.
-        hmin: Near end of every cylinder along the approach axis, metres.
-        hmax: Far end of the cylinder of each depth bin, metres, increasing.
-        nsample: Neighbours per cylinder.
+        radius: Cylinder radius in meters.
+        hmin: Near end of every cylinder along the approach axis, meters.
+        hmax: Far end of the cylinder of each depth bin, meters, increasing.
+        nsample: Neighbors per cylinder.
         mlp_channels: Widths of the shared MLP; the last one is ``out_channels``.
         normalize_offsets: Divide the offsets by the radius of their crop.
         radius_scales: One crop per entry, with radius ``radius * scale``.
@@ -317,8 +317,8 @@ class DepthCylinderProjectionGroup(DepthCylinderGroup):
 
     status = "tested"
     source = (
-        "Scale-Balanced-Grasp (Ma and Huang, CoRL 2022) crop with a projection of the seed "
-        "feature added here"
+        "Crop of Scale-Balanced-Grasp (Ma and Huang, CoRL 2022) with a GraspPanda "
+        "projection of the seed feature"
     )
     projected_variant = None
 

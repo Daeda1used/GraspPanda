@@ -1,23 +1,23 @@
 """Time the accelerated operators on the reference and on the compiled kernels.
 
-Every case is run on both backends back to back, ``--repeats`` times, with the device
-synchronised around each call. Reported per case: minimum and median time of each
-backend, and the median of the per-pair ratios, which is the number to trust on a
-machine that is busy with other work. The results of the two backends are compared in
-every case; a difference is printed and makes the script exit with an error.
+Each case runs on both backends back to back, ``--repeats`` times, with the device
+synchronized around each call. Reported per case: minimum and median time of each
+backend, and the median of the ratios of each pair of runs. The results of the two
+backends are compared in each case. A difference is printed, and the script exits with
+status 1.
 
-    python tools/bench_ops.py                       # the operators, on CUDA if there is one
+    python tools/bench_ops.py                       # the operators, on CUDA if available
     python tools/bench_ops.py --device cpu --repeats 3
     python tools/bench_ops.py --models              # also PointNet++ and GSNet end to end
-    python tools/bench_ops.py --markdown            # the table of docs/advanced_guides/operators.md
+    python tools/bench_ops.py --markdown            # a Markdown table
 
-Inputs are synthetic table-top clouds in metres (a plane and a few objects, about the
-density of a GraspNet-1Billion frame), sized like the models use them: 1024 samples
-from 3 000 to 15 000 candidates; 1024 queries on 15 000 to 20 000 points with 16 to 64
-neighbours; batches of 1 and 4. ``--models`` times the GraspNet-baseline PointNet++
-backbone on 20 000 points (random weights) and, when the recorded GSNet fixtures are
-available (``tools/make_gsnet_fixtures.py``), ``GSNet.predict`` on real frames with the
-authors' weights.
+Inputs are synthetic table-top clouds in meters: a plane and a few objects, at about the
+density of a GraspNet-1Billion frame. Sizes: 1024 samples from 3,000 to 15,000
+candidates; 1024 queries on 15,000 to 20,000 points with 16 to 64 neighbors; batches of
+1 and 4. ``--models`` times the PointNet++ backbone of GraspNet-baseline on 20,000 points
+with random weights and, when the recorded GSNet fixtures exist
+(``tools/make_gsnet_fixtures.py``), ``GSNet.predict`` on recorded frames with the
+released weights.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ class Row:
 
 
 def tabletop(batch: int, count: int, seed: int) -> Tensor:
-    """``(batch, count, 3)`` points of a table top with four objects, half a metre away."""
+    """``(batch, count, 3)`` points of a table top with 4 objects, half a meter away."""
     generator = torch.Generator().manual_seed(seed)
     points = torch.rand(batch, count, 3, generator=generator) * torch.tensor([0.6, 0.6, 0.002])
     points[..., 2] += 0.5
@@ -83,16 +83,16 @@ def tabletop(batch: int, count: int, seed: int) -> Tensor:
     return torch.where(on_object[..., None], lifted, points)
 
 
-def _synchronise(device: torch.device) -> None:
+def _synchronize(device: torch.device) -> None:
     if device.type == "cuda":
         torch.cuda.synchronize(device)
 
 
 def _timed(call: Callable[[], Any], device: torch.device) -> tuple[float, Any]:
-    _synchronise(device)
+    _synchronize(device)
     start = time.perf_counter()
     result = call()
-    _synchronise(device)
+    _synchronize(device)
     return (time.perf_counter() - start) * 1e3, result
 
 
@@ -158,7 +158,7 @@ def operator_cases(device: torch.device, batches: list[int]) -> Iterator[tuple[s
             torch.randn(batch, 1024, 3, generator=torch.Generator().manual_seed(2))
         ).to(device)
         yield (
-            "cylinder_query: 1024 x 1024 seeds, 16 neighbours",
+            "cylinder_query: 1024 x 1024 seeds, 16 neighbors",
             batch,
             lambda s=seeds, r=frames: cylinder_query(s, s, r, 0.05, -0.02, 0.04, 16),
         )
@@ -167,12 +167,12 @@ def operator_cases(device: torch.device, batches: list[int]) -> Iterator[tuple[s
             centres = points[:, :1024].contiguous()
             for nsample in (16, 64):
                 yield (
-                    f"ball_query: 1024 x {count}, {nsample} neighbours",
+                    f"ball_query: 1024 x {count}, {nsample} neighbors",
                     batch,
                     lambda c=centres, p=points, k=nsample: ball_query(c, p, 0.05, k),
                 )
                 yield (
-                    f"cylinder_query: 1024 x {count}, {nsample} neighbours",
+                    f"cylinder_query: 1024 x {count}, {nsample} neighbors",
                     batch,
                     lambda c=centres, p=points, r=frames, k=nsample: cylinder_query(
                         c, p, r, 0.05, -0.02, 0.04, k
@@ -211,7 +211,7 @@ def pointnet2_cases(
 def gsnet_cases(
     device: torch.device, batches: list[int], fixtures: Path
 ) -> Iterator[tuple[str, int, Callable]]:
-    """``GSNet.predict`` on recorded test frames with the authors' weights, per call."""
+    """``GSNet.predict`` on recorded test frames with the released weights, per call."""
     from grasppanda.config import Config
     from grasppanda.registry import DETECTORS
     from grasppanda.structures import Observation, PointSet, SampleKey
@@ -250,7 +250,7 @@ def gsnet_cases(
 
 
 def context(device: torch.device) -> dict[str, Any]:
-    """What the numbers were measured on, including how busy the machine was."""
+    """The software, the device and the load of the device during the measurement."""
     facts: dict[str, Any] = {
         "torch": torch.__version__,
         "device": str(device),
@@ -269,7 +269,7 @@ def context(device: torch.device) -> dict[str, Any]:
                 timeout=30,
                 check=False,
             )
-            facts["gpu_utilisation_and_memory_before"] = listing.stdout.strip().splitlines()
+            facts["gpu_utilization_and_memory_before"] = listing.stdout.strip().splitlines()
             apps = subprocess.run(
                 ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"],
                 capture_output=True,
@@ -340,8 +340,8 @@ def main() -> int:
     print(json.dumps(facts, indent=2))
     if not compiled:
         print(
-            f"The compiled kernels are not in use on {kind} ({report['library']['detail']}): "
-            "timing the reference only.",
+            f"The compiled kernels are not in use on {kind} ({report['library']['detail']}). "
+            "Only the reference is timed.",
             file=sys.stderr,
         )
 
@@ -349,8 +349,8 @@ def main() -> int:
     if not args.no_operators:
         cases += [(*case, True) for case in operator_cases(device, args.batch)]
     if args.models:
-        # Float32 activations of a network differ in the last bits between two runs on a
-        # GPU, so model outputs are not compared here; the parity tests do that.
+        # Model outputs are not compared. Float32 activations of a network differ in the
+        # last bits between two runs on a GPU. The parity tests compare model outputs.
         cases += [(*case, False) for case in pointnet2_cases(device, args.batch)]
         if (args.gsnet_fixtures / "manifest.json").is_file() and kind == "cuda":
             cases += [
@@ -358,7 +358,8 @@ def main() -> int:
             ]
         else:
             print(
-                f"No GSNet fixtures at {args.gsnet_fixtures} (or no GPU): skipped.", file=sys.stderr
+                f"GSNet skipped: no fixtures at {args.gsnet_fixtures}, or no CUDA device.",
+                file=sys.stderr,
             )
     rows = []
     for case, batch, call, exact in cases:
@@ -367,7 +368,8 @@ def main() -> int:
     print()
     print(render(rows, args.markdown))
     print(
-        "\nTimes are min / median over", args.repeats, "runs; ratio is the median of paired ratios."
+        f"\nTimes are minimum / median over {args.repeats} runs. "
+        "The ratio is the median of the ratios of each pair of runs."
     )
     if args.json:
         payload = {"context": facts, "rows": [asdict(row) for row in rows]}

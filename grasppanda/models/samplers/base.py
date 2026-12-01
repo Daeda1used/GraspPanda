@@ -16,7 +16,7 @@ class Sampler:
     """Picks seeds among the candidate points of one frame.
 
     ``sample(coords, num_samples, scores=None, feats=None)`` receives the ``(N, 3)``
-    coordinates of the candidates in metres (camera frame), optionally ``(N,)`` scores
+    coordinates of the candidates in meters (camera frame), optionally ``(N,)`` scores
     (never negative, higher is better) and ``(N, C)`` features, all detached. It returns
     **distinct** indices into them, at most ``num_samples`` and at most ``N``, as a
     ``long`` tensor on the device of ``coords``. Returning fewer is allowed (a voxel grid

@@ -5,7 +5,8 @@ has the *block layout* of ResNet-34 (basic blocks, ``[3, 4, 6, 3]``) and nothing
 it: the stem keeps its stride-2 convolution but has no pooling, every stage halves the
 resolution and doubles the width, the base width is 8 instead of 64, the input has four
 channels and the activations are leaky. It is trained from scratch; ImageNet weights of
-ResNet-34 do not fit it. Its decoder is the reference's chain of transposed convolutions.
+ResNet-34 do not fit it. Its decoder is the chain of transposed convolutions of the
+official implementation.
 
 Any other registered image encoder can take its place (``model.image_encoder``). Its
 maps then go through a feature-pyramid decoder that does not depend on the encoder's
@@ -13,7 +14,7 @@ strides or widths: every map is projected to one width, merged top-down, resampl
 the proposal stride (this is the feature map of the region stage) and brought to full
 resolution by transposed convolutions for the heat-map.
 
-Five maps come out of the decoder: the grasp-centre heat-map at full resolution and, at
+Five maps come out of the decoder: the grasp-center heat-map at full resolution and, at
 the proposal stride, the in-plane angle classes with three regressed offsets per class.
 The decoder activation at the proposal stride is also the feature map of the region
 stage.
@@ -122,11 +123,11 @@ class ImageNet(nn.Module):
     With the reference encoder: it returns five maps at strides 2 to 32. The decoder
     walks back up with five transposed convolutions; before each, the encoder map of the
     same stride is added. (At the deepest level this adds the bottleneck to itself, as
-    the reference does.) The two deepest decoder steps are padded for an image height of
-    360, where the encoder rounds 45 → 23 → 12 rows.
+    the official implementation does.) The two deepest decoder steps are padded for an
+    image height of 360, where the encoder rounds 45 → 23 → 12 rows.
 
     With another encoder: the image is turned upright (``(B, C, V, U)``), re-ordered to
-    the encoder's ``input_layout`` (colour first, depth last or dropped), encoded, and
+    the encoder's ``input_layout`` (color first, depth last or dropped), encoded, and
     the maps are turned back before the pyramid decoder.
 
     Args:
@@ -139,7 +140,7 @@ class ImageNet(nn.Module):
         stride: Stride of the angle maps and of the feature map; a power of two between
             2 and 16.
         detach_features: Hand the feature map on without gradient, so the region stage
-            cannot train the image network (the reference recipe).
+            cannot train the image network (the recipe of the official implementation).
         encoder: A built image encoder to use instead of the reference encoder.
         decoder_channels: Width of the pyramid decoder of such an encoder (and of the
             feature map of the region stage).
@@ -175,7 +176,7 @@ class ImageNet(nn.Module):
                     f"has {in_channels}"
                 )
             # The reference encoder keeps its parameter names (`stem`, `stages`), so
-            # converted reference checkpoints load unchanged.
+            # converted released checkpoints load unchanged.
             self.stem = encoder.stem
             self.stages = encoder.stages
             base_width = encoder.base_width
@@ -212,10 +213,10 @@ class ImageNet(nn.Module):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """He initialisation by fan-out for convolutions (not the transposed ones).
+        """He initialization by fan-out for convolutions (not the transposed ones).
 
         A foreign encoder keeps the weights it came with (pretrained or its own
-        initialisation); only the decoder and the heads are initialised here.
+        initialization); only the decoder and the heads are initialized here.
         """
         foreign = set() if self.reference else set(self.encoder.modules())
         for module in self.modules():

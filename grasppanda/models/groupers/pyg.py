@@ -80,9 +80,9 @@ class PyGConvGroup(Grouper):
             them (``{heads: 8}``); they override the ones set here.
         shape: ``ball``, ``knn``, ``box`` or ``cylinder``; see
             :func:`~grasppanda.models.groupers.local.crop_members`.
-        radius: Ball or cylinder radius, half the side of the box section, metres.
-        hmin: Near end of a box or cylinder along the approach axis, metres.
-        hmax: Far end of a box or cylinder along the approach axis, metres.
+        radius: Ball or cylinder radius, half the side of the box section, meters.
+        hmin: Near end of a box or cylinder along the approach axis, meters.
+        hmax: Far end of a box or cylinder along the approach axis, meters.
         nsample: Members per crop at most; a crop with fewer has fewer edges (nothing is
             padded).
         hidden_channels: Hidden width of the MLP of ``PointNetConv`` and ``EdgeConv``.

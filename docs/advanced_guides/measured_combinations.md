@@ -3,11 +3,45 @@
 
 # Measured combinations
 
-Which option trains on real frames under which method? Every option was composed under each method it fits; those accepted were probed on real frames. The few without a record of their own (two adapters compose inserts, two point-painting wrappers, `post=target-mask` and `loss=distribution-focal`, measured inside `decoupled-grid-bins`), the refusals and the options that require consent are named per option.
+Config check and probe results of every component option under every method it applies to. Levels and result values: [Component combinations](../evidence/index.md).
 
 --8<-- "docs/includes/caveat_probe.md"
 
-## The answer, slot by method {#the-answer}
+## Protocol {#protocol}
+
+Each cell is one probe: 20 training iterations on 8 frames of GraspNet-1Billion, then prediction on 2 of them.
+
+- **Cell**: one option under one method. `grasppanda compose <method config> --set <slot>=<option>` writes the config, with the adapters and fitted options that compose adds.
+- **Probe**: `grasppanda probe <composed config> --iters 20 --frames 8 --schedule constant`, with the trainer and the recipe of the method config.
+- **Data**: GraspNet-1Billion, RealSense, split `sample` (scene 0, frames 0, 32, …, 224).
+- **Seed**: 0. One probe per cell.
+- **Learning rate**: the peak rate of the recipe, scaled by the ratio of the batch sizes when the probe batch is smaller (FineGrasp: 0.008 for 32 frames, 0.002 for 8).
+- **Batch-norm momentum**: a momentum that `BNMomentumHook` decays per epoch stays at its first-epoch value.
+- **Schedule**: `schedule: constant` (1104 probes), the peak rate at every iteration. `schedule: recipe` (79 probes), the schedule of a request that sets one (a schedule preset, a schedule-free optimizer, a recipe preset) over the epochs of the probe.
+- **Width histogram**: configs that read the width histogram of Scale-Balanced-Grasp use the histogram of the official implementation (`scale_statistic.source: legacy_import`).
+- **Shared probes**: a cell that composes to the config of another cell (the same config hash) shares its probe (38 of 1262 cells). A cell that composes to the method config counts as the method config.
+- **Coverage**: every option under every method it applies to. Without a cell of their own: two adapters that compose inserts, two point-painting wrappers, `post=target-mask` and `loss=distribution-focal`, measured inside `decoupled-grid-bins`.
+- **Components named by type**: `DepthEmbedGroup`, `DepthPoolGroup`, `MultiRadiusGroup`, `MultiScaleGroup` have cells under their presets only. Each requires an option that only a preset supplies.
+- **Environment**: one RTX A6000, PyTorch 2.7.1+cu118, Python 3.12.7 (1179 cells); one RTX 3090, PyTorch 2.7.1+cu118, Python 3.12.16 (83 cells).
+
+## Columns {#columns}
+
+- **Runs**, **Learns**, **Predicts**: methods under which the option reached the level, out of the methods under which it replaces a component ([levels](../evidence/index.md#levels)). `HGGD ✓`, `HGGD ✗`, `HGGD ?`: the option applies to one method; `?` marks an undecided level. `default only`: the option is the default of every method it applies to. `no record`: the option has no cell.
+- **Training check**: outcomes on [Training comparison](learns_like_reference.md), counted over the methods compared. `not compared`: no outcome counts. `—`: the slot has no training check.
+- **Levels not reached, by option**: the list under each table. It names the methods under which the option did not reach a level, or under which the level is undecided, with the reason.
+
+??? note "Flags of a loss term in the reasons"
+
+    An iteration is *active* for a term when the term is reported, finite and not 0.
+
+    - `flat`: the term was active in at least two iterations, and the mean of its last quarter differs from its first active value by less than 5 % of that value.
+    - `rising`: the term was active in at least two iterations, and the mean of the last half of its active iterations exceeds the mean of the first half by more than 10 % of the first half's mean (with an odd count the middle iteration is in neither half).
+    - `zero_at_end`: the term is exactly 0.0, or not reported, at the last completed iteration.
+    - `constant`: the term was reported in at least two iterations with the very same value in every one of them, zeros included.
+
+## Results by slot {#the-answer}
+
+Options of the slot that reached the level under the method, out of the options that replace a component of the method. The tooltip of a cell names the options that did not reach the level. `—`: the method has no such slot.
 
 === "runs"
 
@@ -15,20 +49,20 @@ Which option trains on real frames under which method? Every option was composed
 
     | Slot | GraspNet-baseline | GSNet | Scale-Balanced-Grasp | EconomicGrasp | FineGrasp | HGGD |
     |---|---|---|---|---|---|---|
-    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="left out: hf-radio-v3-base">36/37</span> |
-    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="left out: oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata, ptv3-utonia">41/46</span> | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="left out: oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata, ptv3-utonia">41/46</span> | <span class="gp-chip gp-chip--warn" title="left out: oacnns, ptv3-encoder, ptv3-scannet200, ptv3-sonata-small, pyg-edgeconv, pyg-point-transformer and 2 more">38/46</span> | — |
-    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="left out: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | — |
-    | [View](#view-stages) | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-view-graspable, objectness-view">18/20</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-view-graspable, objectness-view">18/20</span> | — |
-    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
-    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="left out: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | — |
-    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | — |
-    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="left out: quality-focal">17/18</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: dice, lovasz-softmax">15/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | — |
+    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="not reached: hf-radio-v3-base">36/37</span> |
+    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata, ptv3-utonia">41/46</span> | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata, ptv3-utonia">41/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: oacnns, ptv3-encoder, ptv3-scannet200, ptv3-sonata-small, pyg-edgeconv, pyg-point-transformer and 2 more">38/46</span> | — |
+    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="not reached: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | — |
+    | [View](#view-stages) | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view-graspable, objectness-view">18/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view-graspable, objectness-view">18/20</span> | — |
+    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
+    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="not reached: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | — |
+    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | — |
+    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="not reached: quality-focal">17/18</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: dice, lovasz-softmax">15/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | — |
     | [Post-processing](#post-processing) | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> |
-    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: soap">14/15</span> |
-    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="left out: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> |
-    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="left out: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">4/5</span> |
-    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: dropout">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: jitter, shift">1/3</span> |
-    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
+    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: soap">14/15</span> |
+    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> |
+    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="not reached: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">4/5</span> |
+    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: dropout">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: jitter, shift">1/3</span> |
+    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
 
     </div>
 
@@ -38,20 +72,20 @@ Which option trains on real frames under which method? Every option was composed
 
     | Slot | GraspNet-baseline | GSNet | Scale-Balanced-Grasp | EconomicGrasp | FineGrasp | HGGD |
     |---|---|---|---|---|---|---|
-    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="left out: convnextv2-atto, dinov2-small-reg, dinov3-convnext-tiny, dinov3-vits16, eva02-tiny, fastvit-sa12 and 14 more">17/37</span> |
-    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="left out: minkunet18a-openscene, minkunet34c, oacnns, ptv3-encoder, ptv3-ppt, ptv3-sonata-small and 4 more">36/46</span> | <span class="gp-chip gp-chip--warn" title="left out: point-transformer-v1">45/46</span> | <span class="gp-chip gp-chip--warn" title="left out: minkunet18a, minkunet34c-pointcontrast, oacnns, ptv3-encoder, ptv3-ppt, ptv3-scannet200 and 7 more">33/46</span> | <span class="gp-chip gp-chip--warn" title="left out: assanet, dela, minkunet18a-openscene, oacnns, octformer, ptv3-encoder and 11 more">29/46</span> | — |
-    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="left out: graspness-ffps, graspness-fps-fill, graspness-fps-topk, graspness-fps, graspness-fusion-fps, graspness-nms and 3 more">14/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="left out: graspness-top-fraction, graspness-topk, objectness-fps, product-fps">19/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="left out: graspness-fps-topk, graspness-fusion-fps, graspness-topk">20/23</span> | — |
-    | [View](#view-stages) | <span class="gp-chip gp-chip--warn" title="left out: direction-regression, rotation-6d, rotation-9d, rotation-quaternion, template-view, two-vector-baseline and 1 more">13/20</span> | <span class="gp-chip gp-chip--warn" title="left out: rotation-6d, rotation-9d, rotation-quaternion, two-vector">16/20</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-view, rotation-6d, rotation-quaternion, two-vector-baseline, two-vector">15/20</span> | <span class="gp-chip gp-chip--warn" title="left out: icosphere-642, objectness-view-graspable, objectness-view, rotation-quaternion, two-vector-baseline, two-vector">14/20</span> | <span class="gp-chip gp-chip--warn" title="left out: lattice-angular-cost, lattice-best-view, lattice-topk, objectness-view-graspable, objectness-view, rotation-9d">14/20</span> | — |
-    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
-    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="left out: depth-pool, knn, voxel-set-abstraction">24/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-cylinder-multi-scale, depth-embed">25/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | — |
-    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--warn" title="left out: decoupled-grid-bins, decoupled-grid-class, decoupled-grid-regression, decoupled-grid">5/9</span> | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--warn" title="left out: decoupled-grid-class, decoupled-grid-regression, decoupled-grid">6/9</span> | <span class="gp-chip gp-chip--warn" title="left out: decoupled-grid-bins, decoupled-grid-class, decoupled-grid-regression, economic-focal">5/9</span> | — |
-    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="left out: quality-focal, class-balanced, dice, lovasz-softmax">14/18</span> | <span class="gp-chip gp-chip--warn" title="left out: distribution-focal">19/20</span> | <span class="gp-chip gp-chip--warn" title="left out: ghm-c, class-balanced, dice, lovasz-softmax">13/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: ghm-r, distribution-focal">18/20</span> | — |
-    | [Post-processing](#post-processing) | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--warn" title="left out: furthest-sampling">13/14</span> |
-    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="left out: prodigy, schedulefree-adamw, schedulefree-radam, soap, timm-lamb, timm-lion">11/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: prodigy, schedulefree-adamw, schedulefree-radam, schedulefree-sgd, timm-lamb">12/17</span> | <span class="gp-chip gp-chip--warn" title="left out: prodigy, schedulefree-adamw, schedulefree-radam, schedulefree-sgd">13/17</span> | <span class="gp-chip gp-chip--warn" title="left out: prodigy, schedulefree-sgd, timm-lamb">14/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-adamw, schedulefree-radam, soap, timm-lion">11/15</span> |
-    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="left out: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--warn" title="left out: multistep-warmup">6/7</span> |
-    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="left out: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: agc, amp, freeze-encoder">4/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">4/5</span> |
-    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: dropout">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: jitter, shift">1/3</span> |
-    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
+    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="not reached: convnextv2-atto, dinov2-small-reg, dinov3-convnext-tiny, dinov3-vits16, eva02-tiny, fastvit-sa12 and 14 more">17/37</span> |
+    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--ok">46/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: minkunet18a-openscene, minkunet34c, oacnns, ptv3-encoder, ptv3-ppt, ptv3-sonata-small and 4 more">36/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: point-transformer-v1">45/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: minkunet18a, minkunet34c-pointcontrast, oacnns, ptv3-encoder, ptv3-ppt, ptv3-scannet200 and 7 more">33/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: assanet, dela, minkunet18a-openscene, oacnns, octformer, ptv3-encoder and 11 more">29/46</span> | — |
+    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="not reached: graspness-ffps, graspness-fps-fill, graspness-fps-topk, graspness-fps, graspness-fusion-fps, graspness-nms and 3 more">14/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="not reached: graspness-top-fraction, graspness-topk, objectness-fps, product-fps">19/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="not reached: graspness-fps-topk, graspness-fusion-fps, graspness-topk">20/23</span> | — |
+    | [View](#view-stages) | <span class="gp-chip gp-chip--warn" title="not reached: direction-regression, rotation-6d, rotation-9d, rotation-quaternion, template-view, two-vector-baseline and 1 more">13/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: rotation-6d, rotation-9d, rotation-quaternion, two-vector">16/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view, rotation-6d, rotation-quaternion, two-vector-baseline, two-vector">15/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: icosphere-642, objectness-view-graspable, objectness-view, rotation-quaternion, two-vector-baseline, two-vector">14/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: lattice-angular-cost, lattice-best-view, lattice-topk, objectness-view-graspable, objectness-view, rotation-9d">14/20</span> | — |
+    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
+    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="not reached: depth-pool, knn, voxel-set-abstraction">24/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-cylinder-multi-scale, depth-embed">25/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | — |
+    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: decoupled-grid-bins, decoupled-grid-class, decoupled-grid-regression, decoupled-grid">5/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: decoupled-grid-class, decoupled-grid-regression, decoupled-grid">6/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: decoupled-grid-bins, decoupled-grid-class, decoupled-grid-regression, economic-focal">5/9</span> | — |
+    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="not reached: quality-focal, class-balanced, dice, lovasz-softmax">14/18</span> | <span class="gp-chip gp-chip--warn" title="not reached: distribution-focal">19/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: ghm-c, class-balanced, dice, lovasz-softmax">13/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: ghm-r, distribution-focal">18/20</span> | — |
+    | [Post-processing](#post-processing) | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--warn" title="not reached: furthest-sampling">13/14</span> |
+    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="not reached: prodigy, schedulefree-adamw, schedulefree-radam, soap, timm-lamb, timm-lion">11/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: prodigy, schedulefree-adamw, schedulefree-radam, schedulefree-sgd, timm-lamb">12/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: prodigy, schedulefree-adamw, schedulefree-radam, schedulefree-sgd">13/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: prodigy, schedulefree-sgd, timm-lamb">14/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-adamw, schedulefree-radam, soap, timm-lion">11/15</span> |
+    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: multistep-warmup">6/7</span> |
+    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="not reached: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp, freeze-encoder">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: agc, amp, freeze-encoder">4/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">4/5</span> |
+    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: dropout">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: jitter, shift">1/3</span> |
+    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
 
     </div>
 
@@ -61,90 +95,53 @@ Which option trains on real frames under which method? Every option was composed
 
     | Slot | GraspNet-baseline | GSNet | Scale-Balanced-Grasp | EconomicGrasp | FineGrasp | HGGD |
     |---|---|---|---|---|---|---|
-    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="left out: hf-radio-v3-base, mobilenetv4-hybrid-medium">35/37</span> |
-    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--warn" title="left out: pointnext-b, pointnext-l, point-transformer-v1, point-transformer-v2, point-vit">41/46</span> | <span class="gp-chip gp-chip--warn" title="left out: dgcnn, dela, oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata and 16 more">24/46</span> | <span class="gp-chip gp-chip--warn" title="left out: dgcnn-static, dgcnn, litept-structured3d, minkunet18a-openscene, minkunet18a, minkunet34c and 29 more">11/46</span> | <span class="gp-chip gp-chip--warn" title="left out: assanet, dgcnn-static, dgcnn, dela, minkunet34c-pointcontrast, oacnns and 19 more">21/46</span> | <span class="gp-chip gp-chip--warn" title="left out: assanet, dgcnn-static, dgcnn, dela, litept, minkunet18a-openscene and 34 more">6/46</span> | — |
-    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="left out: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="left out: dense-ffps, dense-fusion-fps, dense-torch-cluster, dense-voxel, graspness-ffps, graspness-fps-fill and 11 more">6/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="left out: dense-fusion-fps, dense-random, dense-voxel, graspness-ffps, graspness-fps-fill, graspness-fpsample and 9 more">8/23</span> | — |
-    | [View](#view-stages) | <span class="gp-chip gp-chip--warn" title="left out: objectness-view-graspable">19/20</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-view-graspable">19/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: objectness-view-graspable, objectness-view">18/20</span> | <span class="gp-chip gp-chip--warn" title="left out: direction-regression, healpix-192, healpix-768, icosphere-642, lattice-fibonacci-120, lattice-hemisphere-60 and 3 more">11/20</span> | — |
-    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="left out: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="left out: compact-label, nearest-label-object-seeds, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="left out: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
-    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="left out: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="left out: ball, cylinder-attentive, cylinder-invres, cylinder-vector-attention, depth-box, depth-cylinder-attentive and 10 more">11/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="left out: depth-embed">26/27</span> | — |
-    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--warn" title="left out: economic-focal, economic, operation, swad">5/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | — |
-    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="left out: quality-focal">17/18</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: focal, balanced-l1, huber, label-smoothing, ghm-r, poly1 and 9 more">2/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="left out: focal, quality-focal, balanced-l1, varifocal, bce, poly1 and 3 more">11/20</span> | — |
-    | [Post-processing](#post-processing) | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--no" title="left out: approach-cone, center-gripper, collision-strict, collision, furthest-sampling, gripper-limits and 8 more">0/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--warn" title="left out: approach-cone, collision-strict, collision, mesh-collision, nms, score-threshold and 4 more">4/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> |
-    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: adamw-no-decay-1d, adamw, ademamix, layer-decay, schedulefree-sgd, stableadamw and 5 more">6/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="left out: soap">14/15</span> |
-    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="left out: multistep-warmup, onecycle">5/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="left out: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> |
-    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="left out: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="left out: agc, amp, ema, grad-clip, swa">2/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="left out: accumulate-2, amp, ema, freeze-encoder, grad-clip, swa">1/7</span> | <span class="gp-chip gp-chip--warn" title="left out: amp">4/5</span> |
-    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: dropout, shift">1/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--no" title="left out: dropout, jitter, shift">0/3</span> | <span class="gp-chip gp-chip--warn" title="left out: jitter, shift">1/3</span> |
-    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--no" title="left out: adamw-onecycle, finetune-encoder, ptv3-adamw-onecycle">0/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="left out: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
+    | [Image encoder](#image-encoders) | — | — | — | — | — | <span class="gp-chip gp-chip--warn" title="not reached: hf-radio-v3-base, mobilenetv4-hybrid-medium">35/37</span> |
+    | [Scene encoder](#scene-encoders) | <span class="gp-chip gp-chip--warn" title="not reached: pointnext-b, pointnext-l, point-transformer-v1, point-transformer-v2, point-vit">41/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: dgcnn, dela, oacnns, ptv3-encoder, ptv3-sonata-small, ptv3-sonata and 16 more">24/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: dgcnn-static, dgcnn, litept-structured3d, minkunet18a-openscene, minkunet18a, minkunet34c and 29 more">11/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: assanet, dgcnn-static, dgcnn, dela, minkunet34c-pointcontrast, oacnns and 19 more">21/46</span> | <span class="gp-chip gp-chip--warn" title="not reached: assanet, dgcnn-static, dgcnn, dela, litept, minkunet18a-openscene and 34 more">6/46</span> | — |
+    | [Seed proposal](#seed-proposals) | <span class="gp-chip gp-chip--warn" title="not reached: objectness-fps, product-fps">21/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="not reached: dense-ffps, dense-fusion-fps, dense-torch-cluster, dense-voxel, graspness-ffps, graspness-fps-fill and 11 more">6/23</span> | <span class="gp-chip gp-chip--ok">23/23</span> | <span class="gp-chip gp-chip--warn" title="not reached: dense-fusion-fps, dense-random, dense-voxel, graspness-ffps, graspness-fps-fill, graspness-fpsample and 9 more">8/23</span> | — |
+    | [View](#view-stages) | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view-graspable">19/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view-graspable">19/20</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: objectness-view-graspable, objectness-view">18/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: direction-regression, healpix-192, healpix-768, icosphere-642, lattice-fibonacci-120, lattice-hemisphere-60 and 3 more">11/20</span> | — |
+    | [Assigner](#assigners) | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: compact-label">2/3</span> | <span class="gp-chip gp-chip--no" title="not reached: compact-label, nearest-label-object-seeds, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | <span class="gp-chip gp-chip--no" title="not reached: nearest-label-object-seeds, scale-balanced, NearestLabelAssigner">0/3</span> | — |
+    | [Grouper](#groupers) | <span class="gp-chip gp-chip--warn" title="not reached: depth-pool, voxel-set-abstraction">25/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: ball, cylinder-attentive, cylinder-invres, cylinder-vector-attention, depth-box, depth-cylinder-attentive and 10 more">11/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | <span class="gp-chip gp-chip--warn" title="not reached: depth-embed">26/27</span> | — |
+    | [Head bundle](#head-bundles) | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic">7/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--warn" title="not reached: economic-focal, economic, operation, swad">5/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | <span class="gp-chip gp-chip--ok">9/9</span> | — |
+    | [Loss](#losses) | <span class="gp-chip gp-chip--warn" title="not reached: quality-focal">17/18</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: focal, balanced-l1, huber, label-smoothing, ghm-r, poly1 and 9 more">2/17</span> | <span class="gp-chip gp-chip--ok">20/20</span> | <span class="gp-chip gp-chip--warn" title="not reached: focal, quality-focal, balanced-l1, varifocal, bce, poly1 and 3 more">11/20</span> | — |
+    | [Post-processing](#post-processing) | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--no" title="not reached: approach-cone, center-gripper, collision-strict, collision, furthest-sampling, gripper-limits and 8 more">0/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> | <span class="gp-chip gp-chip--warn" title="not reached: approach-cone, collision-strict, collision, mesh-collision, nms, score-threshold and 4 more">4/14</span> | <span class="gp-chip gp-chip--ok">14/14</span> |
+    | [Optimizer](#the-training-recipe) | <span class="gp-chip gp-chip--ok">17/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: adamw-no-decay-1d, adamw, ademamix, layer-decay, schedulefree-sgd, stableadamw and 5 more">6/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: schedulefree-sgd">16/17</span> | <span class="gp-chip gp-chip--warn" title="not reached: soap">14/15</span> |
+    | [Schedule](#the-training-recipe) | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: multistep-warmup, onecycle">5/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: constant, cosine-restarts, cosine, multistep-warmup, poly, warmup-cosine">1/7</span> | <span class="gp-chip gp-chip--ok">7/7</span> |
+    | [Hooks](#the-training-recipe) | <span class="gp-chip gp-chip--warn" title="not reached: amp, swa">5/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: agc, amp, ema, grad-clip, swa">2/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">6/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: accumulate-2, amp, ema, freeze-encoder, grad-clip, swa">1/7</span> | <span class="gp-chip gp-chip--warn" title="not reached: amp">4/5</span> |
+    | [Augmentation](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: dropout, shift">1/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--no" title="not reached: dropout, jitter, shift">0/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: jitter, shift">1/3</span> |
+    | [Recipe](#the-training-recipe) | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--no" title="not reached: adamw-onecycle, finetune-encoder, ptv3-adamw-onecycle">0/3</span> | <span class="gp-chip gp-chip--ok">3/3</span> | <span class="gp-chip gp-chip--warn" title="not reached: finetune-encoder">2/3</span> | <span class="gp-chip gp-chip--ok">1/1</span> |
 
     </div>
 
-A cell counts the options that reached the level, out of those tried there as a swap (a method's own component is not counted); — : no such slot. Hover a cell for who is left out; [below](#measured-classes), why.
+## Results by option {#measured-classes}
 
-## How it was judged {#how-it-was-judged}
+Per slot: the options (244 in all), the options that reach `runs` under every method where they replace a component, and the options with the training check outcome `on a par` under every method compared. The sections below list every option.
 
-- **One cell, one option under one method**: `grasppanda compose <method config> --set <slot>=<option>`, then `grasppanda probe` on the composed config. Measured on: 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, one run per combination.
-- **Four levels, each needing the one before**: `composes` (config accepted), `runs` (trains on real frames without an error), `learns` (its losses fall), `predicts` (it ranks grasps). [Exact definitions](../evidence/index.md#levels).
-- **A refusal is the config check's answer**: nothing was built, and the kind says why ([refusal words](../evidence/index.md#refusals)).
-- **Undecided counts against**: a method where a level could not be decided stays in the count, named with the reason.
-- **One run per cell**: the config hash and the first losses repeat exactly; later numbers may differ in the next run.
+<div class="gp-matrix" markdown>
 
-??? note "What was run, and how it was judged in detail"
+| Slot | Options | Runs under every method | Training check on a par under every method |
+|---|---|---|---|
+| [Image encoder](#image-encoders) | 38 | 36 of 37 | 14 of 36 |
+| [Scene encoder](#scene-encoders) | 47 | 37 of 47 | 9 of 47 |
+| [Seed proposal](#seed-proposals) | 24 | 22 of 24 | 1 of 24 |
+| [View](#view-stages) | 21 | 19 of 21 | 3 of 21 |
+| [Assigner](#assigners) | 4 | 0 of 4 | 1 of 3 |
+| [Grouper](#groupers) | 28 | 25 of 28 | 6 of 28 |
+| [Head bundle](#head-bundles) | 10 | 8 of 10 | 3 of 10 |
+| [Loss](#losses) | 20 | 17 of 20 | 10 of 19 |
+| [Post-processing](#post-processing) | 15 | 14 of 14 | — (no training) |
+| [Optimizer](#the-training-recipe) | 17 | 15 of 17 | 0 of 14 |
+| [Schedule](#the-training-recipe) | 7 | 1 of 7 | — (fixed schedule) |
+| [Hooks](#the-training-recipe) | 7 | 4 of 7 | 4 of 6 |
+| [Augmentation](#the-training-recipe) | 3 | 0 of 3 | 2 of 3 |
+| [Recipe](#the-training-recipe) | 3 | 2 of 3 | — (own schedules) |
 
-    **1262 recorded cells** (1015 `runs`, 173 `runs-empty`, 29 `runs-unstable`, 41 `refused`, 4 `fails`): every shipped method config as it is, every registered scene encoder under every seed-based method, every variant of every other stage with one stage replaced at a time, every image-encoder preset under HGGD, every post-processing preset under every method (but `target-mask`: reads observation.masks, which no shipped dataset fills), every recipe preset under every method it applies to, every loss preset in one term of each kind it accepts (but `distribution-focal`: fits `bins` terms only, which no shipped method has; probed as the width loss of the head preset `decoupled-grid-bins` (stage cells)), a sample of the sets of stages and a few requests that replace several slots at once. A component that needs an option only a preset supplies (`DepthEmbedGroup`, `DepthPoolGroup`, `MultiRadiusGroup`, `MultiScaleGroup`) has no cell under its type name: that request is refused for the missing option before any contract is compared, which says nothing about a combination. Its presets have cells.
-
-    | Group | Cells recorded | `runs` | `runs-empty` | `runs-unstable` | `refused` | `fails` |
-    |---|---|---|---|---|---|---|
-    | `reference`: the methods as shipped | 5 of 5 | 4 | 1 | — | — | — |
-    | `encoder`: one scene encoder replaced | 235 of 235 | 127 | 90 | 18 | — | — |
-    | `stage`: one other stage replaced | 435 of 435 | 382 | 25 | — | 28 | — |
-    | `stage-set`: sets of stages | 95 of 9104 | 86 | 9 | — | — | — |
-    | `family`: other detector families, as shipped | 1 of 1 | 1 | — | — | — | — |
-    | `family-slot`: one component of another detector family replaced | 38 of 38 | 36 | 1 | — | 1 | — |
-    | `post`: one post-processing step as the variant `post` | 84 of 84 | 70 | 14 | — | — | — |
-    | `loss`: one loss of one stage replaced | 134 of 134 | 119 | 11 | — | 4 | — |
-    | `recipe`: one recipe preset applied (optimizer, schedule, hooks, augmentation) | 217 of 217 | 179 | 15 | 11 | 8 | 4 |
-    | `cross`: options of several slots replaced together | 18 of 18 | 11 | 7 | — | — | — |
-    | **all** | **1262 of 10271** | **1015** | **173** | **29** | **41** | **4** |
-
-    - **A cell**: `grasppanda compose <method config> --set <slot>=<choice>` (so an encoder is fitted and adapters are inserted exactly as a user gets them), then `grasppanda probe <composed config> --iters 20 --frames 8 --schedule constant`: the real trainer with the method's own recipe on the split `sample` of GraspNet-1Billion (RealSense; scene 0, frames 0, 32, …, 224), then prediction on two of those frames. Both commands of every cell are in the [records](measured_combinations.json).
-    - **The learning rate**: the recipe's peak rate at every step (`--schedule constant`), scaled by the ratio of the batch sizes when the probe's batches are smaller (FineGrasp's 0.008 for 32 frames trains at 0.002 on 8); the optimizer, weight decay, clipping and hooks as the recipe has them. Over the few epochs of a probe the schedules would decay some methods far more than others, and the trends would not compare. A request that sets the schedule (a schedule preset, a schedule-free optimizer, a recipe preset) runs that schedule. Of the 1183 probes on this page, 1104 held the peak rate (`schedule: constant` in the record); 79 ran the recipe's schedule (`schedule: recipe`).
-    - **One exception to "as a user gets them"**: configs that read the width histogram of Scale-Balanced-Grasp were probed with the reference's own file (`scale_statistic.source: legacy_import`): the native histogram is a statistic of the whole training split, and a probe reads eight frames.
-    - **Two cells with one config are one experiment**: a cell that composes to the config of another cell (the same config hash) shares its probe; 38 of the 1262 cells do. A cell that composes to its method's shipped config is the method's own component and is not counted as a swap.
-    - **Environment**: 1179 cells on one RTX A6000 with PyTorch 2.7.1+cu118 and Python 3.12.7. 83 cells on one RTX 3090 with PyTorch 2.7.1+cu118 and Python 3.12.16.
-
-    **1221 of the 1262 records** on this page were judged by judge 2 (`judge: 2` in the records), which also records whether the parts of a model learned: the trend of every loss term, the units no gradient reached, the parts that did not change and the spread of the scores. A record of the first judge has none of it, so its `learns` and `predicts` are undecided (not checked). The loss of every iteration of every probe of judge 2 is in [measured_combinations/losses_per_iteration.json](measured_combinations/losses_per_iteration.json).
-
-    The flags of a loss term, named in the tails (*active* iterations: the term was reported, finite and not exactly 0):
-
-    - `flat`: the term was active in at least two iterations, and the mean of its last quarter differs from its first active value by less than 5 % of that value.
-    - `rising`: the term was active in at least two iterations, and the mean of the last half of its active iterations exceeds the mean of the first half by more than 10 % of the first half's mean (with an odd count the middle iteration is in neither half).
-    - `zero_at_end`: the term is exactly 0.0, or not reported, at the last completed iteration.
-    - `constant`: the term was reported in at least two iterations with the very same value in every one of them, zeros included.
-
-    The schedules of a probe (`schedule` in a record):
-
-    - `recipe`: the config's own scheduler, run over the probe. The probe sets `train.epochs` to ceil(iterations / iterations per epoch), so a schedule that steps per epoch is compressed into those few epochs (GSNet's 0.95 per epoch ends at 0.95^9 = 0.63 after 20 iterations of 2 per epoch, EconomicGrasp's cosine at 2.4 % of its start) and one that steps per iteration runs its first steps only (FineGrasp's warm-up of 800 iterations keeps a probe of 20 at no more than 2.5 % of its rate).
-    - `constant`: no scheduler: every parameter group of every optimizer trains at the recipe's peak rate for the whole probe. The peak is the rate the optimizer gives the group (the configured `lr`, with the multipliers of ParamGroups), except for a schedule that sets a peak of its own: `max_lr` of OneCycleLR and CyclicLR, the larger factor of LinearLR. Every other schedule of the toolbox starts at that rate or reaches it at the end of its warm-up. When the probe's batches hold fewer frames than the recipe's, the peak is scaled by their ratio (the linear scaling rule: FineGrasp's 0.008 for 32 frames trains at 0.002 on batches of 8). A batch-norm momentum that the recipe decays per epoch (BNMomentumHook: GraspNet-baseline, Scale-Balanced-Grasp, HGGD) is held at its first epoch's value likewise (`hooks.<i>.decay=1`): decayed over epochs of a few iterations it can reach its floor of 0.001 within the probe (Scale-Balanced-Grasp's at iteration 73), and the running statistics, which prediction normalises with, then stop following the weights; training itself does not read them. The optimizer (its weight decay and its momentum as configured), clipping, accumulation and every other hook are the recipe's.
-
-    **Passed the check, failed afterwards.**
-
-    4 cell(s) passed the config check and failed afterwards: each group is a gap between what the config check knows and what the components need (*N* stands for a number that differs from cell to cell).
-
-    - **at step: RuntimeError: CUDA error: an illegal memory access was encountered CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.** 1 cell(s): `recipe/HGGD/optimizer/soap`.
-    - **at hook, in the hook SWAHook: EngineError: SWAHook.start_epoch is N, but the run has N epochs: nothing would be averaged.** 2 cell(s): `recipe/GraspNet-baseline/hooks/swa`, `recipe/Scale-Balanced-Grasp/hooks/swa`.
-    - **at data, in the transform DepthNormals: ContractError: DepthNormals must run before the cloud of graspnet1b<path> is sampled: put it first in `transforms`.** 1 cell(s): `recipe/FineGrasp/augment/dropout`.
-
-## Where each option works {#measured-classes}
-
-Each section counts the options a user can `--set` (244 in all). In its table, a chip counts the methods under which the option reached the level, out of those it was tried under as a swap; the *training check* is on [Training comparison](learns_like_reference.md). The list under it says who is left out, and why.
+</div>
 
 ### Image encoders {#image-encoders}
 
-**38 options** <span class="gp-chip gp-chip--ok">36 run everywhere</span> <span class="gp-chip gp-chip--muted">1 undecided</span> <span class="gp-chip gp-chip--muted" title="the method&#x27;s own component, not a swap">1 as shipped</span> <span class="gp-chip" title="training check: on a par under every method compared">14 of 36 pass the training check</span>
+??? note "Image encoders: 38 options"
 
-??? note "Image encoders: 38 options, one row each"
-
-    <a href="../../explorer/#grid=image_encoder">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=image_encoder">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -189,7 +186,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | tv-regnet-y-800mf | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--no" title="does not learn: anchor_offset active in 7 of 20 iterations">HGGD ✗</span> | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD: on a par</span> |
     | tv-resnet34 | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--ok">HGGD ✓</span> | <span class="gp-chip gp-chip--warn">HGGD: worse</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `convnextv2-atto`: *learns*: not HGGD (does not learn: anchor_offset rose 6 %)
     - `dinov2-small-reg`: *learns*: not HGGD (does not learn: anchor_offset rose 76 %)
@@ -217,11 +214,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Scene encoders {#scene-encoders}
 
-**47 options** <span class="gp-chip gp-chip--ok">37 run everywhere</span> <span class="gp-chip gp-chip--warn">10 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">9 of 47 pass the training check</span>
+??? note "Scene encoders: 47 options"
 
-??? note "Scene encoders: 47 options, one row each"
-
-    <a href="../../explorer/#grid=backbone">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=backbone">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -265,8 +260,8 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | pointvector | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">1/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, EconomicGrasp, FineGrasp">2/5 on a par · 3 worse</span> |
     | point-vit | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not EconomicGrasp (does not learn: width flat)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">1/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
     | pyg-edgeconv | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not predict: no grasp on any frame); not FineGrasp (unstable in two probes); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">2/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">1/4 on a par · 3 worse</span> |
-    | pyg-point-transformer | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span> | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config); FineGrasp undecided (unstable in one probe, not repeated)">2/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
-    | pyg-pointgnn | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span> | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe, not repeated)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not predict: no grasp on frame 1); not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config); FineGrasp undecided (unstable in one probe, not repeated)">1/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
+    | pyg-point-transformer | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe)">4/5</span> | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config); FineGrasp undecided (unstable in one probe)">2/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
+    | pyg-pointgnn | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe)">4/5</span> | <span class="gp-chip gp-chip--warn" title="FineGrasp undecided (unstable in one probe)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not predict: no grasp on frame 1); not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config); FineGrasp undecided (unstable in one probe)">1/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete">0/4 on a par · 4 worse</span> |
     | pyg-pointnet | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">2/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">0/5 on a par · 5 worse</span> |
     | randlanet | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">1/5</span> | <span class="gp-chip gp-chip--no" title="diverging under GSNet, EconomicGrasp, FineGrasp; worse under Scale-Balanced-Grasp">1/5 on a par · 3 diverging · 1 worse</span> |
     | spunet-gaussiancross | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (does not learn: objectness flat); not FineGrasp (does not learn: view rising; angle rising)">2/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet; diverging under Scale-Balanced-Grasp">3/5 on a par · 1 diverging · 1 worse</span> |
@@ -275,7 +270,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | uni3d | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">2/5</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp">1/5 on a par · 1 diverging · 3 worse</span> |
     | volt | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (does not learn: objectness flat)">2/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">1/5</span> | <span class="gp-chip gp-chip--no" title="worse under Scale-Balanced-Grasp, FineGrasp; diverging under EconomicGrasp">2/5 on a par · 1 diverging · 2 worse</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `assanet`: *learns*: not FineGrasp (does not learn: score rising) · *predicts*: not EconomicGrasp (does not predict: no grasp on any frame); FineGrasp undecided (not reached by the unmodified method config)
     - `dgcnn-static`: *predicts*: not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp
@@ -315,8 +310,8 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     - `pointvector`: *predicts*: not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under GSNet, EconomicGrasp, FineGrasp
     - `point-vit`: *learns*: not EconomicGrasp (does not learn: width flat) · *predicts*: not GraspNet-baseline, GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp
     - `pyg-edgeconv`: *runs*: not FineGrasp (unstable in two probes) · *predicts*: not GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete
-    - `pyg-point-transformer`: *runs*: FineGrasp undecided (unstable in one probe, not repeated) · *predicts*: not GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete
-    - `pyg-pointgnn`: *runs*: FineGrasp undecided (unstable in one probe, not repeated) · *predicts*: not GSNet (does not predict: no grasp on frame 1); not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete
+    - `pyg-point-transformer`: *runs*: FineGrasp undecided (unstable in one probe) · *predicts*: not GSNet (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete
+    - `pyg-pointgnn`: *runs*: FineGrasp undecided (unstable in one probe) · *predicts*: not GSNet (does not predict: no grasp on frame 1); not EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp; not compared under FineGrasp: the probe did not complete
     - `pyg-pointnet`: *predicts*: not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp
     - `randlanet`: *predicts*: not GSNet, EconomicGrasp (does not predict: no grasp on any frame); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: diverging under GSNet, EconomicGrasp, FineGrasp; worse under Scale-Balanced-Grasp
     - `spunet-gaussiancross`: *learns*: not GSNet, EconomicGrasp (does not learn: objectness flat); not FineGrasp (does not learn: view rising; angle rising) · *training check*: worse under GSNet; diverging under Scale-Balanced-Grasp
@@ -327,7 +322,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
     </div>
 
-    Not options, so not counted:
+    Entries that are not options:
 
     - `feature-propagation`: an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 65 cells (43 runs, 18 runs-empty, 4 refused).
     - `furthest-point-subsample`: an adapter: compose inserts it where the next stage requires it; its records are those of the combinations that contain it; inserted in 90 cells (54 runs, 36 runs-empty).
@@ -336,11 +331,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Seed proposals {#seed-proposals}
 
-**24 options** <span class="gp-chip gp-chip--ok">22 run everywhere</span> <span class="gp-chip gp-chip--warn">2 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">1 of 24 pass the training check</span>
+??? note "Seed proposals: 24 options"
 
-??? note "Seed proposals: 24 options, one row each"
-
-    <a href="../../explorer/#grid=proposal">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=proposal">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -371,7 +364,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | scored-fps | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">3/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, Scale-Balanced-Grasp">3/5 on a par · 2 worse</span> |
     | SubsampledSeeds (defaults) | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline, Scale-Balanced-Grasp">3/3</span> | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline, Scale-Balanced-Grasp">3/3</span> | <span class="gp-chip gp-chip--warn" title="default of GraspNet-baseline, Scale-Balanced-Grasp; FineGrasp undecided (not reached by the unmodified method config)">2/3</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">1/3 on a par · 2 worse</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `dense-ffps`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under FineGrasp
     - `dense-fps`: *training check*: worse under FineGrasp
@@ -402,11 +395,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### View stages {#view-stages}
 
-**21 options** <span class="gp-chip gp-chip--ok">19 run everywhere</span> <span class="gp-chip gp-chip--warn">2 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">3 of 21 pass the training check</span>
+??? note "View stages: 21 options"
 
-??? note "View stages: 21 options, one row each"
-
-    <a href="../../explorer/#grid=view">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=view">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -434,7 +425,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | two-vector-baseline | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: view_frame rising; score rose 31 %); not Scale-Balanced-Grasp (does not learn: view_frame flat); not EconomicGrasp (does not learn: score flat)">2/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
     | two-vector | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: view_frame rose 30 %; score rose 91 %); not GSNet (does not learn: view_frame rising); not Scale-Balanced-Grasp (does not learn: view rising; view_frame flat); not EconomicGrasp (does not learn: view_frame rising; score flat)">1/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp">1/5 on a par · 4 worse</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `direction-regression`: *learns*: not GraspNet-baseline (does not learn: score rose 11 %) · *predicts*: FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under GSNet, EconomicGrasp, FineGrasp; diverging under Scale-Balanced-Grasp
     - `direction-vmf`: *training check*: worse under GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp
@@ -462,11 +453,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Assigners {#assigners}
 
-**4 options** <span class="gp-chip gp-chip--muted">0 run everywhere</span> <span class="gp-chip gp-chip--warn">3 under some</span> <span class="gp-chip gp-chip--no">1 under none</span> <span class="gp-chip" title="training check: on a par under every method compared">1 of 3 pass the training check</span>
+??? note "Assigners: 4 options"
 
-??? note "Assigners: 4 options, one row each"
-
-    <a href="../../explorer/#grid=assigner">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=assigner">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -477,7 +466,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | scale-balanced | <span class="gp-chip gp-chip--warn" title="default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="default of Scale-Balanced-Grasp; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="not comparable under GraspNet-baseline; worse under GSNet">0/1 on a par · 1 worse</span> |
     | NearestLabelAssigner (defaults) | <span class="gp-chip gp-chip--warn" title="default of GSNet; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="default of GSNet; not EconomicGrasp, FineGrasp (incompatible by design)">2/4</span> | <span class="gp-chip gp-chip--warn" title="default of GSNet; not EconomicGrasp, FineGrasp (incompatible by design); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">1/4</span> | <span class="gp-chip gp-chip--no" title="not comparable under GraspNet-baseline; diverging under Scale-Balanced-Grasp">0/1 on a par · 1 diverging</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `compact-label`: *runs*: default of EconomicGrasp, FineGrasp; not GraspNet-baseline, GSNet, Scale-Balanced-Grasp (incompatible by design)
     - `nearest-label-object-seeds`: *runs*: default of GraspNet-baseline; not EconomicGrasp, FineGrasp (incompatible by design) · *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: not comparable under Scale-Balanced-Grasp
@@ -488,11 +477,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Groupers {#groupers}
 
-**28 options** <span class="gp-chip gp-chip--ok">25 run everywhere</span> <span class="gp-chip gp-chip--warn">3 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">6 of 28 pass the training check</span>
+??? note "Groupers: 28 options"
 
-??? note "Groupers: 28 options, one row each"
-
-    <a href="../../explorer/#grid=grouper">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=grouper">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -527,7 +514,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | CylinderInteractionGroup (defaults) | <span class="gp-chip gp-chip--ok" title="default of EconomicGrasp">4/4</span> | <span class="gp-chip gp-chip--ok" title="default of EconomicGrasp">4/4</span> | <span class="gp-chip gp-chip--ok" title="default of EconomicGrasp">4/4</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">2/4 on a par · 2 worse</span> |
     | DepthCylinderGroup (defaults) | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span> | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span> | <span class="gp-chip gp-chip--ok" title="default of GraspNet-baseline">4/4</span> | <span class="gp-chip gp-chip--warn" title="worse under Scale-Balanced-Grasp, FineGrasp">2/4 on a par · 2 worse</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `ball`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under FineGrasp
     - `box`: *training check*: worse under FineGrasp
@@ -560,15 +547,13 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
     </div>
 
-    No row for `DepthEmbedGroup`, `DepthPoolGroup`, `MultiRadiusGroup`, `MultiScaleGroup` named by its type: it needs an option only a preset supplies, so the bare request is refused before any contract is compared. Its presets have rows.
+    `DepthEmbedGroup`, `DepthPoolGroup`, `MultiRadiusGroup`, `MultiScaleGroup` have rows under their presets only. Each requires an option that only a preset supplies.
 
 ### Head bundles {#head-bundles}
 
-**10 options** <span class="gp-chip gp-chip--ok">8 run everywhere</span> <span class="gp-chip gp-chip--warn">2 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">3 of 10 pass the training check</span>
+??? note "Head bundles: 10 options"
 
-??? note "Head bundles: 10 options, one row each"
-
-    <a href="../../explorer/#grid=head">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=head">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -585,7 +570,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | swad-focal | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | swad | <span class="gp-chip gp-chip--ok" title="default of GSNet">4/4</span> | <span class="gp-chip gp-chip--ok" title="default of GSNet">4/4</span> | <span class="gp-chip gp-chip--warn" title="default of GSNet; Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">3/4</span> | <span class="gp-chip gp-chip--no" title="diverging under EconomicGrasp">3/4 on a par · 1 diverging</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `decoupled-grid-bins`: *learns*: not GSNet, FineGrasp (does not learn: angle flat) · *training check*: diverging under EconomicGrasp
     - `decoupled-grid-class`: *learns*: not GSNet, EconomicGrasp, FineGrasp (does not learn: angle flat) · *training check*: worse under GSNet; diverging under EconomicGrasp
@@ -601,11 +586,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Losses {#losses}
 
-**20 options** <span class="gp-chip gp-chip--ok">17 run everywhere</span> <span class="gp-chip gp-chip--warn">3 under some</span> <span class="gp-chip" title="training check: on a par under every method compared">10 of 19 pass the training check</span>
+??? note "Losses: 20 options"
 
-??? note "Losses: 20 options, one row each"
-
-    A loss cell replaces **one term per kind and method: the last term of that kind in the pipeline** (proposal, view, head), the one nearest the grasp. Those terms:
+    A loss cell replaces one term per kind and method: the last term of that kind in the order proposal, view, head.
 
     | Method | `class` term | `unit` term | `value` term |
     |---|---|---|---|
@@ -615,7 +598,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | EconomicGrasp | `head.score_loss` | `view.loss` | `head.width_loss` |
     | FineGrasp | `head.score_loss` | `view.loss` | `head.width_loss` |
 
-    <a href="../../explorer/#grid=loss">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=loss">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -642,7 +625,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | uncertainty-weighting | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">4/5</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | distribution-focal | <span class="gp-chip gp-chip--ok" title="fits only the width term of the head bundle `decoupled-grid-bins`; measured with it">5/5</span> | <span class="gp-chip gp-chip--warn" title="fits only the width term of the head bundle `decoupled-grid-bins`; measured with it; not GSNet, FineGrasp (does not learn: angle flat)">3/5</span> | <span class="gp-chip gp-chip--ok" title="fits only the width term of the head bundle `decoupled-grid-bins`; measured with it">5/5</span> | <span class="gp-chip gp-chip--muted">not compared</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `focal`: *predicts*: Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)
     - `quality-focal`: *runs*: not GraspNet-baseline (incompatible by design) · *predicts*: FineGrasp undecided (not reached by the unmodified method config)
@@ -668,33 +651,31 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Post-processing {#post-processing}
 
-**15 options** <span class="gp-chip gp-chip--ok">14 run everywhere</span> <span class="gp-chip gp-chip--muted">1 without a record</span>
+??? note "Post-processing: 15 options"
 
-??? note "Post-processing: 15 options, one row each"
-
-    <a href="../../explorer/#grid=post">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=post">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
     | Option | Runs | Learns | Predicts | Training check |
     |---|---|---|---|---|
-    | approach-cone | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | center-gripper | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | collision-strict | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | collision | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | furthest-sampling | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (does not learn: anchor_offset flat)">5/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | gripper-limits | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | mesh-collision | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | nms | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | score-threshold | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | table-plane | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | to-base-frame | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | top-k | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | width-from-cloud | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | workspace | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
-    | target-mask | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="post-processing trains nothing: it changes predictions, not the training">—</span> |
+    | approach-cone | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | center-gripper | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | collision-strict | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | collision | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | furthest-sampling | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (does not learn: anchor_offset flat)">5/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | gripper-limits | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | mesh-collision | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | nms | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | score-threshold | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | table-plane | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | to-base-frame | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | top-k | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | width-from-cloud | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | workspace | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
+    | target-mask | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="reads observation.masks, which no shipped dataset fills">no record</span> | <span class="gp-chip gp-chip--muted" title="post-processing changes the predicted grasps and leaves the training unchanged">—</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `approach-cone`: *predicts*: Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)
     - `center-gripper`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config)
@@ -716,11 +697,9 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
 ### Training recipe {#the-training-recipe}
 
-**37 options** <span class="gp-chip gp-chip--ok">22 run everywhere</span> <span class="gp-chip gp-chip--warn">14 under some</span> <span class="gp-chip gp-chip--no">1 under none</span> <span class="gp-chip" title="training check: on a par under every method compared">6 of 23 pass the training check</span>
+??? note "Training recipe: 37 options"
 
-??? note "Training recipe: 37 options, one row each"
-
-    <a href="../../explorer/#grid=optimizer">Compare in the explorer</a>: the same options, cell by cell.
+    <a href="../../explorer/#grid=optimizer">Open in the explorer</a>
 
     <div data-search-exclude markdown>
 
@@ -735,7 +714,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | optimizer=schedulefree-adamw | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: score rose 19 %; angle flat); not Scale-Balanced-Grasp (does not learn: angle flat); not EconomicGrasp (does not learn: objectness flat); not HGGD (does not learn: offsets flat; anchor_offset rose 11 %)">2/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule">not compared</span> |
     | optimizer=schedulefree-radam | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: score flat; angle flat); not Scale-Balanced-Grasp (does not learn: angle flat); not EconomicGrasp (does not learn: objectness flat); not HGGD (does not learn: offsets flat; anchor flat)">2/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule">not compared</span> |
     | optimizer=schedulefree-sgd | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes)">3/6</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes); not Scale-Balanced-Grasp (does not learn: angle flat)">2/6</span> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable in two probes); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">2/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: the option sets its own schedule; not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete">not compared</span> |
-    | optimizer=soap | <span class="gp-chip gp-chip--warn" title="not HGGD (not verified: the probe ended with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: score flat; angle flat); not HGGD (not verified: the probe ended with a CUDA illegal memory access)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (not verified: the probe ended with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span> |
+    | optimizer=soap | <span class="gp-chip gp-chip--warn" title="not HGGD (no result: the probe ends with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: score flat; angle flat); not HGGD (no result: the probe ends with a CUDA illegal memory access)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (no result: the probe ends with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span> |
     | optimizer=stableadamw | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">4/6 on a par · 2 worse</span> |
     | optimizer=timm-adan | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp">2/6 on a par · 1 diverging · 3 worse</span> |
     | optimizer=timm-adopt | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">4/6 on a par · 2 worse</span> |
@@ -743,20 +722,20 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | optimizer=timm-lion | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline (does not learn: score flat; angle flat); not HGGD (does not learn: anchor_offset flat)">4/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--no" title="worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp, HGGD; diverging under Scale-Balanced-Grasp">0/6 on a par · 1 diverging · 5 worse</span> |
     | optimizer=timm-madgrad | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--no" title="diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp, FineGrasp">3/6 on a par · 1 diverging · 2 worse</span> |
     | optimizer=timm-mars | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span> |
-    | schedule=constant | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=cosine-restarts | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=cosine | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=multistep-warmup | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes); not HGGD (does not learn: anchor_offset flat)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=onecycle | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=poly | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
-    | schedule=warmup-cosine | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared">—</span> |
+    | schedule=constant | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=cosine-restarts | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=cosine | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=multistep-warmup | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes); not HGGD (does not learn: anchor_offset flat)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=onecycle | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=poly | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
+    | schedule=warmup-cosine | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">5/6</span> | <span class="gp-chip gp-chip--muted" title="the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config)">—</span> |
     | hooks=accumulate-2 | <span class="gp-chip gp-chip--ok" title="default of HGGD">5/5</span> | <span class="gp-chip gp-chip--ok" title="default of HGGD">5/5</span> | <span class="gp-chip gp-chip--warn" title="default of HGGD; FineGrasp undecided (not reached by the unmodified method config)">4/5</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, GSNet, EconomicGrasp">2/5 on a par · 3 worse</span> |
     | hooks=agc | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (does not learn: angle rising)">5/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">5/6</span> | <span class="gp-chip gp-chip--ok">6/6 on a par</span> |
     | hooks=amp | <span class="gp-chip gp-chip--no" title="not supported">0/6</span> | <span class="gp-chip gp-chip--no" title="not supported">0/6</span> | <span class="gp-chip gp-chip--no" title="not supported">0/6</span> | <span class="gp-chip gp-chip--muted">not compared</span> |
     | hooks=ema | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--ok">6/6 on a par</span> |
     | hooks=freeze-encoder | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not learn: objectness flat; graspness rose 8 %); not EconomicGrasp (does not learn: objectness flat; graspness flat); not FineGrasp (unstable in two probes)">2/5</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span> | <span class="gp-chip gp-chip--ok" title="not compared under FineGrasp: the probe did not complete">4/4 on a par</span> |
     | hooks=grad-clip | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">5/6 on a par · 1 worse</span> |
-    | hooks=swa | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts); FineGrasp undecided (not reached by the unmodified method config)">3/6</span> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
+    | hooks=swa | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (no result: the probe ends before the epoch at which averaging starts)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (no result: the probe ends before the epoch at which averaging starts)">4/6</span> | <span class="gp-chip gp-chip--warn" title="not GraspNet-baseline, Scale-Balanced-Grasp (no result: the probe ends before the epoch at which averaging starts); FineGrasp undecided (not reached by the unmodified method config)">3/6</span> | <span class="gp-chip gp-chip--ok">4/4 on a par</span> |
     | augment=dropout | <span class="gp-chip gp-chip--warn" title="not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first))">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first))">5/6</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first)); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | augment=jitter | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported); FineGrasp undecided (not reached by the unmodified method config)">4/6</span> | <span class="gp-chip gp-chip--ok">5/5 on a par</span> |
     | augment=shift | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported)">5/6</span> | <span class="gp-chip gp-chip--warn" title="not HGGD (not supported); Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)">3/6</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">3/5 on a par · 2 worse</span> |
@@ -764,7 +743,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     | recipe=finetune-encoder | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes)">4/5</span> | <span class="gp-chip gp-chip--warn" title="not GSNet (does not learn: objectness flat; graspness rose 152 %); not EconomicGrasp (does not learn: objectness flat; graspness rose 165 %); not FineGrasp (unstable in two probes)">2/5</span> | <span class="gp-chip gp-chip--warn" title="not FineGrasp (unstable in two probes); Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">3/5</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp: the option sets its own schedule; not compared under FineGrasp: the probe did not complete">not compared</span> |
     | recipe=ptv3-adamw-onecycle | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--ok">5/5</span> | <span class="gp-chip gp-chip--warn" title="Scale-Balanced-Grasp undecided (not reached by the unmodified method config)">4/5</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp: the option sets its own schedule">not compared</span> |
 
-    Who is left out, and why:
+    Levels not reached, by option:
 
     - `optimizer=adamw-no-decay-1d`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under FineGrasp
     - `optimizer=adamw`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under Scale-Balanced-Grasp, FineGrasp
@@ -775,7 +754,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     - `optimizer=schedulefree-adamw`: *learns*: not GraspNet-baseline (does not learn: score rose 19 %; angle flat); not Scale-Balanced-Grasp (does not learn: angle flat); not EconomicGrasp (does not learn: objectness flat); not HGGD (does not learn: offsets flat; anchor_offset rose 11 %) · *training check*: not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule
     - `optimizer=schedulefree-radam`: *learns*: not GraspNet-baseline (does not learn: score flat; angle flat); not Scale-Balanced-Grasp (does not learn: angle flat); not EconomicGrasp (does not learn: objectness flat); not HGGD (does not learn: offsets flat; anchor flat) · *training check*: not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: the option sets its own schedule
     - `optimizer=schedulefree-sgd`: *runs*: not GSNet, EconomicGrasp, FineGrasp (unstable in two probes) · *learns*: not Scale-Balanced-Grasp (does not learn: angle flat) · *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: the option sets its own schedule; not compared under GSNet, EconomicGrasp, FineGrasp: the probe did not complete
-    - `optimizer=soap`: *runs*: not HGGD (not verified: the probe ended with a CUDA illegal memory access) · *learns*: not GraspNet-baseline (does not learn: score flat; angle flat) · *training check*: worse under FineGrasp
+    - `optimizer=soap`: *runs*: not HGGD (no result: the probe ends with a CUDA illegal memory access) · *learns*: not GraspNet-baseline (does not learn: score flat; angle flat) · *training check*: worse under FineGrasp
     - `optimizer=stableadamw`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GraspNet-baseline, FineGrasp
     - `optimizer=timm-adan`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp
     - `optimizer=timm-adopt`: *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config) · *training check*: worse under EconomicGrasp, FineGrasp
@@ -796,7 +775,7 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
     - `hooks=ema`: *predicts*: Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config)
     - `hooks=freeze-encoder`: *runs*: not FineGrasp (unstable in two probes) · *learns*: not GSNet (does not learn: objectness flat; graspness rose 8 %); not EconomicGrasp (does not learn: objectness flat; graspness flat) · *training check*: not compared under FineGrasp: the probe did not complete
     - `hooks=grad-clip`: *predicts*: Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under FineGrasp
-    - `hooks=swa`: *runs*: not GraspNet-baseline, Scale-Balanced-Grasp (not verified: the probe is shorter than the epoch at which averaging starts) · *predicts*: FineGrasp undecided (not reached by the unmodified method config)
+    - `hooks=swa`: *runs*: not GraspNet-baseline, Scale-Balanced-Grasp (no result: the probe ends before the epoch at which averaging starts) · *predicts*: FineGrasp undecided (not reached by the unmodified method config)
     - `augment=dropout`: *runs*: not FineGrasp (fails: the transform order of the composed config is wrong (DepthNormals must run first)) · *predicts*: Scale-Balanced-Grasp undecided (not reached by the unmodified method config)
     - `augment=jitter`: *runs*: not HGGD (not supported) · *predicts*: FineGrasp undecided (not reached by the unmodified method config)
     - `augment=shift`: *runs*: not HGGD (not supported) · *predicts*: Scale-Balanced-Grasp, FineGrasp undecided (not reached by the unmodified method config) · *training check*: worse under EconomicGrasp, FineGrasp
@@ -806,13 +785,13 @@ Each section counts the options a user can `--set` (244 in all). In its table, a
 
     </div>
 
-    A preset that names the scene encoder (`optimizer=encoder-lr-0.1`, `optimizer=layer-decay`, `hooks=freeze-encoder`, `recipe=finetune-encoder`, `recipe=ptv3-adamw-onecycle`) applies to the seed-based methods only: HGGD has no scene encoder.
+    `optimizer=encoder-lr-0.1`, `optimizer=layer-decay`, `hooks=freeze-encoder`, `recipe=finetune-encoder`, `recipe=ptv3-adamw-onecycle` name the scene encoder and apply to the seed-based methods only.
 
-## The methods as shipped {#the-methods-as-shipped}
+## Method configs {#method-configs}
 
-Each method's own config, probed the same way: the base every swap is held against. A level the method as shipped does not reach in a short run is undecided for its swaps.
+The method configs, probed with the settings of the [protocol](#protocol). A level that the method config does not reach is undecided for every option under that method (*not reached by the unmodified method config*).
 
-| Method | Verdict | Grasps | Learns | Predicts |
+| Method | Result | Grasps per frame | Learns | Predicts |
 |---|---|---|---|---|
 | [GraspNet-baseline](../methods/graspnet_baseline.md) | `runs` | 690 · 551 | <span class="gp-chip gp-chip--ok">✓</span> | <span class="gp-chip gp-chip--ok">✓</span> |
 | [GSNet](../methods/gsnet.md) | `runs` | 206 · 229 | <span class="gp-chip gp-chip--ok">✓</span> | <span class="gp-chip gp-chip--ok">✓</span> |
@@ -823,26 +802,26 @@ Each method's own config, probed the same way: the base every swap is held again
 
 ## Sets of stages {#sets-of-stages}
 
-A set replaces the encoder and every stage at once. The rules accept 9104 sets of stage options (per kind of encoder output); **95 were probed** (86 `runs`, 9 `runs-empty`), covering 118 of the 118 pairs of a stage variant and a kind of encoder. A set that runs says nothing about another set with the same parts.
+A set replaces the scene encoder and every stage. The contract rules accept 9104 sets of stage options (counted per kind of encoder output); 95 have a record (86 `runs`, 9 `runs-empty`). The records cover 118 of the 118 pairs of a stage variant and a kind of encoder. [Composition rules](swapping.md#every-legal-set-of-stages) counts the sets of registered classes: 3014.
 
-??? note "The probed sets, by the method whose data recipe serves their labels"
+??? note "Sets of stages by data recipe"
 
-    | Data recipe of | Sets probed | `runs` | `runs-empty` |
+    | Data recipe of | Sets | `runs` | `runs-empty` |
     |---|---|---|---|
     | GraspNet-baseline | 16 | 16 | — |
     | GSNet | 35 | 30 | 5 |
     | Scale-Balanced-Grasp | 21 | 17 | 4 |
     | EconomicGrasp | 23 | 23 | — |
 
-    Every probed set, with its request and its verdict, is in the [records](measured_combinations.json) (group `stage-set`). [Composition rules](swapping.md#every-legal-set-of-stages) counts the same rules over registered classes: 3014 sets.
+    Each set, with its request and its result, is in the [records](measured_combinations.json) (group `stage-set`).
 
-## Several slots at once {#several-slots-at-once}
+## Requests over several slots {#several-slots-at-once}
 
-These cells replace an encoder and options of other slots in one request: a hand-picked sample of 18, at least two per method (11 `runs`, 7 `runs-empty`). A combination not listed was not probed; its verdict does not follow from its parts.
+Requests that replace a scene encoder (HGGD: the image encoder) and options of other slots in one command: 18 requests, at least two per method (11 `runs`, 7 `runs-empty`).
 
-??? note "The 18 requests, method by method"
+??? note "Requests by method"
 
-    | Method | Requests probed | `runs` | `runs-empty` |
+    | Method | Requests | `runs` | `runs-empty` |
     |---|---|---|---|
     | GraspNet-baseline | 2 | 2 | — |
     | GSNet | 6 | 3 | 3 |
@@ -851,7 +830,7 @@ These cells replace an encoder and options of other slots in one request: a hand
     | FineGrasp | 3 | 2 | 1 |
     | HGGD | 2 | 2 | — |
 
-    | Method | Request | Verdict |
+    | Method | Request | Result |
     |---|---|---|
     | GraspNet-baseline | `--set backbone=pointnet2-msg` `--set grouper=depth-ball` `--set post=nms` | `runs` |
     | GraspNet-baseline | `--set backbone=assanet` `--set view=two-vector-baseline` `--set grouper=depth-knn` `--set optimizer=timm-lamb` | `runs` |
@@ -872,13 +851,42 @@ These cells replace an encoder and options of other slots in one request: a hand
     | HGGD | `--set image_encoder=convnextv2-atto` `--set post=nms` `--set optimizer=adamw` `--set schedule=cosine` | `runs` |
     | HGGD | `--set image_encoder=tv-mobilenetv3-large` `--set post=top-k` `--set hooks=ema` | `runs` |
 
-## The records {#the-records}
+## Failures after the config check {#failures}
 
-[measured_combinations.json](measured_combinations.json) holds every cell: its two commands, its verdict, why it was refused or failed, and what the probe saw; [losses_per_iteration.json](measured_combinations/losses_per_iteration.json) every loss term at every iteration. The [explorer](../explorer/index.md) answers any selection from them, with the command.
+Cells with the result `fails`: the config check accepted the config, and the probe raised an exception. *N* is a number that differs between cells.
 
-??? note "Add a component to the grid"
+| Error | Cells |
+|---|---|
+| at step: RuntimeError: CUDA error: an illegal memory access was encountered CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect. | `recipe/HGGD/optimizer/soap` |
+| at hook, in the hook SWAHook: EngineError: SWAHook.start_epoch is N, but the run has N epochs: nothing would be averaged. | `recipe/GraspNet-baseline/hooks/swa`, `recipe/Scale-Balanced-Grasp/hooks/swa` |
+| at data, in the transform DepthNormals: ContractError: DepthNormals must run before the cloud of graspnet1b<path> is sampled: put it first in `transforms`. | `recipe/FineGrasp/augment/dropout` |
 
-    A new encoder or stage enters the grid by being registered. Give it a preset if its options cannot be guessed ([Config composition](../user_guides/combinations.md)), probe its cells and regenerate. `tests/unit/test_combine_grid.py` fails until every cell of a registered component has a record.
+## Records {#the-records}
+
+- [measured_combinations.json](measured_combinations.json): every cell with its two commands, its result, the refusal or failure message and the probe values.
+- [measured_combinations/losses_per_iteration.json](measured_combinations/losses_per_iteration.json): every loss term at every iteration of the probes with `judge: 2`.
+- `judge: 2` (1221 of 1262 records): the trend and flags of every loss term, the units without a gradient, the unchanged parts and the score quantiles.
+- [Explorer](../explorer/index.md): any selection of the records, with the command.
+
+??? note "Records by group"
+
+    | Group | Records | `runs` | `runs-empty` | `runs-unstable` | `refused` | `fails` |
+    |---|---|---|---|---|---|---|
+    | `reference`: the method configs | 5 of 5 | 4 | 1 | — | — | — |
+    | `encoder`: one scene encoder replaced | 235 of 235 | 127 | 90 | 18 | — | — |
+    | `stage`: one other stage replaced | 435 of 435 | 382 | 25 | — | 28 | — |
+    | `stage-set`: sets of stages | 95 of 9104 | 86 | 9 | — | — | — |
+    | `family`: the method configs of other detector families | 1 of 1 | 1 | — | — | — | — |
+    | `family-slot`: one component of another detector family replaced | 38 of 38 | 36 | 1 | — | 1 | — |
+    | `post`: one post-processing step as the variant `post` | 84 of 84 | 70 | 14 | — | — | — |
+    | `loss`: one loss of one stage replaced | 134 of 134 | 119 | 11 | — | 4 | — |
+    | `recipe`: one recipe preset applied (optimizer, schedule, hooks, augmentation) | 217 of 217 | 179 | 15 | 11 | 8 | 4 |
+    | `cross`: options of several slots replaced together | 18 of 18 | 11 | 7 | — | — | — |
+    | **all** | **1262 of 10271** | **1015** | **173** | **29** | **41** | **4** |
+
+??? note "Adding a component to the grid"
+
+    A registered scene encoder or stage has cells in the grid. `tests/unit/test_combine_grid.py` fails while a cell of a registered component has no record. A component whose options cannot be inferred needs a preset ([Config composition](../user_guides/combinations.md)).
 
     ```bash
     python -m tools.probe_grid run --only 'encoder/*/MyEncoder' 'stage/*/*/my-preset'

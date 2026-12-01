@@ -11,40 +11,40 @@ stages that halve the grid and run residual blocks, and four up-sampling stages 
 fuse the encoder feature of the same resolution through an MLP. What sets it apart is
 the block. Before its two 3³ convolutions, every voxel gathers context from several
 *pooling grids*: the level is cut into cubes of ``point_grid_size`` cells, each voxel
-votes with a learned, softmax-normalised weight inside its cube, and the weighted sum
+votes with a learned, softmax-normalized weight inside its cube, and the weighted sum
 of the cube is handed back to every voxel in it. A second softmax, predicted per voxel,
 mixes the cubes of different sizes, so each voxel chooses how far it looks.
 
-:class:`OACNNs` returns ``dense`` features. Points are quantised to a grid owned by the
+:class:`OACNNs` returns ``dense`` features. Points are quantized to a grid owned by the
 backbone (``grid_size``) exactly as the official data pipeline does, the network runs
 on the first point of every cell, and the feature of a cell is handed to every point in
 it.
 
 The official model treats a batch as one sparse tensor in three places, which makes the
-result of a cloud depend on its batch neighbours. Here each is evaluated per cloud;
+result of a cloud depend on its batch neighbors. Here each is evaluated per cloud;
 for a single cloud the two are the same computation.
 
 * **Bounding box.** See ``crop_odd_extent``. Officially the box is that of the batch.
 * **Softmax shift.** The voting weights are ``exp(logit - m)`` with ``m`` the largest
-  logit, normalised with ``+ 1e-6`` in the denominator, so ``m`` is not just a
-  numerical convenience: weights far below it are damped. Officially ``m`` is the
-  maximum over the whole batch; here over the cloud.
+  logit, normalized with ``+ 1e-6`` in the denominator, so ``m`` also damps weights far
+  below it. In the official implementation ``m`` is the maximum over the whole batch;
+  in GraspPanda it is the maximum over the cloud.
 * **Pooling grids.** The cubes are anchored at the lowest occupied cell of the level:
-  officially that of the batch, here that of the cloud.
+  in the official implementation that of the batch, in GraspPanda that of the cloud.
 
-One behaviour of the official model is kept as an option: ``crop_odd_extent``, the way
+One behavior of the official model is kept as an option: ``crop_odd_extent``, the way
 it treats the border of its grid.
 
 Constructor arguments of the official model that take no part in its computation are
-not parameters here: ``groups`` (only checked to divide the width), ``enc_num_ref``,
+not parameters of this class: ``groups`` (only checked to divide the width), ``enc_num_ref``,
 ``dec_depth`` (the decoder has no blocks) and ``down_ratio`` (the stride is fixed at 2).
 
-Provenance. Written for this code base from the paper and from the behaviour of the
+Provenance. GraspPanda implementation from the paper and the behavior of the
 official implementation in Pointcept (``pointcept/models/oacnns/oacnns_v1m1_base.py``,
-MIT licence). The module tree and parameter names (``stem.0``, ``enc.0.blocks.0.l_w``,
+MIT license). The module tree and parameter names (``stem.0``, ``enc.0.blocks.0.l_w``,
 ``dec.0.fuse`` ...) follow it on purpose, so that a state dict of the official model
 loads without renaming. The cube assignment, which the official code takes from
-torch_geometric and torch_cluster, is integer arithmetic here.
+torch_geometric and torch_cluster, is integer arithmetic in this class.
 
 Needs spconv for the sparse convolutions; nothing else beyond PyTorch.
 """
@@ -253,11 +253,11 @@ class OACNNs(Backbone):
 
     The defaults are the published ScanNet semantic-segmentation model
     (``semseg-oacnns-v1m1-0-base``, 51.5 M parameters): 0.02 m voxels, 9 input channels
-    (coordinates, colour, normal), a 64-channel stem, four stages of 3-3-9-8 blocks with
+    (coordinates, color, normal), a 64-channel stem, four stages of 3-3-9-8 blocks with
     64-64-128-256 channels, a 256-channel decoder and a 20-channel output. For tabletop
-    clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelise at
-    0.005 m); the pooling grids are counted in cells, so they shrink with it. At 0.02 m such a cloud is easily thinner
-    than the 16 voxels that ``crop_odd_extent`` requires.
+    clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelize at
+    0.005 m); the pooling grids are counted in cells, so they shrink with it. At 0.02 m
+    such a cloud can be thinner than the 16 voxels that ``crop_odd_extent`` requires.
 
     Args:
         in_channels: Feature channels per point.
@@ -374,11 +374,11 @@ class OACNNs(Backbone):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """Initialise as the official model does.
+        """Initialize as the official model does.
 
         Linear layers and submanifold convolutions: truncated normal with a standard
         deviation of 0.02, zero bias. Batch norm: identity. The down- and up-sampling
-        convolutions keep the initialisation of the sparse library.
+        convolutions keep the initialization of the sparse library.
         """
         submanifold = require("spconv.pytorch", extra="spconv", purpose="OACNNs").SubMConv3d
         for module in self.modules():

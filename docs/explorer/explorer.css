@@ -1,4 +1,4 @@
-/* The combination explorer. Every colour is a token on .gpx (light, the dark scheme of the
+/* The explorer. Every color is a token on .gpx (light, the dark scheme of the
    documentation site, and the dark mode of the live page); the rest of this file uses the
    tokens only. Sizes are pixels: the documentation site and the live page have different
    root font sizes. */
@@ -88,7 +88,7 @@
   --gx-fails: #a371f7;
   --gx-fails-bg: rgba(163, 113, 247, 0.15);
   --gx-none: #6e7681;
-  --gx-term-bg: #151b23;  /* a step above the card, which is the page's own colour here */
+  --gx-term-bg: #151b23;  /* a step above the card, which is the page color */
   --gx-term-hover: rgba(240, 246, 252, 0.1);
   --gx-tip-bg: #3d444d;
   --gx-tip-text: #f0f6fc;
@@ -245,7 +245,7 @@
 .md-content .md-content__inner { padding-top: 0; }
 .md-content .md-content__inner::before { height: 0; }
 
-/* The questions below the tool read like a product FAQ: plain rows that open. */
+/* The notes below the tool: plain rows that open. */
 .md-typeset .gx-faq {
   max-width: 760px;
   margin: 72px 0 12px;
@@ -576,7 +576,7 @@
 .gx-dot.is-contract { background: transparent; border: 1.5px dashed var(--s); width: 10px; height: 10px; }
 .gx-dot.s-none { background: transparent; border: 1.5px solid var(--gx-text-3); }
 
-/* Alerts: one style each, a 3 px rail. Only a refusal takes a coloured area. */
+/* Alerts: one style each, a 3 px rail. Only a refusal takes a colored area. */
 .gx-alert {
   display: flex;
   gap: 10px;
@@ -1504,7 +1504,7 @@
 .gx-live-saved > .gx-i { color: var(--gx-ok); margin-right: 2px; }
 .gx-live-problem { margin-top: 8px; font-size: 13px; color: var(--gx-refused); }
 
-/* The verdict of a narrow screen while the result is out of view. */
+/* The result bar of a narrow screen while the result is out of view. */
 .gx-bar { display: none; }
 
 @container (max-width: 600px) {

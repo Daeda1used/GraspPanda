@@ -10,9 +10,9 @@
 #   thousands of points per class in a batch, 0.999 already is inverse frequency.
 # * class_counts: null counts the supervised elements of every call. Counts of the label set would
 #   have to be those of the seeds this model selects.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than CrossEntropy (a weighted mean), so compare the logged
-#   `loss/...` values of both runs and re-tune.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than CrossEntropy (a weighted mean), so compare
+#   the logged `loss/...` values of both runs and re-tune.
 model:
   loss:
     type: ClassBalanced

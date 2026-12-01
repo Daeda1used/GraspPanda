@@ -7,11 +7,10 @@
 # score of its own.
 #
 # Settings to tune:
-# * train_selection: multinomial is a reference quirk: while training, the view of a
-#   seed is drawn from the predicted scores, not taken as their arg-max, so the crop and
-#   the head see views the model would not choose at inference. `argmax` is the
-#   controlled variant.
-# * max_friction: 0.6. A grasp counts towards the graspness of a view up to this
+# * train_selection: multinomial, as in the official implementation. While training, the
+#   view of a seed is drawn from the predicted scores, and the crop and the head see views
+#   that the model does not choose at inference. `argmax` takes the best-scored view.
+# * max_friction: 0.6. A grasp counts toward the graspness of a view up to this
 #   friction; compact labels are generated with the same value
 #   (`compact_labels.view_friction_threshold`), and the first loss checks that they agree.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
@@ -22,6 +21,6 @@ model:
   view:
     type: TemplateViewStage
     num_views: 300
-    train_selection: multinomial  # reference quirk
+    train_selection: multinomial  # as in the official implementation
     max_friction: 0.6
     loss: {type: SmoothL1, weight: 100.0, beta: 1.0}

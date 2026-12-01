@@ -9,17 +9,17 @@ frame, and the crop frame is ``R_object · R_template[view]``.
 The second half differs because the labels do
 (:class:`~grasppanda.structures.CompactGraspLabels`): a label point holds one grasp per
 view instead of an angle × depth grid, so a seed receives scalars, and three rules of
-the reference decide whether those scalars are used:
+the official implementation decide whether those scalars are used:
 
 * **Distance.** A seed counts only when it lies within ``max_match_distance`` of its
   label point. The view loss is not subject to this rule.
-* **Shared views.** Re-indexing maps every template view to the labelled view that the
+* **Shared views.** Re-indexing maps every template view to the labeled view that the
   object pose rotates nearest to it. The map is not one-to-one: of 300 template views
-  some share their labelled view with a neighbour (44 to 64 of them for six random
-  poses), and as many labelled views are used by no template view. The reference hands
+  some share their labeled view with a neighbor (44 to 64 of them for six random
+  poses), and as many labeled views are used by no template view. The official implementation hands
   the labels of a shared view to *one* of the template views and leaves the other
   without a label, see ``shared_views``.
-* **Empty views.** A labelled view without any usable grasp is still a label: its seed
+* **Empty views.** A labeled view without any usable grasp is still a label: its seed
   is supervised with quality 0 and the bins of the first grid cell.
 
 Compact labels reach the assigner through ``supervision.extras[COMPACT_LABELS]``.
@@ -49,7 +49,7 @@ from .matched import CompactMatchedLabels
 
 __all__ = ["CompactLabelAssigner"]
 
-#: Seeds processed per nearest-neighbour block; bounds the pairwise-distance tensor.
+#: Seeds processed per nearest-neighbor block; bounds the pairwise-distance tensor.
 _CHUNK = 256
 
 
@@ -59,11 +59,11 @@ class CompactLabelAssigner(Assigner):
 
     Args:
         max_match_distance: A seed takes part in the grasp losses only when it is
-            closer than this to its label point, metres. Reference value 0.005; the
+            closer than this to its label point, meters. Official implementation: 0.005; the
             number is a matching tolerance and unrelated to any voxel size. ``None``
             accepts every match.
         shared_views: Which template view keeps the labels when the object pose maps
-            several template views onto the same labelled view. The reference decides
+            several template views onto the same labeled view. The official implementation decides
             this with an indexed assignment that has repeated indices, whose result is
             undefined on a GPU: ``lowest`` is what that assignment yields there for
             about 95 % of the affected (label point, view) cells (measured with
@@ -74,7 +74,7 @@ class CompactLabelAssigner(Assigner):
             without the ambiguity.
         padded_seeds: Whether seeds that merely repeat another seed of their frame
             (padding of a frame with too few candidates) are counted in the losses.
-            ``count`` reproduces the reference; ``ignore`` supervises real seeds only.
+            ``count`` reproduces the official implementation; ``ignore`` supervises real seeds only.
             Slots of a frame without any real seed are never counted.
         template: The view template of the view stage; injected by the detector.
     """
@@ -116,7 +116,7 @@ class CompactLabelAssigner(Assigner):
         """``(V,)`` template views that keep the labels of the view they map to.
 
         Args:
-            view_map: ``(V,)`` labelled view of every template view.
+            view_map: ``(V,)`` labeled view of every template view.
         """
         if self.shared_views == "all":
             return torch.ones_like(view_map, dtype=torch.bool)
@@ -169,7 +169,7 @@ class CompactLabelAssigner(Assigner):
                 cloud.append(grasp_points @ rotation.T + obj.pose[:3, 3].to(coords))
                 owner.append(torch.full((len(grasp_points),), position, device=device))
                 local.append(torch.arange(len(grasp_points), device=device))
-                # Template view i ← the labelled view that the pose rotates nearest to it.
+                # Template view i ← the labeled view that the pose rotates nearest to it.
                 rotated = self.template.views @ rotation.T
                 view_map = knn(self.template.views[None], rotated[None], 1)[1][0, :, 0]
                 view_maps.append(view_map)

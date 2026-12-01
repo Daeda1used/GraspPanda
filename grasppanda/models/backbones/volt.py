@@ -5,7 +5,7 @@
 Paper: Yilmaz et al., "Volume Transformer" (Volt), ECCV 2026 according to its arXiv
 record (arXiv:2604.19609).
 
-The cloud is voxelised; every block of ``kernel_size``³ voxels that holds a point
+The cloud is voxelized; every block of ``kernel_size``³ voxels that holds a point
 becomes one token (a linear layer over the block's voxel slots, empty ones zero); all
 tokens of a cloud attend to each other with a rotary position embedding of the block
 index along x, y and z; one linear layer per slot turns a token back into its voxels
@@ -13,11 +13,11 @@ index along x, y and z; one linear layer per slot turns a token back into its vo
 convolution. The output is one feature per input point (``dense``), read from the
 point's voxel.
 
-Provenance. Tokeniser, blocks, rotary embedding and decoder follow
+Provenance. Tokenizer, blocks, rotary embedding and decoder follow
 ``pointcept/models/volt/volt_base.py`` and ``decoder.py`` of the official repository,
 parameter names included, so that the released checkpoints fit
-(:func:`convert_volt_checkpoint`). What differs: the reference attends through
-``flash_attn`` on half-precision tensors, here each cloud goes through
+(:func:`convert_volt_checkpoint`). What differs: the official implementation attends
+through ``flash_attn`` on half-precision tensors, GraspPanda passes each cloud through
 ``torch.nn.functional.scaled_dot_product_attention`` in the precision of the model; the
 rotary angles are computed for the indices at hand in place of a table with a maximum
 grid size; ``timm``'s ``Mlp``, ``DropPath`` and ``LayerScale`` are written out. The
@@ -102,7 +102,7 @@ class _LayerScale(nn.Module):
 
 
 class _DropPath(nn.Module):
-    """Stochastic depth, drawn per token as in the reference."""
+    """Stochastic depth, drawn per token as in the official implementation."""
 
     def __init__(self, rate: float) -> None:
         super().__init__()
@@ -161,8 +161,9 @@ class _Detokenizer(nn.Module):
         self.bias = nn.Parameter(torch.zeros(out_channels))
 
     def forward(self, tokens: Tensor, inverse: Tensor, slot: Tensor) -> Tensor:
-        # The reference computes every slot of every token and indexes; here only the
-        # slots that hold a voxel are computed, slot by slot, with the same weight rows.
+        # The official implementation computes every slot of every token and indexes; this
+        # class computes only the slots that hold a voxel, slot by slot, with the same
+        # weight rows.
         weight = self.proj.weight.view(self.kernel_size**3, self.out_channels, -1)
         out = tokens.new_empty(len(inverse), self.out_channels)
         for index in slot.unique().tolist():

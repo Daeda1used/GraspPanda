@@ -5,8 +5,8 @@
 # far end of every depth bin. Geometry only, like the baseline's crop.
 #
 # Settings to tune:
-# * radius / nsample: the crop gathers raw SCENE points (20 000 per frame in the reference
-#   recipes); both belong to the point density of the input cloud.
+# * radius / nsample: the crop gathers raw scene points (20 000 per frame in the method
+#   configs); both belong to the point density of the input cloud.
 # * hmax: one far end per depth bin of the head (0.01 to 0.04 m for `num_depth: 4`).
 # * mlp_channels: the last width is the width the head bundle is built for (256).
 # * AP: not measured. The preset has probe records only.

@@ -1,7 +1,7 @@
 # Pick 50 grasps spread over the scene by furthest point sampling of grasp points.
 #
-# Only the 300 best grasps take part, so the pick is spread and still good. Use it instead of
-# top-k when the best grasps all sit on one object.
+# Only the 300 best grasps take part, so the picked grasps are spread and high-scored. Use it
+# instead of top-k when the best grasps all sit on one object.
 #
 # Use: `--post furthest-sampling` with grasppanda test, infer or demo; `--set
 # post=furthest-sampling` with grasppanda compose; or copy the fragment into

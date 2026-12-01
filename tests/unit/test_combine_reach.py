@@ -93,7 +93,7 @@ def test_words_for_refusals_failures_and_options_without_a_cell(records):
     assert jitter.missed == {"HGGD": "not supported"}
     swa = reach("hooks", "swa", "runs", records)
     assert set(swa.missed) == {"GraspNet-baseline", "Scale-Balanced-Grasp"}
-    assert all(words.startswith("not verified") for words in swa.missed.values())
+    assert all(words.startswith("no result") for words in swa.missed.values())
     painted = reach("backbone", "image-painted", "runs", records)
     assert painted.fraction == "no record" and "point painting" in painted.text
     one = reach("image_encoder", "dinov2-small-reg-depth-stem", "runs", records)

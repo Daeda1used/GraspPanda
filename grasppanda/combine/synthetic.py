@@ -8,14 +8,13 @@ Two generators, both free of any dataset content:
   ``tests/unit/test_supervision_contract.py``), where the stages are a few channels wide;
   it is shipped so that a project can run its own stage through the same batch.
 * :func:`scene_batch`: the ray-cast table-top scene of
-  :func:`grasppanda.apis.example.example_scene` as a point cloud in metres (and, for an
+  :func:`grasppanda.apis.example.example_scene` as a point cloud in meters (and, for an
   image-based detector, as images), with random labels attached to its objects. A
-  full-size model sees neighbourhoods of the right scale in it.
+  full-size model sees neighborhoods of the right scale in it.
 
 The labels are noise. A model fed with them learns nothing, and no number computed on
-them is a result; they exist so that every stage runs, receives a target and returns a
-gradient. :func:`wiring_check` is that test for one config; its best verdict is
-``wired``.
+them is a result. Every stage runs on them, receives a target and returns a gradient.
+:func:`wiring_check` runs this test for one config; its best result is ``wired``.
 """
 
 from __future__ import annotations
@@ -202,7 +201,7 @@ def scene_batch(
         feature_channels: With a number, ``point_feats`` holds that many channels: the
             coordinates, then a unit vector towards the camera, then zeros. ``None``
             leaves the features out (a detector that feeds constant ones needs none).
-        images: Also return the colour image, the depth image and the camera matrix,
+        images: Also return the color image, the depth image and the camera matrix,
             and per-view grasp labels on the object pixels (``extras["view_grasps"]``),
             for image-based detectors.
         image_size: ``(width, height)`` of those images.
@@ -376,7 +375,7 @@ def _opened(cfg: dict[str, Any], notes: list[str]) -> dict[str, Any]:
 def wiring_check(report: Any, config: Any, *, iters: int, device: str | None) -> None:
     """Build the detector of ``config``, train it on the synthetic scene, predict.
 
-    Fills ``report`` (a :class:`~grasppanda.combine.probe.ProbeReport`). The verdict is
+    Fills ``report`` (a :class:`~grasppanda.combine.probe.ProbeReport`). The result is
     ``wired`` when every loss is finite, a gradient reached every part of the detector
     that has parameters, and prediction returned one grasp group per frame; ``fails``
     otherwise, with the phase and the component.

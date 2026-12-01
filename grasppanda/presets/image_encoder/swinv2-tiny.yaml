@@ -4,7 +4,7 @@
 # `swinv2_tiny_window8_256.ms_in1k`, MIT (timm).
 #
 # Settings to tune:
-# * depth: rgb_only. The network sees colour only, so the heat-map loses the depth cue HGGD's own
+# * depth: rgb_only. The network sees color only, so the heat-map loses the depth cue HGGD's own
 #   encoder has; depth still reaches the region stage as points. `fourth_channel` adds a depth
 #   filter to the first convolution (zero at the start, trained from scratch: no library ships
 #   RGB-D-pretrained weights), `depth_stem` a small stem of its own.
@@ -14,8 +14,8 @@
 #   again.
 # * model.encoder.decoder_channels (default 64): width of the pyramid decoder that follows this
 #   encoder and of the feature map of the region stage.
-# * optimizer: HGGD's recipe trains a 1.6 M-parameter network from scratch. A pretrained encoder
-#   usually wants a smaller learning rate than the decoder, or `frozen: true`.
+# * optimizer: HGGD's recipe trains a 1.6 M-parameter network from scratch. Options for a
+#   pretrained encoder: a smaller learning rate than the decoder, or `frozen: true`.
 # * AP: not measured. The probe record of this preset covers 20 training iterations.
 model:
   image_encoder:

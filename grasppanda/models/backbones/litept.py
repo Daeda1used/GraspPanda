@@ -7,22 +7,22 @@ Paper: Yue et al., "LitePT: Lighter Yet Stronger Point Transformer", CVPR 2026
 (arXiv 2512.13689).
 
 LitePT keeps the skeleton of Point Transformer V3 (a voxel hierarchy with grid pooling,
-attention inside patches of a serialised order) and changes what runs where. Every stage
+attention inside patches of a serialized order) and changes what runs where. Every stage
 is a stack of blocks, and a stage switches two things on or off:
 
 * ``conv``: a 3×3×3 sparse convolution followed by a linear layer and a layer norm,
-  added to the features. In PTv3 this is the positional encoding of every block; here
-  it is the whole block of the three finest stages, which therefore need no
-  serialisation and no attention.
+  added to the features. In PTv3 this is the positional encoding of every block; in
+  LitePT it is the whole block of the three finest stages, which therefore need no
+  serialization and no attention.
 * ``attn``: patch attention and an MLP, as in PTv3. Positions enter through *PointROPE*,
   a rotary embedding without parameters: the channels of a head are three chunks, one per
   axis, and each chunk is rotated by the voxel's integer grid coordinate along that axis.
-  A stage that attends without convolving normalises its input first instead.
+  A stage that attends without convolving normalizes its input first instead.
 
 The published models convolve in stages 0 to 2 and attend in stages 3 and 4, and their
 decoder is the unpooling alone (LitePT-S, -B, -L); the instance-segmentation variant
 LitePT-S* adds two blocks to every decoder stage. :class:`LitePT` returns ``dense``
-features: points are quantised to a voxel grid owned by the backbone (``grid_size``), the
+features: points are quantized to a voxel grid owned by the backbone (``grid_size``), the
 network runs on one representative point per voxel (the first one) and voxel features are
 mapped back to exactly the points that produced them.
 
@@ -34,29 +34,29 @@ Deliberate differences from the official code, each for the backbone contract:
   With the released weights the official output moves by 6e-4 to 2e-3 (on features of
   magnitude 5 to 7) when its attention runs in float32 instead; that is the only
   numerical difference to the official model (``docs/model_zoo_backbones.md``).
-* **Batch independence.** The serialisation depth is taken per cloud. Officially it is
+* **Batch independence.** The serialization depth is taken per cloud. Officially it is
   the depth of the largest cloud in the batch, and the Hilbert curve depends on it. For
   a single cloud the two agree.
 * **Determinism.** ``shuffle_orders`` permutes the curves among the blocks in training
   mode only. Officially the pooling layers shuffle on every forward pass, in evaluation
   mode too, whatever the model's ``shuffle_orders`` says (the argument only reaches the
-  serialisation of the input level).
+  serialization of the input level).
 * **One patch size per level.** Officially a level's patch layout is computed once and
   reused, so a decoder stage that attends would silently run with the encoder's patch
-  size. Here the two sizes have to be equal.
+  size. In GraspPanda the two sizes must be equal.
 * **PointROPE in PyTorch.** The official repository ships a CUDA extension and a PyTorch
-  fallback that looks the rotations up in a table. Both compute what is computed here;
-  the comparisons were recorded with each of them.
+  fallback that looks the rotations up in a table. Both compute what this class computes;
+  the recorded comparisons cover both.
 
 The official ``enc_mode`` (encoder without decoder) is not implemented: no released
 checkpoint uses it and the model then returns its coarsest level, not dense features.
 
-Provenance. Written for this code base from the paper and from the behaviour of the
-official implementation (``prs-eth/LitePT`` at commit ``436d048``, MIT licence; a copy
+Provenance. GraspPanda implementation from the paper and the behavior of the
+official implementation (``prs-eth/LitePT`` at commit ``436d048``, MIT license; a copy
 lives in Pointcept).
 The module tree and parameter names (``embedding.stem``, ``enc.enc3.block0.attn.qkv``
 ...) follow it on purpose, so that official state dicts load without renaming. The
-released weights are MIT as well. The serialisation and patch helpers are the ones of
+released weights are MIT as well. The serialization and patch helpers are the ones of
 :mod:`grasppanda.models.backbones.ptv3`.
 
 Needs spconv for the sparse convolutions; nothing else beyond PyTorch.
@@ -149,7 +149,7 @@ def _point_rope(tokens: Tensor, position: Tensor, base: float) -> Tensor:
 
 
 class _PointROPEAttention(nn.Module):
-    """Multi-head self-attention inside patches of one serialised order, with PointROPE."""
+    """Multi-head self-attention inside patches of one serialized order, with PointROPE."""
 
     def __init__(
         self,
@@ -324,8 +324,8 @@ class _Unpooling(nn.Module):
 
 
 def _voxels(points: PointSet, grid_size: float) -> tuple[Tensor, Tensor, Tensor, Tensor]:
-    """Quantise per cloud. Returns grid, batch, representative row and inverse map."""
-    # Quantise in double precision, like the NumPy grid sampling of the official
+    """Quantize per cloud. Returns grid, batch, representative row and inverse map."""
+    # Quantize in double precision, like the NumPy grid sampling of the official
     # pipeline: in float32 a point that sits on a cell boundary can land on either side.
     cells = voxelize(points.coords.double(), grid_size, points.batch_index)
     batch, grid = cells.voxels[:, 0], cells.voxels[:, 1:]
@@ -345,14 +345,14 @@ class LitePT(Backbone):
     (``semseg-litept-small-v1m1``): five encoder stages of 2-2-2-6-2 blocks with 36 to
     504 channels, convolution in stages 0 to 2 and attention in stages 3 and 4, a decoder
     of four unpooling steps without blocks, patches of 1024 voxels, all four curves,
-    0.02 m voxels, 6 input channels (colour and normal) and 72 output channels;
+    0.02 m voxels, 6 input channels (color and normal) and 72 output channels;
     12.7 M parameters. ``docs/model_zoo_backbones.md`` lists the other published sizes.
     For tabletop clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp
-    voxelise at 0.005 m).
+    voxelize at 0.005 m).
 
     The strides and the grid size decide what attention sees: with the defaults, voxels
     of ``8 * grid_size`` and ``16 * grid_size``. PointROPE reads positions in units of
-    those voxels, so ``enc_rope_freq`` sets wavelengths in coarse voxels, not in metres,
+    those voxels, so ``enc_rope_freq`` sets wavelengths in coarse voxels, not in meters,
     and a scene with fewer coarse voxels than ``enc_patch_size`` is attended as a whole.
 
     Args:
@@ -373,20 +373,20 @@ class LitePT(Backbone):
         dec_depths, dec_channels, dec_conv, dec_attn, dec_num_head, dec_patch_size,
         dec_rope_freq: The same for the decoder stages, finest first. A decoder stage can
             attend only where the encoder stage of that resolution does (the level is
-            serialised by its encoder stage), with the same patch size.
+            serialized by its encoder stage), with the same patch size.
         mlp_ratio: Hidden width of the block MLP relative to the stage width.
         qkv_bias, qk_scale: Bias of the query/key/value projection; attention scale
             (``None`` means ``head_width ** -0.5``).
         attn_drop, proj_drop, drop_path: Dropout on attention weights, on projections,
             and the maximum stochastic-depth rate (linear over the blocks; it only acts
             in attending blocks).
-        pre_norm: Normalise before attention and MLP (``True``) or after the residual.
+        pre_norm: Normalize before attention and MLP (``True``) or after the residual.
         shuffle_orders: Permute the curves among the blocks at every training step.
         pretrained: Released weights to start from: a name of
             ``grasppanda.models.backbones._pretrained.RELEASED`` or a file path. The
             encoder part of the file is loaded at construction and reported in the log.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
     """
 

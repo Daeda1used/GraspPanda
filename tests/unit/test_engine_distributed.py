@@ -58,7 +58,7 @@ def test_rank_and_world_size_come_from_the_launcher_environment(monkeypatch):
     monkeypatch.setenv("LOCAL_RANK", "1")
     assert (dist.world_size(), dist.rank(), dist.local_rank()) == (4, 2, 1)
     assert dist.is_distributed() and not dist.is_main()
-    with pytest.raises(EngineError, match="synchronises batch norm on CUDA only"):
+    with pytest.raises(EngineError, match="synchronizes batch norm on CUDA only"):
         dist.sync_batchnorm(nn.BatchNorm1d(2), torch.device("cpu"))
     if torch.cuda.is_available():  # each process takes the GPU of its local rank
         assert resolve_device("cuda") == torch.device("cuda", 1)

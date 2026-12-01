@@ -1,11 +1,10 @@
-"""The combination explorer, served from this machine with the real compose check.
+"""The explorer, served on the loopback address with the config check of the installation.
 
-The explorer of the documentation answers a selection from the measured records, and says
-"not measured" for everything else. Served by :func:`serve` it also asks this
-installation: every selection is composed by :func:`grasppanda.combine.compose.compose`,
-so a combination nobody measured gets the verdict of the contract rules and of the config
-check, the conflict and the fix when it is refused, and the composed config, which can be
-saved. Nothing is trained: the page prints the probe command and never runs it.
+The explorer of the documentation answers a selection from the probe records and the stored
+config checks. Served by :func:`serve`, it also composes every selection with
+:func:`grasppanda.combine.compose.compose`: the result of the contract rules and of the
+config check, the messages of a refusal, and the composed config, which can be saved. The
+server trains no model: the page prints the probe command and does not run it.
 
 Its Run panel runs a ported method (or the composed selection) on one frame, with weights
 the command line named, and shows the picture ``grasppanda demo`` draws
@@ -126,15 +125,15 @@ def page(view: str = "") -> str:
 <header class="gx-appbar">
 <span class="gx-appbar-brand">{_LOGO}GraspPanda</span>
 <span class="gx-appbar-sep" aria-hidden="true"></span>
-<span class="gx-appbar-page">Combination explorer</span>
-<span class="gx-appbar-live" title="Served by this installation on 127.0.0.1">Live</span>
+<span class="gx-appbar-page">Explorer</span>
+<span class="gx-appbar-live" title="Local server on 127.0.0.1">Live</span>
 <a class="gx-appbar-docs" href="{DOCS}">Documentation</a>
 </header>
 <main>
-<h1 class="gx-sr">GraspPanda explorer, live</h1>
-<p class="gx-sr">Pick a method, swap a stage, and see whether it still trains, or run a ported
-method on a scene. Verdicts come from the measured records; the config check of exactly your
-selection and every run are done now, by this installation. Nothing is trained here.</p>
+<h1 class="gx-sr">GraspPanda explorer, local server</h1>
+<p class="gx-sr">Probe results and config checks of component combinations, by method, and
+inference of a method on a scene. The probe results come from the records. The config check
+of a selection and each run use the local installation. The server trains no model.</p>
 <div id="gp-explorer" class="gpx" data-src="explorer.json" data-learns="explorer_learns.json" data-live="api/" data-docs="{DOCS}"{opens}>
 <noscript><p>The explorer needs JavaScript.</p></noscript>
 </div>
@@ -168,7 +167,7 @@ def _compose(request: dict[str, Any]) -> Any:
 
 
 def check(request: dict[str, Any]) -> dict[str, Any]:
-    """Compose the selection ``{"method": ..., "sets": [...]}`` and report the verdict.
+    """Compose the selection ``{"method": ..., "sets": [...]}`` and report the result.
 
     The report is what ``grasppanda compose --json`` prints: the stages, what compose did,
     the contract rules group by group, the issues of the config check and, when the
@@ -368,12 +367,12 @@ def serve(
     weights = handler.runner.weights
     url = f"http://{HOST}:{httpd.server_address[1]}/"
     print(f"GraspPanda explorer (live): {url}", flush=True)
-    print("  the contract check of every selection is run by this installation;", flush=True)
+    print("  config check of each selection: local installation", flush=True)
     print(f"  composed configs are saved into {handler.directory}", flush=True)
     if weights.empty:
         print(
-            "  Run panel: no weights given; start with --weights-dir DIR (or --weights "
-            "NAME=FILE) to run a method in the browser",
+            "  Run panel: no weights. Start with --weights-dir DIR or --weights NAME=FILE "
+            "to run a method.",
             flush=True,
         )
     else:
@@ -383,13 +382,13 @@ def serve(
             listed = len(entries) - len(weights.named)
             where.insert(0, f"{listed}{' (the first)' if cut else ''} under {weights.directory}")
         print(f"  Run panel: weights files {'; '.join(where)}", flush=True)
-        device = handler.runner.device or "as each config says (auto: CUDA when available)"
+        device = handler.runner.device or "the device of each config (auto: CUDA when available)"
         print(f"  device of the runs: {device}; one run at a time", flush=True)
         # The example scene takes a few seconds to compute: ready before the first run.
         threading.Thread(target=handler.runner.example, daemon=True).start()
         # A run takes every parameter from the weights file: nothing is fetched from a hub.
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    print("  nothing is trained. Stop with Ctrl+C.", flush=True)
+    print("  no training. Stop with Ctrl+C.", flush=True)
     if open_browser:
         import webbrowser
 

@@ -1,7 +1,7 @@
 """``grasppanda env``: environment report to paste into bug reports.
 
-Below the report it says what on this machine keeps a shipped method from running, with
-the command that fixes it: the first thing to read after an install.
+Below the report it lists what keeps a shipped method from running in this environment,
+with the command that fixes it.
 """
 
 from __future__ import annotations
@@ -39,10 +39,10 @@ def notes(env: dict[str, Any]) -> list[str]:
         else:
             example = f"`pip install torch --index-url {index}/cu<version>` (`cu118` for 11.8)"
         found.append(
-            f"PyTorch is built for CUDA {build} and sees no GPU (`nvidia-smi` is installed, so "
-            f"there is one). A driver older than CUDA {build} does not run it: the header of "
-            "`nvidia-smi` names the newest CUDA version yours does. Install a PyTorch built "
-            f"for that version or an older one, {example}."
+            f"PyTorch is built for CUDA {build} and sees no GPU, and `nvidia-smi` is "
+            f"installed. A driver older than CUDA {build} does not run this build; the header "
+            "of `nvidia-smi` shows the newest CUDA version of the driver. Install a PyTorch "
+            f"built for that version or an older one, {example}."
         )
     if not env["optional"].get("spconv"):
         found.append(
@@ -65,7 +65,15 @@ def _version(build: str) -> tuple[int, ...]:
 
 
 def register(commands: Any) -> None:
-    parser = commands.add_parser("env", help="print the environment report used in bug reports")
+    parser = commands.add_parser(
+        "env",
+        help="print the environment report used in bug reports",
+        description=(
+            "Print the versions of Python, PyTorch and the optional packages, the visible GPUs "
+            "and the operator backends, then what keeps a shipped method from running in this "
+            "environment."
+        ),
+    )
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.set_defaults(handler=run)
 
@@ -107,13 +115,13 @@ def run(args: argparse.Namespace) -> int:
     print(table(["component", "value"], rows))
     print()
     if not found:
-        hidden = " visible (CUDA_VISIBLE_DEVICES hides them)" if _hidden() else ""
+        hidden = " (CUDA_VISIBLE_DEVICES hides them)" if _hidden() else ""
         ready = (
             "a GPU is visible"
             if env["cuda_available"]
-            else f"no GPU{hidden}: the CPU runs everything"
+            else f"no GPU is visible{hidden} and computation runs on the CPU"
         )
-        print(style("✓ ", "bold", "green") + f"{ready}, and sparse convolution is installed")
+        print(style("✓ ", "bold", "green") + f"{ready}; sparse convolution is installed")
     for note in found:
         print(style("! ", "bold", "yellow") + note)
     return 0

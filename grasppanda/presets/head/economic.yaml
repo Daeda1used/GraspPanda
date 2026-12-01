@@ -1,20 +1,20 @@
 # EconomicHead as EconomicGrasp and FineGrasp use it: angle, depth and quality classes
 # plus a width per seed.
 #
-# The class defaults are the reference values; what cannot be guessed is its label set.
-# It is supervised with compact grasp labels, so the assigner must return them
-# (CompactLabelAssigner) and the training dataset must serve them: the `compact_labels`
-# section, built with
+# The class defaults are the values of the official implementation. The head is supervised
+# with compact grasp labels: the assigner must return them (CompactLabelAssigner) and the
+# training dataset must serve them in the `compact_labels` section, built with
 #   grasppanda prepare <dataset> --compact-labels --config <this config>
 # A base config whose dataset reads dense grids (`SampleGraspLabels` among its
-# transforms) refuses the section; compose from an EconomicGrasp or FineGrasp config.
+# transforms) refuses the section. Compose from an EconomicGrasp or FineGrasp config.
 #
 # Settings to tune:
-# * the reference quirks (`unmatched_class`, `decode_argmax`, `score_decode`) change
-#   numbers; their alternatives are controlled variants (configs/economicgrasp/README.md).
+# * `unmatched_class`, `decode_argmax` and `score_decode` take the values of the official
+#   implementation. The other values are variants of the method
+#   (configs/economicgrasp/README.md).
 # * score_kind. The decoded score is a weighted sum of raw logits, not a probability and
-#   not comparable with the score of another head bundle: anything that thresholds or
-#   fuses scores must be fitted again.
+#   not comparable with the score of another head bundle. Fit score thresholds and score
+#   fusion again for this head.
 model:
   head:
     type: EconomicHead
@@ -23,10 +23,10 @@ model:
     depth_step: 0.01
     num_score: 6
     width_target_scale: 10.0
-    width_decode_gain: 1.2        # reference quirk
-    unmatched_class: true         # reference quirk
-    decode_argmax: all_logits     # reference quirk
-    score_decode: logit_weighted  # reference quirk
+    width_decode_gain: 1.2        # as in the official implementation
+    unmatched_class: true         # as in the official implementation
+    decode_argmax: all_logits     # as in the official implementation
+    score_decode: logit_weighted  # as in the official implementation
     token_channels: 64
     attention_heads: 1
     attention_dropout: 0.05

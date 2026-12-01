@@ -17,8 +17,8 @@ Definition, per frame:
    (zero: the gripper moves away from the camera).
 3. **Sub-sampling.** More than ``max_grasps`` grasps are reduced to ``max_grasps`` drawn
    without replacement.
-4. **Centre refinement.** ``model_points`` vertices are drawn from the object models of
-   the scene, placed with the same poses. Each grasp centre moves along the closing
+4. **Center refinement.** ``model_points`` vertices are drawn from the object models of
+   the scene, placed with the same poses. Each grasp center moves along the closing
    axis to the middle of the vertices between its fingers (``|z| < height / 2``,
    ``depth - finger_length < x < depth``, ``|y| < width / 2`` in the grasp frame). A grasp
    with no vertex between its fingers stays where it is; the width is never changed.
@@ -26,15 +26,15 @@ Definition, per frame:
    later grasp closer than ``nms_distance`` *and* rotated by less than ``nms_angle``.
    Nearly all scores are tied, so the visiting order among equal scores decides which
    of them survive; it is drawn at random.
-6. **Image.** The centre is projected to a pixel and a camera depth. With the grasp moved
+6. **Image.** The center is projected to a pixel and a camera depth. With the grasp moved
    onto the optical axis at that depth, ``theta`` is the image direction from the
-   centre to the jaw, ``gamma`` the tilt of the closing axis out of the image plane and
+   center to the jaw, ``gamma`` the tilt of the closing axis out of the image plane and
    ``beta`` the remaining roll; ``width`` and ``height`` are the projected jaw opening
    and finger thickness, corrected for the two tilts.
-7. **Image bounds.** A label is kept when its centre pixel is strictly inside the image.
+7. **Image bounds.** A label is kept when its center pixel is strictly inside the image.
 
 What the reference does that one might not expect, each a named option whose default is
-the reference behaviour:
+the reference behavior:
 
 * ``intrinsics="reference"``: the projection uses one constant camera matrix per camera
   (:data:`REFERENCE_INTRINSICS`: the calibration rounded to two decimals), not the
@@ -43,20 +43,20 @@ the reference behaviour:
   (every ninth scene was checked).
 * ``poses="annotations"``: object poses come from the per-frame annotation files (four
   decimals), not from the poses the dense labels are aligned with.
-* ``visibility_filter=False``: the reference computes which grasp centres lie within
+* ``visibility_filter=False``: the reference computes which grasp centers lie within
   ``visibility_distance`` of the depth cloud, uses that for a statistic and saves every
   grasp regardless. Turning the option on drops the others.
 
 Where the reference cannot be followed to the letter:
 
 * *Ties.* The reference suppresses with a compiled extension that orders grasps with an
-  unstable sort, so its order among equal scores is an artefact of a C++ library. Here
+  unstable sort, so its order among equal scores is an artifact of a C++ library. Here
   that order is an explicit random choice (:class:`SeededDraws`); given the same order
   the survivors are the same grasps in the same order.
 * *Randomness.* The reference draws from Python's global ``random``; here every draw of
   a frame comes from a generator seeded with ``(seed, scene, frame, draw)``, so a frame
   can be generated alone and a scene can be resumed.
-* *Labels without a pixel.* A grasp centre in the camera plane (zero depth) has no pixel;
+* *Labels without a pixel.* A grasp center in the camera plane (zero depth) has no pixel;
   the reference would store ``inf`` for it. Such a label cannot be stored, so it is
   dropped and counted in the shard record (``degenerate``). No object in front of a
   camera produces one.
@@ -135,8 +135,8 @@ __all__ = [
 
 #: Arrays of one frame, all with one row per grasp:
 #:
-#: ``centers``    ``(L, 2)`` grasp centre ``(u, v)`` in pixels of the full-resolution image
-#: ``depth``      ``(L,)`` camera-z of the grasp centre, metres
+#: ``centers``    ``(L, 2)`` grasp center ``(u, v)`` in pixels of the full-resolution image
+#: ``depth``      ``(L,)`` camera-z of the grasp center, meters
 #: ``theta``      ``(L,)`` in-plane angle, radians
 #: ``gamma``      ``(L,)`` rotation about the gripper's height axis, radians
 #: ``beta``       ``(L,)`` rotation about the gripper's closing axis, radians
@@ -159,11 +159,11 @@ REFERENCE_INTRINSICS: dict[str, tuple[float, float, float, float]] = {
 
 #: Arrays of a released label file (HGGD's layout: one ``.npz`` per frame), by field of
 #: :data:`FIELDS`: the name of the array and the factor from its unit to the unit here.
-#: The files also hold ``opens_2d``, the jaw pixel, which follows from centre, angle and
+#: The files also hold ``opens_2d``, the jaw pixel, which follows from center, angle and
 #: width and is not read.
 RELEASED_ARRAYS: dict[str, tuple[str, float]] = {
     "centers": ("centers_2d", 1.0),
-    "depth": ("center_z_depths", 1e-3),  # the files hold millimetres
+    "depth": ("center_z_depths", 1e-3),  # the files hold millimeters
     "theta": ("thetas_rad", 1.0),
     "gamma": ("gammas_rad", 1.0),
     "beta": ("betas_rad", 1.0),
@@ -177,7 +177,7 @@ RELEASED_ARRAYS: dict[str, tuple[str, float]] = {
 _SCORE_OFFSET = 1.1
 #: The reference hides the points outside the fingers by shifting the coordinate by this
 #: much before taking the extremes, which rounds them to multiples of 2**-49 m. Repeated
-#: here so that refined centres compare bit for bit.
+#: here so that refined centers compare bit for bit.
 _REFERENCE_SHIFT = 10.0
 #: Label points read from the memory-mapped store at once.
 _LABEL_ROWS = 256
@@ -201,24 +201,24 @@ class ViewGraspConfig:
 
     Attributes:
         friction_threshold: Keep grasps whose friction score is in ``(0, threshold]``.
-        min_width, max_width: Keep grasps whose width is strictly between them, metres.
-        min_depth, max_depth: Keep grasps whose depth is strictly between them, metres.
+        min_width, max_width: Keep grasps whose width is strictly between them, meters.
+        min_depth, max_depth: Keep grasps whose depth is strictly between them, meters.
         approach_threshold: Keep grasps whose approach axis has a camera-z component
             above this.
         max_grasps: Grasps of a frame that enter refinement and suppression; more are
             sub-sampled.
-        model_points: Object-model vertices drawn per frame for the centre refinement.
+        model_points: Object-model vertices drawn per frame for the center refinement.
         finger_length: Extent of the region between the fingers along the approach axis,
-            measured back from the grasp depth, metres.
-        nms_distance: Suppression radius, metres (strict).
+            measured back from the grasp depth, meters.
+        nms_distance: Suppression radius, meters (strict).
         nms_angle: Suppression rotation angle, degrees (strict).
         poses: Which of the dataset's object poses place grasps and models.
         intrinsics: ``reference`` projects with :data:`REFERENCE_INTRINSICS`, ``frame``
             with the calibration of each frame.
-        visibility_filter: Drop grasps whose centre is farther than
+        visibility_filter: Drop grasps whose center is farther than
             ``visibility_distance`` from ``visibility_points`` points drawn from the
             frame's depth cloud. The reference computes this and does not apply it.
-        visibility_distance: Metres (strict).
+        visibility_distance: Meters (strict).
         visibility_points: Depth-cloud points drawn for the visibility test.
         seed: Seed of every random draw, together with the scene and the frame.
         dtype: Storage type of the float arrays.
@@ -337,7 +337,7 @@ def view_grasp_section(
     if source != "legacy_import":
         raise ContractError(
             f"view_grasps: source is {source!r}; the only source to name is 'legacy_import' "
-            "(released label files). Labels generated here take no `source` key."
+            "(released label files). Generated labels take no `source` key."
         )
     foreign = sorted(set(section) - {entry.name for entry in fields(ViewGraspImport)})
     if foreign:
@@ -599,7 +599,7 @@ class GraspSet:
     """Grasps of one frame in the camera frame (GraspNet conventions), float64.
 
     Attributes:
-        translation: ``(G, 3)`` metres.
+        translation: ``(G, 3)`` meters.
         rotation: ``(G, 3, 3)``; column 0 is the approach axis, column 1 the closing
             axis, column 2 the height axis.
         width, depth, score: ``(G,)``.
@@ -641,7 +641,7 @@ def camera_grasps(
     """
     if len(poses) != len(scene.counts):
         raise ContractError(
-            f"{len(poses)} object poses for the {len(scene.counts)} labelled instances of the scene"
+            f"{len(poses)} object poses for the {len(scene.counts)} labeled instances of the scene"
         )
     translation = np.empty((len(scene), 3), dtype=np.float32)
     rotation = np.empty((len(scene), 3, 3), dtype=np.float32)
@@ -676,29 +676,29 @@ def refine_centers(
     height: float,
     finger_length: float,
 ) -> np.ndarray:
-    """Step 4: centre each grasp on the points between its fingers.
+    """Step 4: center each grasp on the points between its fingers.
 
-    A point ``p`` has the grasp-frame coordinates ``(p - centre) @ rotation``, each
+    A point ``p`` has the grasp-frame coordinates ``(p - center) @ rotation``, each
     evaluated as ``(dx * r0 + dy * r1) + dz * r2``. It is between the fingers when
     ``depth - finger_length < x < depth``, ``|y| < width / 2`` and ``|z| < height / 2``
-    (all strict). The centre moves along the closing axis by the mean of the smallest
+    (all strict). The center moves along the closing axis by the mean of the smallest
     and the largest ``y`` of those points; without such a point it stays.
 
     The search is exhaustive in effect but not in cost. Grasps annotated at one label
-    point share their centre, so they are handled together, and only the points inside
+    point share their center, so they are handled together, and only the points inside
     the sphere around the largest of their regions are transformed. The sphere is wider
     than the region by more than any rounding: it prunes and never decides.
 
     Args:
-        translation: ``(G, 3)`` float64 grasp centres.
+        translation: ``(G, 3)`` float64 grasp centers.
         rotation: ``(G, 3, 3)`` float64 grasp frames.
         width, depth: ``(G,)`` float64.
         points: ``(N, 3)`` float64, same frame as the grasps.
-        height: Finger thickness, metres.
+        height: Finger thickness, meters.
         finger_length: See :class:`ViewGraspConfig`.
 
     Returns:
-        ``(G, 3)`` float64 refined centres.
+        ``(G, 3)`` float64 refined centers.
     """
     refined = np.array(translation, dtype=np.float64)
     if len(refined) == 0 or len(points) == 0:
@@ -708,7 +708,7 @@ def refine_centers(
         np.maximum(np.abs(back), np.abs(front)) ** 2 + (width / 2) ** 2 + (height / 2) ** 2
     )
     reach = reach * (1.0 + 1e-9) + 1e-12
-    # Sorted along the axis of largest extent, the candidates of a centre are one run; the
+    # Sorted along the axis of largest extent, the candidates of a center are one run; the
     # axis of second-largest extent thins the run before the sphere is tested. Coordinates
     # are kept as separate contiguous columns: the loop below selects from them often.
     other, axis = (int(k) for k in np.argsort(points.max(axis=0) - points.min(axis=0))[1:])
@@ -733,7 +733,7 @@ def refine_centers(
         x, y, z = (
             (dx * frames[:, 0, k, None] + dy * frames[:, 1, k, None]) + dz * frames[:, 2, k, None]
             for k in range(3)
-        )  # each (grasps of the centre, candidate points)
+        )  # each (grasps of the center, candidate points)
         between = (
             (z > -height / 2)
             & (z < height / 2)
@@ -760,7 +760,7 @@ def _dual_closing_axis(rotation: np.ndarray) -> np.ndarray:
     """``(G, 3)`` direction along which only the grasp-frame ``y`` of a point changes.
 
     For an orthonormal frame this is the closing axis itself. Label frames are
-    orthonormal to single precision only, and the refined centre is defined by its
+    orthonormal to single precision only, and the refined center is defined by its
     grasp-frame coordinates ``(0, middle, 0)``: mapping them back needs the inverse of
     the frame's transpose, whose second column is ``(height axis x approach axis) / det``.
     """
@@ -788,7 +788,7 @@ def suppress(
     Args:
         grasps: The grasps of a frame.
         tie_order: ``(G,)`` a permutation of the rows.
-        distance: Metres, strict.
+        distance: Meters, strict.
         angle: Radians, strict.
     """
     from grasppanda.ops import grasp_nms
@@ -831,7 +831,7 @@ def grasp_rectangles(
     Args:
         grasps: Grasps in the camera frame.
         intrinsics: ``(fx, fy, cx, cy)`` of the full-resolution image.
-        height: Finger thickness of the gripper, metres.
+        height: Finger thickness of the gripper, meters.
 
     Returns:
         ``centers (G, 2)``, ``depth``, ``theta``, ``gamma``, ``beta``, ``width`` and
@@ -888,9 +888,9 @@ class ViewGraspTrace:
     Attributes:
         candidates: Grasps of the frame after step 2.
         model_points: ``(model_points, 3)`` the drawn model vertices, camera frame.
-        refined: The (sub-sampled) grasps with refined centres, after step 4.
+        refined: The (sub-sampled) grasps with refined centers, after step 4.
         survivors: Rows of ``refined`` that survive suppression, in visiting order.
-        inside: Per survivor, whether its centre pixel is inside the image.
+        inside: Per survivor, whether its center pixel is inside the image.
         finite: Per survivor, whether its image-space description is finite.
         visible: Per survivor, whether it passes the visibility test; ``None`` when the
             test was not made.
@@ -990,7 +990,7 @@ def frame_view_grasps(
 def _visible(
     centers: np.ndarray, depth_points: np.ndarray, config: ViewGraspConfig, draws: Draws
 ) -> np.ndarray:
-    """Whether each grasp centre is within the visibility distance of the drawn points."""
+    """Whether each grasp center is within the visibility distance of the drawn points."""
     from scipy.spatial import cKDTree
 
     if len(depth_points) < config.visibility_points:
@@ -1236,7 +1236,7 @@ def scene_models(dataset: SceneReader, object_ids: Sequence[int]) -> SceneModels
         file = object_model_file(dataset, object_id)
         if not file.is_file():
             raise FileNotFoundError(
-                f"model of object {object_id} not found: {file}. The centre refinement of the "
+                f"model of object {object_id} not found: {file}. The center refinement of the "
                 "view grasps needs the object models of the dataset."
             )
         vertices.append(read_ply_vertices(file))
@@ -1344,7 +1344,7 @@ def read_released_labels(file: str | os.PathLike[str]) -> dict[str, np.ndarray]:
     """The labels of a released file as ``{field: array}`` in the units of :data:`FIELDS`.
 
     Every value is the file's (float64; ``object_id`` int64), except the depth, which the
-    files hold in millimetres. A file that lacks an array, or whose arrays disagree on
+    files hold in millimeters. A file that lacks an array, or whose arrays disagree on
     the number of grasps, is an error.
     """
     file = Path(file)

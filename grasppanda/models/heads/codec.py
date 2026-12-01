@@ -1,10 +1,10 @@
-"""Grasp parameterisations shared by the four parts of a head bundle.
+"""Grasp parameterizations shared by the four parts of a head bundle.
 
-A codec is the single owner of the discretisation a bundle predicts on: the grids, the
+A codec is the single owner of the discretization a bundle predicts on: the grids, the
 order in which grid cells are flattened into network channels, the units of the
 regressed quantities, and the mapping back to metric grasp parameters. The head, its
 target encoder, its loss and its decoder all go through the same codec object, so they
-cannot disagree (``docs/design/ARCHITECTURE.md`` §8.4, §8.6).
+cannot disagree (``docs/design/ARCHITECTURE.md``, "Head bundles").
 """
 
 from __future__ import annotations
@@ -29,15 +29,15 @@ class AngleDepthCodec:
     ``(d + 1) · depth_step``. Grids are laid out ``(..., num_angle, num_depth)`` and
     flattened angle-major: cell ``a · num_depth + d``.
 
-    Widths are regressed in units of ``1 / width_scale`` metres. Decoding multiplies
-    the prediction by ``width_decode_gain`` before converting back; the reference
+    Widths are regressed in units of ``1 / width_scale`` meters. Decoding multiplies
+    the prediction by ``width_decode_gain`` before converting back; the official
     implementations open the gripper 20 % wider than regressed, in the decoder only.
 
     Attributes:
         num_angle: Number of in-plane angle bins.
         num_depth: Number of depth bins.
-        depth_step: Metres between consecutive depth bins.
-        width_scale: Network width units per metre.
+        depth_step: Meters between consecutive depth bins.
+        width_scale: Network width units per meter.
         width_decode_gain: Factor applied to predicted widths when decoding.
     """
 
@@ -96,13 +96,13 @@ class AngleDepthCodec:
         return (angle_index * math.pi) / self.num_angle
 
     def depth(self, depth_index: Tensor) -> Tensor:
-        """Insertion depth in metres of a depth bin."""
+        """Insertion depth in meters of a depth bin."""
         return (depth_index + 1) * self.depth_step
 
     def encode_width(self, width: Tensor) -> Tensor:
-        """Metres → regression units."""
+        """Meters → regression units."""
         return width * self.width_scale
 
     def decode_width(self, raw: Tensor, max_width: float) -> Tensor:
-        """Regression units → metres, with the decode gain, clamped to the gripper."""
+        """Regression units → meters, with the decode gain, clamped to the gripper."""
         return (self.width_decode_gain * raw / self.width_scale).clamp(min=0.0, max=max_width)

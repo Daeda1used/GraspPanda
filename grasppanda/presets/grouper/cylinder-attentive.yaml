@@ -1,14 +1,14 @@
 # Seed cylinder crop pooled by attention: RandLA-Net's position encoding and attentive
 # pooling (LocalGroup).
 #
-# The crop is GSNet's seed cylinder. The neighbours are weighted per channel by a
+# The crop is GSNet's seed cylinder. The neighbors are weighted per channel by a
 # soft-max of a learned score instead of reduced by a maximum, and the offset carries its
 # length (RandLA-Net, Hu et al., CVPR 2020). Padded slots are masked, so a crop with few
 # members is not dominated by copies.
 #
 # Settings to tune:
-# * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
-#   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
+# * radius / hmin / hmax: the crop gathers among the seeds (1024 per frame in the shipped
+#   recipes), at most `nsample` of them: how many neighbors a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
 #   size.
 # * mlp_channels: the last width is the width the head bundle is built for (256).

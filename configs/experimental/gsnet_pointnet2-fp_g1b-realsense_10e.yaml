@@ -16,21 +16,22 @@
 #   features on a 1024-point subsample.
 # * wrapped PointNet2 in the adapter FeaturePropagation (preset `feature-propagation`):
 #   GraspnessFPS requires 'dense' scene features, but PointNet2 returns 'subsampled' ones
-#   (features on a sub-sampled point set). An adapter changes the model; its notes below say
-#   how.
+#   (features on a sub-sampled point set). The adapter changes the model, as its notes below
+#   describe.
 #
 # Settings to tune (from grasppanda/presets/<slot>/<preset>.yaml):
 # backbone `pointnet2`
 # * npoints, radii, nsamples: four set-abstraction levels of 2048 / 1024 / 512 / 256
-#   points with balls of 0.04 / 0.1 / 0.2 / 0.3 m, tuned by the GraspNet-baseline authors
-#   for 20 000-point table-top clouds. The second level, 1024 points and 256 channels, is
+#   points with balls of 0.04 / 0.1 / 0.2 / 0.3 m, the values of GraspNet-baseline for
+#   20 000-point table-top clouds. The second level, 1024 points and 256 channels, is
 #   what the encoder returns: `npoints[1]` is the number of seeds of a method that takes
 #   the subsample as its seed set (`model.proposal.num_seeds`).
-# * sampling rules. `fps_tie_break` and `fps_skip_near_origin` are the reference values
-#   of GraspNet-baseline, kept so that the encoder is the one whose weights were
-#   verified; they decide which 1024 points carry features.
-# * in_channels: 0, coordinates only, as in the reference. A method that feeds real
-#   features (`point_features: observation`) has them concatenated to the grouped offsets.
+# * sampling rules. `fps_tie_break` and `fps_skip_near_origin` take the values of the
+#   official GraspNet-baseline implementation and decide which 1024 points carry
+#   features.
+# * in_channels: 0, coordinates only, as in the official implementation. A method that
+#   feeds real features (`point_features: observation`) has them concatenated to the
+#   grouped offsets.
 # * optimizer and schedule: GraspNet-baseline trains this encoder with Adam 1e-3, steps
 #   at epochs 8 / 12 / 16 and a batch-norm momentum schedule (`BNMomentumHook`), which the
 #   recipes of GSNet and EconomicGrasp do not use.
@@ -39,11 +40,12 @@
 # backbone `feature-propagation`
 # * what the proposal can resolve. Objectness and graspness are predicted from features
 #   with the resolution of the subsample (1024 points with the GraspNet-baseline layout);
-#   a sparse U-Net gives one feature per 5 mm voxel. Expect coarser graspness maps.
+#   a sparse U-Net gives one feature per 5 mm voxel. Graspness maps are coarser.
 # * mlp: two layers of 256, which is also the output width (proposal, view stage and
 #   grouper are built 256 wide where SparseUNet14 gives 512). `neighbours` and
 #   `interpolation_power` (1 in the PyTorch PointNet++ lineage, 2 in the paper) are the
-#   other knobs; `PointNet2Dense` is the deeper alternative, with a propagation per level.
+#   other settings; `PointNet2Dense` is the deeper alternative, with a propagation per
+#   level.
 # the base config
 # * optimizer, schedule, batch size and point budget are those of the base config.
 _base_:

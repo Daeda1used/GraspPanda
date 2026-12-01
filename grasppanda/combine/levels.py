@@ -15,16 +15,17 @@ written by ``tools/probe_grid.py``) is decided at four levels, from the record a
 :data:`LEVELS` holds the definitions, with the thresholds of this module and of
 :mod:`grasppanda.combine.probe` spelled out; the documentation pages print them from here.
 A level is ``yes``, ``no`` or undecided, and an undecided level says why
-(:data:`UNDECIDED`): a record of the first judge has no field to decide ``learns`` and
-``predicts`` from (``not checked``), an unstable run that was not probed again decides
-nothing yet (``unstable, not repeated``), a refusal by policy waits for the user's consent.
+(:data:`UNDECIDED`): a record of rule version 1 has no field to decide ``learns`` and
+``predicts`` from (``not checked``), an unstable run without a repeat probe decides nothing
+(``unstable, not repeated``), and a refusal by policy requires the user's consent.
 
 The class of an option at a level counts the methods under which it reached that level
 (:func:`option_class`): ``universal`` only when it reached the level under every method it
 applies to and those include all five seed-based methods; ``most``, ``some``, ``specific``
 and ``none`` for a stage of the seed-based skeleton decided under all five; otherwise
 ``N of M probed``, counted over the methods where the level was decided, with the others
-named. A class counts verdicts of one short run per cell, not accuracy (:data:`CAVEAT`).
+named. A class counts the results of one short probe per cell and states no AP
+(:data:`CAVEAT`).
 
 Nothing here probes or composes anything.
 """
@@ -59,7 +60,7 @@ __all__ = [
 
 #: What every place that shows a class says next to it.
 CAVEAT = (
-    "one run, seed 0, 20 iterations, 8 frames of one scene; a class counts verdicts, not accuracy"
+    "one probe per cell: 20 iterations on 8 frames of one scene, seed 0; the results include no AP"
 )
 #: A loss term fell when its fall, (first - last quarter) / |first| over the iterations in
 #: which it was active, is at least this: the margin below which the probe calls it `flat`.
@@ -67,14 +68,14 @@ FELL_BY = FLAT_BELOW
 #: A loss term counts for ``learns`` when it was active (reported, finite, not exactly 0)
 #: in at least this share of the iterations that ran. A term that is 0 in an iteration has
 #: nothing to supervise there (the frame term of GraspNet-baseline when no seed has a
-#: label it applies to, 6 of 20 iterations in the example of the first judge-2 probes), so
+#: label it applies to, 6 of 20 iterations in one recorded probe), so
 #: a term that is 0 at the last iteration (`zero_at_end`) is judged on its active ones.
 ACTIVE_SHARE = 0.5
 #: The field of a record that holds a second probe of the same config, same seed and same
 #: schedule: written by ``tools/probe_grid.py`` for a cell whose first probe was
 #: ``runs-unstable``. It holds the compact fields of that probe (``verdict``, ``unstable``,
 #: ``judge``, ``iterations``, ``grasps_per_frame``, ``trend``, ``active``, ``flags``,
-#: ``no_gradient``, ``unchanged``, ``score_quantiles``, ``run``); a bare verdict string is
+#: ``no_gradient``, ``unchanged``, ``score_quantiles``, ``run``); a bare result string is
 #: read as ``{"verdict": ...}``.
 REPEAT = "repeat"
 
@@ -90,57 +91,49 @@ GATED = ("learns", "predicts")
 #: Why a level can be undecided in a cell, and what that means.
 UNDECIDED: dict[str, str] = {
     NOT_CHECKED: (
-        "the record was judged by the first judge, which recorded neither the trend of the "
-        "loss terms nor the scores of the predicted grasps"
+        "the record has no `judge: 2` and holds neither the trend of the loss terms nor the "
+        "scores of the predicted grasps"
     ),
-    NOT_REPEATED: (
-        "the probe was `runs-unstable` and has not been repeated: an unstable run counts as "
-        "not running only when a second probe of the same config is unstable too"
-    ),
+    NOT_REPEATED: "the probe result is `runs-unstable` and the record holds no repeat probe",
     CONSENT: (
-        "refused by a policy that waits for the user's consent (`trust_remote_code` needs "
-        "`accept_remote_code: true`): a rule about this machine, not about the combination"
+        "the option loads code from a model hub; `grasppanda compose` refuses it until the "
+        "config sets `accept_remote_code: true`"
     ),
     NOT_A_COMBINATION: (
-        "the request names a component that lacks an option only a preset supplies: it is "
-        "refused before any contract is compared, and is no combination"
+        "the request names a component without an option that only a preset supplies; the "
+        "config check refuses it before any contract is compared"
     ),
-    NOT_PROBED: "the grid has the cell, but no record yet",
+    NOT_PROBED: "the grid has the cell, and the cell has no record",
     BELOW_REFERENCE: (
-        "the method as shipped, probed the same way, does not reach this level either (for "
-        "example FineGrasp at the constant rate, whose fusion of crop scales gives every seed "
-        "one feature in a short run, so every grasp gets one score): under that method the "
-        "level says nothing about the option at this budget"
+        "the method config, probed with the same settings, does not reach this level either"
     ),
 }
 
 #: The levels in order, each with its definition. Every level needs the one before it.
 LEVELS: dict[str, str] = {
     "composes": (
-        "the contract rules and the config check accept the composed config: `grasppanda "
-        "compose` writes it (any verdict but `refused`). A refusal by policy is undecided "
-        f"({CONSENT}), and so is a request that is {NOT_A_COMBINATION}"
+        "`grasppanda compose` writes the composed config: the contract rules and the config "
+        "check accept it. A refusal of kind `policy` or `not-a-combination` leaves the level "
+        "undecided"
     ),
     "runs": (
-        "the probe ran clean on real frames: the verdict `runs` or `runs-empty`. A "
-        "`runs-unstable` probe counts as not running only when its repeat (`repeat` in the "
-        f"record: the same config, seed and schedule) was unstable too; without a repeat the "
-        f"level is undecided ({NOT_REPEATED}); when the repeat ran clean the cell runs, and "
-        "`learns` and `predicts` are read from the repeat. `fails` does not run"
+        "the probe result is `runs` or `runs-empty`. A `runs-unstable` probe with a repeat "
+        "(`repeat` in the record: the same config, seed and schedule) is read from the "
+        "repeat; without a repeat the level is undecided. A `runs-unstable` repeat and the "
+        "result `fails` do not reach the level"
     ),
     "learns": (
-        "judge 2 only. Every loss term was active (reported, finite, not exactly 0) in at "
-        f"least {ACTIVE_SHARE * 100:g} % of the iterations and fell by at least "
-        f"{FELL_BY * 100:g} % (fall = (first - mean of the last quarter) / |first| over its "
-        "active iterations), and no term is flagged `flat`, `rising` or `constant`; a term "
-        "that is 0 at the last iteration (`zero_at_end`) is judged on its active iterations. "
-        "Every unit with trainable parameters received a gradient (`no_gradient` is empty) "
-        "and every part changed (`unchanged` is empty)"
+        "records with `judge: 2` only. Every loss term is active (reported, finite, not 0) "
+        f"in at least {ACTIVE_SHARE * 100:g} % of the iterations and falls by at least "
+        f"{FELL_BY * 100:g} % (fall: (first value - mean of the last quarter) / |first value|, "
+        "over the active iterations). No term is flagged `flat`, `rising` or `constant`; a "
+        "term flagged `zero_at_end` is judged on its active iterations. Every unit with "
+        "trainable parameters receives a gradient (`no_gradient` is empty) and every part "
+        "changes (`unchanged` is empty)"
     ),
     "predicts": (
-        "judge 2 only. Every predicted frame has at least one grasp, and on every frame the "
-        "smallest and the largest score differ (`score_quantiles`): a model whose scores "
-        "collapsed to one value ranks nothing"
+        "records with `judge: 2` only. Every predicted frame has at least one grasp, and on "
+        "every frame the smallest and the largest score differ (`score_quantiles`)"
     ),
 }
 
@@ -221,7 +214,7 @@ class CellLevels:
         why: Level → what kept it from ``yes`` (short phrases), for a level that is ``no``.
         notes: What a reader should know although it decides nothing (a term that is 0 at
             the end, a run that was unstable once and ran when repeated).
-        repeated: The verdict of the repeat, when the record has one.
+        repeated: The result of the repeat, when the record has one.
     """
 
     states: dict[str, str]
@@ -258,8 +251,8 @@ class CellLevels:
                 own = why.pop(level, [])
                 shipped = "; ".join(reference.why.get(level, [])) or "no"
                 notes.append(
-                    f"{level}: not reached, as the method as shipped does not reach it "
-                    f"({shipped})" + (f"; here: {'; '.join(own)}" if own else "")
+                    f"{level}: not reached by the method config either ({shipped})"
+                    + (f"; this cell: {'; '.join(own)}" if own else "")
                 )
         return CellLevels(states, why, notes, self.repeated)
 
@@ -348,7 +341,7 @@ def cell_levels(record: Mapping[str, Any], numbers: Mapping[str, Any] | None = N
     """The levels of one cell.
 
     Args:
-        record: The cell's record (its verdict, refusal, failure).
+        record: The cell's record (its result, refusal, failure).
         numbers: The record that holds its probe's numbers: the cell named by
             ``probed_as`` when it shares a probe; the record itself by default.
     """
@@ -396,7 +389,7 @@ def cell_levels(record: Mapping[str, Any], numbers: Mapping[str, Any] | None = N
             return CellLevels(states, why, notes, again)
     else:
         rest(NO, start="runs")
-        why["runs"] = [verdict or "no verdict"]
+        why["runs"] = [verdict or "no result"]
         return CellLevels(states, why, notes, repeat.get("verdict", ""))
     again = repeat.get("verdict", "")
     if int(fields.get("judge", 1) or 1) < JUDGE:

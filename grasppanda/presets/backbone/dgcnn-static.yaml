@@ -1,10 +1,10 @@
-# DGCNN with a static spatial graph and no global vector: the local, cheap variant.
+# DGCNN with a static spatial graph and no global vector.
 #
-# The same three EdgeConv layers as `dgcnn`, but all on the spatial k-nearest-neighbour
+# The same three EdgeConv layers as `dgcnn`, but all on the spatial k-nearest-neighbor
 # graph of the first layer (`dynamic: false`) and without the frame-level max-pooled
 # vector (`emb_dims: 0`). Features then depend on a point's surroundings only, like
-# those of a sparse U-Net, and the two feature-space neighbour searches are saved. No AP
-# is claimed.
+# those of a sparse U-Net, and the two feature-space neighbor searches are saved. No AP
+# is measured.
 #
 # Settings to tune:
 # * k: 32. Three layers on one graph reach three hops, about 2 to 3 cm at 5 mm spacing:

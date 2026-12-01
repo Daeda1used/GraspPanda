@@ -46,7 +46,7 @@ def _epilog() -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="grasppanda",
-        description="GraspPanda: a toolbox for 6-DoF grasp detection in cluttered scenes.",
+        description="GraspPanda: an open-source toolbox and benchmark for robotic grasping.",
         epilog=_epilog(),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

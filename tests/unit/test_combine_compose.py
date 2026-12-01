@@ -369,7 +369,8 @@ def test_the_bare_component_is_composed_with_its_defaults_and_points_at_the_pres
     assert result.accepted and result.body == {"model": {"backbone": {"type": "PTv3"}}}
     assert result.origins["backbone"] == "constructor defaults"
     assert any(
-        "not a recipe for table-top clouds" in action and "`--set backbone=ptv3`" in action
+        "The settings for table-top clouds are in its preset" in action
+        and "`--set backbone=ptv3`" in action
         for action in result.actions
     )
     bare = compose(GSNET, ["grouper=MultiScaleGroup"])
@@ -389,7 +390,7 @@ def test_requests_that_cannot_be_composed_say_why():
         compose(GSNET, ["backbone=ptv3", "backbone=litept"])
     with pytest.raises(ComposeError, match=r"must look like `slot=preset`"):
         compose(GSNET, ["backbone"])
-    with pytest.raises(ComposeError, match=r"is an adapter: FeaturePropagation wraps"):
+    with pytest.raises(ComposeError, match=r"is an adapter. FeaturePropagation wraps"):
         compose(GSNET, ["backbone=feature-propagation"])
     with pytest.raises(ComposeError, match=r"is an adapter"):
         compose(GSNET, ["backbone=FurthestPointSubsample"])
@@ -411,11 +412,12 @@ def test_a_detector_family_of_its_own_says_which_slots_it_has(tmp_path, capsys):
         compose(HGGD, ["backbone=ptv3"])
     message = str(error.value)
     assert "HGGD has no slot 'backbone'" in message and "Its slots: image_encoder." in message
-    assert "detector family of its own" in message and "grasppanda components HGGD" in message
+    assert "none of the stages of the seed-based methods" in message
+    assert "grasppanda components HGGD" in message
     assert "--opts model.<part>.<option>=<value>" in message
     assert main(["compose", HGGD, "--set", "backbone=ptv3"]) == 2
     assert "HGGD has no slot 'backbone'" in capsys.readouterr().err
-    # Its options can still be changed, and the config check is the verdict.
+    # Its options can be changed, and the config check decides.
     result = compose(HGGD, overrides=["model.encoder.base_width=16"])
     assert result.accepted and not result.seed_based and result.verdicts == []
     assert loaded(result, tmp_path).select("model.encoder.base_width") == 16
@@ -452,7 +454,7 @@ SUBSAMPLED_SET = [
 
 
 def test_the_encoder_is_given_the_width_a_grouper_fixes():
-    """The gated seed residual needs 256-channel seeds. A new encoder with an
+    """The seed residual with a gate needs 256-channel seeds. A new encoder with an
     `out_channels` option gets that width, whatever the encoder it replaces returned; one
     without the option gets the projected variant of the grouper, as does the base config's
     own encoder."""
@@ -644,20 +646,20 @@ def test_a_composed_config_is_composed_again_from_its_base(tmp_path):
 
 
 def test_a_base_that_cannot_be_inherited_from_says_what_to_compose_from(tmp_path, capsys):
-    # A composed file that was edited: its header no longer says what it is.
+    # A composed file that was edited after compose wrote it.
     edited = tmp_path / "edited.yaml"
     text = compose(GSNET, ["backbone=ptv3"]).text(edited)
     edited.write_text(text + "\ntrain:\n  epochs: 3\n", encoding="utf-8")
     with pytest.raises(ComposeError) as error:
         compose(edited, ["grouper=multi-scale"])
     message = str(error.value)
-    assert "limited to 2 levels" in message and "edited afterwards" in message
+    assert "limited to 2 levels" in message and "differs from the output" in message
     assert f"Compose from `{GSNET}` in one command" in message and "--set backbone=ptv3" in message
     # A shipped child config that is not composed: the cross-dataset configs.
     child = "gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e"
     with pytest.raises(ComposeError) as error:
         compose(child, ["backbone=ptv3"])
-    assert f"Compose from `{GSNET}` instead" in str(error.value)
+    assert f"Compose from `{GSNET}`, and add the settings" in str(error.value)
     assert main(["compose", child, "--set", "backbone=ptv3"]) == 2
     assert "cannot be the base of a composed config" in capsys.readouterr().err
     # Every shipped config either composes or says so.
@@ -748,7 +750,7 @@ def test_the_command_writes_the_file_and_reports_stage_by_stage(tmp_path, capsys
     target = tmp_path / "out" / "gsnet_pointnet2.yaml"
     assert main(["compose", GSNET, "--set", "backbone=pointnet2", "-o", str(target)]) == 0
     out = " ".join(capsys.readouterr().out.split())
-    assert "PointNet2 in FeaturePropagation" in out and "what compose did" in out
+    assert "PointNet2 in FeaturePropagation" in out and "changes made by compose" in out
     assert "✓ backbone · proposal" in out and "✓ proposal · view · head" in out
     assert "✓ valid (hash c5b4b20c28d3)" in out and f"✓ written {target}" in out
     assert f"grasppanda probe {target}" in out
@@ -1060,9 +1062,9 @@ def test_an_adapter_that_compose_does_not_write_points_to_its_fragment():
     """The point-painting wrapper is written by hand; the messages name the heading of the
     page that holds its fragment (``docs/slots/image_encoders.md``, "Point painting")."""
     where = r"docs/slots/image_encoders\.md#point-painting"
-    with pytest.raises(ComposeError, match=f"Compose does not write this wrapper.*{where}"):
+    with pytest.raises(ComposeError, match=f"written into a config file by hand.*{where}"):
         compose(SBG, ["backbone=image-painted"])
-    with pytest.raises(ComposeError, match="compose inserts the adapter"):
+    with pytest.raises(ComposeError, match="Compose inserts the adapter"):
         compose(GSNET, ["backbone=feature-propagation"])
     # An image encoder asked for under a seed-based method points at the same heading.
     for base in (BASELINE, ECONOMIC):
@@ -1144,7 +1146,7 @@ def test_a_recipe_for_the_scene_encoder_is_refused_under_hggd_and_says_why(capsy
                 item = options[key.split("/")[1]]
                 assert item["status"] == "does not fit" and item["kind"] == "structural", item
                 assert item["reason"] == ENCODER_RECIPE_REASON.format(method="HGGD")
-                assert "compose refuses it" in item["reason"]
+                assert "Compose refuses it" in item["reason"]
         assert main(["compose", HGGD, "--list", slot]) == 0
         text = capsys.readouterr().out
         assert "do not fit:" in text and "(refused by compose)" in text
@@ -1218,7 +1220,7 @@ def test_the_recipe_presets_name_the_optimizer_each_method_ships():
     assert f"({fine['type']} at {_rate(fine['lr'])}, weight decay {decay})" in text
     kinds = {node["type"] for method, node in shipped.items() if method in METHODS}
     assert kinds == {"Adam"} and shipped["HGGD"]["type"] == "AdamW"
-    assert "HGGD ships AdamW and the five seed-based methods ship Adam" in texts["optimizer/adamw"]
+    assert "HGGD ships AdamW, and the seed-based methods ship Adam" in texts["optimizer/adamw"]
     only = "seed-based methods only (hggd has no scene encoder; compose refuses it there)"
     assert {key for key, text in texts.items() if only in text.lower()} == set(
         RECIPE_ENCODER_PRESETS

@@ -1,8 +1,8 @@
-"""A minimal out-of-tree detector: the template for adding your own method.
+"""A minimal out-of-tree detector, the template for adding a method.
 
-It is wired exactly like an in-tree method (registries, slot contracts, injection, a
-config check, a loss, a post-processor) and trains end to end on the synthetic scenes
-of ``toy_data.py``. What it learns is a toy task. Copy the structure, not the numbers.
+It uses the same parts as a method of the library (registries, slot contracts, injection, a
+config check, a loss, a post-processor) and trains end to end on the synthetic scenes of
+``toy_data.py``. The task it learns is synthetic; its numbers carry no meaning.
 """
 
 from __future__ import annotations

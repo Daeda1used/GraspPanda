@@ -5,8 +5,8 @@
 # Needs the optional library: pip install -e ".[torch_geometric]".
 #
 # Settings to tune:
-# * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
-#   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
+# * radius / hmin / hmax: the crop gathers among the seeds (1024 per frame in the shipped
+#   recipes), at most `nsample` of them: how many neighbors a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
 #   size.
 # * conv_args: further keyword arguments of the layer, as PyTorch Geometric names them,

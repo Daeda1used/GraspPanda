@@ -1,7 +1,7 @@
 """Samplers on PyTorch alone.
 
-All are written here from the definitions in the papers named in ``source``; the lines
-of released code that were read to pin a convention are cited in the docstrings. None is
+All are implemented from the definitions in the papers named in ``source``; the lines
+of released code that fix a convention are cited in the docstrings. None is
 a copy of a compiled kernel: the furthest-point variants run on
 :func:`grasppanda.ops.furthest_point_sample` and
 :func:`grasppanda.ops.generalized_furthest_point_sample`.
@@ -56,7 +56,7 @@ class FPS(Sampler):
         start: The first pick. ``first``: candidate 0, as the PointNet++ kernel and
             every ported method do. ``random``: a random candidate, as PyTorch3D's
             ``random_start_point`` and ``torch_cluster.fps`` do by default.
-        skip_near_origin: Never pick points whose squared norm is ≤ 1e-3, a quirk of the
+        skip_near_origin: Never pick points whose squared norm is ≤ 1e-3, a rule of the
             PointNet++ CUDA kernel (parity with checkpoints trained against it).
         tie_break: ``lowest_index`` or ``pointnet2_cuda`` (the order of that kernel).
         seed: Seed of the generator behind ``start: random``; ``None`` uses the global one.
@@ -119,17 +119,17 @@ class FeatureFPS(Sampler):
             ``coord_weight · |Δxyz| + |Δfeatures|``, Eq. 1 of the paper (its λ is
             ``coord_weight``); SASA's ``calc_dist_matrix_for_sampling`` is this form
             with the weight on the features.
-        coord_weight: Weight of the coordinates (metres) against the features. With
+        coord_weight: Weight of the coordinates (meters) against the features. With
             hundreds of feature channels and 1.0 the coordinates hardly count.
-        normalize: L2-normalise every feature vector first, so that the distance does
+        normalize: L2-normalize every feature vector first, so that the distance does
             not follow the feature magnitude.
     """
 
     needs = ("feats",)
     status = "tested"
     source = (
-        "3DSSD (Yang et al., CVPR 2020); written from the definition, conventions read in "
-        "github.com/dvlab-research/3DSSD@8bc7605 (MIT)"
+        "GraspPanda implementation of F-FPS of 3DSSD (Yang et al., CVPR 2020), with the "
+        "conventions of dvlab-research/3DSSD@8bc7605 (MIT)"
     )
 
     def __init__(
@@ -170,7 +170,7 @@ class FusionFPS(Sampler):
     """Fusion sampling (FS): part of the seeds by F-FPS, the rest by D-FPS.
 
     3DSSD's fusion sampling returns ``2 M`` points, ``M`` of each kind
-    (``layers_util.py`` L93-L98). A proposal has a fixed seed count, so here the two
+    (``layers_util.py`` L93-L98). A proposal has a fixed seed count, so the two
     kinds share it: ``feature_fraction`` of the seeds by feature distance, then D-FPS
     over the points not yet taken.
 
@@ -184,8 +184,8 @@ class FusionFPS(Sampler):
     needs = ("feats",)
     status = "tested"
     source = (
-        "3DSSD (Yang et al., CVPR 2020); written from the definition, conventions read in "
-        "github.com/dvlab-research/3DSSD@8bc7605 (MIT)"
+        "GraspPanda implementation of the fusion sampling of 3DSSD (Yang et al., CVPR 2020), "
+        "with the conventions of dvlab-research/3DSSD@8bc7605 (MIT)"
     )
 
     def __init__(
@@ -230,12 +230,12 @@ class FusionFPS(Sampler):
 class ScoreWeightedFPS(Sampler):
     """Semantics-guided furthest point sampling (S-FPS): spread seeds, prefer high scores.
 
-    The first pick is the best-scored candidate; every later pick maximises
+    The first pick is the best-scored candidate; every later pick maximizes
     ``score^gamma × distance to the picks so far``. ``gamma = 0`` is plain furthest point
     sampling started at the best point; a large ``gamma`` approaches top-k.
 
     Args:
-        gamma: Exponent of the score. Reference value of SASA: 1.
+        gamma: Exponent of the score. SASA uses 1.
         distance: ``squared``: the weight multiplies the squared distance, as the
             released kernel does (``sampling_gpu.cu`` L414-L463: ``d * max(w, 1e-12)``
             on squared ``d``). ``euclidean``: it multiplies the distance, as Eq. 3 of
@@ -246,8 +246,8 @@ class ScoreWeightedFPS(Sampler):
     needs = ("scores",)
     status = "tested"
     source = (
-        "SASA (Chen et al., AAAI 2022); written from the definition, conventions read in "
-        "github.com/blakechen97/SASA@cd79f60 (Apache-2.0)"
+        "GraspPanda implementation of S-FPS of SASA (Chen et al., AAAI 2022), with the "
+        "conventions of blakechen97/SASA@cd79f60 (Apache-2.0)"
     )
 
     def __init__(
@@ -277,7 +277,7 @@ class ScoreWeightedFPS(Sampler):
 
 @SAMPLERS.register()
 class TopK(Sampler):
-    """The best-scored candidates, wherever they are (top-k): no spatial spread at all.
+    """The best-scored candidates, wherever they are (top-k), without spatial spread.
 
     IA-SSD selects the points of its later layers this way (``torch.topk`` of the
     sigmoid of the class logit, ``pointnet2_modules.py`` L276-L280) and GraNet its 512
@@ -302,7 +302,7 @@ class TopK(Sampler):
 
 @SAMPLERS.register()
 class RandomSampler(Sampler):
-    """Uniformly random candidates without replacement: the baseline of every sampling ablation.
+    """Uniformly random candidates without replacement, the baseline of sampling ablations.
 
     Seed density follows the sensor: near and large surfaces get most seeds. GSNet's
     sampling ablation (random against furthest point sampling) and RandLA-Net use it.
@@ -335,13 +335,13 @@ class RandomSampler(Sampler):
 class VoxelGridSampler(Sampler):
     """One candidate per occupied voxel: seeds on a regular grid, their number set by the scene.
 
-    The candidates are quantised to cubes of ``voxel_size``; every occupied cube
+    The candidates are quantized to cubes of ``voxel_size``; every occupied cube
     contributes its best-scored candidate (its first one without scores). More occupied
     cubes than seeds are reduced by furthest point sampling over the representatives;
     fewer are returned as they are and the proposal fills the frame up.
 
     Args:
-        voxel_size: Edge of a cube in metres. Choose it so that the candidates occupy
+        voxel_size: Edge of a cube in meters. Choose it so that the candidates occupy
             about ``num_seeds`` cubes; ``metric/real_seeds`` in the log shows the result.
     """
 
@@ -383,8 +383,8 @@ class FPSThenTopK(Sampler):
 
     The selection rule of Contact-GraspNet's inference (furthest points among the
     confident contacts up to a maximum, the remainder filled in order of confidence),
-    written here from that description; the reference code is under the NVIDIA Source
-    Code License and was not copied.
+    implemented from that description. The official implementation is under the NVIDIA
+    Source Code License; none of its code is included.
 
     Args:
         fps_fraction: Share of the seeds picked by furthest point sampling, in
@@ -393,7 +393,10 @@ class FPSThenTopK(Sampler):
 
     needs = ("scores",)
     status = "tested"
-    source = "Contact-GraspNet (Sundermeyer et al., ICRA 2021), selection rule; written from it"
+    source = (
+        "GraspPanda implementation of the selection rule of Contact-GraspNet (Sundermeyer "
+        "et al., ICRA 2021)"
+    )
 
     def __init__(self, fps_fraction: float = 0.5) -> None:
         if not 0.0 <= fps_fraction <= 1.0:
@@ -431,12 +434,12 @@ class ScoreNMS(Sampler):
     fewer than ``num_samples`` are returned when the candidates run out.
 
     Args:
-        min_distance: Minimum spacing of two seeds in metres.
+        min_distance: Minimum spacing of two seeds in meters.
     """
 
     needs = ("scores",)
     status = "tested"
-    source = "S4G (Qin et al., CoRL 2019), Algorithm 1; written from the paper"
+    source = "GraspPanda implementation of Algorithm 1 of S4G (Qin et al., CoRL 2019)"
 
     def __init__(self, min_distance: float = 0.01) -> None:
         if min_distance < 0:

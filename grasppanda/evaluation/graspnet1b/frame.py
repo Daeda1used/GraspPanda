@@ -27,7 +27,7 @@ the same condition under which the reference raises ``ValueError``.
 
 Numeric fine print reproduced from the reference: widths are clipped in the file's
 own precision and everything afterwards runs in float64; object poses are float32;
-the object-frame grasp centre uses ``np.linalg.inv`` of the float32 pose.
+the object-frame grasp center uses ``np.linalg.inv`` of the float32 pose.
 """
 
 from __future__ import annotations
@@ -199,7 +199,7 @@ def _object_frame_grasps(
     in_object = matmul3(pose[:3, :3].T.astype(np.float64)[None], rotation)
     axis = in_object[:, :, 1]
     if protocol.normalize_closing_axis:
-        # The reference of this protocol rescales first and still normalises again below.
+        # The reference of this protocol rescales first and still normalizes again below.
         axis = axis / norm3(axis)[:, None]
     length = norm3(axis)
     off = np.abs(length - 1.0) > protocol.axis_tolerance
@@ -208,7 +208,7 @@ def _object_frame_grasps(
         raise ValueError(
             f"{int(off.sum())} grasp(s) have a closing axis (second rotation column) whose "
             f"norm differs from 1 by up to {worst:.2e} (tolerance {protocol.axis_tolerance:.0e}); "
-            "the force-closure test, like the reference evaluator, requires unit axes"
+            "the force-closure test requires unit axes, as in the official evaluator"
         )
     return center, axis / length[:, None]
 

@@ -165,19 +165,14 @@ READ_AHEAD_VARIABLE = "GRASPPANDA_LABEL_READ_AHEAD"
 class _ReadAhead:
     """Reads label files front to back in the background, to fill the page cache.
 
-    Deferred labels are read row by row, where the matched label points are. That is
-    fast once the files are in the page cache and slow before: a row that is not costs
-    a round trip to the disk (about 4 ms on the network store of the development
-    machine, so about 10 s for the rows of one batch), and the training process waits
-    for it. The same store delivers a file read front to back six times faster. So the
-    first time a file is opened it is also read once, to its end, on a background
-    thread: the rows a batch needs are then usually there, and after the first minutes
-    of a run started on a cold cache they always are. A file that is in the cache
-    already costs a few tens of milliseconds; nothing is kept, and the threads end when
+    Deferred labels are read row by row, at the matched label points. A row is read from
+    the page cache when its file is cached and from the disk otherwise. The first time a
+    file is opened, a background thread also reads it once to its end, so the rows a
+    batch needs are usually cached. Nothing is kept in memory, and the threads end when
     the queue is empty.
     """
 
-    THREADS = 2  # two sequential streams fill a gigabit link
+    THREADS = 2  # background reader threads
     CHUNK = 4 << 20
 
     def __init__(self) -> None:

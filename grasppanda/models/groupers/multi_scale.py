@@ -8,7 +8,7 @@ soft-max weight per token then reduces the sequence to one vector:
 
     F = Encoder([f_1, …, f_S]),    out = Σ_s softmax_s(w · F_s) F_s .
 
-What is new here is the fusion. The branches are ordinary registered groupers: FineGrasp
+FineGrasp adds the fusion. The branches are ordinary registered groupers: FineGrasp
 uses EconomicGrasp's :class:`~.cylinder_interaction.CylinderInteractionGroup` unchanged,
 at radii 0.25, 0.5, 0.75 and 1 times 0.07 m, and its encoder layers start with the same
 attention block as that grouper
@@ -79,7 +79,7 @@ class _EncoderLayer(nn.Module):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """Initialise the attention as the reference layer does (``nn.MultiheadAttention``).
+        """Initialize the attention as the official implementation does (``nn.MultiheadAttention``).
 
         Its query, key and value maps are one ``(3C, C)`` matrix drawn uniformly within
         ``±sqrt(6 / (C + 3C))``, and all attention biases start at zero. The remaining
@@ -162,7 +162,7 @@ class MultiScaleGroup(Grouper):
             built per scale. It must crop among the seeds, emit ``(seed, channel)``
             features and take a ``radius``, which is set here and must not be repeated
             in its config. FineGrasp: ``CylinderInteractionGroup`` with its defaults.
-        radius: Largest crop radius in metres.
+        radius: Largest crop radius in meters.
         radius_scales: One crop per entry, with radius ``radius * scale``, in this order
             (the order of the tokens).
         fusion_layers: Transformer encoder layers of the fusion.
@@ -249,7 +249,7 @@ class MultiScaleGroup(Grouper):
 
     @property
     def radii(self) -> tuple[float, ...]:
-        """Radius of every crop, metres."""
+        """Radius of every crop, meters."""
         return tuple(self.radius * scale for scale in self.radius_scales)
 
     def scale_features(self, support: PointFeatures, centres: Tensor, rotation: Tensor) -> Tensor:
@@ -282,7 +282,7 @@ class MultiRadiusGroup(MultiScaleGroup):
         branch: The grouper that crops at one radius; one copy with its own weights is
             built per scale. It must crop among the seeds, emit ``(seed, channel)``
             features and take a ``radius``, which is set here.
-        radius: Largest crop radius in metres.
+        radius: Largest crop radius in meters.
         radius_scales: One crop per entry, with radius ``radius * scale``.
         fusion: ``linear``, ``max`` or ``mean``.
         in_channels: Channels of the seed features; injected by the detector.
@@ -290,8 +290,8 @@ class MultiRadiusGroup(MultiScaleGroup):
 
     status = "tested"
     source = (
-        "Multi-scale grouping of PointNet++ (Qi et al., NeurIPS 2017) on the seed crops of "
-        "the grasp methods, written here"
+        "GraspPanda implementation of the multi-scale grouping of PointNet++ (Qi et al., "
+        "NeurIPS 2017) on the seed crops of the grasp methods"
     )
 
     def __init__(

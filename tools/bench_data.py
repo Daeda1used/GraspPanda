@@ -1,36 +1,34 @@
 """Time the data path of a training config: loader, transfer, label matching, iteration.
 
-For a config with a ``data.train`` section this measures, on the real dataset:
+For a config with a ``data.train`` section, the tool measures on the dataset:
 
 ``loader``
-    Frames per second the training loader delivers when nothing consumes them, the size
-    of a batch as it leaves a worker, and the time until the first batch arrives.
+    Frames per second that the training loader delivers without a consumer, the size of
+    a batch as it leaves a worker, and the time to the first batch.
 ``stages``
-    One training iteration split into its parts, with the device synchronised around
-    each: waiting for the loader, ``batch.to(device)``, the forward pass (and, inside
-    it, the label assigner), the backward pass and the optimizer step.
+    One training iteration part by part, with the device synchronized around each part:
+    wait for the loader, ``batch.to(device)``, forward pass with the label assigner
+    within it, backward pass, optimizer step.
 ``iteration``
-    Seconds per training iteration as the trainer runs it, without any added
-    synchronisation: the number that decides how long an epoch takes.
+    Seconds per iteration of the training loop, without added synchronization.
 
-Every measure is repeated ``--repeats`` times; minimum and median over the repeats are
-reported, the median being the number to trust on a machine that is busy with other
-work. With ``--grids dense deferred`` every repeat runs both label storages back to
-back on the same frames, with the same sampling and the same initial weights, so the
-two columns differ in the label storage only (see ``docs/advanced_guides/data_loading.md``).
+Each measure runs ``--repeats`` times. The minimum and the median over the repeats are
+reported. With ``--grids dense deferred``, each repeat runs both label storages on the
+same frames with the same sampling and the same initial weights
+(``docs/advanced_guides/data_loading.md``).
 
     python -m tools.bench_data gsnet/gsnet_sunet14_g1b-realsense_10e
     python -m tools.bench_data gsnet/gsnet_sunet14_g1b-realsense_10e --grids dense deferred
     python -m tools.bench_data graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e \
         --measure loader stages --scenes 8 --iterations 30 --markdown
 
-A dataloader worker opens the files of a scene the first time it meets the scene, which
-is slow on a network file system and is paid once per worker and epoch. ``--scenes N``
-restricts the run to the first ``N`` scenes of the split so that a short run reaches the
-steady state; ``--warmup`` batches are discarded in any case, and the time to the first
-batch is reported on its own.
+A data-loader worker opens the files of a scene when it first reads the scene, once per
+worker and epoch. ``--scenes N`` restricts a run to the first ``N`` scenes of the split.
+The ``--warmup`` batches are discarded, and the time to the first batch is reported
+separately.
 
-Nothing is written; the model starts from its initial weights and is discarded.
+The model starts from its initial weights. The tool writes no file except the ``--json``
+output.
 """
 
 from __future__ import annotations
@@ -73,8 +71,8 @@ def label_transforms(cfg: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 def load_config(args: argparse.Namespace, grids: str | None) -> tuple[Config, dict[str, Any]]:
     """The config of a trial: the file, ``--opts``, then the switches of this tool."""
-    # The loader alone needs no model: only the measures that train are held to what
-    # `grasppanda train` requires of a config.
+    # The loader measure builds no model. The measures that train validate the config
+    # as `grasppanda train` does.
     trains = set(getattr(args, "measure", MEASURES)) - {"loader"}
     config = Config.load(args.config, args.opts, command="train" if trains else None)
     cfg = config.resolved()
@@ -89,8 +87,8 @@ def load_config(args: argparse.Namespace, grids: str | None) -> tuple[Config, di
         nodes = label_transforms(cfg)
         if not nodes:
             raise SystemExit(
-                f"{args.config}: data.train has no SampleGraspLabels transform, so there are no "
-                "dense label grids to switch with --grids"
+                f"{args.config}: data.train has no SampleGraspLabels transform, which --grids "
+                "requires"
             )
         for node in nodes:
             node["grids"] = grids
@@ -150,23 +148,23 @@ def payload_bytes(value: Any) -> int:
 # ------------------------------------------------------------------------ measures
 
 
-def _synchronise(device: torch.device) -> None:
+def _synchronize(device: torch.device) -> None:
     if device.type == "cuda":
         torch.cuda.synchronize(device)
 
 
 class TimedAssigner:
-    """Calls an assigner between two device synchronisations and keeps the durations."""
+    """Calls an assigner between two device synchronizations and keeps the durations."""
 
     def __init__(self, inner: Callable[..., Any], device: torch.device) -> None:
         self.inner, self.device = inner, device
         self.seconds: list[float] = []
 
     def __call__(self, *args: Any) -> Any:
-        _synchronise(self.device)
+        _synchronize(self.device)
         start = time.perf_counter()
         result = self.inner(*args)
-        _synchronise(self.device)
+        _synchronize(self.device)
         self.seconds.append(time.perf_counter() - start)
         return result
 
@@ -238,7 +236,7 @@ class Training:
 def measure_stages(
     cfg: Mapping[str, Any], config: Config, args: argparse.Namespace, device: torch.device
 ) -> dict[str, float]:
-    """A training iteration part by part, the device synchronised around each part."""
+    """A training iteration part by part, the device synchronized around each part."""
     training = Training(cfg, config, args, device)
     model, assigner = training.model, None
     if getattr(model, "assigner", None) is not None:
@@ -247,10 +245,10 @@ def measure_stages(
     parts: dict[str, list[float]] = {name: [] for name in names}
 
     def clock(name: str, call: Callable[[], Any]) -> Any:
-        _synchronise(device)
+        _synchronize(device)
         start = time.perf_counter()
         result = call()
-        _synchronise(device)
+        _synchronize(device)
         parts[name].append(time.perf_counter() - start)
         return result
 
@@ -260,8 +258,8 @@ def measure_stages(
         total = clock("forward", lambda b=batch: training.forward(b))
         clock("backward", total.backward)
         clock("step", training.update)
-    # Means, not medians: the wait for the loader is zero while batches are buffered and
-    # long once they are used up, and an epoch pays the average.
+    # Means over the iterations: the wait for the loader is zero while batches are
+    # buffered and long when the buffer is empty.
     kept = {name: values[args.warmup :] for name, values in parts.items()}
     result = {f"{name} ms": 1e3 * statistics.fmean(values) for name, values in kept.items()}
     if assigner is not None:
@@ -273,13 +271,13 @@ def measure_stages(
 def measure_iteration(
     cfg: Mapping[str, Any], config: Config, args: argparse.Namespace, device: torch.device
 ) -> dict[str, float]:
-    """Seconds per iteration of the plain training loop, synchronised only at both ends."""
+    """Seconds per iteration of the training loop, synchronized only at both ends."""
     training = Training(cfg, config, args, device)
     waits: list[float] = []
     mark = 0.0
     for index in range(args.warmup + args.iterations):
         if index == args.warmup:
-            _synchronise(device)
+            _synchronize(device)
             mark = time.perf_counter()
         start = time.perf_counter()
         batch = training.fetch()
@@ -287,7 +285,7 @@ def measure_iteration(
         total = training.forward(batch.to(device))
         total.backward()
         training.update()
-    _synchronise(device)
+    _synchronize(device)
     elapsed = time.perf_counter() - mark
     return {
         "iteration s": elapsed / args.iterations,
@@ -303,7 +301,7 @@ def environment(device: torch.device) -> dict[str, Any]:
         "torch": torch.__version__,
         "device": str(device),
         "cpus": os.cpu_count(),
-        "load average": [round(value, 1) for value in os.getloadavg()],
+        "load_average": [round(value, 1) for value in os.getloadavg()],
         "OMP_NUM_THREADS": os.environ.get("OMP_NUM_THREADS"),
     }
     if device.type == "cuda":
@@ -311,7 +309,7 @@ def environment(device: torch.device) -> dict[str, Any]:
     return info
 
 
-def summarise(trials: list[dict[str, float]]) -> dict[str, dict[str, float]]:
+def summarize(trials: list[dict[str, float]]) -> dict[str, dict[str, float]]:
     """``{measure: {min, median, max}}`` over the repeats of one configuration."""
     names = list(dict.fromkeys(name for trial in trials for name in trial))
     summary = {}
@@ -363,7 +361,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--grids",
         nargs="+",
         choices=("dense", "deferred"),
-        help="label storage(s) to run, back to back; default: as the config says",
+        help="label storages to run in each repeat; default: the storage of the config",
     )
     parser.add_argument("--measure", nargs="+", choices=MEASURES, default=list(MEASURES))
     parser.add_argument("--iterations", type=int, default=30, help="timed batches per measure")
@@ -371,7 +369,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--warmup",
         type=int,
         default=16,
-        help="batches discarded before them; more than the loader buffers (2 per worker)",
+        help="batches discarded before the timed batches; the loader buffers 2 per worker",
     )
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--scenes", type=int, help="use the first N scenes of the split only")
@@ -406,7 +404,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"# repeat {repeat + 1}, {mode or 'as configured'}: {shown}", file=sys.stderr)
             if device.type == "cuda":
                 torch.cuda.empty_cache()
-    results = {mode: summarise(runs) for mode, runs in trials.items()}
+    results = {mode: summarize(runs) for mode, runs in trials.items()}
     train = load_config(args, modes[0])[1]["data"]["train"]
     print(
         f"{args.config}: batch {train['batch_size']}, {train['num_workers']} workers, "

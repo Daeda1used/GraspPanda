@@ -3,16 +3,16 @@
 A frame becomes a four-channel image ``[depth, R, G, B]`` at the network resolution, in
 ``(channel, u, v)`` order with ``u`` along the image width:
 
-* colour: resized and divided by 255;
-* depth: resized (in millimetres), converted to metres, shifted by the mean of the
+* color: resized and divided by 255;
+* depth: resized (in millimeters), converted to meters, shifted by the mean of the
   resized image and clipped to ``±depth_clip``.
 
-The reference resizes with Pillow's default ``Image.resize``, a two-pass antialiased
-bicubic filter that rounds colour images to 8 bits after *each* pass. A network trained
-on such images is evaluated on the same arithmetic here, written in tensor form so that
-it runs on any device and needs no image library: ``resize: pil_bicubic``.
+The official implementation resizes with Pillow's default ``Image.resize``, a two-pass
+antialiased bicubic filter that rounds color images to 8 bits after *each* pass. A
+network trained on such images is evaluated on the same arithmetic, in tensor form so
+that it runs on any device and needs no image library: ``resize: pil_bicubic``.
 ``resize: torch_bicubic`` is PyTorch's antialiased bicubic interpolation, which differs
-from it by the 8-bit rounding (about one grey level on a share of the pixels).
+from it by the 8-bit rounding (about one gray level on a share of the pixels).
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def _bicubic(x: float) -> float:
 
 @lru_cache(maxsize=16)
 def _weights(in_size: int, out_size: int) -> tuple[tuple[int, tuple[float, ...]], ...]:
-    """Per output pixel: first input pixel and the normalised filter taps."""
+    """Per output pixel: first input pixel and the normalized filter taps."""
     scale = in_size / out_size
     filter_scale = max(scale, 1.0)
     support = _BICUBIC_SUPPORT * filter_scale
@@ -139,11 +139,11 @@ def encode_image(
     """Build the ``(B, 4, U, V)`` network input from a batch of frames.
 
     Args:
-        rgb: ``(B, 3, H, W)`` colour in ``[0, 1]``.
-        depth: ``(B, H, W)`` metres, zero where invalid.
+        rgb: ``(B, 3, H, W)`` color in ``[0, 1]``.
+        depth: ``(B, H, W)`` meters, zero where invalid.
         size: ``(U, V)``: width and height of the network image.
         resize: See the module docstring.
-        depth_clip: Bound of the mean-shifted depth channel, metres.
+        depth_clip: Bound of the mean-shifted depth channel, meters.
     """
     if rgb.ndim != 4 or rgb.shape[1] != 3 or depth.ndim != 3:
         raise ContractError(

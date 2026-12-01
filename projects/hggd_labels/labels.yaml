@@ -1,7 +1,7 @@
-# HGGD's config trains on labels suppressed at 1 cm and 30 degrees; the released converter
-# keeps one grasp label per 2 cm and 60 degrees. Each cell trains HGGD on labels of another
+# The HGGD config trains on labels suppressed at 1 cm and 30 degrees. The converter of the
+# official implementation keeps one grasp label per 2 cm and 60 degrees. Each cell trains HGGD on labels of another
 # density and changes nothing else: model, recipe, evaluator and seed are those of the
-# model zoo's HGGD row, which is the cell without a change.
+# HGGD row of the model zoo, which is the cell without a change.
 #
 #   grasppanda prepare graspnet1b --labels
 #   grasppanda prepare graspnet1b --view-grasps --camera realsense \
@@ -14,11 +14,11 @@ base: hggd/hggd_r34w8_g1b-realsense_15e
 seeds: [0]
 axes:
   labels:
-    # The labels of the released converter: a third as many.
+    # Labels of the converter of the official implementation (2 cm, 60 degrees).
     converter:
       - "data.train.dataset.view_grasps.nms_distance=0.02"
       - "data.train.dataset.view_grasps.nms_angle=60.0"
-    # No suppression: every annotated grasp that passes the converter's other filters.
+    # No suppression: every annotated grasp that passes the other filters of the converter.
     unsuppressed:
       - "data.train.dataset.view_grasps.nms_distance=1.0e-06"
       - "data.train.dataset.view_grasps.nms_angle=0.001"

@@ -8,7 +8,7 @@
 Paper: Qi, Yi, Su, Guibas, "PointNet++: Deep Hierarchical Feature Learning on Point
 Sets in a Metric Space", NeurIPS 2017, section 3.3.
 
-Every set-abstraction level samples its centres once and then looks at each centre
+Every set-abstraction level samples its centers once and then looks at each center
 through several balls of different radius. Each ball has its own shared MLP and
 max-pool; the results are concatenated. A depth camera gives dense points near the
 camera and sparse points far away and at object borders, which is the case multi-scale
@@ -20,9 +20,9 @@ Two registered forms, as for single-scale grouping in :mod:`.pointnet2`:
 * :class:`PointNet2MSG` stops propagating early (``output = "subsampled"``);
 * :class:`PointNet2MSGDense` propagates back to every input point (``output = "dense"``).
 
-The compiled sampling, grouping and interpolation of the upstream are replaced by the
-reference operators of :mod:`grasppanda.ops`. The module tree (``SA_modules.0.mlps.1``,
-``FP_modules.0.mlp``) follows the upstream segmentation model, finest propagation level
+The compiled sampling, grouping and interpolation of VoteNet are replaced by the
+pure-PyTorch operators of :mod:`grasppanda.ops`. The module tree (``SA_modules.0.mlps.1``,
+``FP_modules.0.mlp``) follows the segmentation model of VoteNet, finest propagation level
 first.
 """
 
@@ -46,7 +46,7 @@ __all__ = ["PointNet2MSG", "PointNet2MSGDense"]
 
 
 class _SetAbstractionMSG(nn.Module):
-    """Sample centres once; one ball query, shared MLP and max-pool per radius."""
+    """Sample centers once; one ball query, shared MLP and max-pool per radius."""
 
     def __init__(
         self,
@@ -113,7 +113,7 @@ class _PointNet2MSG(Backbone):
             scales = (len(radii[level]), len(nsamples[level]), len(sa_mlps[level]))
             if len(set(scales)) != 1 or scales[0] == 0:
                 raise ValueError(
-                    f"{name}: level {level} needs one radius, one neighbour count and one MLP "
+                    f"{name}: level {level} needs one radius, one neighbor count and one MLP "
                     f"per scale, got {scales[0]} radii, {scales[1]} nsamples, {scales[2]} MLPs. "
                     "Multi-scale grouping takes a list per level, e.g. radii: [[0.02, 0.04], ...]"
                 )
@@ -192,14 +192,14 @@ class PointNet2MSG(_PointNet2MSG):
     encoder (2048 / 1024 / 512 / 256 points) with two balls per level, from 2 cm to
     30 cm, and two propagation levels back to the 1024-point set, 256 channels. So it is
     a drop-in for :class:`~grasppanda.models.backbones.pointnet2.PointNet2`: the same
-    seeds, the same width, twice the neighbourhoods.
+    seeds, the same width, twice the neighborhoods.
 
     Args:
         in_channels: Feature channels per point besides the coordinates.
         npoints: Points kept by each set-abstraction level.
         radii: Ball radii of each level, one list per level, in the unit of the
             coordinates.
-        nsamples: Neighbours gathered per ball, one list per level.
+        nsamples: Neighbors gathered per ball, one list per level.
         sa_mlps: For each level, the layer widths of the shared MLP of each scale. A
             level's output width is the sum of the last widths of its scales.
         fp_mlps: Layer widths of each propagation level, coarsest first. With ``k``
@@ -262,7 +262,7 @@ class PointNet2MSGDense(_PointNet2MSG):
 
     The defaults are the multi-scale segmentation model of Pointnet2_PyTorch
     (``PointNet2SemSegMSG``): 1024 / 256 / 64 / 16 points, balls of (0.05, 0.1) to
-    (0.4, 0.8) m with 16 and 32 neighbours, four propagation levels, 128 output
+    (0.4, 0.8) m with 16 and 32 neighbors, four propagation levels, 128 output
     channels. Those radii are for rooms; the ``pointnet2-msg-dense`` preset has
     table-top values.
 

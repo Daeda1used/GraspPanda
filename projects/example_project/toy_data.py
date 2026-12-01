@@ -2,10 +2,10 @@
 
 A "scene" is a random point cloud in a box in front of the camera. Its labels are simple
 functions of the point coordinates, which makes them learnable and lets the evaluator
-recompute the truth from a grasp's position alone. Nothing here resembles a real
-benchmark; it only has the same *shape*: a dataset addressed by ``SampleKey``, labels
-that reach the model through ``Supervision`` only, and an evaluator that reads dumped
-predictions and returns per-frame precision tables.
+recompute the truth from the position of a grasp alone. The dataset has the interfaces of a
+benchmark dataset: samples addressed by ``SampleKey``, labels that reach the model through
+``Supervision`` only, and an evaluator that reads dumped predictions and returns per-frame
+precision tables.
 """
 
 from __future__ import annotations

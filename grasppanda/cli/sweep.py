@@ -33,15 +33,15 @@ def register(commands: Any) -> None:
     parser.add_argument(
         "--gpus",
         metavar="IDS",
-        help="run the cells in parallel, one process per cell and one cell per GPU at a "
-        "time, e.g. 0,1,2,3 (name a GPU twice for two cells on it); each cell logs to "
+        help="GPU ids to run the cells on in parallel, one process per cell and one cell per "
+        "GPU at a time, e.g. 0,1,2,3. A GPU named twice runs two cells. Each cell logs to "
         "sweep_cell.log in its work directory",
     )
     parser.add_argument(
         "--cell",
         metavar="NAME",
-        help="run only this cell of the plan, in this process (what --gpus starts per "
-        "cell; also for a job scheduler), e.g. ptv3/seed0",
+        help="run only this cell of the plan in this process, e.g. ptv3/seed0 (--gpus starts "
+        "one such process per cell; a job scheduler can start them too)",
     )
     parser.add_argument(
         "--opts",
@@ -66,7 +66,7 @@ def _unknown_gpus(gpus: list[str]) -> str | None:
 
     count = torch.cuda.device_count()
     if count == 0:
-        return "--gpus spreads cells over GPUs, and PyTorch sees none here (grasppanda env)."
+        return "--gpus spreads cells over GPUs, and PyTorch sees no GPU (see `grasppanda env`)."
     if os.environ.get("CUDA_VISIBLE_DEVICES"):
         scope = f"of the {count} that CUDA_VISIBLE_DEVICES leaves visible"
     else:

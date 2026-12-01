@@ -4,17 +4,18 @@ hide:
   - toc
 ---
 
-# Combination explorer { .gx-sr }
+# Explorer { .gx-sr }
 
-Pick a method, swap a stage, and see whether it still trains. Every answer is a recorded
-probe, a stored answer of `grasppanda compose`, or says that nothing was measured. On your
-machine, `grasppanda explore --weights-dir <dir>` also runs a ported method on a scene, in
-this page.
+Probe results and config checks of component combinations, by method. Each result comes
+from a probe record or from a stored result of `grasppanda compose`.
+`grasppanda explore --weights-dir <dir>` serves this page locally and runs a ported method
+on a scene.
 { .gx-sr }
 
 <div id="gp-explorer" class="gpx">
-<noscript><p>The explorer needs JavaScript. The same records are on the page
-<a href="../advanced_guides/measured_combinations/">Measured combinations</a>.</p></noscript>
+<noscript><p>The explorer requires JavaScript. The page
+<a href="../advanced_guides/measured_combinations/">Measured combinations</a> lists the same
+records.</p></noscript>
 </div>
 <link rel="stylesheet" href="explorer.css">
 <script type="application/json" id="gp-explorer-data">
@@ -29,39 +30,38 @@ this page.
 <script src="explorer_logic.js"></script>
 <script src="explorer.js"></script>
 
-## Questions { #questions .gx-faq }
+## Notes { #notes .gx-faq }
 
-??? note "Where do the answers come from?"
+??? note "Sources of the results"
 
-    From records, never from a guess. A verdict is what
-    [`grasppanda compose` and `grasppanda probe`](../user_guides/combinations.md) gave for
-    exactly the combination shown. Without a record, the page may hold the answer of
-    `compose` alone, drawn with a dashed outline: it says the stages fit, not that the
-    combination trains. It is stored for one change and for two changes of two slots; a
-    stage together with a recipe option has no stored compose answer. Anything else is
-    *not measured*, and the page prints the two commands that find out. How each level is
-    judged: [Component combinations](../evidence/index.md).
+    Each result belongs to the combination shown. A probe result is a record of
+    [`grasppanda compose` and `grasppanda probe`](../user_guides/combinations.md). Without a
+    record, the page shows the stored result of the config check with a dashed outline. The
+    page stores config checks for single changes and for pairs of changes in two slots, and
+    none for a stage together with a recipe option. Other selections show *No record* and the
+    two commands that produce one. [Component combinations](../evidence/index.md) defines
+    the levels.
 
-??? note "Does a green tile mean a good combination?"
+??? note "Probe results and AP"
 
     --8<-- "docs/includes/caveat_probe.md"
 
-    **No accuracy** appears on this page. The *training check* goes one step further: a
-    swap that ran was trained longer, beside the component the method ships, and their
-    losses were compared. [Component combinations](../evidence/index.md).
+    The page shows **no AP**. The *training check* trains a swap with a clean probe for
+    longer, beside the component of the method, and compares the losses
+    ([Component combinations](../evidence/index.md)).
 
-??? note "Why does a method offer these options?"
+??? note "Options of a method"
 
-    A slot lists what `grasppanda compose <method config> --list <slot>` lists for that
-    method, and the [method's page](../methods/index.md) shows the same list. A method
-    without a slot says so in Compare: HGGD reads an RGB-D image and has an image encoder
-    instead of a scene encoder.
+    A slot lists the options of `grasppanda compose <method config> --list <slot>` for the
+    method. The [method page](../methods/index.md) shows the same list. HGGD reads an RGB-D
+    image and has an image encoder in place of a scene encoder. Compare states this for each
+    slot that HGGD lacks.
 
-??? note "Can I run a method here?"
+??? note "Local server"
 
-    On your machine. `grasppanda explore` serves this page from the installed package and
-    checks a selection of any number of slots with your own `compose`, saves it as a
-    config, and never trains: the probe stays a command you run. With weights,
-    `grasppanda explore --weights-dir <dir>` also enables the Run tab: pick a method and a
-    weights file, and run it on the example scene or on your depth image
+    `grasppanda explore` serves this page from the installed package. It runs the config
+    check of a selection of any number of slots and saves the selection as a config. It
+    trains no model, and the probe stays a command. With
+    `grasppanda explore --weights-dir <dir>`, the Run tab runs a method with a weights file
+    on the example scene or on a depth image
     ([Inference](../user_guides/inference.md#run-in-the-browser)).

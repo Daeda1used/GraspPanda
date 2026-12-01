@@ -1,10 +1,10 @@
 # The PTv3 variant of Utonia (Pointcept PT-v3m3): PTv3Sonata plus rotary position
 # embedding, encoder only, 5 mm grid.
 #
-# This preset is the ARCHITECTURE trained from scratch. The released `utonia.pth` expects
-# nine input channels, a 0.01 m grid after the authors' rescaling of the coordinates and
-# is CC BY-NC 4.0 (docs/model_zoo_backbones.md; trap 2 of
-# docs/advanced_guides/swapping.md).
+# This preset is the architecture, trained from scratch. The released `utonia.pth`
+# expects nine input channels and a 0.01 m grid after the rescaling of the coordinates of
+# the official implementation, and is CC BY-NC 4.0 (docs/model_zoo_backbones.md,
+# docs/advanced_guides/swapping.md#unchecked-settings).
 #
 # Settings to tune:
 # * size: 3-3-3-12-3 blocks, 54 to 576 channels, 137.3 M parameters. Reduce `enc_depths`
@@ -17,7 +17,7 @@
 #   is 0.01 m). The rotary embedding encodes positions in grid cells, so the grid is part
 #   of what the attention sees.
 # * in_channels: 3 constant ones, as the base methods feed them.
-# * optimizer and schedule: the base method's, tuned for its own encoder.
+# * optimizer and schedule: the base method's.
 model:
   backbone:
     type: PTv3Utonia              # `dense`: one feature per input point

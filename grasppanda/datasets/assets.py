@@ -187,7 +187,7 @@ class Asset:
         differences = _differences(stored, self.spec.identity())
         if differences:
             raise AssetError(
-                f"{file} does not describe the asset its directory name promises:\n  "
+                f"{file} does not describe the asset that its directory name identifies:\n  "
                 + "\n  ".join(differences)
                 + "\nThe manifest was edited or the directory was renamed; rebuild the asset."
             )

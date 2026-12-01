@@ -26,19 +26,20 @@ class MatchedLabels:
         distance: ``(M,)`` distance from each seed to its label point.
         object_index: ``(M,)`` position of the matched object in the frame's object
             list, ``-1`` without a match.
-        crop_centre: ``(M, 3)`` where the grouper centres the crop of each seed.
+        crop_centre: ``(M, 3)`` where the grouper centers the crop of each seed.
         crop_rotation: ``(M, 3, 3)`` crop frame of each seed during training: the
             object pose applied to the template frame of the chosen view. For a
-            mirrored pose (flip augmentation) this is a reflection, as in the reference.
+            mirrored pose (flip augmentation) this is a reflection, as in the official
+            implementation.
         view_friction: ``(M, V, A, D)`` friction grids of every view, views in template
             order.
         friction: ``(M, A, D)`` friction grid of the chosen view.
-        width: ``(M, A, D)`` gripper widths of the chosen view, metres.
-        on_object: ``(M,)`` whether the scene point of the seed is labelled as object.
+        width: ``(M, A, D)`` gripper widths of the chosen view, meters.
+        on_object: ``(M,)`` whether the scene point of the seed is labeled as object.
             ``None`` unless the assigner restricts supervision to such seeds.
         view_width: ``(M, V, A, D)`` gripper widths of every view, views in template
             order. ``None`` unless the assigner is asked for them.
-        tolerance: ``(M, A, D)`` grasp tolerance of the chosen view, metres. ``None``
+        tolerance: ``(M, A, D)`` grasp tolerance of the chosen view, meters. ``None``
             when the label set carries no tolerance.
         weight: ``(M,)`` weight of every seed in the view and grasp losses. ``None``
             means that seeds are not weighted.
@@ -80,17 +81,17 @@ class CompactMatchedLabels:
         distance: ``(M,)`` distance from each seed to its label point.
         object_index: ``(M,)`` position of the matched object in the frame's object
             list, ``-1`` without a match.
-        crop_centre: ``(M, 3)`` where the grouper centres the crop of each seed.
+        crop_centre: ``(M, 3)`` where the grouper centers the crop of each seed.
         crop_rotation: ``(M, 3, 3)`` crop frame of each seed during training: the
             object pose applied to the template frame of the chosen view.
         view_graspness: ``(M, V)`` target view scores, views in template order.
         view_max_friction: Friction level the view targets were encoded with.
         view_labelled: ``(M,)`` whether the chosen view carries a label for the seed.
-        angle: ``(M,)`` in-plane angle bin of the labelled grasp, ``-1`` without a label.
-        depth: ``(M,)`` depth bin of the labelled grasp, ``-1`` without a label.
-        score: ``(M,)`` quality of the labelled grasp in ``[0, 1]``; higher is better
+        angle: ``(M,)`` in-plane angle bin of the labeled grasp, ``-1`` without a label.
+        depth: ``(M,)`` depth bin of the labeled grasp, ``-1`` without a label.
+        score: ``(M,)`` quality of the labeled grasp in ``[0, 1]``; higher is better
             and 0 means the view holds no usable grasp.
-        width: ``(M,)`` gripper width of the labelled grasp, metres.
+        width: ``(M,)`` gripper width of the labeled grasp, meters.
         weight: ``(M,)`` weight of every seed in the view and grasp losses, as in
             :class:`MatchedLabels`. ``None`` means that seeds are not weighted.
     """

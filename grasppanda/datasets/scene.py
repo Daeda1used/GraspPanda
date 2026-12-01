@@ -116,7 +116,7 @@ class GraspSceneDataset(BaseDataset):
             ``observation.full_points`` (a collision filter needs it).
         images: Sensor images to return beside the cloud: ``rgb`` as
             ``observation.rgb`` (``(3, H, W)`` in ``[0, 1]``) and ``depth`` as
-            ``observation.depth`` (``(H, W)`` metres, the unmasked sensor image). Empty
+            ``observation.depth`` (``(H, W)`` meters, the unmasked sensor image). Empty
             by default, so a point-cloud method reads no image it does not use. A sample
             that carries images refuses point-space augmentations, which would move the
             cloud away from them.
@@ -297,8 +297,11 @@ class GraspSceneDataset(BaseDataset):
         raise NotImplementedError
 
     def legacy_graspness(self) -> LegacyGraspness:
-        """Reader of upstream-format graspness files, where a dataset has such a layout."""
-        raise ContractError(f"no upstream-format graspness layout is known for {self.name}")
+        """Reader of graspness files in the format of the official implementation, where a
+        dataset has such a layout."""
+        raise ContractError(
+            f"no graspness layout of the official implementation is known for {self.name}"
+        )
 
     @classmethod
     def default_config(cls, camera: str | None = None) -> str:
@@ -592,7 +595,7 @@ class GraspSceneDataset(BaseDataset):
             )
         if self.scale_statistic is not None:
             legacy = self.scale_statistic.config.source == "legacy_import"
-            flag = " --import-legacy --scale-statistic-file <reference file>" if legacy else ""
+            flag = " --import-legacy --scale-statistic-file <statistic file>" if legacy else ""
             self.scale_statistic.require(
                 build=f"grasppanda prepare {self.name} --scale-statistic{flag} --config <a config "
                 "whose dataset has this `scale_statistic` section>"

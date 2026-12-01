@@ -135,7 +135,7 @@ def resolve_device(name: str) -> torch.device:
     if device.type == "cuda":
         if not torch.cuda.is_available():
             raise EngineError(
-                f"runtime.device is '{name}', but CUDA is not available. Use 'cpu' or 'auto'."
+                f"runtime.device is '{name}', but CUDA is unavailable. Use 'cpu' or 'auto'."
             )
         if device.index is None and dist.is_distributed():
             device = torch.device("cuda", dist.local_rank())
@@ -158,7 +158,7 @@ def limit_gpu_memory(fraction: float | None, device: torch.device) -> int | None
     if not 0.0 < fraction <= 1.0:
         raise EngineError(
             f"runtime.gpu_memory_fraction is {fraction}: it is a share of the GPU's memory, "
-            "above 0 and at most 1 (0.45 leaves room for a second run on the card)."
+            "above 0 and at most 1 (0.45 leaves memory for a second run on the same GPU)."
         )
     if device.type != "cuda":
         return None

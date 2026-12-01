@@ -1,8 +1,8 @@
 # TwoVectorViewStage in the order of Contact-GraspNet: the baseline keeps its direction, the
 # approach is projected.
 #
-# The idea of Contact-GraspNet's parameterisation on seed features; none of its code is used
-# and its contact-point labels are not: targets come from the view labels.
+# The parameterization of Contact-GraspNet on seed features. Targets come from the view labels;
+# the code and the contact-point labels of Contact-GraspNet are not used.
 #
 # Settings to tune:
 # * keep: baseline. The approach is what is left of the second vector after removing its
@@ -14,8 +14,8 @@
 # * label_views: 300 is the lattice the label files are indexed by: the regressed direction
 #   is snapped to it for the label lookup. Training crops use the label frame of the snapped
 #   view, inference crops the frame of the regressed direction (up to 9 degrees apart).
-# * direction_weight: 1.0 is untuned (the loss is 1 - cos, at most 2); no AP has been
-#   measured for this stage under any method.
+# * direction_weight: 1.0 is untuned (the loss is 1 - cos, at most 2). No AP is
+#   measured for this stage.
 # * max_friction: 0.6 must equal the value compact labels were encoded with.
 model:
   view:

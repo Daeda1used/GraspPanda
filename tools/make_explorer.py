@@ -1,35 +1,35 @@
-"""Generate the data of the combination explorer (``docs/explorer/``).
+"""Generate the data of the explorer (``docs/explorer/``).
 
-The explorer is a page of the documentation a visitor plays with: pick a method, replace
-the option of a slot, and the page answers from the measured records. What it shows is in
-two files written here:
+The explorer is a page of the documentation: a method, the option of each slot, and the
+result of the selection from the probe records. The page reads two files written here:
 
 * ``docs/explorer/explorer.json``: the methods, the slots, the options and every level-1
-  record, with where each option works (:mod:`grasppanda.combine.reach`);
-* ``docs/explorer/explorer_learns.json``: level 2, how each recorded swap trains beside the
-  method's own component (``learns_like_reference.json``), and why a record has no level 2.
+  record, with the methods under which each option reaches a level
+  (:mod:`grasppanda.combine.reach`);
+* ``docs/explorer/explorer_learns.json``: the training check (level 2) of each recorded
+  swap beside the component of its method (``learns_like_reference.json``), and the reason
+  why a record has no training check.
 
 They are written from
 
-* ``docs/advanced_guides/measured_combinations.json``: the verdict, the reasons and the
-  numbers of every probed combination;
-* ``docs/advanced_guides/learns_like_reference.json``: the level-2 outcome of a record;
+* ``docs/advanced_guides/measured_combinations.json``: the probe result, the reasons and
+  the numbers of every probed combination;
+* ``docs/advanced_guides/learns_like_reference.json``: the training check of a record;
 * the presets (``grasppanda/presets/<slot>/``) and the recipe presets
-  (``grasppanda/recipes/<slot>/``): the options of a slot, what each is and the YAML
-  fragment ``grasppanda compose`` starts from;
+  (``grasppanda/recipes/<slot>/``): the options of a slot, their descriptions and the YAML
+  fragment that ``grasppanda compose`` starts from;
 * the catalogue (``grasppanda components --json``): source and extras of the component
-  behind an option;
+  of an option;
 * ``tools/docs_chips.py``: the order, venue and input of the methods (from their
-  metafiles), the title, page and scope of a slot, and the sentences of what was measured.
+  metafiles), the title, page and scope of a slot, and the probe settings.
 
-Nothing measured is typed in: names, counts, verdicts and fractions are those of the
-records at the time the tool runs. The page logic (``docs/explorer/explorer_logic.js``)
-only looks things up.
+Names, counts, results and fractions are those of the records when the tool runs. The page
+logic (``docs/explorer/explorer_logic.js``) only looks them up.
 
     python -m tools.make_explorer           # rewrite
     python -m tools.make_explorer --check   # exit 1 and name what is stale
 
-``tests/unit/test_explorer.py`` runs the check, so stale data fails CI.
+``tests/unit/test_explorer.py`` runs the check.
 """
 
 from __future__ import annotations
@@ -111,8 +111,8 @@ TASKS = {
     "head": "Prediction layers, training targets, loss and decoding, as one unit.",
     LOSS_SLOT: "The loss of one predicted quantity, inside a stage.",
     POST_SLOT: "Filters or reorders the predicted grasps at inference.",
-    "optimizer": "The optimizer, and what it needs with it.",
-    "schedule": "How the learning rate changes, and the unit it steps in.",
+    "optimizer": "The optimizer and its settings.",
+    "schedule": "The learning-rate schedule and the unit it steps in.",
     "hooks": "Extras around the training loop. On the command line, join several with `+`.",
     "augment": "Random changes to the training data. On the command line, join several with `+`.",
     "recipe": "A whole training recipe under one name: optimizer, schedule, hooks, augmentation.",
@@ -122,20 +122,21 @@ COUNTERPART = {"backbone": "image_encoder", "image_encoder": "backbone"}
 #: What a method does, in one line (the cards of the method gallery). Taken from the first
 #: paragraph of ``configs/<method>/README.md``.
 METHOD_LINES = {
-    "GraspNet-baseline": "The benchmark's baseline: PointNet++ seeds, 300 views, cylinder crops.",
-    "GSNet": "Learns where grasps are likely (graspness) and puts seeds only there.",
-    "Scale-Balanced-Grasp": "GraspNet-baseline for small grasps: four crop radii, "
-    "scale-balanced losses.",
-    "EconomicGrasp": "Graspness seeds, one grasp label per seed, an interactive head.",
-    "FineGrasp": "EconomicGrasp for delicate objects: per-object graspness, multi-radius crops.",
-    "HGGD": "From an RGB-D image: a heat map of grasp centres, then 6-DoF grasps.",
+    "GraspNet-baseline": "Baseline of GraspNet-1Billion with PointNet++ seeds, 300 views and "
+    "cylinder crops.",
+    "GSNet": "Predicts graspness per point and samples the seeds among graspable points.",
+    "Scale-Balanced-Grasp": "GraspNet-baseline with four crop radii and scale-balanced "
+    "losses for small grasps.",
+    "EconomicGrasp": "Graspness seeds, one grasp label per seed and an interactive head.",
+    "FineGrasp": "EconomicGrasp with per-object graspness and multi-radius crops.",
+    "HGGD": "Heat map of grasp centers from an RGB-D image, then 6-DoF grasps.",
 }
 #: The four levels in a few words (the page links to the definitions).
 LEVEL_WORDS = {
-    "composes": "config accepted",
-    "runs": "trains on real frames without error",
-    "learns": "its losses fall",
-    "predicts": "it ranks grasps",
+    "composes": "config check passed",
+    "runs": "probe without error on dataset frames",
+    "learns": "loss terms fall",
+    "predicts": "grasps predicted and ranked",
 }
 #: Keys of a preset node that name released weights to load.
 WEIGHT_KEYS = ("pretrained", "weights", "checkpoint")
@@ -159,12 +160,12 @@ LEVEL2_OUTCOMES = tuple(reversed(reaching.LEVEL2_ORDER))
 #: rules are those of :func:`grasppanda.combine.reach.level2`: a slot without level 2, a
 #: swap that did not run at level 1, a run on a schedule other than the reference's.
 LEVEL2_NONE = (
-    "the method as shipped: the reference the swaps are compared with",
-    "compose refused it: nothing was trained",
-    "it failed the short probe, so it was not trained longer",
+    "the method config, the reference of the comparison",
+    "refused by the config check",
+    "the probe result is `fails`",
     reaching.LEVEL2_NONE["post"],
-    "several slots replaced at once: no single component of the method to compare with",
-    "not measured at level 2",
+    "several slots replaced, no single component of the method to compare",
+    "no training check recorded",
     reaching.LEVEL2_NONE["schedule"],
     reaching.LEVEL2_EXCLUDED["schedule"],
 )
@@ -183,7 +184,7 @@ def _tool(name: str) -> Any:
 
 
 def _docs_tool() -> Any:
-    """``tools/make_combination_docs.py``: the order of the verdicts is defined there, once."""
+    """``tools/make_combination_docs.py``: the order of the probe results is defined there."""
     return _tool("make_combination_docs")
 
 
@@ -318,7 +319,7 @@ def methods(
             if isinstance(built_in, Mapping) and built_in.get("blocks"):
                 ships[slot]["label"] = "built in"
                 ships[slot]["about"] = (
-                    "the reference encoder of the detector, blocks "
+                    "the image encoder of the detector (built in), blocks "
                     + "-".join(str(count) for count in built_in["blocks"])
                     + f", width {built_in.get('base_width')}"
                 )
@@ -420,7 +421,7 @@ def index_of(found: list[Mapping[str, Any]], keys: list[str]) -> dict[str, int]:
     """Key → the position of the cell that answers it.
 
     Two records with one key are one experiment (a test asserts it); the first wins,
-    unless it shares the probe of another record and a later one with the same verdict
+    unless it shares the probe of another record and a later one with the same probe result
     has a probe of its own. ``prepare`` in explorer_logic.js builds the same index at load,
     so the file does not carry it.
     """
@@ -458,8 +459,8 @@ def cell(
     method: Mapping[str, Any],
     measured: option_lists.Measured,
 ) -> dict[str, Any]:
-    """One record as the page needs it: verdict, reasons, the levels it reached
-    (grasppanda.combine.levels) and the numbers honest to show. Its key (:func:`key_of`)
+    """One record as the page needs it: probe result, reasons, the levels it reached
+    (grasppanda.combine.levels) and its numbers. Its key (:func:`key_of`)
     is not written: the page computes it (``prepare`` in explorer_logic.js)."""
     numbers = by_id.get(record.get("probed_as", ""), record)
     out: dict[str, Any] = {
@@ -659,7 +660,7 @@ def data() -> dict[str, Any]:
         "refusal_words": dict(reaching.REFUSAL_WORDS),
         "probe": about["probe"],
         "verdict_order": docs_verdicts(found),
-        # The meaning the file states for a verdict, else today's (a file of the first
+        # The meaning the file states for a probe result, else today's (a file of the first
         # judge does not define `runs-empty`).
         "verdicts": {
             name: about["verdicts"].get(name) or VERDICTS[name] for name in docs_verdicts(found)

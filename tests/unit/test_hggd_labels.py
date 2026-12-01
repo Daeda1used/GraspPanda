@@ -49,7 +49,7 @@ from .test_data_graspnet1b import FRAMES, POINTS, SCENES, SIZE, TEST, build, tre
 GRID = LabelGrid(num_view=7, num_angle=4, num_depth=3)  # depths 0.01, 0.02, 0.03
 FRICTION = np.array([-1.0, 0.1, 0.2, 0.3, 0.5, 1.0], dtype=np.float32)
 HEIGHT = float(np.float32(0.02))
-#: Where synthetic grasps and points are: half a metre in front of the camera.
+#: Where synthetic grasps and points are: half a meter in front of the camera.
 AHEAD = np.array([0.0, 0.0, 0.5])
 #: A configuration that leaves something to label on a few dozen synthetic grasps.
 SMALL = ViewGraspConfig(max_grasps=12, model_points=80, visibility_points=30)
@@ -463,7 +463,7 @@ def fused(a: np.float32, b: np.float32, c: np.float32, d: np.float32) -> np.floa
 def test_label_frames_are_the_single_precision_frames_of_the_reference_bit_for_bit():
     """The suppression is decided by last bits, so the arithmetic of the frames is pinned.
 
-    Normalised approach, horizontal side and their cross product in float32; the two
+    Normalized approach, horizontal side and their cross product in float32; the two
     rotated axes as a float32 matrix product evaluated with a fused multiply-add.
     """
     labels, _, _, _ = make_scene(1)
@@ -550,7 +550,7 @@ def test_camera_grasps_are_placed_rounded_and_filtered(threshold):
     assert (found.rotation[:, 2, 0] > threshold).all()
     if threshold == -2.0:  # nothing is filtered: every candidate is placed
         assert len(found) == len(scene_grasps(labels, config))
-    with pytest.raises(ContractError, match="2 object poses for the 3 labelled instances"):
+    with pytest.raises(ContractError, match="2 object poses for the 3 labeled instances"):
         camera_grasps(scene_grasps(labels, config), poses[:2], 0.0)
 
 
@@ -574,7 +574,7 @@ def test_refinement_equals_the_exhaustive_search():
     rng = np.random.default_rng(5)
     grasps = grasp_set(rng, 60)
     translation = grasps.translation.copy()
-    translation[10:25] = translation[10]  # grasps annotated at one point share their centre
+    translation[10:25] = translation[10]  # grasps annotated at one point share their center
     translation[40] += 1.0  # a grasp far from every point
     points = rng.uniform(-0.09, 0.09, (700, 3)) + AHEAD
     arguments = (translation, grasps.rotation, grasps.width, grasps.depth, points)
@@ -584,7 +584,7 @@ def test_refinement_equals_the_exhaustive_search():
     assert 20 < moved.sum() < 60 and not moved[40]
     assert np.array_equal(refined[~moved], translation[~moved])
     assert np.abs(refined - expected).max() < 1e-15
-    # the centre moves along the closing axis only, and by less than half the width
+    # the center moves along the closing axis only, and by less than half the width
     shift = np.einsum("gi,gij->gj", refined - translation, grasps.rotation)
     assert np.abs(shift[:, [0, 2]]).max() < 1e-15
     assert (np.abs(shift[:, 1]) < grasps.width / 2).all()
@@ -650,7 +650,7 @@ def test_refinement_bounds_are_strict_and_the_centre_is_the_middle_of_the_extrem
         [0.02, 0.035, 0.0],  # x = depth
         [-0.02, 0.035, 0.0],  # x = depth - finger_length
     ]
-    for point in on_the_boundary:  # each alone: a single inclusive bound would move the centre
+    for point in on_the_boundary:  # each alone: a single inclusive bound would move the center
         assert np.array_equal(refine(point), [0, 0, 0]), point
         nudged = np.nextafter(point, 0.0)  # one step towards the inside in every coordinate
         assert np.allclose(refine(nudged), [0, nudged[1], 0], atol=1e-15), point
@@ -669,7 +669,7 @@ def test_refined_centre_has_the_grasp_frame_coordinates_it_was_given():
     refined = refine_centers(*arguments, height=HEIGHT, finger_length=0.04)
     assert np.abs(refined - expected_refined(*arguments)).max() < 1e-14
     local = np.einsum("gi,gij->gj", refined - grasps.translation, skewed)
-    assert np.abs(local[:, 1]).max() > 1e-3  # centres did move
+    assert np.abs(local[:, 1]).max() > 1e-3  # centers did move
     assert np.abs(local[:, [0, 2]]).max() < 1e-14  # and only along y of their own frame
     naive = grasps.translation + local[:, 1:2] * skewed[:, :, 1]
     assert (
@@ -813,7 +813,7 @@ def test_a_fronto_parallel_grasp_has_the_obvious_rectangle():
         assert np.allclose(found["centers"], [[640 + 800 * 0.1, 360 - 800 * 0.04]])
         assert found["depth"].tolist() == [0.5]
         assert np.allclose([found["gamma"][0], found["beta"][0]], 0, atol=1e-12)
-        # the jaw point is centre - width / 2 * closing axis; theta = atan2(-dv, du) to it
+        # the jaw point is center - width / 2 * closing axis; theta = atan2(-dv, du) to it
         expected = math.atan2(math.sin(t), -math.cos(t))
         assert abs(math.remainder(found["theta"][0] - expected, 2 * math.pi)) < 1e-6
         assert np.allclose(found["width"], 800 * 0.08 / 0.5, rtol=1e-6)
@@ -828,8 +828,8 @@ def test_frame_labels_compose_the_steps_in_the_reference_order():
     crowded = replace(SMALL, max_grasps=60)
     for config in (crowded, replace(crowded, visibility_filter=True, max_grasps=1000)):
         rng = np.random.default_rng(11)
-        # a "depth cloud" of 60 points near grasp centres: some refined centres stay within
-        # a centimetre of one of the 30 that are drawn, others do not
+        # a "depth cloud" of 60 points near grasp centers: some refined centers stay within
+        # a centimeter of one of the 30 that are drawn, others do not
         placed = camera_grasps(scene_grasps(labels, config), poses, 0.0).translation
         depth_points = placed[rng.permutation(len(placed))[:60]] + rng.normal(
             scale=0.002, size=(60, 3)
@@ -963,7 +963,7 @@ def test_labels_without_a_pixel_are_dropped_and_edge_on_grasps_are_kept():
         )
 
     intrinsics = (300.0, 300.0, 160.0, 120.0)
-    # a centre in the camera plane has no pixel: nothing finite can be stored for it
+    # a center in the camera plane has no pixel: nothing finite can be stored for it
     flat = grasp_rectangles(grasp([0.1, 0.0, 0.0], np.eye(3)), intrinsics, HEIGHT)
     assert not np.isfinite(flat["centers"]).any()
     # closing axis along the optical axis: the reference keeps what its formulas give

@@ -1,15 +1,15 @@
 # PointNet++ layers (PointNetConv), at full resolution, through PyTorch Geometric.
 #
-# A bridge: the layer is `torch_geometric.nn.PointNetConv`
-# (PointNet++, NeurIPS 2017). The stack around it (stem, three layers with batch
-# norm and residuals, 256-channel output) is GraspPanda's and is not a published
-# network. Needs `pip install -e ".[torch_geometric]"`. No AP is claimed.
+# A bridge: the layer is `torch_geometric.nn.PointNetConv` (PointNet++, NeurIPS 2017).
+# The stack around it (stem, three layers with batch norm and residuals, 256-channel
+# output) is GraspPanda's and is not a published network. Needs
+# `pip install -e ".[torch_geometric]"`. No AP is measured.
 #
 # Source: PyTorch Geometric's PointNetConv, the layer of PointNet++ (NeurIPS 2017).
 #
 # Settings to tune:
-# * k: 16 neighbours on one spatial graph per frame. There is no subsampling, so three
-#   layers reach three hops: a few centimetres at 5 mm point spacing.
+# * k: 16 neighbors on one spatial graph per frame. There is no subsampling, so three
+#   layers reach three hops: a few centimeters at 5 mm point spacing.
 #   Raise k for a wider view; memory grows linearly.
 # * channels: [64, 64, 128]; one width per layer, any values.
 # * in_channels: 3 constant ones, with the coordinates put in front of them.

@@ -25,7 +25,7 @@ What happens, in this order, and what is reported for each step:
    assigner returns the fields a stage reads, and an axis adapter joins a grouper and a
    head whose feature axes differ (``--no-adapter`` skips 3 to 5, but for ``labels=``);
 6. a dataset section a preset's stage reads is added when the base config has none;
-7. the child config is written to a scratch file and loaded, so the contract verdicts,
+7. the child config is written to a scratch file and loaded, so the contract results,
    the warnings and the config check are those of the file the user gets.
 
 A loss is set inside a stage: ``head.score_loss=quality-focal`` puts a preset of
@@ -35,7 +35,7 @@ A config chain is two levels deep, so the base must be a config that inherits fr
 only (a method config). A base that was itself composed is composed again from *its*
 base, with the two requests merged.
 
-No rule about what fits what lives here: every verdict is
+No rule about what fits what lives here: every result is
 :func:`~grasppanda.models.detectors.seed_based.stage_contract_problems` or the config
 checker, quoted, and what compose adapts it reads from the contracts the components
 declare (the width an encoder returns, the width a grouper needs, the labels a stage
@@ -464,30 +464,29 @@ def _parse_sets(sets: Sequence[str], slots: Mapping[str, Registry], detector: st
             raise ComposeError(f"--set {item!r} must look like `slot=preset` or `slot=Component`")
         if not slots:
             raise ComposeError(
-                f"{detector} has no component slots, so `--set {item}` has nothing to replace. "
-                f"{detector} is a detector family of its own: its parts are options of the "
-                f"detector (`grasppanda components {detector}`), not registered components, so "
-                "there is no backbone, proposal, view stage, grouper or head bundle to swap "
-                "yet. Change its options with `--opts model.<part>.<option>=<value>`, or "
-                "compose from a config of a seed-based method."
+                f"{detector} has no component slots, and `--set {item}` has nothing to "
+                f"replace. The parts of {detector} are options of the detector "
+                f"(`grasppanda components {detector}`). Set them with "
+                "`--opts model.<part>.<option>=<value>`, or compose from a config of a "
+                "seed-based method."
             )
         if slot not in slots:
             close = difflib.get_close_matches(slot, list(slots), n=1, cutoff=0.5)
             hint = f" Did you mean '{close[0]}'?" if close else ""
             painting = (
-                " A seed-based method reads image features through point painting (the "
-                "`ImagePainted` wrapper around its scene encoder, written into a config by "
-                "hand): docs/slots/image_encoders.md#point-painting."
+                " A seed-based method reads image features through point painting, with the "
+                "`ImagePainted` wrapper around its scene encoder in a config file "
+                "(docs/slots/image_encoders.md#point-painting)."
                 if slot == "image_encoder" and "backbone" in slots
                 else ""
             )
             family = (
                 painting
                 if "backbone" in slots
-                else f" {detector} is a detector family of its own: the stages of the "
-                "seed-based methods (backbone, proposal, view, grouper, head) do not exist in "
-                "it. Its other parts are options of the detector (`grasppanda components "
-                f"{detector}`); change them with `--opts model.<part>.<option>=<value>`."
+                else f" {detector} has none of the stages of the seed-based methods "
+                "(backbone, proposal, view, grouper, head). Its other parts are options of the "
+                f"detector (`grasppanda components {detector}`). Set them with "
+                "`--opts model.<part>.<option>=<value>`."
             )
             raise ComposeError(
                 f"{detector} has no slot '{slot}'.{hint} Its slots: {', '.join(slots)}.{family}"
@@ -701,7 +700,7 @@ def _fit_encoder(
         comment = f"the seed width {grouper['type']} needs as configured"
         why = (
             f"out_channels: {width}, the width of the seed features {grouper['type']} needs "
-            "as it is configured here (it adds them to its crop features)."
+            "as configured (it adds them to its crop features)."
         )
     elif kept is not None:
         width = kept
@@ -761,8 +760,8 @@ def _project_seed_features(
     notes["grouper"] = {("type",): _PROJECTION_NOTE}
     result.actions.append(
         f"grouper: {variant} in place of {grouper['type']}. {refused[0].split('. ')[0]}. "
-        f"{variant} is the same crop with a linear layer in front of its seed residual; it "
-        "changes the model (the base method has none). `--no-adapter` leaves the pair refused."
+        f"{variant} is the same crop with a linear layer in front of its seed residual, which "
+        "the base method does not have. `--no-adapter` leaves the pair refused."
     )
     result.origins["grouper"] = f"{result.origins.get('grouper', 'base config')}, projected"
     return True
@@ -819,7 +818,7 @@ def _wrap(
     with_preset = f" (preset `{preset.name}`)" if preset else ""
     result.actions.append(
         f"wrapped {_describe(backbone)} in the adapter {adapter}{with_preset}: {reason} "
-        "An adapter changes the model; its notes below say how."
+        "The adapter changes the model, as its notes below describe."
     )
     if "npoint" in params and isinstance(seeds, int):
         node["npoint"] = seeds
@@ -837,8 +836,8 @@ def _wrap(
         result.actions.append(
             f"{adapter}: "
             + ", ".join(f"{name}: {yamltext.flow(value)}" for name, value in kept.items())
-            + f", the sampling rules of the encoder it replaces ({replaced['type']}), so that "
-            "the adapter keeps the very points that encoder ends on."
+            + f", the sampling rules of the encoder it replaces ({replaced['type']}). The "
+            "adapter keeps the points that this encoder keeps."
         )
     node[inner] = backbone
     notes.update({(inner, *path): text for path, text in comments.items()})
@@ -1001,8 +1000,8 @@ def _lift_stages(result: Composition, stages: _Stages) -> bool:
         result.actions.append(
             f"head: {said}. {head.name} as configured multiplies the '{score}' of the seeds "
             f"into the decoded score, but neither {proposal.name} nor {view.name} predicts "
-            "it: this is the decode option of the head that does not read it. The emitted "
-            "scores mean something else than the base method's (`score_kind`)."
+            "it. The option decodes without it. The decoded scores differ in meaning from "
+            "those of the base method (`score_kind`)."
         )
         head = _Stage("head", stages.node("head"))
     # 3. fields of the matched labels behind an assigner option
@@ -1365,8 +1364,8 @@ def _announce(result: Composition, choice: Choice) -> None:
     hint = ""
     if same:
         hint = (
-            f" Its options are the component's own defaults, not a recipe for table-top "
-            f"clouds; that is what its preset holds: `--set {choice.slot}={same[0]}`"
+            " Its options are the component's own defaults. The settings for table-top "
+            f"clouds are in its preset: `--set {choice.slot}={same[0]}`"
             + (f" (also: {', '.join(same[1:])})" if same[1:] else "")
             + "."
         )
@@ -1467,15 +1466,13 @@ def _too_deep(base: str | Path, path: Path) -> ComposeError:
     if earlier is not None:
         again = _spell(earlier.base, earlier.sets, earlier.opts, earlier.adapters, earlier.unsets)
         return ComposeError(
-            f"{message} It was composed with `{again}` and edited afterwards, so that command "
-            f"no longer says what the file is. Compose from `{earlier.base}` in one command, "
-            "with those options and yours, and carry the edits over with `--opts "
-            "key.path=value`."
+            f"{message} Its header names `{again}`, and the file differs from the output of "
+            f"that command. Compose from `{earlier.base}` in one command with those options "
+            "and yours, and add the edits with `--opts key.path=value`."
         )
     return ComposeError(
-        f"{message} Compose from `{parents[0] if parents else base}` instead; what this "
-        "config changes on top of it is not carried over, so state it with `--opts "
-        "key.path=value` where you need it."
+        f"{message} Compose from `{parents[0] if parents else base}`, and add the settings "
+        "of this config with `--opts key.path=value`."
     )
 
 
@@ -1610,16 +1607,15 @@ def compose(
         cls = slots[choice.slot].get(choice.node["type"])
         if slots[choice.slot] is BACKBONES and is_adapter(cls):
             how = (
-                "Compose does not write this wrapper: it joins an image encoder to a scene "
-                "encoder, and the YAML fragment to copy is in "
-                "docs/slots/image_encoders.md#point-painting."
+                "The wrapper joins an image encoder to a scene encoder and is written into a "
+                "config file by hand (docs/slots/image_encoders.md#point-painting)."
                 if "Painted" in choice.node["type"]
-                else "Set the encoder (`--set backbone=<encoder>`); compose inserts the "
-                "adapter when the contracts ask for it."
+                else "Set the encoder (`--set backbone=<encoder>`). Compose inserts the "
+                "adapter where the contract rules require it."
             )
             raise ComposeError(
-                f"'{choice.request}' is an adapter: {choice.node['type']} wraps another "
-                f"encoder and is not one itself. {how}"
+                f"'{choice.request}' is an adapter. {choice.node['type']} wraps another "
+                f"encoder. {how}"
             )
         if choice.slot != "backbone" and addressed.get(choice.slot):
             apply_overrides(LoadedTree(data=choice.node), addressed[choice.slot])
@@ -1724,8 +1720,8 @@ def compose(
             )
             result.actions.append(
                 f"added `data.train.dataset.{section}`: {preset.type} reads it and the training "
-                "dataset of the base config does not serve it. The asset has to be built; "
-                f"{preset.location} says how."
+                "dataset of the base config does not serve it. Build the asset as "
+                f"{preset.location} describes."
             )
     if added:
         body["data"] = {"train": {"dataset": added}}
@@ -1990,7 +1986,7 @@ def _data_hints(result: Composition) -> list[str]:
                 section, value, preset = found
                 hints.append(
                     f"To serve `{field_name}`: `{_opts_line({section: value})}` (the section of "
-                    f"{preset.location}, which says how to build the asset)."
+                    f"{preset.location}, which describes how to build the asset)."
                 )
                 break
     # A component named by its type whose preset carries the dataset section it reads.
@@ -2181,8 +2177,7 @@ def command_parser(parser: argparse.ArgumentParser | None = None) -> argparse.Ar
         "--no-adapter",
         dest="adapters",
         action="store_false",
-        help="do not insert an adapter or set an option that lifts a refusal; a refused "
-        "pair then stays refused",
+        help="insert no adapter and set no option that resolves a refusal",
     )
     return parser
 

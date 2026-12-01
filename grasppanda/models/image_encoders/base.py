@@ -8,9 +8,9 @@ Contract, for every registered encoder:
 
 * ``forward(image)`` takes ``(B, in_channels, H, W)``, **upright** (rows are image rows),
   and returns a list of ``(B, out_channels[i], h_i, w_i)`` maps, finest first.
-* ``input_layout`` says what the channels are: ``"rgb"`` is colour in ``[0, 1]``
-  (the encoder normalises it itself), ``"rgbd"`` is the same followed by one depth
-  channel in metres, ``"drgb"`` is HGGD's own order, depth first.
+* ``input_layout`` says what the channels are: ``"rgb"`` is color in ``[0, 1]``
+  (the encoder normalizes it itself), ``"rgbd"`` is the same followed by one depth
+  channel in meters, ``"drgb"`` is HGGD's own order, depth first.
 * ``out_strides[i]`` is the nominal stride of map ``i`` (``H / h_i`` rounded), and
   ``out_channels[i]`` its width. An encoder may round sizes its own way (a ViT with
   14-pixel patches drops the border); consumers resample to the size they need.

@@ -353,7 +353,8 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--tolerance-dir",
-        help="directory of upstream-format tolerance labels (NNN_tolerance.npy); needed for "
+        help="directory of tolerance labels in the format of the official implementation "
+        "(NNN_tolerance.npy); needed for "
         "the training batch",
     )
     parser.add_argument("--health", action="store_true", help="also dump the step-0 frames")

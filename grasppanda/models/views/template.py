@@ -2,7 +2,8 @@
 
 The template is the single owner of the view grid: the stage that scores views, the
 assigner that re-indexes labels to it and anything else that needs "view ``i``" receive
-this object instead of re-deriving the lattice (``docs/design/ARCHITECTURE.md`` §8.6).
+this object instead of re-deriving the lattice
+(``docs/design/ARCHITECTURE.md``, "Ownership of constants").
 """
 
 from __future__ import annotations

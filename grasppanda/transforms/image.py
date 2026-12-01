@@ -44,11 +44,11 @@ __all__ = [
 
 @TRANSFORMS.register()
 class DepthToCloud(ImageTransform):
-    """Back-project the depth image into an organised cloud; valid where depth > 0.
+    """Back-project the depth image into an organized cloud; valid where depth > 0.
 
     ``z = depth / depth_scale``, ``x = (u - cx) * z / fx``, ``y = (v - cy) * z / fy`` in
-    double precision, evaluated in this order. Invalid pixels land on the camera centre
-    and stay in the organised cloud; only ``valid`` says they are not points.
+    double precision, evaluated in this order. Invalid pixels map to the camera center
+    and stay in the organized cloud; only ``valid`` marks them as not points.
     """
 
     source = "GraspPanda"

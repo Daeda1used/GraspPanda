@@ -1,7 +1,7 @@
 """Point painting: image features for the scene encoders of the seed-based family.
 
 The seed-based methods read a point cloud. These two adapters put an image encoder next
-to any registered scene encoder: the colour image is encoded once, every point is
+to any registered scene encoder: the color image is encoded once, every point is
 projected into the image with the camera matrix, the feature maps are sampled there
 bilinearly, and the result is given to the 3-D network
 
@@ -14,7 +14,7 @@ bilinearly, and the result is given to the 3-D network
     unchanged, and the projection starts at zero, so training starts from the plain
     3-D model.
 
-What the data pipeline has to deliver, and does: the colour image
+What the data pipeline has to deliver, and does: the color image
 (``images: [rgb]`` of a scene dataset, ``observation.rgb``), the camera matrix
 (``observation.intrinsics``) and points in the camera frame. A dataset that serves images
 refuses point-space augmentation (a flip or a rotation of the cloud would leave the image
@@ -69,7 +69,7 @@ def sample_maps(
     u = camera[:, 0, 0] * coords[:, 0] / depth + camera[:, 0, 2]
     v = camera[:, 1, 1] * coords[:, 1] / depth + camera[:, 1, 2]
     height, width = image_size
-    # Pixel centres are at integer coordinates; grid_sample wants [-1, 1] over the edges.
+    # Pixel centers are at integer coordinates; grid_sample wants [-1, 1] over the edges.
     grid = torch.stack([(u + 0.5) / width * 2 - 1, (v + 0.5) / height * 2 - 1], dim=-1)
     inside = (grid.abs() <= 1).all(dim=-1, keepdim=True).to(coords.dtype)
     sampled = []
@@ -101,7 +101,7 @@ class _Painted(Backbone):
             The wrapped encoder's ``in_channels`` must be that much larger than what the
             detector feeds: 3 constant ones under GSNet and EconomicGrasp
             (``in_channels: 35`` with 32), 6 under FineGrasp (38).
-        image_scale: The colour image is resampled by this factor before it is encoded
+        image_scale: The color image is resampled by this factor before it is encoded
             (0.5 turns a 1280 x 720 sensor image into 640 x 360: a quarter of the memory).
     """
 
@@ -231,8 +231,8 @@ class ImagePainted(_Painted):
     status = "tested"
     extras = ()
     source = (
-        "PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021); "
-        "written here"
+        "GraspPanda implementation of PointPainting (Vora et al., CVPR 2020) and "
+        "PointAugmenting (Wang et al., CVPR 2021)"
     )
 
     def __init__(
@@ -258,8 +258,8 @@ class ImagePaintedSubsampled(_Painted):
     status = "tested"
     extras = ()
     source = (
-        "PointPainting (Vora et al., CVPR 2020), PointAugmenting (Wang et al., CVPR 2021); "
-        "written here"
+        "GraspPanda implementation of PointPainting (Vora et al., CVPR 2020) and "
+        "PointAugmenting (Wang et al., CVPR 2021)"
     )
 
     @classmethod

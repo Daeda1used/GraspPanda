@@ -299,11 +299,11 @@
       adapter: "Runs",
       empty: "Runs, no grasps",
       unstable: "Unstable",
-      refused: contract ? "Refused by compose" : "Refused",
+      refused: contract ? "Config check: refused" : "Refused",
       fails: "Fails",
-      accepted: "Accepted by compose",
+      accepted: "Config check: accepted",
       mixed: "Mixed",
-      none: "Not measured",
+      none: "No record",
     }[kind] || capital(badge.label);
     var glyph = { ok: "check", empty: "minus", unstable: "alert", refused: "ban", fails: "alertCircle", none: "circle" }[TONES[kind] || "none"];
     return { tone: TONES[kind] || "none", label: label, icon: glyph, contract: contract };
@@ -328,9 +328,9 @@
     ["unstable", "", "Unstable"],
     ["refused", "", "Refused"],
     ["fails", "", "Fails"],
-    ["ok", " is-contract", "Accepted, not trained"],
-    ["refused", " is-contract", "Refused by compose"],
-    ["none", "", "Not tested"],
+    ["ok", " is-contract", "Config check: accepted"],
+    ["refused", " is-contract", "Config check: refused"],
+    ["none", "", "No record"],
   ];
 
   /* Which methods have a slot, as the pages say it: All methods, Seed-based methods,
@@ -574,7 +574,7 @@
       type: "button",
       class: "gx-ghost gx-head-about",
       "data-key": "about",
-      "aria-label": num(counts.records) + " records: what was measured",
+      "aria-label": num(counts.records) + " records",
       "aria-expanded": state.about ? "true" : "false",
       "aria-controls": "gx-about",
       onclick: function () {
@@ -586,8 +586,8 @@
     }, [h("b", { text: num(counts.records) }), h("span", { text: "records" }), icon("info", 14)]);
     return h("header", { class: "gx-head" }, [
       h("div", { class: "gx-head-text", "aria-hidden": "true" }, [
-        h("div", { class: "gx-head-title" }, [h("span", { text: "Combination explorer" }), liveBase ? h("span", { class: "gx-live-chip" }, [h("span", { class: "gx-live-dot" }), "Live"]) : null]),
-        h("p", { class: "gx-head-sub", text: "Pick a method, swap a stage, see whether it still trains." }),
+        h("div", { class: "gx-head-title" }, [h("span", { text: "Explorer" }), liveBase ? h("span", { class: "gx-live-chip" }, [h("span", { class: "gx-live-dot" }), "Live"]) : null]),
+        h("p", { class: "gx-head-sub", text: "Probe results and config checks of component combinations, by method." }),
       ]),
       h("div", { class: "gx-head-data" }, [about]),
       state.about ? aboutPop() : null,
@@ -598,18 +598,18 @@
   function aboutPop() {
     var counts = data.counts;
     var rows = [
-      ["With a probe of their own", num(counts.probed)],
-      ["Sharing the probe of another record", num(counts.shared_probe)],
-      ["Refused by compose, nothing built", num(counts.by_verdict.refused || 0)],
+      ["Probed", num(counts.probed)],
+      ["Probe of an identical config", num(counts.shared_probe)],
+      ["Refused by the config check", num(counts.by_verdict.refused || 0)],
       ["Stage sets probed", num(counts.stage_sets.recorded) + " of " + num(counts.stage_sets.listed)],
-      ["Grid combinations with a record", num(counts.grid - counts.grid_without_record) + " of " + num(counts.grid)],
+      ["Grid cells with a record", num(counts.grid - counts.grid_without_record) + " of " + num(counts.grid)],
     ];
     if (data.contracts) {
       var c = data.contracts.counts;
-      rows.push(["Answers of compose, no probe", num(c.answers)]);
+      rows.push(["Stored config checks", num(c.answers)]);
     }
-    return h("div", { class: "gx-pop gx-about", id: "gx-about", role: "dialog", "aria-label": "What was measured", "data-anchor": "about", "data-align": "end", hidden: true }, [
-      h("div", { class: "gx-pop-title", text: "What was measured" }),
+    return h("div", { class: "gx-pop gx-about", id: "gx-about", role: "dialog", "aria-label": "Records", "data-anchor": "about", "data-align": "end", hidden: true }, [
+      h("div", { class: "gx-pop-title", text: "Records" }),
       h("p", { class: "gx-pop-lead", text: data.no_accuracy }),
       h("ul", { class: "gx-about-mix" }, data.verdict_order.map(function (name) {
         return h("li", {}, [
@@ -618,7 +618,7 @@
           h("b", { text: num(counts.by_verdict[name] || 0) }),
         ]);
       })),
-      h("div", { class: "gx-label", text: "Behind the numbers" }),
+      h("div", { class: "gx-label", text: "Counts" }),
       h("dl", { class: "gx-about-rows" }, rows.map(function (row) {
         return h("div", {}, [h("dt", { text: row[0] }), h("dd", { text: row[1] })]);
       })),
@@ -668,15 +668,15 @@
   /* What a link named and this page does not know: said, not dropped silently. */
   function notice() {
     if (!state.notice.length) return null;
-    var children = [h("span", { text: "This link named " })];
+    var children = [h("span", { text: "Not in the data of this page: " })];
     state.notice.forEach(function (text, index) {
       if (index) children.push(h("span", { text: index === state.notice.length - 1 ? " and " : ", " }));
       children.push(rich(text));
     });
     var showing = !state.method || state.view !== "build"
       ? "."
-      : ". Showing " + state.method + (Object.keys(state.picks).length ? " with the rest of the link." : " as shipped.");
-    children.push(h("span", { text: ", which this page does not know" + showing }));
+      : ". Shown: " + state.method + (Object.keys(state.picks).length ? " with the other settings of the link." : " as shipped.");
+    children.push(h("span", { text: showing }));
     return h("div", { class: "gx-notice", role: "status" }, [
       icon("info", 16),
       h("p", {}, children),
@@ -723,7 +723,7 @@
       function (error) {
         if (live.key !== key) return;
         live.status = "error";
-        live.error = "The server did not answer (" + error + "). Is `grasppanda explore` still running?";
+        live.error = "No answer from the server of `grasppanda explore` (" + error + ").";
         render();
       }
     );
@@ -759,9 +759,9 @@
   /* The compose answer of this installation, for a selection with changes. */
   function liveBlock(result) {
     if (!liveBase || !result.sets.length || !live.status) return null;
-    var head = h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "This installation" })]);
+    var head = h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Local config check" })]);
     if (live.status === "loading") {
-      return h("div", { class: "gx-live" }, [head, h("p", { class: "gx-live-wait" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), "Composing with this installation…"])]);
+      return h("div", { class: "gx-live" }, [head, h("p", { class: "gx-live-wait" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), "Config check running…"])]);
     }
     if (live.status === "error") {
       return h("div", { class: "gx-live" }, [head, alertBox("fails", "alertCircle", "No answer from the server", [rich(live.error, "p")])]);
@@ -772,7 +772,7 @@
     var recorded = result.cell ? result.cell.verdict !== "refused" : null;
     if (report.accepted) {
       children.push(h("p", { class: "gx-live-line" }, [
-        h("span", { class: "gx-muted", text: "Composed config, hash" }),
+        h("span", { class: "gx-muted", text: "Config hash" }),
         h("code", { text: String(report.config_hash || "").slice(0, 12) }),
       ]));
     } else {
@@ -786,10 +786,10 @@
       }).concat(report.issues.map(function (issue) {
         return h("li", {}, [h("code", { text: issue.path }), " ", rich(issue.message)]);
       }));
-      children.push(alertBox("refused", "ban", "Why compose refuses it" + (kinds.length ? " · " + kinds.join(", ").replace(/-/g, " ") : ""), [h("ul", { class: "gx-msgs" }, items)]));
+      children.push(alertBox("refused", "ban", "Refusal" + (kinds.length ? ": " + kinds.map(function (kind) { return L.refusalWords(data, kind) || kind; }).join(", ") : ""), [h("ul", { class: "gx-msgs" }, items)]));
     }
     if (recorded !== null && recorded !== report.accepted) {
-      children.push(alertBox("unstable", "alert", "The record and this installation disagree", [h("p", { text: "The record was measured with another version of the code." })]));
+      children.push(alertBox("unstable", "alert", "Record and local config check differ", [h("p", { text: "The record holds the result of another code version." })]));
     }
     if (report.stages.length) {
       children.push(h("ul", { class: "gx-stages" }, report.stages.map(function (stage) {
@@ -832,7 +832,7 @@
         }, [busy ? h("span", { class: "gx-spin", "aria-hidden": "true" }) : icon("download", 14), h("span", { text: saving.status === "exists" ? "Overwrite" : "Save config" })]),
       ]));
       if (saving.status === "written") {
-        children.push(h("p", { class: "gx-live-saved" }, [icon("check", 14), h("span", { text: "Saved " }), h("code", { text: saving.message }), h("span", { text: " next to the server. Next: " }), h("code", { text: L.probeCommand(data, saving.message, result.cell) })]));
+        children.push(h("p", { class: "gx-live-saved" }, [icon("check", 14), h("span", { text: "Saved " }), h("code", { text: saving.message }), h("span", { text: " in the directory of the server. Probe command: " }), h("code", { text: L.probeCommand(data, saving.message, result.cell) })]));
       } else if (saving.status === "exists" || saving.status === "error") {
         children.push(h("p", { class: "gx-live-problem", role: "alert", text: saving.message }));
       }
@@ -878,7 +878,7 @@
     });
     groups.forEach(function (group) {
       var name = (data.families || {})[group.key] || capital(group.key);
-      group.title = name + " · " + (group.methods.length > 1 ? group.methods.length + " methods" : group.methods[0].name);
+      group.title = group.methods.length > 1 ? name : name + " · " + group.methods[0].name;
     });
     return groups;
   }
@@ -956,8 +956,8 @@
     /* What a family has in common, in a line; the slots every method has are below. */
     function line(group) {
       var first = group.methods[0];
-      if (group.methods.length > 1) return "They share one skeleton of slots, so a swap can be compared across all " + group.methods.length + ".";
-      return "Reads an " + (first.inputs === "RGB-D" ? "RGB-D image" : "depth cloud") + " with stages of its own.";
+      if (group.methods.length > 1) return "Shared stages: scene encoder, seed proposal, view, assigner, grouper, head bundle.";
+      return "Reads an " + (first.inputs === "RGB-D" ? "RGB-D image" : "depth cloud") + " and has stages of its own.";
     }
     function card(m) {
       return h("button", {
@@ -981,8 +981,8 @@
     var examples = exampleList();
     return h("div", { class: "gx-start" }, [
       h("div", { class: "gx-start-head" }, [
-        h("h2", { class: "gx-start-title", id: "gx-title", "data-key": "start-title", tabindex: "-1", text: "Choose a method to start from" }),
-        h("p", { class: "gx-start-sub", text: "Each method lists the options that fit its slots. Compare shows one slot under every method that has it." }),
+        h("h2", { class: "gx-start-title", id: "gx-title", "data-key": "start-title", tabindex: "-1", text: "Methods" }),
+        h("p", { class: "gx-start-sub", text: "Select a method to list the options of its slots. Compare lists the options of one slot under each method." }),
       ]),
       h("div", { class: "gx-gallery" }, groups.map(function (group) {
         return h("section", { class: "gx-ggroup is-" + group.key, "aria-label": group.title }, [
@@ -991,8 +991,8 @@
         ]);
       })),
       h("div", { class: "gx-start-foot" }, [
-        h("section", { class: "gx-scopes", "aria-label": "Where each slot applies" }, [
-          h("h3", { class: "gx-label", text: "Where each slot applies" }),
+        h("section", { class: "gx-scopes", "aria-label": "Slots by method" }, [
+          h("h3", { class: "gx-label", text: "Slots by method" }),
           h("dl", { class: "gx-scope-rows" }, L.slotGroups(data).map(function (group) {
             return h("div", { class: "gx-scope-row" }, [
               h("dt", {}, [h("span", { class: "gx-scope-chip is-" + group.key, text: group.title })]),
@@ -1001,7 +1001,7 @@
                   type: "button",
                   class: "gx-scope-slot",
                   "data-key": "scope-" + entry.key,
-                  title: "Compare " + entry.title.toLowerCase() + " under every method that has it",
+                  title: "Compare " + entry.title.toLowerCase() + " under each method",
                   onclick: function () {
                     openCompare(entry.key);
                   },
@@ -1012,8 +1012,8 @@
           })),
         ]),
         examples.length
-          ? h("section", { class: "gx-examples", "aria-label": "Try one" }, [
-              h("h3", { class: "gx-label", text: "Try one" }),
+          ? h("section", { class: "gx-examples", "aria-label": "Examples" }, [
+              h("h3", { class: "gx-label", text: "Examples" }),
               h("div", { class: "gx-examples-row" }, examples.map(function (item, index) {
                 return h("button", {
                   type: "button",
@@ -1059,7 +1059,7 @@
           h("div", { class: "gx-mrow-name", "data-key": "method-name", tabindex: "-1", text: m.name }),
           h("div", { class: "gx-mrow-meta", text: [m.venue, reads(m), m.slots.length + " slots"].join(" · ") }),
         ]),
-        h("a", { class: "gx-ghost is-small", href: docHref(m.page), "data-key": "method-page", "aria-label": "The page of " + m.name, title: "The page of " + m.name }, [icon("book", 14), h("span", { text: "Page" })]),
+        h("a", { class: "gx-ghost is-small", href: docHref(m.page), "data-key": "method-page", "aria-label": "Page of " + m.name, title: "Page of " + m.name }, [icon("book", 14), h("span", { text: "Page" })]),
         h("button", {
           type: "button",
           class: "gx-btn is-small",
@@ -1280,7 +1280,7 @@
       if (item.option && item.option.extras && item.option.extras.length) tags.push(h("span", { class: "gx-tag", title: 'pip install "grasppanda[' + item.option.extras.join(",") + ']"', text: "extra" }));
       if (item.option && item.option.weights) tags.push(h("span", { class: "gx-tag", title: item.option.weights, text: "weights" }));
       var s = status(item.badge);
-      var title = (item.option && item.option.summary ? plain(item.option.summary) + "\n" : "") + s.label + (item.isDefault ? " (" + m.name + " as shipped)" : " (this change alone, under " + m.name + ")") + (item.reason ? "\nNo cell of the grid: " + plain(item.reason) : "");
+      var title = (item.option && item.option.summary ? plain(item.option.summary) + "\n" : "") + s.label + (item.isDefault ? " (" + m.name + " as shipped)" : " (alone, under " + m.name + ")") + (item.reason ? "\nNo record: " + plain(item.reason) : "");
       return h("li", {
         class: "gx-opt" + (index === active ? " is-active" : "") + (selected ? " is-selected" : "") + (slot === "loss" ? " is-long" : ""),
         id: "gx-opt-" + index,
@@ -1432,13 +1432,13 @@
     var kind = L.refusalWords(data, (now && !now.ok && now.kind) || cell.kind);
     if (cell.refusal) {
       if (now && !now.ok) {
-        out.push(alertBox("refused", "ban", "Why compose refuses it" + (kind ? ": " + kind : ""), [messageList(now.messages)]));
+        out.push(alertBox("refused", "ban", "Refusal" + (kind ? ": " + kind : ""), [messageList(now.messages)]));
       } else {
-        out.push(alertBox("refused", "ban", "Why compose refused it" + (kind ? ": " + kind : ""), [messageList(cell.refusal)]));
-        if (now && now.ok) out.push(alertBox("none", "info", "compose accepts this now", [h("p", { text: "The record is older than the code of this page and has not been probed again." })]));
+        out.push(alertBox("refused", "ban", "Refusal in the record" + (kind ? ": " + kind : ""), [messageList(cell.refusal)]));
+        if (now && now.ok) out.push(alertBox("none", "info", "Config check of the current code: accepted", [h("p", { text: "The record holds the refusal of an earlier code version. No probe of the current code is recorded." })]));
       }
     } else if (now && !now.ok) {
-      out.push(alertBox("unstable", "alert", "compose now refuses this record", [h("p", { text: "It was measured with an earlier version. compose now says:" }), messageList(now.messages)]));
+      out.push(alertBox("unstable", "alert", "Config check of the current code: refused", [h("p", { text: "The record holds a probe of an earlier code version. Messages of the current config check:" }), messageList(now.messages)]));
     }
     if (cell.failure) {
       var f = cell.failure;
@@ -1447,17 +1447,17 @@
         h("p", { class: "gx-alert-error" }, [h("code", { text: f.error || "Error" }), " ", rich(f.message || "")]),
       ]));
     }
-    if (cell.unstable) out.push(alertBox("unstable", "alert", "What was unstable", [rich(cell.unstable, "p")]));
+    if (cell.unstable) out.push(alertBox("unstable", "alert", "Instability", [rich(cell.unstable, "p")]));
     var adjusted = [];
     if (cell.adapter && cell.verdict !== "refused") {
-      adjusted.push(h("p", {}, ["compose wrapped the encoder in ", h("code", { text: cell.adapter }), " so that its output fits the next stage."]));
+      adjusted.push(h("p", {}, ["Compose wrapped the encoder in ", h("code", { text: cell.adapter }), " to match the features that the proposal reads."]));
     }
     if (cell.fitted && cell.fitted.length) {
-      adjusted.push(h("p", {}, ["Set "].concat(cell.fitted.map(function (item, index) {
+      adjusted.push(h("p", {}, ["Settings inserted for the method: "].concat(cell.fitted.map(function (item, index) {
         return h("span", {}, [index ? ", " : "", h("code", { text: item })]);
-      }), [" to fit the method."])));
+      }), ["."])));
     }
-    if (adjusted.length) out.push(alertBox("none", "info", cell.adapter && cell.verdict !== "refused" ? "Adapter inserted by compose" : "Fitted by compose", adjusted));
+    if (adjusted.length) out.push(alertBox("none", "info", cell.adapter && cell.verdict !== "refused" ? "Adapter inserted by compose" : "Settings inserted by compose", adjusted));
     return out;
   }
 
@@ -1465,11 +1465,11 @@
    * tooltip). */
   var SHORT_STATE = {
     "not checked": "not checked",
-    "unstable, not repeated": "unstable once",
-    "needs consent": "needs consent",
-    "not a combination": "needs a preset",
+    "unstable, not repeated": "unstable, no repeat",
+    "needs consent": "requires consent",
+    "not a combination": "requires a preset",
     "not probed": "not probed",
-    "not reached by the method as shipped": "reference misses it too",
+    "not reached by the method as shipped": "method config not reached",
     "not reached": "not reached",
   };
 
@@ -1510,7 +1510,7 @@
       return h("li", { class: "gx-level s-" + tone + (step.contract ? " is-contract" : "") + (undecided ? " is-undecided" : "") + (index < reached ? " is-reached" : ""), title: capital(step.short) + (words ? ". Undecided: " + words : "") }, [
         h("span", { class: "gx-level-mark", "aria-hidden": "true" }, [glyph ? icon(glyph, 12) : null]),
         h("span", { class: "gx-level-name" }, [capital(step.key)]),
-        h("span", { class: "gx-level-state", text: undecided ? SHORT_STATE[step.said] || step.said : step.said === "yes" ? (step.contract ? "compose says yes" : "yes") : step.contract ? "compose says no" : "no" }),
+        h("span", { class: "gx-level-state", text: undecided ? SHORT_STATE[step.said] || step.said : step.contract ? "config check" : step.said }),
       ]);
     }));
     var lines = steps.filter(function (step) {
@@ -1535,7 +1535,7 @@
       tiles.push(["Total loss", [short(cell.loss[0]), icon("arrowRight", 14), short(cell.loss[1])], percent(change), change > 0 ? "is-bad" : ""]);
     }
     if (cell.grasps && cell.grasps.length) {
-      tiles.push(["Grasps predicted", [cell.grasps.map(num).join(" · ")], "on " + cell.grasps.length + " test frame" + (cell.grasps.length > 1 ? "s" : ""), ""]);
+      tiles.push(["Grasps predicted", [cell.grasps.map(num).join(" · ")], "on " + cell.grasps.length + " frame" + (cell.grasps.length > 1 ? "s" : ""), ""]);
     }
     return h("div", { class: "gx-stats" }, tiles.map(function (tile) {
       return h("div", { class: "gx-stat" }, [
@@ -1549,7 +1549,7 @@
   function lossFalls(cell) {
     if (!cell || !cell.fall) {
       if (cell && cell.levels && cell.levels.indexOf("C") >= 0) {
-        return h("p", { class: "gx-muted gx-small", text: "The fall of each loss term was not recorded for this probe." });
+        return h("p", { class: "gx-muted gx-small", text: "The record holds no fall per loss term." });
       }
       return null;
     }
@@ -1569,7 +1569,7 @@
       ]);
     });
     return h("div", { class: "gx-block" }, [
-      h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Loss fall by term" }), infoButton("The fall of a term: (first − mean of the last quarter) / |first|, over its active iterations. A falling loss shows that training works, not how good the result is.", "How the fall is measured")]),
+      h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Loss fall by term" }), infoButton("Fall of a term = (first − mean of the last quarter) / |first|, over the iterations in which the term is active. A loss fall carries no information on AP.", "Loss fall")]),
       h("ul", { class: "gx-falls" }, rows),
     ]);
   }
@@ -1584,8 +1584,8 @@
     }
     return h("div", { class: "gx-block" }, [
       h("div", { class: "gx-sec-head" }, [
-        h("span", { class: "gx-label", text: "Each change alone" }),
-        infoButton("None of this decides the whole selection: a stage refused alone may work with the stage it depends on, and changes that fit in pairs may not fit all at once.", "What the parts say"),
+        h("span", { class: "gx-label", text: "Single changes" }),
+        infoButton("The results of single changes and of pairs do not decide the whole selection. A stage refused alone can pass together with the stage it depends on. Changes accepted in pairs can be refused together.", "Single changes"),
       ]),
       h("ul", { class: "gx-parts" }, result.parts.map(function (part) {
         return row(part.sets, part.badge);
@@ -1621,10 +1621,10 @@
       keyValues([
         works ? ["Runs under", said(works)] : null,
         learns ? [L.level2Words(data).header, said(learns)] : null,
-        ["Component", [h("code", { text: option.component }), option.preset ? " through its preset" : " with its defaults"]],
+        ["Component", [h("code", { text: option.component }), option.preset ? " (preset)" : " (constructor defaults)"]],
         option.source ? ["Source", [option.source]] : null,
-        ["Needs", option.extras.length ? [h("code", { text: 'pip install "grasppanda[' + option.extras.join(",") + ']"' })] : ["The core install"]],
-        slotLane.recipe ? null : ["Weights", option.weights ? ["Released, ", h("code", { text: option.weights })] : ["Random initialisation"]],
+        ["Extras", option.extras.length ? [h("code", { text: 'pip install "grasppanda[' + option.extras.join(",") + ']"' })] : ["None"]],
+        slotLane.recipe ? null : ["Weights", option.weights ? ["Released, ", h("code", { text: option.weights })] : ["Random initialization"]],
         ["Config", [h("code", { text: slotLane.config })]],
         slotLane.page ? ["Docs", [docLink(slotLane.page, slotLane.title + " page")]] : null,
       ]),
@@ -1633,7 +1633,7 @@
 
   function yamlFold(result) {
     if (liveBase && live.status === "done" && live.report && live.report.accepted && result.sets.length) {
-      return fold("yaml", "Composed config", [codeBox(live.report.config, "yaml", "the composed config")], "this installation");
+      return fold("yaml", "Composed config", [codeBox(live.report.config, "yaml", "the composed config")], "local config check");
     }
     var parts = result.parts.filter(function (part) {
       return part.option || part.sets.length;
@@ -1668,12 +1668,12 @@
   function recordFold(result) {
     var cell = result.cell;
     var counts = data.counts;
-    var coverage = num(counts.grid - counts.grid_without_record) + " of " + num(counts.grid) + " grid combinations have a record";
-    var foot = h("p", { class: "gx-fold-foot" }, [docLink("evidence", "Component combinations"), " ", docLink("advanced_guides/measured_combinations", "Every record")]);
+    var coverage = num(counts.grid - counts.grid_without_record) + " of " + num(counts.grid) + " grid cells have a record";
+    var foot = h("p", { class: "gx-fold-foot" }, [docLink("evidence", "Component combinations"), " ", docLink("advanced_guides/measured_combinations", "Measured combinations")]);
     if (!cell) {
       return fold("record", "Record", [
         keyValues([
-          ["Record", ["None for this selection"]],
+          ["Record", ["None"]],
           ["Coverage", [coverage]],
           ["Method", [h("code", { text: result.method.config })]],
         ]),
@@ -1684,7 +1684,7 @@
       ["Record", [h("code", { text: cell.id })]],
       cell.run ? ["Run", [h("code", { text: cell.run })]] : null,
       cell.judge ? ["Judge", ["Judge " + cell.judge]] : null,
-      cell.shares ? ["Probe", ["Shared with ", h("code", { text: cell.shares }), ": the same config"]] : null,
+      cell.shares ? ["Probe", ["Probe of ", h("code", { text: cell.shares }), " (same config hash)"]] : null,
       cell.post && cell.post.grasps
         ? ["After " + cell.post.steps.join(", "), [cell.post.grasps.map(function (frame) {
             return frame.map(num).join(" → ");
@@ -1692,7 +1692,7 @@
         : null,
       cell.unchanged && cell.unchanged.length ? ["Unchanged parts", [cell.unchanged.join(", ")]] : null,
       cell.probe_opts ? ["Probe options", [plain(data.scale_statistic)]] : null,
-      cell.verdict === "refused" ? null : ["Measured on", [capital(data.measured_on)]],
+      cell.verdict === "refused" ? null : ["Probe settings", [capital(data.measured_on)]],
       ["Method", [h("code", { text: result.method.config })]],
     ];
     return fold("record", "Record", [keyValues(rows), foot], String(cell.run || ""));
@@ -1706,7 +1706,7 @@
       return L.contractBadge({ ok: live.report.accepted, adapter: live.report.adapter || "" });
     }
     if (live.status === "error") return { kind: "fails", symbol: "", label: "no answer from the server" };
-    return { kind: "none", symbol: "", label: "composing", loading: true };
+    return { kind: "none", symbol: "", label: "config check", loading: true };
   }
 
   function summaryLine(result, liveOn) {
@@ -1721,21 +1721,21 @@
       full = said.full;
     } else if (liveOn) {
       if (live.status === "done" && live.report) {
-        text = live.report.accepted ? "This installation's compose accepts it. Whether it trains is what the probe shows." : "This installation's compose refuses it and writes no file.";
+        text = live.report.accepted ? "The local config check accepts the combination. The probe command below trains it." : "The local config check refuses the combination. Compose writes no file.";
       } else if (live.status === "error") {
-        text = "The server gave no answer.";
+        text = "No answer from the server.";
       } else {
-        text = "Composing it with this installation…";
+        text = "Config check running…";
       }
-      full = "The config check runs now, on this machine. Nothing is trained here.";
+      full = "The config check runs on the machine of the server and trains nothing.";
     } else if (result.contract) {
-      text = result.contract.ok ? "The config check accepts it. It has not been trained yet." : "The config check refuses it, so nothing can be built.";
-      full = "The answer of `grasppanda compose`, stored when this page was made. Accepted means the stages fit together, not that it trains.";
+      text = result.contract.ok ? "The config check accepts the combination. No probe is recorded." : "The config check refuses the combination. No model is built.";
+      full = "Stored result of `grasppanda compose`. An accepted combination passes the contract rules and the config check. A config check carries no probe result.";
     } else {
-      text = "Not tested together yet. The commands below test it.";
-      full = "The page stores answers of compose for one change and for two changes of two slots. compose answers at once; the probe trains " + it + " iterations on " + fr + " frames.";
+      text = "No record and no stored config check. The commands below run both.";
+      full = "The page stores config checks for single changes and for pairs of changes in two slots. A probe trains " + it + " iterations on " + fr + " frames.";
     }
-    return h("p", { class: "gx-res-sum" }, [rich(text, "span"), full ? infoButton(full, "What this means") : null]);
+    return h("p", { class: "gx-res-sum" }, [rich(text, "span"), full ? infoButton(full, "Result") : null]);
   }
 
   function reproduce(result, liveOn) {
@@ -1751,7 +1751,7 @@
     var what = chosen === "compose" ? "the compose command" : "the probe command";
     return h("div", { class: "gx-block gx-repro" }, [
       h("div", { class: "gx-sec-head" }, [
-        h("span", { class: "gx-label", text: "Reproduce" }),
+        h("span", { class: "gx-label", text: "Commands" }),
         items.length > 1
           ? segmented(items, chosen, function (value) {
               state.focusKey = "repro-" + value;
@@ -1760,7 +1760,7 @@
           : h("span", { class: "gx-sec-count", text: items[0][1] }),
       ]),
       terminal(text, chosen, what),
-      refused && result.compose ? h("p", { class: "gx-muted gx-small", text: "Nothing to probe: compose writes no file when it refuses." }) : null,
+      refused && result.compose ? h("p", { class: "gx-muted gx-small", text: "Compose writes no file for a refused combination." }) : null,
     ]);
   }
 
@@ -1794,18 +1794,18 @@
       /* Refused: nothing was built, the tracker says it already. */
       return null;
     }
-    var beside = own ? m.name + "'s own " + own : m.name + " as shipped";
+    var beside = own ? "the " + own + " of " + m.name : m.name + " as shipped";
     var info = infoButton(
-      capital(words.header) + ": " + words.meaning + " (here: " + beside + "). " + capital(data.learns.measured_on) +
-        ". On a par: every loss term it shares with the method ends within the method's tolerance, none rises, and it predicts grasps.",
-      "What " + words.name + " means"
+      capital(words.header) + ": " + words.meaning.replace(/\.$/, "") + ". Reference: " + beside + ". " + capital(data.learns.measured_on) +
+        ". On a par: each shared loss term ends within the tolerance of the method, no term rises, and the model predicts grasps.",
+      capital(words.name)
     );
     if (said.own) {
       /* A change that builds what the method ships (HGGD's encoder written out as a preset)
        * is no swap either, but it is not the method's own record. */
       var ownText = result.sets.length
-        ? "Not compared: this option builds what " + m.name + " ships, so it is no swap."
-        : "This is " + m.name + " as shipped: the reference every swap is compared with.";
+        ? "Not compared: the option builds the component of " + m.name + "."
+        : "Reference: " + m.name + " as shipped.";
       return h("div", { class: "gx-learns is-none" }, [
         h("span", { class: "gx-learns-label", text: words.header }),
         h("span", { class: "gx-learns-none", text: ownText }),
@@ -1836,17 +1836,17 @@
     var liveOn = Boolean(liveBase && result.sets.length);
     var checked = result.contract;
     var meta = cell
-      ? "Recorded"
+      ? "Record"
       : liveOn
-        ? "Checked by this installation"
+        ? "Local config check"
         : checked
-          ? "Config check only"
+          ? "Config check"
           : "No record";
     var top = h("div", { class: "gx-res-top" }, [
       badge.loading
         ? h("span", { class: "gx-pill s-none is-contract" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), h("span", { text: "Checking…" })])
         : pill(badge, cell),
-      cell && cell.adapter && cell.verdict !== "refused" ? h("span", { class: "gx-tag", title: "compose inserted the adapter " + cell.adapter, text: "Adapter" }) : null,
+      cell && cell.adapter && cell.verdict !== "refused" ? h("span", { class: "gx-tag", title: "Adapter inserted by compose: " + cell.adapter, text: "Adapter" }) : null,
       h("span", { class: "gx-res-meta", text: meta }),
     ]);
     var titleRow = h("div", { class: "gx-res-titlerow" }, [
@@ -1890,8 +1890,8 @@
     } else {
       if (checked) {
         children.push(levelTracker(null, checked));
-        if (!checked.ok) children.push(alertBox("refused", "ban", "Why compose refuses it" + (L.refusalWords(data, checked.kind) ? ": " + L.refusalWords(data, checked.kind) : ""), [messageList(checked.messages)]));
-        else if (checked.adapter) children.push(alertBox("none", "info", "Adapter inserted by compose", [h("p", {}, ["compose wraps the scene encoder in ", h("code", { text: checked.adapter }), "."])]));
+        if (!checked.ok) children.push(alertBox("refused", "ban", "Refusal" + (L.refusalWords(data, checked.kind) ? ": " + L.refusalWords(data, checked.kind) : ""), [messageList(checked.messages)]));
+        else if (checked.adapter) children.push(alertBox("none", "info", "Adapter inserted by compose", [h("p", {}, ["Compose wraps the scene encoder in ", h("code", { text: checked.adapter }), "."])]));
       }
       result.parts.forEach(function (part) {
         if (part.reason) children.push(alertBox("none", "info", "No record of " + part.name, [rich(part.reason, "p")]));
@@ -1900,7 +1900,7 @@
       if (!checked) {
         children.push(h("div", { class: "gx-hint" }, [
           icon("terminal", 16),
-          h("p", {}, [h("span", { text: "Check it in seconds: " }), h("code", { text: "grasppanda explore" }), h("span", { text: " runs the real compose on any selection." })]),
+          h("p", {}, [h("code", { text: "grasppanda explore" }), h("span", { text: " runs the config check of any selection on the local installation." })]),
           copyButton("grasppanda explore", "copy-explore", "grasppanda explore", { cls: "is-ghost" }),
         ]));
       }
@@ -1986,19 +1986,19 @@
       return h("div", { class: "gx-tip-status" }, [h("span", { class: "gx-dot s-" + s.tone + (s.contract ? " is-contract" : "") }), h("span", { text: s.label })]);
     }
     if (tile.state === "own") {
-      lines.push(h("div", { class: "gx-tip-line", text: m.name + " ships it: this record is " + m.name + " as shipped, so it is no swap and no fraction counts it." }));
+      lines.push(h("div", { class: "gx-tip-line", text: "Component of " + m.name + ". Not a swap and not counted in the fractions." }));
     }
     if (!found.length) {
       if (noRecordWhy) {
         lines.push(h("div", { class: "gx-tip-line", text: "No record of its own: " + plain(noRecordWhy) + "." }));
         var asked = L.contract(data, m.name, [slot + "=" + entry.name]);
-        if (asked) lines.push(h("div", { class: "gx-tip-line", text: "compose " + (asked.ok ? "accepts" : "refuses") + " it as an option of its own." }));
+        if (asked) lines.push(h("div", { class: "gx-tip-line", text: "Config check of the option alone: " + (asked.ok ? "accepted" : "refused") + "." }));
       } else {
         lines.push(statusLine(tile.contract ? L.mark(data, m.name, [slot + "=" + entry.name]) : L.badge(null)));
       }
       var reason = slot === "loss" ? "" : L.notProbed(m, slot, entry.name);
       if (reason && !noRecordWhy) lines.push(h("div", { class: "gx-tip-line", text: "No record: " + plain(reason) }));
-      if (tile.contract) lines.push(h("div", { class: "gx-tip-line", text: "The config check only: nothing was trained." }));
+      if (tile.contract) lines.push(h("div", { class: "gx-tip-line", text: "Config check only. No probe." }));
     }
     found.slice(0, 2).forEach(function (cell) {
       lines.push(statusLine(L.badge(cell), cell));
@@ -2016,7 +2016,7 @@
       if (why) lines.push(h("div", { class: "gx-tip-line", text: plain(why) }));
     });
     if (found.length > 2) lines.push(h("div", { class: "gx-tip-line", text: "and " + (found.length - 2) + " more records" }));
-    lines.push(h("div", { class: "gx-tip-hint", text: "Click for actions and commands" }));
+    lines.push(h("div", { class: "gx-tip-hint", text: "Click for commands" }));
     return h("div", {}, lines);
   }
 
@@ -2118,7 +2118,7 @@
       },
     }, [
       h("div", { class: "gx-menu-head" }, [h("span", { class: "gx-menu-title", text: entry.name }), h("span", { class: "gx-muted", text: "under " + m.name })]),
-      found.length > 1 ? h("div", { class: "gx-menu-note", text: "Part of " + found.length + " records. Open one:" }) : null,
+      found.length > 1 ? h("div", { class: "gx-menu-note", text: found.length + " records" }) : null,
       h("div", { class: "gx-menu-items" }, items),
       h("button", { type: "button", class: "gx-sr", "data-key": "menu-close", text: "Close", onclick: function () {
         close();
@@ -2157,7 +2157,7 @@
       return m.seed_based;
     }).length;
     var names = family
-      ? "the " + absent.length + " seed-based methods"
+      ? "the seed-based methods"
       : absent.map(function (m) {
           return m.name;
         }).join(", ");
@@ -2206,7 +2206,7 @@
   }
 
   /* The words of the filter by where an option works, per tone, at a level and at level 2. */
-  var TONE_WORDS = { ok: "Every method", warn: "Part of the methods", no: "No method", muted: "Not decided" };
+  var TONE_WORDS = { ok: "Every method", warn: "Part of the methods", no: "No method", muted: "Undecided" };
   var TONE_WORDS_2 = { ok: "On a par everywhere", warn: "Worse somewhere", no: "Diverging or failing somewhere", muted: "Not compared" };
 
   function gridView() {
@@ -2251,7 +2251,7 @@
       return item.key === level;
     })[0];
     var levelHelp = level2
-      ? words2.header + ": " + words2.meaning + ". " + capital(data.learns.measured_on) + "."
+      ? words2.header + ": " + words2.meaning.replace(/\.$/, "") + ". " + capital(data.learns.measured_on) + "."
       : levelNow
         ? capital(levelNow.key) + ": " + levelNow.short + ". " + capital(data.measured_on) + "."
         : "";
@@ -2275,7 +2275,7 @@
           h("h2", { class: "gx-cmp-title", text: entry.title }),
           scopeChip(entry),
           h("span", { class: "gx-cmp-count", "aria-live": "polite", text: countText }),
-          loss ? infoButton("A loss sits on one term of a stage, and most were probed several terms at a time. A tile shows the records of the sets this loss was part of.", "About losses") : null,
+          loss ? infoButton("A loss belongs to one term of a stage. Most records set the losses of several terms. A tile shows the records of the sets that contain the loss.", "Losses") : null,
         ]),
         rich(task(entry), "p", { class: "gx-cmp-task" }),
       ]),
@@ -2327,7 +2327,7 @@
           state.focusKey = "level-" + value;
           patch({ level: value, tones: [] });
         }, "Level"),
-        levelHelp ? infoButton(levelHelp, "What " + levelName(level).toLowerCase() + " means") : null,
+        levelHelp ? infoButton(levelHelp, levelName(level)) : null,
       ]),
       h("div", { class: "gx-toolbar-right" }, [search, filtersButton, clear]),
     ]);
@@ -2389,8 +2389,8 @@
     /* The legend names the tiles of this table only. */
     var legendItems = (level2
       ? [["t-yes", "On a par"], ["t-unstable", "Worse"], ["t-no", "Diverging"], ["t-undecided", "Not compared"]]
-      : [["t-yes", "Yes"], ["t-no", "No"], ["t-refused", "Refused"], ["t-unstable", "Unstable"], ["t-undecided", "Undecided"], ["t-mixed", "Records disagree"], ["t-accepted is-contract", "Accepted, not trained"], ["t-check-refused is-contract", "Refused by compose"]]
-    ).concat([["t-own", "Ships with the method"], ["t-muted", "No record of its own"], ["t-none", level2 ? "No record" : "Not tested"]]).filter(function (item) {
+      : [["t-yes", "Yes"], ["t-no", "No"], ["t-refused", "Refused"], ["t-unstable", "Unstable"], ["t-undecided", "Undecided"], ["t-mixed", "Records disagree"], ["t-accepted is-contract", "Config check: accepted"], ["t-check-refused is-contract", "Config check: refused"]]
+    ).concat([["t-own", "Component of the method"], ["t-muted", "No record of its own"], ["t-none", "No record"]]).filter(function (item) {
       return seen[item[0]];
     });
     var legend = h("ul", { class: "gx-legend", "aria-label": "Legend" }, legendItems.map(function (item) {
@@ -2409,8 +2409,8 @@
           h("th", { scope: "col", class: "gx-m-where" }, [
             h("span", { text: whereHead }),
             infoButton(level2
-              ? "Of the methods it was compared under, how many trained it on a par with the component they ship. A swap that did not run at level 1, or that trained on a schedule other than the reference's, is not compared. Hover a fraction for who is left out and why."
-              : "How many of the methods it can be swapped into reached this level with it. A method that ships it is not counted; an undecided one stays in the count. Hover a fraction for who is left out and why.", "What the fraction counts"),
+              ? "Methods with a training check result on a par with their own component, of the methods compared. A swap without a clean probe and a run on another schedule than the reference are not compared. The tooltip of a fraction lists the methods left out."
+              : "Methods that reach the level with the option, of the methods it is a swap under. A method that ships the option is not counted. A method with an undecided level is counted. The tooltip of a fraction lists the methods left out.", "Fraction"),
           ]),
         ].concat(
           grid.columns.map(function (m) {
@@ -2448,7 +2448,7 @@
         })) : null,
         h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Option" })]),
         h("div", { class: "gx-checks" }, [
-          check("f-extra", "Needs an extra", filter.extra, (data.options[slot] || []).filter(function (o) { return o.extras.length; }).length, function () {
+          check("f-extra", "Requires an extra", filter.extra, (data.options[slot] || []).filter(function (o) { return o.extras.length; }).length, function () {
             state.focusKey = "f-extra";
             patch({ extra: !filter.extra });
           }),
@@ -2493,11 +2493,11 @@
   };
   var runLive = { status: "", error: "", setup: null, job: null, sending: false, problem: "", failure: null, urls: null, timer: 0 };
   var FAILURE_TITLES = {
-    weights: "The weights cannot be used",
-    input: "The input was refused",
-    "too-large": "The file is too large",
-    busy: "Another run is in progress",
-    request: "The request was refused",
+    weights: "Weights refused",
+    input: "Input refused",
+    "too-large": "File too large",
+    busy: "Run in progress",
+    request: "Request refused",
   };
 
   function getJson(path) {
@@ -2518,7 +2518,7 @@
       },
       function (error) {
         runLive.status = "error";
-        runLive.error = "The server did not answer (" + error + "). Is `grasppanda explore` still running?";
+        runLive.error = "No answer from the server of `grasppanda explore` (" + error + ").";
         render();
       }
     );
@@ -2590,23 +2590,23 @@
   function runProblem() {
     var setup = runLive.setup;
     var m = runMethod();
-    if (!setup) return "The server has not said yet which weights it reads.";
-    if (!setup.weights.length) return "This server reads no weights: start it again with --weights-dir, as said above.";
-    if (!m) return "Choose the method to run.";
-    if (!runWeights(m)) return runForm.typing ? "Type the path of a weights file inside " + setup.weights_dir + "." : "Choose a weights file.";
+    if (!setup) return "Weights list of the server not loaded.";
+    if (!setup.weights.length) return "The server reads no weights. Start it with --weights-dir.";
+    if (!m) return "Select a method.";
+    if (!runWeights(m)) return runForm.typing ? "Type the path of a weights file inside " + setup.weights_dir + "." : "Select a weights file.";
     if (runForm.input !== "depth") return "";
     var limit = setup.limits.upload_bytes;
-    if (!runForm.depth) return "Choose a depth image: a 16-bit PNG in millimetres or a .npy in metres.";
+    if (!runForm.depth) return "Select a depth image: a 16-bit PNG in millimeters or a .npy file in meters.";
     var files = [runForm.depth, runForm.rgb].filter(Boolean);
     for (var i = 0; i < files.length; i++) {
-      if (files[i].size > limit) return files[i].name + " is " + megabytes(files[i].size) + "; the server takes files up to " + megabytes(limit) + ".";
+      if (files[i].size > limit) return files[i].name + " has " + megabytes(files[i].size) + ". The file limit of the server is " + megabytes(limit) + ".";
     }
     if (numbers(runForm.intrinsics).indexOf(null) >= 0) return "Fill in fx, fy, cx and cy: the intrinsics of the depth camera, in pixels.";
     var box = numbers(runForm.workspace);
     var filled = box.filter(function (value) { return value !== null; }).length;
     var typed = runForm.workspace.filter(function (text) { return String(text).trim() !== ""; }).length;
     if (typed && filled !== 6) return "Fill in all six numbers of the workspace box, or leave all six empty.";
-    if (m.needs_rgb && !runForm.rgb) return m.name + " reads the colour image too: choose the colour image registered to the depth image.";
+    if (m.needs_rgb && !runForm.rgb) return m.name + " also reads a color image. Select the color image registered to the depth image.";
     return "";
   }
 
@@ -2672,7 +2672,7 @@
         function (answer) {
           runLive.sending = false;
           if (answer.error) {
-            runLive.failure = { title: FAILURE_TITLES[answer.kind] || "The request was refused", message: answer.error, kind: answer.kind || "" };
+            runLive.failure = { title: FAILURE_TITLES[answer.kind] || "Request refused", message: answer.error, kind: answer.kind || "" };
             render();
             return;
           }
@@ -2680,7 +2680,7 @@
         },
         function (error) {
           runLive.sending = false;
-          runLive.failure = { title: "No answer from the server", message: String(error) + ". Is `grasppanda explore` still running?", kind: "server" };
+          runLive.failure = { title: "No answer from the server", message: String(error) + ".", kind: "server" };
           render();
         }
       );
@@ -2709,7 +2709,7 @@
           if (!runLive.job || runLive.job.id !== status.id) return;
           if (!next.id) {
             runLive.job = null;
-            runLive.failure = { title: "The run is gone", message: next.error || "the server does not know this run", kind: "server" };
+            runLive.failure = { title: "Run not found", message: next.error || "The server holds no run with this id.", kind: "server" };
             render();
             return;
           }
@@ -2717,7 +2717,7 @@
         },
         function (error) {
           runLive.job = null;
-          runLive.failure = { title: "No answer from the server", message: String(error) + ". Is `grasppanda explore` still running?", kind: "server" };
+          runLive.failure = { title: "No answer from the server", message: String(error) + ".", kind: "server" };
           render();
         }
       );
@@ -2752,7 +2752,7 @@
       }, pickRunMethod, off),
     ];
     if (!m) {
-      if (!off) children.push(h("p", { class: "gx-step-fine", text: "Choose the method to run." }));
+      if (!off) children.push(h("p", { class: "gx-step-fine", text: "Select a method." }));
       return runStep(1, "Method", children, "gx-run-l1");
     }
     var selection = off ? null : runSelection();
@@ -2761,28 +2761,28 @@
       var mine = runForm.target === "selection" && selection.accepted !== false;
       children.push(segmented([
         ["method", "As shipped", "run-target-method"],
-        ["selection", "With your " + count + " change" + (count > 1 ? "s" : ""), "run-target-selection", null, selection.accepted === false],
+        ["selection", "With " + count + " change" + (count > 1 ? "s" : ""), "run-target-selection", null, selection.accepted === false],
       ], mine ? "selection" : "method", function (value) {
         runForm.target = value;
         state.focusKey = "run-target-" + value;
         render();
-      }, "What to run", "is-small"));
+      }, "Target", "is-small"));
       var said = selection.accepted === false
-        ? "compose refuses your selection, so there is nothing to run."
+        ? "The config check refuses the selection."
         : selection.checking
-          ? "compose is checking your selection…"
+          ? "Config check running…"
           : mine
-            ? "The weights must fit the composed model: a new stage needs weights trained with it."
+            ? "The weights must match the composed model. A new stage requires weights trained with it."
             : "";
-      children.push(h("p", { class: "gx-step-fine" }, [h("span", { text: "Your changes: " })].concat(
+      children.push(h("p", { class: "gx-step-fine" }, [h("span", { text: "Changes: " })].concat(
         selection.sets.map(function (item, index) {
           return h("span", {}, [index ? ", " : "", h("code", { text: item })]);
         })
       )));
       if (said) children.push(h("p", { class: "gx-step-fine", text: said }));
     }
-    children.push(h("p", { class: "gx-step-fine" }, [h("code", { text: m.config }), h("span", { text: m.needs_rgb ? " · reads depth and colour" : " · reads the point cloud of a depth image" })]));
-    if (m.problem) children.push(alertBox("unstable", "alert", "This method cannot run here", [h("p", { text: m.problem })]));
+    children.push(h("p", { class: "gx-step-fine" }, [h("code", { text: m.config }), h("span", { text: m.needs_rgb ? " · reads depth and color" : " · reads the point cloud of a depth image" })]));
+    if (m.problem) children.push(alertBox("unstable", "alert", "Method unavailable on this server", [h("p", { text: m.problem })]));
     return runStep(1, "Method", children, "gx-run-l1");
   }
 
@@ -2792,7 +2792,7 @@
     if (!off && setup && !setup.weights.length) {
       return runStep(2, "Weights", [
         alertBox("unstable", "alert", "This server reads no weights", [
-          h("p", { text: "Stop it (Ctrl+C) and start it again with a folder of weights, or with one file" + (m ? " of " + m.name : "") + ":" }),
+          h("p", { text: "Restart the server with a folder of weights or with one weights file" + (m ? " of " + m.name : "") + ":" }),
           terminal("grasppanda explore --weights-dir <dir>", "run-dir", "the command with a folder"),
           terminal("grasppanda explore --weights " + weightsName(m) + "=<file>", "run-file", "the command with one file"),
         ]),
@@ -2819,10 +2819,10 @@
         state.focusKey = runForm.typing ? "run-typed" : "run-weights";
         render();
       },
-    }, [h("option", { value: "", text: off ? "A weights file of your machine" : !m ? "Choose a method first" : entries.length ? "Choose a weights file…" : "…" })]);
+    }, [h("option", { value: "", text: off ? "Weights file" : !m ? "Select a method first" : entries.length ? "Select a weights file…" : "…" })]);
     if (named.length) select.appendChild(h("optgroup", { label: "Named on the command line" }, named.map(option)));
     if (listed.length) select.appendChild(h("optgroup", { label: "In " + setup.weights_dir }, listed.map(option)));
-    if (setup && setup.weights_dir) select.appendChild(h("option", { value: TYPE_PATH, text: "Another file in this folder: type its path…" }));
+    if (setup && setup.weights_dir) select.appendChild(h("option", { value: TYPE_PATH, text: "Other file in this folder…" }));
     select.value = runForm.typing ? TYPE_PATH : value;
     if (select.value !== (runForm.typing ? TYPE_PATH : value)) select.value = "";
     var children = [h("span", { class: "gx-select" }, [select, icon("chevronDown", 16)])];
@@ -2841,9 +2841,9 @@
       }));
     }
     var fine = [];
-    if (!off && m && value && value === m.suggested && !runForm.typing) fine.push("Chosen by its name for " + m.name + "; the run says whether it fits.");
-    if (setup && setup.truncated) fine.push("The folder holds more files than are listed; type the path of another one.");
-    if (!off && setup) fine.push("The server reads only the files listed here.");
+    if (!off && m && value && value === m.suggested && !runForm.typing) fine.push("Selected by file name for " + m.name + ". The run checks that it fits.");
+    if (setup && setup.truncated) fine.push("The folder holds more files than the list shows. Type the path of another file.");
+    if (!off && setup) fine.push("The server reads only the listed files.");
     if (fine.length) children.push(h("p", { class: "gx-step-fine", text: fine.join(" ") }));
     return runStep(2, "Weights", children, "gx-run-l2");
   }
@@ -2941,7 +2941,7 @@
     var m = runMethod();
     var children = [segmented([
       ["example", "Example scene", "run-input-example", null, off],
-      ["depth", "Your depth image", "run-input-depth", null, off],
+      ["depth", "Depth image", "run-input-depth", null, off],
     ], runForm.input, function (value) {
       runForm.input = value;
       runLive.problem = "";
@@ -2949,18 +2949,18 @@
       render();
     }, "Input", "is-small")];
     if (runForm.input !== "depth") {
-      children.push(h("p", { class: "gx-step-fine", text: "A synthetic table-top scene that ships with GraspPanda: six primitives, 1280 x 720 depth and colour, no sensor noise." }));
+      children.push(h("p", { class: "gx-step-fine", text: "Synthetic table-top scene of the package: six primitives, 1280 x 720 depth and color, no sensor noise." }));
       return runStep(3, "Input", children, "gx-run-l3");
     }
     children.push(dropZone("depth", "Depth image", ".png,.npy,.tif,.tiff", "16-bit PNG in mm, or .npy in m", off));
     children.push(h("div", { class: "gx-field" }, [
-      h("span", { class: "gx-field-label" }, ["Intrinsics, in pixels ", infoButton("Of the depth camera at the resolution of the image. Pasting 925,925,640,360 into one box fills all four.", "About the intrinsics")]),
+      h("span", { class: "gx-field-label" }, ["Intrinsics, in pixels ", infoButton("Intrinsics of the depth camera at the resolution of the image. Four comma-separated values pasted into one box fill all four.", "Intrinsics")]),
       h("div", { class: "gx-nums" }, numberBoxes("run-k", runForm.intrinsics, ["fx", "fy", "cx", "cy"], off)),
     ]));
-    children.push(dropZone("rgb", m && m.needs_rgb ? "Colour image (" + m.name + " needs it)" : "Colour image (optional)", ".png,.jpg,.jpeg", "registered to the depth image", off));
+    children.push(dropZone("rgb", m && m.needs_rgb ? "Color image (required by " + m.name + ")" : "Color image (optional)", ".png,.jpg,.jpeg", "registered to the depth image", off));
     var labels = ["x min", "y min", "z min", "x max", "y max", "z max"];
     children.push(h("div", { class: "gx-field" }, [
-      h("span", { class: "gx-field-label" }, ["Workspace box (optional) ", infoButton("Metres, camera frame: x right, y down, z forward. Only points inside are kept. Empty: every pixel with depth is used, and the run says what that means for this method.", "About the workspace box")]),
+      h("span", { class: "gx-field-label" }, ["Workspace box (optional) ", infoButton("Meters, camera frame: x right, y down, z forward. Only points inside the box are kept. Empty: every pixel with depth is used.", "Workspace box")]),
       h("div", { class: "gx-nums is-six" }, numberBoxes("run-ws", runForm.workspace, labels, off)),
     ]));
     return runStep(3, "Input", children, "gx-run-l3");
@@ -2980,14 +2980,14 @@
           },
         }),
         h("span", { class: "gx-switch-track", "aria-hidden": "true" }),
-        h("span", { class: "gx-switch-text" }, [h("b", { text: "Collision filter" }), h("span", { class: "gx-muted", text: " drops grasps whose gripper hits observed points" })]),
+        h("span", { class: "gx-switch-text" }, [h("b", { text: "Collision filter" }), h("span", { class: "gx-muted", text: " removes grasps whose gripper collides with observed points" })]),
       ]),
     ], "gx-run-l4");
   }
 
   function runLabel() {
     var m = runMethod();
-    return m ? "Run " + m.name + (runSets().length ? " with your changes" : "") : "Run";
+    return m ? "Run " + m.name + (runSets().length ? " with the changes" : "") : "Run";
   }
 
   function goButton(off) {
@@ -3025,7 +3025,7 @@
     var lines = String(failure.message).split("\n");
     var long = lines.length > 6;
     var hints = {
-      weights: "Pick another file: weights must have been trained for, or converted to, the model of this config (tools/convert_checkpoint.py converts an author checkpoint).",
+      weights: "Select weights trained for the model of this config, or converted to it with tools/convert_checkpoint.py.",
       dependency: "Install it, then start grasppanda explore again.",
       busy: "Wait for it to finish, then press Run again.",
     };
@@ -3033,7 +3033,7 @@
     return h("div", { class: "gx-run-body" }, [
       alertBox("refused", "x", failure.title, [
         h("pre", { class: "gx-run-message", text: shown }),
-        long ? fold("run-message", "The whole message", [h("pre", { class: "gx-run-message is-long", text: failure.message })]) : null,
+        long ? fold("run-message", "Full message", [h("pre", { class: "gx-run-message is-long", text: failure.message })]) : null,
         hints[failure.kind] && (job || failure.kind !== "weights") ? h("p", { class: "gx-alert-fine", text: hints[failure.kind] }) : null,
       ], "is-role-alert"),
       job ? stageList(job.stages) : null,
@@ -3058,7 +3058,7 @@
     var lines = result.lines.map(function (line) {
       return [line[0], [line[1]]];
     });
-    var caption = "The " + result.drawn + " best grasps, coloured by score rank from red to green." +
+    var caption = "The " + result.drawn + " best grasps, colored by score rank from red to green." +
       (result.input === "the example scene" ? " A synthetic scene." : "") +
       (result.drawn_frame !== result.frame ? " Drawn before the step that changed their frame." : "");
     return h("div", { class: "gx-run-body" }, [
@@ -3078,7 +3078,7 @@
         h("figcaption", { text: caption }),
       ]),
       h("div", { class: "gx-block" }, [
-        h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Through post-processing" })]),
+        h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Post-processing" })]),
         h("ol", { class: "gx-funnel" }, steps.map(function (step) {
           return h("li", {}, [
             h("span", { class: "gx-funnel-name", text: step.name }),
@@ -3094,7 +3094,7 @@
         ? h("div", { class: "gx-block" }, [
             h("div", { class: "gx-sec-head" }, [
               h("span", { class: "gx-label", text: "Best " + rows.length + " of " + num(result.total) }),
-              infoButton("Camera frame, metres: x right, y down, z forward. The approach is the first column of the rotation. The .npy holds one row per grasp, best first: score, width, height, depth, rotation (9, row-major), translation (3), object id.", "About the table"),
+              infoButton("Camera frame, meters: x right, y down, z forward. The approach is the first column of the rotation. The .npy holds one row per grasp, best first: score, width, height, depth, rotation (9, row-major), translation (3), object id.", "Columns"),
             ]),
             h("div", { class: "gx-table-wrap", role: "region", "aria-label": "The best grasps", tabindex: "0" }, [
               h("table", { class: "gx-table" }, [
@@ -3105,16 +3105,16 @@
               ]),
             ]),
           ])
-        : h("p", { class: "gx-muted", text: "No grasp was returned: the detector found nothing it would grasp" + (result.counts.length ? ", or the filter removed everything." : ".") }),
+        : h("p", { class: "gx-muted", text: "No grasp returned. The detector predicted no grasp" + (result.counts.length ? ", or post-processing removed all grasps." : ".") }),
       h("div", { class: "gx-downloads" }, [
         h("a", { class: "gx-btn", href: runLive.urls ? runLive.urls.npy : "", download: result.array_name, "data-key": "run-npy" }, [icon("download", 14), h("span", { text: "Grasps .npy" }), h("span", { class: "gx-muted", text: result.array_shape[0] + " × 17" })]),
         h("a", { class: "gx-btn", href: runLive.urls ? runLive.urls.png : "", download: result.array_name.replace(/\.npy$/, ".png"), "data-key": "run-png" }, [icon("download", 14), h("span", { text: "Picture .png" })]),
       ]),
       h("div", { class: "gx-block" }, [
-        h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "The same in a terminal" })]),
+        h("div", { class: "gx-sec-head" }, [h("span", { class: "gx-label", text: "Command" })]),
         terminal(result.command, "run-command", "the command"),
       ]),
-      h("div", { class: "gx-folds" }, [fold("run-ran", "What ran", [keyValues(lines)], "config, weights, input")]),
+      h("div", { class: "gx-folds" }, [fold("run-ran", "Run settings", [keyValues(lines)], "config, weights, input")]),
     ]);
   }
 
@@ -3125,7 +3125,7 @@
       return h("div", { class: "gx-empty is-run" }, [h("span", { class: "gx-empty-icon" }, [icon("image", 22)]), h("p", { text: line })]);
     }
     if (!liveBase) {
-      body = empty("The picture of the predicted grasps, the best ten and the counts appear here.");
+      body = empty("No run. The output holds the picture of the predicted grasps, the ten best grasps and the counts.");
     } else if (runLive.failure) {
       body = failureCard(runLive.failure, null);
     } else if (runLive.sending) {
@@ -3133,7 +3133,7 @@
     } else if (job && job.state === "running") {
       body = h("div", { class: "gx-run-body" }, [
         h("div", { class: "gx-run-wait" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), h("span", { text: "Running " + job.target + " on " + job.input })]),
-        h("p", { class: "gx-muted gx-small", text: seconds(job.elapsed) + " so far. The first run builds the model and loads its weights; the next ones reuse them." }),
+        h("p", { class: "gx-muted gx-small", text: seconds(job.elapsed) + ". The first run builds the model and loads the weights. Later runs reuse them." }),
         stageList(job.stages),
       ]);
     } else if (job && job.state === "failed") {
@@ -3141,7 +3141,7 @@
     } else if (job && job.result) {
       body = resultView(job.result);
     } else {
-      body = empty("Press Run: the picture of the predicted grasps appears here.");
+      body = empty("No run. Run predicts grasps on the input.");
     }
     return h("section", { class: "gx-card gx-run-out", id: "gx-run-out", "aria-live": "polite", "aria-label": "Run result" }, [body]);
   }
@@ -3151,10 +3151,10 @@
     return h("div", { class: "gx-banner" }, [
       h("span", { class: "gx-banner-icon" }, [icon("terminal", 18)]),
       h("div", { class: "gx-banner-text" }, [
-        h("p", {}, [h("b", { text: "Runs on your machine." }), h("span", { class: "gx-muted", text: " Start the explorer with a folder of weights to run a method here." })]),
+        h("p", {}, [h("b", { text: "Local server only." }), h("span", { class: "gx-muted", text: " Start the local explorer with a folder of weights to run a method on a scene." })]),
         h("div", { class: "gx-banner-actions" }, [
           h("span", { class: "gx-cmdpill" }, [h("code", { text: command }), copyButton(command, "copy-run-explore", command, { cls: "is-pill" })]),
-          docLink("user_guides/inference#run-in-the-browser", "How it works"),
+          docLink("user_guides/inference#run-in-the-browser", "Inference"),
         ]),
       ]),
     ]);
@@ -3165,10 +3165,10 @@
     if (!off) loadSetup();
     var top = null;
     if (off) top = runOff();
-    else if (runLive.status === "loading") top = h("div", { class: "gx-banner is-plain" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), h("p", { text: "Asking the server which weights it reads…" })]);
+    else if (runLive.status === "loading") top = h("div", { class: "gx-banner is-plain" }, [h("span", { class: "gx-spin", "aria-hidden": "true" }), h("p", { text: "Loading the weights list…" })]);
     else if (runLive.status === "error") top = alertBox("fails", "alertCircle", "No answer from the server", [rich(runLive.error, "p")]);
     var form = h("section", { class: "gx-card gx-run-form" + (off ? " is-off" : ""), "aria-disabled": off ? "true" : null, "aria-label": "Run a method" }, [
-      h("div", { class: "gx-card-head" }, [h("h2", { class: "gx-card-title", text: "Run a method" }), h("p", { class: "gx-muted", text: "One frame, the weights you name. Nothing is trained." })]),
+      h("div", { class: "gx-card-head" }, [h("h2", { class: "gx-card-title", text: "Run a method" }), h("p", { class: "gx-muted", text: "Inference on one frame with the selected weights. No training." })]),
       h("ol", { class: "gx-steps" }, [methodStep(off), weightsStep(off), inputStep(off), optionsStep(off)]),
       goButton(off),
     ]);
@@ -3200,7 +3200,7 @@
         sizes.disconnect();
       });
     }
-    /* The floating verdict of a narrow screen stands in for the answer while the answer
+    /* The floating result bar of a narrow screen stands in for the answer while the answer
      * is out of sight. */
     var bar = root.querySelector(".gx-bar");
     var panel = document.getElementById("gx-result");

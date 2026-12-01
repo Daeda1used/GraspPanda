@@ -290,7 +290,7 @@ def _result(
             issues.append(
                 Issue(
                     f"{where}.collision_filter",
-                    "a number measured here cannot have an unknown collision filter",
+                    "a measured number cannot have an unknown collision filter",
                 )
             )
         for key in ("evaluator", "record"):
@@ -298,7 +298,7 @@ def _result(
                 issues.append(
                     Issue(
                         f"{where}.{key}",
-                        f"is required for a '{provenance}' result: it is the evidence",
+                        f"is required for a '{provenance}' result",
                     )
                 )
         if raw.get("record") and not (directory / str(raw["record"])).is_file():
@@ -352,7 +352,7 @@ def load_metafile(path: str | Path) -> Metafile:
             if not upstream.get(key):
                 issues.append(
                     Issue(
-                        f"upstream.{key}", "is required (write 'none' for a missing licence file)"
+                        f"upstream.{key}", "is required (write 'none' for a missing license file)"
                     )
                 )
     models = []
@@ -383,14 +383,14 @@ def load_metafile(path: str | Path) -> Metafile:
             author_weights = _weights(entry["author_weights"], f"{where}.author_weights", issues)
             if author_weights is not None and author_weights.source != "author":
                 issues.append(
-                    Issue(f"{where}.author_weights.source", "must be 'author': the authors' file")
+                    Issue(f"{where}.author_weights.source", "must be 'author' (released weights)")
                 )
             if weights is None or weights.source == "author":
                 issues.append(
                     Issue(
                         f"{where}.author_weights",
-                        "is for a model whose weights are another file; the authors' "
-                        "checkpoint itself is listed as its weights",
+                        "is for a model whose weights are another file; list the released "
+                        "weights file itself as `weights`",
                     )
                 )
         results = [

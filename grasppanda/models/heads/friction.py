@@ -10,12 +10,12 @@ detector read this quantity: the view stage (the best ``s`` of every view is the
 target) and the head bundle (``s`` on the angle × depth grid of the chosen view). Both
 call the functions below, so the definition exists once.
 
-``μ_worst`` is a reference behaviour with a name (``score_target``):
+``μ_worst`` is a setting with a name (``score_target``):
 
-* ``log_friction_batch_max`` (reference): the largest label value among *all* matched
-  labels of the current batch, over every seed and every view, usable or not. With the
-  GraspNet-1Billion labels this is 1.0 in practically every batch, but a batch whose
-  matched labels lack the worst level is scaled differently.
+* ``log_friction_batch_max`` (official implementations): the largest label value among
+  *all* matched labels of the current batch, over every seed and every view, usable or
+  not. With the GraspNet-1Billion labels this is 1.0 in practically every batch; a batch
+  whose matched labels lack the worst level is scaled differently.
 * ``log_friction_fixed_max``: the constant ``max_friction``; the controlled variant.
 """
 

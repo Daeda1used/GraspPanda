@@ -189,7 +189,7 @@
      options of its probe, which the file gives as indexes into `runs` and `probe_opts`, and
      the index from a key to the cell that answers it. Two records with one key are one
      experiment: the first wins, unless it shares the probe of another record and a later
-     one with the same verdict has a probe of its own (tools/make_explorer.py, index_of).
+     one with the same probe result has a probe of its own (tools/make_explorer.py, index_of).
      Idempotent. */
   function prepare(data) {
     if (data && data.cells && data.methods && !data.keyed) {
@@ -272,11 +272,11 @@
       return {
         kind: "accepted",
         symbol: "◇",
-        label: "passes the contract check" + (found.adapter ? " in the adapter " + found.adapter : "") + " · not probed",
-        short: "accepted by compose, not probed",
+        label: "config check: accepted" + (found.adapter ? " in the adapter " + found.adapter : "") + ", not probed",
+        short: "config check: accepted, not probed",
       };
     }
-    return { kind: "refused", symbol: "✗", label: "refused by the contract check", short: "refused by compose", check: true };
+    return { kind: "refused", symbol: "✗", label: "config check: refused", short: "config check: refused", check: true };
   }
 
   /* The mark of a selection: its record when one exists, else the contract check. */
@@ -314,7 +314,7 @@
    * empty, unstable, refused, fails, none; it names the colour. `empty`: no grasp was
    * predicted on any probed frame (the cell is greyed). */
   function badge(cell) {
-    if (!cell) return { kind: "none", symbol: "·", label: "not measured" };
+    if (!cell) return { kind: "none", symbol: "·", label: "no record" };
     if (cell.verdict === "runs-empty") {
       var where = cell.adapter ? " in the adapter " + cell.adapter : "";
       return { kind: "empty", symbol: "∅", label: "runs" + where + ", no grasp predicted", empty: true };
@@ -412,7 +412,7 @@
       });
     });
     // Without a record the page may still hold what compose answered (one or two
-    // changes). That is shown as the contract check, never as a verdict of a probe.
+    // changes). The page shows it as a config check, apart from probe results.
     var checked = !cell && sets.length ? contract(data, methodName, sets) : null;
     var pairs = [];
     if (!cell && !checked && parts.length > 2) {
@@ -510,7 +510,7 @@
   }
 
   /* The tile of what a method ships, at every level and at level 2. */
-  var OWN_TILE = { state: "own", label: "what the method ships: this is the method as shipped", contract: false, own: true };
+  var OWN_TILE = { state: "own", label: "component of the method config", contract: false, own: true };
 
   /* The position of a level in the data's order of levels (composes, runs, ...). */
   function levelIndex(data, level) {
@@ -596,7 +596,7 @@
     var why = side.none[cell.id];
     var words = side.none_words;
     var own = why === 0 || Boolean(cell.own);
-    return { none: own ? words[0] : why === undefined ? "not measured at level 2" : words[why], own: own, rank: -1 };
+    return { none: own ? words[0] : why === undefined ? "no training check" : words[why], own: own, rank: -1 };
   }
 
   /* A tone of level 2 as a state of a tile of the grid. */
@@ -608,7 +608,7 @@
   function learnsTile(data, found) {
     if (!found || !found.length) return { state: "none", label: "no record", contract: false };
     if (isOwn(found)) return OWN_TILE;
-    if (!data.learns) return { state: "none", label: "level 2 is not loaded", contract: false };
+    if (!data.learns) return { state: "none", label: "training check data not loaded", contract: false };
     var single = found.filter(function (cell) {
       return (cell.sets || []).length <= 1;
     });
@@ -672,12 +672,12 @@
    * not reach the level) or "undecided" (the label says why). */
   function recordTile(data, cell, level) {
     if (cell.verdict === "refused") {
-      return { state: "refused", label: "refused by compose" + (cell.kind ? " (" + cell.kind + ")" : ""), contract: false };
+      return { state: "refused", label: "config check: refused" + (cell.kind ? " (" + cell.kind + ")" : ""), contract: false };
     }
     var said = levelState(data, cell, level);
     if (said === "yes") return { state: "yes", label: "yes", contract: false };
     if (cell.verdict === "runs-unstable" && (said === "no" || said === "unstable, not repeated")) {
-      return { state: "unstable", label: said === "no" ? "no: unstable, and so was its repeat" : said, contract: false };
+      return { state: "unstable", label: said === "no" ? "no: unstable in two probes" : said, contract: false };
     }
     if (said === "no") return { state: "no", label: "no", contract: false };
     return { state: "undecided", label: said || "not checked", contract: false };
@@ -704,14 +704,14 @@
       var same = tiles.every(function (tile) {
         return tile.state === tiles[0].state;
       });
-      return same ? tiles[0] : { state: "mixed", label: "its records disagree", contract: false };
+      return same ? tiles[0] : { state: "mixed", label: "records disagree", contract: false };
     }
     if (checked) {
       return checked.ok
-        ? { state: "accepted", label: "accepted by compose, not probed", contract: true }
-        : { state: "check-refused", label: "refused by compose, not probed", contract: true };
+        ? { state: "accepted", label: "config check: accepted, not probed", contract: true }
+        : { state: "check-refused", label: "config check: refused", contract: true };
     }
-    return { state: "none", label: "no answer on this page", contract: false };
+    return { state: "none", label: "no record", contract: false };
   }
 
   /* A count with comma digit groups, as the page prints its numbers: 1,262. */
@@ -777,7 +777,7 @@
     return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
   }
 
-  /* The numbers of a record that are honest to show, as [label, text] pairs. */
+  /* The numbers of a record, as [label, text] pairs. */
   function facts(cell) {
     var out = [];
     if (!cell || cell.parameters === undefined) return out;
@@ -797,7 +797,7 @@
           .join(", "),
       ]);
     } else if (cell.levels) {
-      out.push(["fall of every loss term", "not checked (a record of the first judge)"]);
+      out.push(["fall of every loss term", "not checked (record without judge 2)"]);
     }
     if (cell.post && cell.post.grasps) {
       out.push([
@@ -819,12 +819,13 @@
     var it = data.probe.iterations;
     var fr = data.probe.frames;
     var measuredOn = capitalise(data.measured_on) + ".";
+    var noAp = data.no_accuracy || "";
     var said = {
-      runs: ["It builds, trains " + it + " iterations on " + fr + " real frames and predicts grasps.", measuredOn + " It shows that the combination works, not how well."],
-      "runs-empty": ["It builds and trains, but predicted no grasp on the test frames.", measuredOn + " It shows that the combination trains, not how well; it predicted no grasp."],
-      "runs-unstable": ["It builds and trains, but the short run was unstable.", measuredOn + " An unstable run does not show that the combination works."],
-      fails: ["It passed the config check, then stopped with an error.", measuredOn + " The error is below."],
-      refused: ["Refused by compose: nothing was built.", "The answer of `grasppanda compose`: it checks that the stages fit before anything is built. Nothing was trained."],
+      runs: ["Trains " + it + " iterations on " + fr + " dataset frames and predicts grasps.", measuredOn + " " + noAp],
+      "runs-empty": ["Trains without error. No grasp predicted on the test frames.", measuredOn + " " + noAp],
+      "runs-unstable": ["Trains with an unstable probe.", measuredOn + " A loss or a weight became non-finite, an iteration had no real seed, or a part received no gradient."],
+      fails: ["Passes the config check and stops with an error.", measuredOn + " The error is listed below."],
+      refused: ["Refused by the config check. No model is built.", "`grasppanda compose` checks the contract rules and the config before a model is built."],
     }[cell.verdict];
     if (said) return { text: said[0], full: said[1] };
     return { text: capitalise(badge(cell).label) + ".", full: "" };

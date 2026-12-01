@@ -12,7 +12,7 @@ Papers:
   Representations", NeurIPS 2025.
 * Zhang et al., "Utonia: Toward One Encoder for All Point Clouds", ICML 2026.
 
-PTv3 replaces neighbourhood search by *serialisation*: voxels are sorted along
+PTv3 replaces neighborhood search by *serialization*: voxels are sorted along
 space-filling curves (:mod:`grasppanda.ops.serialization`) and attention runs inside
 consecutive patches of the sorted sequence. A sparse convolution before every block
 supplies the positional encoding; pooling halves the grid, unpooling adds the coarse
@@ -26,7 +26,7 @@ features back through the pooling map. Three registered backbones share that eng
 * :class:`PTv3Utonia`: ``PT-v3m3``, the Sonata variant plus rotary position embedding
   of the point coordinates.
 
-All three return ``dense`` features. Points are quantised to a voxel grid owned by the
+All three return ``dense`` features. Points are quantized to a voxel grid owned by the
 backbone (``grid_size``), the network runs on one representative point per voxel (the
 first one, where the official data pipeline picks one at random), and voxel features
 are mapped back to exactly the points that produced them.
@@ -37,20 +37,20 @@ Deliberate differences from the official code, each for the backbone contract:
   the precision of the input, with the patch layout of the official flash path (fixed
   patch size, a cloud smaller than a patch forms one shorter patch). The official
   fallback without flash-attention instead shrinks the patch size to the smallest
-  cloud of the batch, which makes a cloud's result depend on its batch neighbours.
-* **Batch independence.** The serialisation depth is taken per cloud. Officially it is
+  cloud of the batch, which makes a cloud's result depend on its batch neighbors.
+* **Batch independence.** The serialization depth is taken per cloud. Officially it is
   the depth of the largest cloud in the batch, and the Hilbert curve depends on it.
   For a single cloud the two agree.
 * **Determinism.** ``shuffle_orders`` permutes the curves among the blocks in training
   mode only. Officially the shuffle also runs in evaluation mode.
 
-One quirk is kept because released weights were trained with it: in ``PT-v3m1`` the
+One behavior is kept because released weights were trained with it: in ``PT-v3m1`` the
 first positional-encoding convolution of every decoder stage reads the projected skip
 features only, not their sum with the unpooled features (``fuse_before_decoder_cpe``).
-Sonata fixed this, so :class:`PTv3Sonata` always fuses first.
+Sonata fuses first, and so does :class:`PTv3Sonata`.
 
-Provenance. Written for this code base from the papers and from the behaviour of the
-official implementations: Pointcept and PointTransformerV3 (MIT licence), and the
+Provenance. GraspPanda implementation from the papers and the behavior of the
+official implementations: Pointcept and PointTransformerV3 (MIT license), and the
 ``sonata`` / ``concerto`` / ``utonia`` packages (Apache-2.0 code). The module tree and
 parameter names (``embedding.stem``, ``enc.enc0.block0.cpe.0`` ...) follow them on
 purpose, so that official state dicts load without renaming. The Sonata, Concerto and
@@ -98,7 +98,7 @@ class _Level:
     grid: Tensor  # (n, 3) non-negative integer voxel coordinates
     batch: Tensor  # (n,) cloud of every voxel, non-decreasing
     sizes: list[int]  # voxels per cloud
-    depth: int  # bits per axis of the serialisation codes
+    depth: int  # bits per axis of the serialization codes
     code: Tensor  # (K, n) sort key along each of the K curves
     order: Tensor  # (K, n) rows in curve order
     inverse: Tensor  # (K, n) position of every row in curve order
@@ -119,7 +119,7 @@ def _patch_layout(sizes: Sequence[int], patch_size: int, device: torch.device) -
 
     A cloud with at most ``patch_size`` voxels is one patch. A larger cloud is cut into
     patches of exactly ``patch_size``; when the last one is short it is completed with
-    the voxels just before it, whose results from that patch are then discarded.
+    the voxels immediately before it, whose results from that patch are then discarded.
 
     Returns:
         ``pad``: for every slot of the padded sequence, the sequence position it holds;
@@ -269,7 +269,7 @@ class _RoPE(nn.Module):
 
 
 class _SerializedAttention(nn.Module):
-    """Multi-head self-attention inside patches of one serialised order."""
+    """Multi-head self-attention inside patches of one serialized order."""
 
     def __init__(
         self,
@@ -415,7 +415,7 @@ class _Pooling(nn.Module):
 
     ``mode="serialized"`` (PT-v3m1) merges voxels whose codes agree after dropping the
     low bits and keeps the shifted codes; ``mode="grid"`` (PT-v3m2) divides the grid
-    coordinates by the stride and serialises the coarse grid again.
+    coordinates by the stride and serializes the coarse grid again.
     """
 
     def __init__(
@@ -428,7 +428,7 @@ class _Pooling(nn.Module):
     ) -> None:
         super().__init__()
         if mode == "serialized" and (stride < 2 or stride & (stride - 1)):
-            raise ValueError(f"serialised pooling needs a power-of-two stride, got {stride}")
+            raise ValueError(f"serialized pooling needs a power-of-two stride, got {stride}")
         if stride < 1:
             raise ValueError(f"stride must be positive, got {stride}")
         self.stride, self.mode = stride, mode
@@ -723,8 +723,8 @@ class _PTv3(Backbone):
     # --------------------------------------------------------------------- forward
 
     def _voxels(self, points: PointSet) -> tuple[Tensor, Tensor, Tensor, Tensor]:
-        """Quantise per cloud. Returns grid, batch, representative row and inverse map."""
-        # Quantise in double precision, like the NumPy grid sampling of the official
+        """Quantize per cloud. Returns grid, batch, representative row and inverse map."""
+        # Quantize in double precision, like the NumPy grid sampling of the official
         # pipeline: in float32 a point that sits on a cell boundary can land on either side.
         cells = voxelize(points.coords.double(), self.grid_size, points.batch_index)
         batch, grid = cells.voxels[:, 0], cells.voxels[:, 1:]
@@ -804,8 +804,8 @@ class PTv3(_PTv3):
     The defaults are the published ScanNet semantic-segmentation model
     (``semseg-pt-v3m1-0-base``): five encoder stages of 2-2-2-6-2 blocks with 32 to 512
     channels, four decoder stages, patches of 1024 voxels, all four curves, 0.02 m
-    voxels, 6 input channels (colour and normal) and 64 output channels. For tabletop
-    clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelise at
+    voxels, 6 input channels (color and normal) and 64 output channels. For tabletop
+    clouds a finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelize at
     0.005 m).
 
     Args:
@@ -823,7 +823,7 @@ class PTv3(_PTv3):
             (``None`` means ``head_width ** -0.5``).
         attn_drop, proj_drop, drop_path: Dropout on attention weights, on projections,
             and the maximum stochastic-depth rate (linear over the blocks).
-        pre_norm: Normalise before attention and MLP (``True``) or after the residual.
+        pre_norm: Normalize before attention and MLP (``True``) or after the residual.
         shuffle_orders: Permute the curves among the blocks at every training step.
         enable_rpe: Add a learned relative-position bias to the attention logits.
         fuse_before_decoder_cpe: ``False`` reproduces the official model, whose first
@@ -840,11 +840,11 @@ class PTv3(_PTv3):
             ``grasppanda.models.backbones._pretrained.RELEASED`` or a file path. The
             encoder part of the file is loaded at construction and reported in the log.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
-        pretrained_condition: For checkpoints trained with prompt-driven normalisation
+        pretrained_condition: For checkpoints trained with prompt-driven normalization
             (Point Prompt Training, ``PT-v3m1`` with ``pdnorm_*``), which hold one set of
-            normalisation layers per training dataset: the index of the set to load, in
+            normalization layers per training dataset: the index of the set to load, in
             the order of the checkpoint's ``pdnorm_conditions`` (ScanNet, S3DIS,
             Structured3D in the released models). The other sets are dropped: the model
             stays a plain PTv3 with the statistics of that one dataset.
@@ -929,23 +929,24 @@ class PTv3Sonata(_PTv3):
 
     The defaults are the encoder stored in the released ``sonata`` and
     ``concerto_base`` checkpoints: encoder only, 3-3-3-12-3 blocks with 48 to 512
-    channels, 9 input channels (coordinates, colour, normal: set the ones you do not
+    channels, 9 input channels (coordinates, color, normal: set the ones you do not
     have to zero, as the authors advise), 0.02 m voxels. The dense output concatenates
     all five encoder stages through the pooling maps (1232 channels), which is the
-    authors' linear-probing protocol. Other released sizes differ in ``enc_channels``,
+    linear-probing protocol of the paper. Other released sizes differ in ``enc_channels``,
     ``enc_depths`` and ``enc_num_head`` only; ``docs/model_zoo_backbones.md`` lists them.
 
     Args:
         in_channels, grid_size, order, stride, enc_depths, enc_channels, enc_num_head,
         enc_patch_size, mlp_ratio, qkv_bias, qk_scale, attn_drop, proj_drop, drop_path,
         pre_norm, shuffle_orders, enable_rpe: As in :class:`PTv3`; ``stride`` may be any
-            integer here.
+            integer.
         dec_depths, dec_channels, dec_num_head, dec_patch_size: Decoder stages, used
-            when ``enc_mode`` is off. The defaults are the authors' fine-tuning decoder.
+            when ``enc_mode`` is off. The defaults are the fine-tuning decoder of the
+            release.
         layer_scale: Initial value of a learned per-channel scale on both residual
             branches; ``None`` disables it.
         mask_token: Keep the mask token of the pre-training objective as a parameter.
-            It is never used here; released checkpoints contain it.
+            This class never uses it; released checkpoints contain it.
         enc_mode: Encoder only. Off adds the decoder, whose weights no released
             self-supervised checkpoint provides.
         concat_stages: With ``enc_mode``, how many of the deepest stages are
@@ -955,7 +956,7 @@ class PTv3Sonata(_PTv3):
             ``grasppanda.models.backbones._pretrained.RELEASED`` or a file path. The
             encoder part of the file is loaded at construction and reported in the log.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
     """
 
@@ -1036,10 +1037,10 @@ class PTv3Utonia(_PTv3):
 
     The defaults are the encoder stored in the released ``utonia`` checkpoint: 54 to 576
     channels, rotary embedding with base 10 of the point coordinates in every attention
-    layer, 0.01 m voxels as in the authors' inference pipeline, 9 input channels, all
+    layer, 0.01 m voxels as in the official inference pipeline, 9 input channels, all
     five stages concatenated (1386 channels). Rotary embedding makes the features depend
-    on the scale and origin of the coordinates: the authors centre each cloud and expose
-    a scale factor in their data pipeline, which is the caller's job here.
+    on the scale and origin of the coordinates: the authors center each cloud and expose
+    a scale factor in their data pipeline, which is left to the caller.
 
     Args:
         rope_base: Base of the rotary frequencies. Every head width must be divisible
@@ -1049,7 +1050,7 @@ class PTv3Utonia(_PTv3):
             ``grasppanda.models.backbones._pretrained.RELEASED`` or a file path. The
             encoder part of the file is loaded at construction and reported in the log.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
     """
 

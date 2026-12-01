@@ -6,12 +6,13 @@
 #
 # Settings to tune:
 # * npoints, radii. The class defaults (1024 / 256 / 64 / 16 points, balls of 0.05 to
-#   0.8 m) are for rooms. Here: the 2048 / 1024 / 512 / 256 points of the
-#   GraspNet-baseline encoder and two balls per level from 0.02 to 0.3 m. By analogy.
+#   0.8 m) are for rooms. The preset uses the 2048 / 1024 / 512 / 256 points of the
+#   GraspNet-baseline encoder and two balls per level from 0.02 to 0.3 m. The value is
+#   untuned.
 # * what the proposal can resolve: features are interpolated from 2048 kept points, a
-#   sparse U-Net has one per 5 mm voxel. Expect coarser graspness maps.
+#   sparse U-Net has one per 5 mm voxel. Graspness maps are coarser.
 # * fp_mlps: every propagation level 256 wide, so the output has the 256 channels
-#   Scale-Balanced-Grasp's gated crop needs (the class default ends on 128).
+#   Scale-Balanced-Grasp's gated crop needs (the class default outputs 128).
 # * in_channels: 0, coordinates only.
 # * optimizer and schedule: the base method's.
 model:

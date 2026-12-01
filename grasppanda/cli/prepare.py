@@ -50,7 +50,11 @@ def register(commands: Any) -> None:
         ),
     )
     parser.add_argument("dataset", help="dataset name: graspnet1b or graspclutter6d")
-    parser.add_argument("--root", help="dataset directory (default: resolved as in configs)")
+    parser.add_argument(
+        "--root",
+        help="dataset directory (default: `root` of the dataset config, else "
+        "$GRASPPANDA_<DATASET>_ROOT, $GRASPPANDA_DATA/<dataset> or ./data/<dataset>)",
+    )
     parser.add_argument(
         "--check", action="store_true", help="report what the tree and the assets lack"
     )
@@ -66,8 +70,9 @@ def register(commands: Any) -> None:
     parser.add_argument(
         "--import-legacy",
         action="store_true",
-        help="with --graspness: import upstream-format files instead of generating; with "
-        "--view-grasps: import the released label files named by --view-grasps-dir",
+        help="with --graspness, import graspness files in the format of the official "
+        "implementation in place of generating them; with --view-grasps, import the released "
+        "label files in --view-grasps-dir",
     )
     parser.add_argument(
         "--compact-labels",
@@ -98,17 +103,22 @@ def register(commands: Any) -> None:
         "--scale-statistic",
         action="store_true",
         help="build the grasp-width histogram of Scale-Balanced-Grasp (needs a --config whose "
-        "dataset has a `scale_statistic` section); with --import-legacy, import the reference "
-        "file named by --scale-statistic-file",
+        "dataset has a `scale_statistic` section); with --import-legacy, import the file of "
+        "--scale-statistic-file, in the format of the official implementation",
     )
     parser.add_argument(
-        "--scale-statistic-file", metavar="PATH", help="reference file to import as scale statistic"
+        "--scale-statistic-file",
+        metavar="PATH",
+        help="statistic file of the official implementation to import; its SHA-256 must equal "
+        "`reference_sha256` of the config",
     )
     parser.add_argument(
         "--camera", help="camera of the default dataset config (graspnet1b: realsense or kinect)"
     )
     parser.add_argument("--split", help="split whose scenes are prepared (default: the config's)")
-    parser.add_argument("--scenes", help="scene ids instead of a split, e.g. 0-99 or 3,7,100-129")
+    parser.add_argument(
+        "--scenes", help="scene ids to prepare in place of a split, e.g. 0-99 or 3,7,100-129"
+    )
     parser.add_argument(
         "--config",
         help="config to prepare for (default: _base_/datasets/<dataset>_<camera>.yaml, for "
@@ -133,7 +143,7 @@ def register(commands: Any) -> None:
         "--workers",
         type=int,
         default=4,
-        help="processes for --graspness, --view-grasps and --tolerance",
+        help="processes for --graspness, --view-grasps and --tolerance (default 4)",
     )
     parser.set_defaults(handler=run)
 
@@ -384,7 +394,7 @@ def _check(args: argparse.Namespace, cls: Any) -> int:
             if not built:
                 legacy = statistic.config.source == "legacy_import"
                 source = (
-                    " --import-legacy --scale-statistic-file <reference file>" if legacy else ""
+                    " --import-legacy --scale-statistic-file <statistic file>" if legacy else ""
                 )
                 lacks(f"--scale-statistic{source} --camera {camera}{config}")
     if builds:

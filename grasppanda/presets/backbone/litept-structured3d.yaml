@@ -3,18 +3,17 @@
 # The released file `litept-small-structured3d` (152 MB, supervised semantic
 # segmentation of synthetic rooms) loads key for key into LitePT. Fetch it first: the
 # error of a missing file prints the command. `litept-small-nuscenes` loads with
-# `in_channels: 4`.
-# No grasp result is claimed for this initialisation.
+# `in_channels: 4`. No AP is measured with these weights.
 #
 # Settings to tune:
 # * pretrained_mismatch: skip. One tensor does not come from the file: the stem kernel
-#   (the release reads colour and normal, 6 channels; the grasp methods feed 3 constant
-#   ones). With `in_channels: 6` and real colour and normal the load is strict.
+#   (the release reads color and normal, 6 channels; the grasp methods feed 3 constant
+#   ones). With `in_channels: 6` and real color and normal the load is strict.
 # * grid_size: 0.005 m, the grid of GSNet, EconomicGrasp and FineGrasp; the weights were
 #   trained on rooms at 0.02 m. The convolution stages see a quarter of the extent they were
 #   trained on.
 # * output width: 72 channels, as in the `litept` preset; the stages are built that wide.
-# * optimizer and schedule: the base method's, tuned for its own encoder.
+# * optimizer and schedule: the base method's.
 # * loading a grasp checkpoint trained from this preset builds the encoder first: keep
 #   the released file in place or set `pretrained: null` (the checkpoint holds the encoder).
 model:
@@ -23,4 +22,4 @@ model:
     in_channels: 3                # constant ones; geometry enters through the grid
     grid_size: 0.005
     pretrained: litept-small-structured3d
-    pretrained_mismatch: skip     # the stem keeps its initialisation
+    pretrained_mismatch: skip     # the stem keeps its initialization

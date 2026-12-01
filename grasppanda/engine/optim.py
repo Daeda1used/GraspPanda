@@ -67,7 +67,7 @@ _UNSUPPORTED = {
 def _parameters(spec: Any, name: str) -> list[Any]:
     params = list(spec)
     if not params:
-        raise EngineError(f"optimizer '{name}' has no parameters to optimise.")
+        raise EngineError(f"optimizer '{name}' has no parameters to optimize.")
     return params
 
 

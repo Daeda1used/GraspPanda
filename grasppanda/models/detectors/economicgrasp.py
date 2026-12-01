@@ -9,43 +9,41 @@ slot           reference component           what it does
 ``backbone``   ``SparseUNet14``              per-point features from a sparse U-Net
 ``proposal``   ``GraspnessFPS``              objectness + graspness → 1024 seeds by FPS
 ``view``       ``TemplateViewStage``         300 view scores, one approach per seed
-``assigner``   ``CompactLabelAssigner``      one labelled grasp per seed at its view
-``grouper``    ``CylinderInteractionGroup``  cylinder crop whose neighbours attend
+``assigner``   ``CompactLabelAssigner``      one labeled grasp per seed at its view
+``grouper``    ``CylinderInteractionGroup``  cylinder crop whose neighbors attend
 ``head``       ``EconomicHead``              angle, depth and quality classes, width
 =============  ============================  ============================================
 
-What makes it "economic" is the supervision: the dense angle × depth grid of every
-annotated point and view is collapsed to its best cell before training
-(:mod:`grasppanda.datasets.compact_labels`), so a seed is supervised with one grasp
-instead of 48 and a batch carries megabytes of labels instead of gigabytes.
+The supervision is compact: the dense angle × depth grid of every annotated point and
+view is reduced to its best cell before training
+(:mod:`grasppanda.datasets.compact_labels`). A seed is supervised with one grasp of 48,
+and a batch carries megabytes of labels, where dense grids take gigabytes.
 
-``configs/_base_/models/economicgrasp.yaml`` is the full reference model. The
-implementation is written from the paper and from the behaviour of
-``iSEE-Laboratory/EconomicGrasp`` (commit ``7361bb6``); with the authors' checkpoint
-converted by ``tools/convert_checkpoint.py`` it is compared stage by stage against
-activations recorded from that implementation
-(``tests/integration/test_economicgrasp_parity.py``).
+``configs/_base_/models/economicgrasp.yaml`` is the full model. The implementation
+follows the paper and ``iSEE-Laboratory/EconomicGrasp`` at commit ``7361bb6``.
+``tests/integration/test_economicgrasp_parity.py`` compares it stage by stage with
+activations recorded from the official implementation, with the released weights
+converted by ``tools/convert_checkpoint.py``.
 
-Behaviours of the reference that change numbers are named options whose defaults
-reproduce it. Shared with GSNet: the training view is sampled
-(``view.train_selection``), widths are widened in the decoder only
-(``head.width_decode_gain``), the sampling kernel skips points next to the origin
-(``proposal.fps_skip_near_origin``). Its own: a seed is supervised only within 5 mm of
-its label point (``assigner.max_match_distance``) and only at a view that kept its
-label (``assigner.shared_views``), the classifiers carry a never-supervised class that
-the decoder's arg-max still considers (``head.unmatched_class``,
-``head.decode_argmax``), and the decoded score is a weighted sum of raw logits
-(``head.score_decode``).
+Settings of the official implementation that change results are options whose defaults
+match it. As in GSNet, the training view is sampled (``view.train_selection``), widths
+are widened in the decoder only (``head.width_decode_gain``), and the sampling kernel
+skips points next to the origin (``proposal.fps_skip_near_origin``). Specific to
+EconomicGrasp: a seed is supervised only within 5 mm of its label point
+(``assigner.max_match_distance``) and only at a view that kept its label
+(``assigner.shared_views``), the classifiers carry a never-supervised class that the
+decoder's arg-max still considers (``head.unmatched_class``, ``head.decode_argmax``),
+and the decoded score is a weighted sum of raw logits (``head.score_decode``).
 
-Known, deliberate differences from the reference:
+Differences from the official implementation:
 
 * One model instance trains and predicts; the mode follows ``model.train()`` /
   ``model.eval()``.
-* A frame with fewer graspable candidates than seeds yields fewer grasps instead of
-  repeats of its first grasp; a frame with none yields an empty group.
-* Which of two template views that share a labelled view keeps the label is a fixed
-  rule here. In the reference it is the outcome of an indexed assignment with repeated
-  indices, which is undefined on a GPU and differs between runs.
+* A frame with fewer graspable candidates than seeds yields fewer grasps, not repeats of
+  its first grasp; a frame with none yields an empty group.
+* A fixed rule decides which of two template views that share a labeled view keeps the
+  label. In the official implementation an indexed assignment with repeated indices
+  decides it, which is undefined on a GPU and differs between runs.
 """
 
 from __future__ import annotations
@@ -80,8 +78,8 @@ def _label_problems(assigner: Any, head: Any) -> Iterator[str]:
 
 @DETECTORS.register()
 class EconomicGrasp(SeedGraspDetector):
-    """Economic-supervision grasp detector; see the module docstring and
-    ``economicgrasp.yaml``.
+    """Predicts 6-DoF grasps from a scene point cloud with the stages of GSNet, trained with
+    one grasp label per seed and view.
 
     The arguments are those of :class:`SeedGraspDetector`. In addition to the stage
     contracts checked there, the assigner and the head bundle must agree on the kind of

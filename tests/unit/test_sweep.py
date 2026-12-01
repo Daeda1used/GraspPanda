@@ -146,7 +146,7 @@ def test_sweep_runs_cells_in_parallel_one_per_gpu(write, tmp_path, monkeypatch, 
     with monkeypatch.context() as machine:
         machine.setattr(torch.cuda, "device_count", lambda: 0)
         assert main(["sweep", str(path), "--gpus", "0"]) == 2
-        assert "PyTorch sees none here" in capsys.readouterr().err
+        assert "PyTorch sees no GPU" in capsys.readouterr().err
         machine.setattr(torch.cuda, "device_count", lambda: 9)
         assert main(["sweep", str(path), "--gpus", "7,9,a"]) == 2
         refused = capsys.readouterr().err

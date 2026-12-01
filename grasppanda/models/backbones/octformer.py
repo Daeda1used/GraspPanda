@@ -18,10 +18,10 @@ Provenance. Blocks, stages, stem and head follow ``models/octformer.py`` and
 octree, its convolutions and the interpolation are those of the optional ``ocnn``
 library (pure PyTorch, the same author). What differs: the patch tables are kept in a
 helper next to the octree in place of a subclass of it; the position encoding uses
-``ocnn``'s own depth-wise octree convolution where the reference imports a separate
-CUDA extension (``dwconv``); the 3x3x3 convolutions run on ``ocnn``'s pure-PyTorch
-``block_gemm`` path unless ``conv_method: triton`` is asked for. Loading the released
-checkpoints (OneDrive links in the official README) was not tried: this module starts
+``ocnn``'s own depth-wise octree convolution where the official implementation imports a
+separate CUDA extension (``dwconv``); the 3x3x3 convolutions run on ``ocnn``'s
+pure-PyTorch ``block_gemm`` path unless ``conv_method: triton`` is set. The released
+checkpoints (OneDrive links in the official README) are not loaded: this module starts
 from random weights.
 """
 
@@ -47,7 +47,7 @@ _MASKED = -1e3  # added to the attention logits of nodes of different clouds
 
 # Every call into ocnn below passes ``True`` for the library's non-empty flag (after the
 # stride of a convolution, after the depth of a query): only occupied octree nodes carry
-# features, as in the reference configuration.
+# features, as in the configuration of the official implementation.
 def _ocnn() -> Any:
     return require("ocnn", extra="ocnn", purpose="OctFormer (octree and octree convolutions)")
 
@@ -326,11 +326,11 @@ class OctFormer(Backbone):
     The defaults are the ScanNet segmentation model of the official repository
     (channels 96-192-384-384, 2-2-18-2 blocks, groups of 26 nodes, dilation 4, FPN width
     168) on leaves of 1 cm. ``voxel_size`` is the unit of length: a leaf of the octree.
-    Every cloud is centred on the middle of its bounding box and must fit a cube of
+    Every cloud is centered on the middle of its bounding box and must fit a cube of
     ``voxel_size * 2**octree_depth`` (10.24 m at the defaults).
 
     The groups of ``patch_size`` nodes are cut from the z-ordered nodes of the whole
-    batch, as in the reference: nodes of different clouds do not attend to each other,
+    batch, as in the official implementation: nodes of different clouds do not attend to each other,
     but where a group starts inside a cloud depends on the clouds before it, so the
     features of a cloud are not exactly those of the cloud run alone.
 

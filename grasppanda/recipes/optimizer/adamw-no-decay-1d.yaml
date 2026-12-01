@@ -1,6 +1,6 @@
 # AdamW with no weight decay on biases and normalization weights, through ParamGroups.
 #
-# The rule of timm and of most transformer recipes: only weight matrices are decayed.
+# Only weight matrices are decayed, as in timm.
 #
 # Source: the weight-decay rule of PyTorch Image Models.
 #

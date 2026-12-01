@@ -674,21 +674,20 @@ FIELDS: dict[str, str] = {
     "config check refused it",
     "compose": "the command that wrote the config; absent for a config as shipped",
     "probe": "the command that probed it, to be run after `compose` in the same directory. "
-    "It repeats the experiment, not its numbers: see about.one_run",
+    "It repeats the experiment; about.one_run lists the numbers that repeat",
     "schedule, rate": "how the probe set the learning rate (about.schedules): `constant`, the "
     "recipe's peak rate at every step, or `recipe`, the recipe's schedule run over the "
     "probe's epochs (always for a cell whose request sets the schedule); `rate` is the rate "
     "every step used under `constant`, in the first parameter group of the first optimizer. "
-    "A record without `schedule` was probed before the probe had the option, with the "
-    "recipe's schedule",
+    "A record without `schedule` used the recipe's schedule",
     "probed_as": "the cell whose probe this cell shares: both composed to the same config "
     "(the same hash), which was probed once. The numbers are in that cell",
     "adapter": "the encoder adapter compose inserted, when it did",
     "fitted": "options compose set to fit the method, beyond copying a preset",
     "refusal": "the messages of the contract rules and of the config check, whole",
     "refusal_kinds": "parallel to `refusal`, the kind of each message (about.refusal_kinds: "
-    "structural, not-implemented, fixed-by-compose, not-a-combination, policy); absent in a "
-    "record composed before compose reported kinds",
+    "structural, not-implemented, fixed-by-compose, not-a-combination, policy); absent in "
+    "some records",
     "repeat": "for a cell whose probe was runs-unstable: the same probe run once more (same "
     "command, seed and schedule), with the fields of a probe from `verdict` to `run`. A "
     "class counts a run as unstable only when the repeat was unstable too",
@@ -700,9 +699,8 @@ FIELDS: dict[str, str] = {
     "real_seeds, supervised_seeds": "minimum and mean over the iterations of the fraction of "
     "seed slots with a real seed and of seeds that took part in the grasp losses, and the "
     "number of iterations at zero",
-    "judge": "2 for a record judged by judge 2, which holds the fields from `trend` to "
-    "`lr_factor`; absent for a record of the first judge, which holds none of them (about."
-    "judges)",
+    "judge": "2 for a record of rule version 2, which holds the fields from `trend` to "
+    "`lr_factor`; absent for a record of version 1, which holds none of them (about.judges)",
     "trend": "per loss term and for the total `loss`, over the iterations in which the term "
     "was active (reported, finite and not exactly 0.0): [first, last_quarter, fall], its value "
     "at the first of them, the mean of the last ceil(active / 4) of them, and (first - "
@@ -711,25 +709,25 @@ FIELDS: dict[str, str] = {
     "active": "per loss term active in fewer iterations than ran: the number it was active in",
     "flags": "per loss term with a flag: the flags that hold. "
     + "; ".join(f"`{name}`: {meaning}" for name, meaning in TREND_FLAGS.items()),
-    "no_gradient": JUDGE_FIELDS["no_gradient"] + ". In a record of the first judge (only "
-    "when its probe had the check): the top-level parts without a non-zero gradient",
+    "no_gradient": JUDGE_FIELDS["no_gradient"] + ". In a record of version 1 (where its probe "
+    "had the check): the top-level parts without a non-zero gradient",
     "unchanged": JUDGE_FIELDS["unchanged"],
     "checked": "[units, parts] with trainable parameters, over which `no_gradient` and "
     "`unchanged` were checked",
     "score_quantiles": JUDGE_FIELDS["score_quantiles"],
     "learning_rate, lr_factor": JUDGE_FIELDS["learning_rate"] + "; " + JUDGE_FIELDS["lr_factor"],
     "losses_per_iteration": f"not in this file: the side file measured_combinations/{SERIES_NAME} "
-    "holds, for every cell of judge 2 with a probe of its own, "
+    "holds, for every cell of version 2 with a probe of its own, "
     + JUDGE_FIELDS["losses_per_iteration"],
     "timing": "seconds per iteration, peak GPU memory (MiB) and wall time of the probe (s)",
     "postprocessing": "for post cells: the steps of the variant `post`, and per predicted "
     "frame the number of grasps predicted and left after every step. The grasps are those "
     "of a detector trained for the iterations of the probe",
-    "notes": "what the probe changed or noticed, in its own words: for example a batch "
-    "smaller than the recipe's because the split has fewer frames",
+    "notes": "notes of the probe on its settings, for example a batch smaller than the "
+    "recipe's for a split with fewer frames",
     "run": "the id of the run that measured the cell (about.runs): date, environment and, "
-    "where recorded, commit. A record is replaced when its config changes, not when the "
-    "code of a component does",
+    "where recorded, commit. A change of the config replaces the record; a change of the "
+    "code of a component does not",
 }
 
 _FITTED = re.compile(r"(in_channels|out_channels): (\d+)|added `(data[\w.]+)`")
@@ -901,14 +899,14 @@ def compact(record: dict[str, Any]) -> dict[str, Any]:
 
 #: Which judge a record was judged by, as the measured file says it (``about.judges``).
 JUDGES = (
-    "A record with `judge: 2` was judged by judge 2 (grasppanda.combine.probe): "
-    "`runs-empty` is a verdict, a dead top-level part makes a run "
-    "`runs-unstable`, and the record holds the trend and flags of every loss term, the units "
-    "without a gradient, the unchanged parts, the score quantiles and the learning-rate decay; "
-    "the loss of every iteration is in the side file. A record without `judge` was judged by "
-    "the first judge: it had no `runs-empty` (a run that predicted no grasp on any frame is "
-    "`runs`), it holds none of those fields, and it was checked for dead top-level parts only "
-    "if its probe had that check (then `no_gradient` is in the record)."
+    "`judge` is the version of the result rules of a record. A record with `judge: 2` "
+    "follows the rules of grasppanda.combine.probe: `runs-empty` is a result, a dead "
+    "top-level part makes a run `runs-unstable`, and the record holds the trend and flags of "
+    "every loss term, the units without a gradient, the unchanged parts, the score quantiles "
+    "and the learning-rate decay. The loss of every iteration is in the side file. A record "
+    "without `judge` follows version 1: it has no `runs-empty` (a run that predicted no grasp "
+    "on any frame is `runs`) and none of those fields, and it holds `no_gradient`, for "
+    "top-level parts, only where its probe had that check."
 )
 
 
@@ -946,7 +944,7 @@ def merge_series(
                 "measured_combinations.json: per cell, per loss term and for the total `loss`, "
                 f"{JUDGE_FIELDS['losses_per_iteration']}. Written by `python -m "
                 "tools.probe_grid export`; the record of a cell holds the trend computed from "
-                "these values. No number here is an accuracy."
+                "these values. The values are losses, not accuracies."
             ),
             "records": "measured_combinations.json",
         },
@@ -1067,8 +1065,8 @@ def merge(
     return {
         "about": {
             "what": (
-                "Measured outcomes of `grasppanda compose` + `grasppanda probe` for the grid "
-                "of grasppanda.combine.grid. No number here is an accuracy; see "
+                "Results of `grasppanda compose` and `grasppanda probe` for the grid of "
+                "grasppanda.combine.grid. No number in this file is an accuracy. Page: "
                 "docs/advanced_guides/measured_combinations.md."
             ),
             "verdicts": VERDICTS,
@@ -1076,23 +1074,23 @@ def merge(
             "probe": probe,
             "runs": {key: runs[key] for key in sorted(runs, key=_run_number) if key in used},
             "one_run": (
-                "A cell is one run, and training on a GPU is not repeatable here. The config "
-                "hash and the parameter count repeat exactly and the losses of the first "
-                "iteration to the digits given; later losses, `real_seeds`, "
-                "`supervised_seeds`, `grasps_per_frame` and, for a combination near the edge, "
-                "the split between `runs` and `runs-unstable` are those of the recorded run "
-                "and differ in the next one."
+                "A cell is one run. Training on a GPU is not repeatable: the config hash and "
+                "the parameter count repeat exactly, and the losses of the first iteration "
+                "repeat to the digits given. Later losses, `real_seeds`, `supervised_seeds`, "
+                "`grasps_per_frame` and, for a combination near the edge, the split between "
+                "`runs` and `runs-unstable` differ between runs."
             ),
             "scale_statistic": (
-                "Configs that read the width histogram of Scale-Balanced-Grasp were probed with "
-                "the reference's own file (`scale_statistic.source: legacy_import`, the SHA-256 "
-                "in the probe command): the native histogram is a statistic of a whole training "
-                "split, and a probe reads eight frames."
+                "Configs that read the width histogram of Scale-Balanced-Grasp are probed with "
+                "the histogram file of the official implementation (`scale_statistic.source: "
+                "legacy_import`, the SHA-256 in the probe command). The histogram that "
+                "GraspPanda computes is a statistic of a whole training split, and a probe "
+                "reads eight frames."
             ),
             "timing": (
                 "`timing` holds seconds per iteration, peak GPU memory and wall time of a "
-                "probe. A run probes as many configs at a time on one GPU as its "
-                "`probes_at_a_time` says. The values are an order of magnitude."
+                "probe. `probes_at_a_time` of a run is the number of configs probed at a time "
+                "on one GPU. The values give an order of magnitude."
             ),
             "judges": JUDGES,
             "schedules": SCHEDULES,
@@ -1232,8 +1230,21 @@ def rehash(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(
+        description="Probe every cell of the combination grid and record the result of each probe."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
+    summaries = {
+        "run": "compose and probe the cells of the grid; an interrupted run continues",
+        "status": "print the recorded and missing cells of a run",
+        "export": "write the records of a run into the measured file",
+        "rehash": "replace config hashes of the former scheme, which included the defaults of "
+        "the installed PyTorch, with the current hashes",
+        "refresh": "rewrite the measured file for the current grid without probing: drop the "
+        "records of removed cells and list the cells without a record",
+        "repeat": "probe again each runs-unstable config of a run that has no repeat, and "
+        "record the repeat",
+    }
     handlers = (
         ("run", run),
         ("status", status),
@@ -1243,32 +1254,52 @@ def main(argv: list[str] | None = None) -> int:
         ("repeat", repeat),
     )
     for label, handler in handlers:
-        sub = commands.add_parser(label, help=(handler.__doc__ or "").split(".")[0] or None)
+        sub = commands.add_parser(label, help=summaries[label])
         if label not in ("rehash", "refresh"):
-            sub.add_argument("--name", default="current", help="name of the run directory")
+            sub.add_argument(
+                "--name", default="current", help="name of the run directory (default current)"
+            )
         else:
-            sub.add_argument("--to", default=str(EXPORT), help="the measured file to rewrite")
+            sub.add_argument(
+                "--to",
+                default=str(EXPORT),
+                help="measured file to rewrite (default: "
+                "docs/advanced_guides/measured_combinations.json)",
+            )
         sub.set_defaults(handler=handler)
         if label == "repeat":
             sub.add_argument("--only", nargs="+", help="glob patterns of cell ids")
             sub.add_argument("--jobs", type=int, default=2, help="probes at a time (default 2)")
-            sub.add_argument("--iters", type=int, default=20, help="as the run was made")
-            sub.add_argument("--frames", type=int, default=8, help="as the run was made")
-            sub.add_argument("--timeout", type=float, default=1200.0, help="seconds per probe")
+            sub.add_argument(
+                "--iters",
+                type=int,
+                default=20,
+                help="training iterations, as in the run (default 20)",
+            )
+            sub.add_argument(
+                "--frames", type=int, default=8, help="training frames, as in the run (default 8)"
+            )
+            sub.add_argument(
+                "--timeout", type=float, default=1200.0, help="seconds per probe (default 1200)"
+            )
         if label == "run":
             sub.add_argument(
                 "--no-repeat",
                 dest="repeat",
                 action="store_false",
-                help="do not probe a runs-unstable config a second time (by default it is, "
-                "and the record keeps the repeat: a class counts a run as unstable only when "
-                "the repeat was unstable too)",
+                help="probe a runs-unstable config once; by default it is probed a second "
+                "time, the record keeps the repeat, and a run counts as unstable only when the "
+                "repeat is unstable too",
             )
             sub.add_argument("--groups", nargs="+", help="cell groups to run (default: all)")
             sub.add_argument("--only", nargs="+", help="glob patterns of cell ids")
             sub.add_argument("--jobs", type=int, default=2, help="probes at a time (default 2)")
-            sub.add_argument("--iters", type=int, default=20)
-            sub.add_argument("--frames", type=int, default=8)
+            sub.add_argument(
+                "--iters", type=int, default=20, help="training iterations per probe (default 20)"
+            )
+            sub.add_argument(
+                "--frames", type=int, default=8, help="training frames per probe (default 8)"
+            )
             sub.add_argument(
                 "--predict-frames",
                 type=int,
@@ -1278,8 +1309,8 @@ def main(argv: list[str] | None = None) -> int:
                 "--seed",
                 type=int,
                 help="train every probe with `runtime.seed=<seed>`; the records then carry the "
-                "hash of the config with that seed, so a probe of another seed never stands "
-                "for it (default: the seed of the config)",
+                "hash of the config with that seed, so that records of different seeds do not "
+                "mix (default: the seed of the config)",
             )
             sub.add_argument(
                 "--schedule",
@@ -1290,7 +1321,9 @@ def main(argv: list[str] | None = None) -> int:
                 "recipe's schedule over the probe's epochs, as `grasppanda probe` does). A "
                 "cell whose request sets the schedule is probed with it either way",
             )
-            sub.add_argument("--timeout", type=float, default=1200.0, help="seconds per probe")
+            sub.add_argument(
+                "--timeout", type=float, default=1200.0, help="seconds per probe (default 1200)"
+            )
             sub.add_argument(
                 "--retries",
                 type=int,
@@ -1310,8 +1343,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             sub.add_argument(
                 "--commit",
-                help="commit of the code that is probed, when it runs from an exported copy "
-                "of the repository and git cannot say",
+                help="commit of the probed code when it runs from an exported copy of the "
+                "repository without git metadata",
             )
             sub.add_argument(
                 "--scale-statistic-sha",
@@ -1319,7 +1352,12 @@ def main(argv: list[str] | None = None) -> int:
                 "file of this SHA-256 (the native one is a statistic of the whole training split)",
             )
         if label == "export":
-            sub.add_argument("--to", default=str(EXPORT), help="file to write")
+            sub.add_argument(
+                "--to",
+                default=str(EXPORT),
+                help="measured file to write (default: "
+                "docs/advanced_guides/measured_combinations.json)",
+            )
             sub.add_argument(
                 "--fresh",
                 action="store_true",

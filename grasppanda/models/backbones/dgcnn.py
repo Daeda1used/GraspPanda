@@ -7,19 +7,19 @@ Paper: Wang, Sun, Liu, Sarma, Bronstein, Solomon, "Dynamic Graph CNN for Learnin
 Point Clouds", ACM Transactions on Graphics 2019.
 
 Three EdgeConv layers at full resolution. Each connects every point to its ``k``
-nearest neighbours, runs a shared MLP on the edge ``(x_j - x_i, x_i)`` and max-pools
+nearest neighbors, runs a shared MLP on the edge ``(x_j - x_i, x_i)`` and max-pools
 over the edges. The first graph is built in space; the later ones in *feature* space,
 recomputed in every forward pass (hence "dynamic"), so that points far apart but alike
-become neighbours. The three results and a max-pooled vector of the whole cloud are
+become neighbors. The three results and a max-pooled vector of the whole cloud are
 fused into one feature per input point. No subsampling: ``output = "dense"``.
 
-Differences from the upstream, each because the slot needs it:
+Differences from dgcnn.pytorch, each required by the slot:
 
-* the neighbour search runs per cloud of the packed batch and in blocks of queries, so
+* the neighbor search runs per cloud of the packed batch and in blocks of queries, so
   a 20 000-point frame never builds its 20 000 x 20 000 distance matrix at once;
-* the coordinates are the first input channels (``coords_as_features``); the upstream
-  S3DIS model reads them from a 9-channel input (position, colour, room-normalised
-  position) and searches its first neighbours in the last three;
+* the coordinates are the first input channels (``coords_as_features``); dgcnn.pytorch's
+  S3DIS model reads them from a 9-channel input (position, color, room-normalized
+  position) and searches its first neighbors in the last three;
 * the classifier and its dropout are left to the grasp stages.
 """
 
@@ -71,15 +71,15 @@ def _point_block(inputs: int, outputs: int) -> nn.Sequential:
 
 @BACKBONES.register()
 class DGCNN(Backbone):
-    """Dynamic Graph CNN: EdgeConv over k-nearest-neighbour graphs, features on every point.
+    """Dynamic Graph CNN: EdgeConv over k-nearest-neighbor graphs, features on every point.
 
-    The defaults are the S3DIS segmentation network of the PyTorch reference: three
-    EdgeConv layers of 64 channels with 20 neighbours, a 1024-channel global vector,
+    The defaults are the S3DIS segmentation network of dgcnn.pytorch: three
+    EdgeConv layers of 64 channels with 20 neighbors, a 1024-channel global vector,
     256 output channels.
 
     Args:
         in_channels: Feature channels per point besides the coordinates.
-        k: Neighbours per point. Every cloud needs more than ``k`` points.
+        k: Neighbors per point. Every cloud needs more than ``k`` points.
         width: Channels of the EdgeConv layers.
         emb_dims: Channels of the vector that is max-pooled over each cloud and given
             back to all its points. It makes every feature depend on the whole cloud,
@@ -91,7 +91,7 @@ class DGCNN(Backbone):
         coords_as_features: Put the coordinates in front of the input features. Needed
             whenever the data pipeline feeds constants (``point_features: ones``),
             because an EdgeConv sees geometry only through its input channels.
-        knn_chunk: Queries per block of the neighbour search; trades memory for speed.
+        knn_chunk: Queries per block of the neighbor search; trades memory for speed.
     """
 
     output = "dense"
@@ -144,7 +144,7 @@ class DGCNN(Backbone):
         sizes = cloud_sizes(points)
         if min(sizes) <= self.k:
             raise ContractError(
-                f"DGCNN connects every point to its {self.k} nearest neighbours, so every "
+                f"DGCNN connects every point to its {self.k} nearest neighbors, so every "
                 f"cloud needs more than {self.k} points; cloud {sizes.index(min(sizes))} of "
                 f"the batch has {min(sizes)}. Lower k or feed larger clouds."
             )

@@ -69,7 +69,7 @@ class WorkspaceFilter(PostProcessor):
     AnyGrasp SDK (``lims``) ship the same step.
 
     Args:
-        x, y, z: ``[min, max]`` in metres, or ``None``.
+        x, y, z: ``[min, max]`` in meters, or ``None``.
         transform: ``(4, 4)`` rigid transform from the frame of the grasps to the frame
             of the box, as nested lists or the path of a ``.npy`` or text file. The
             grasps themselves stay in their frame.
@@ -122,14 +122,14 @@ class ApproachAngleFilter(PostProcessor):
 
     Args:
         direction: ``table_normal``, ``camera``, or a vector ``[x, y, z]`` in the frame
-            of the grasps (it is normalised).
+            of the grasps (it is normalized).
         max_angle: Half-angle of the cone, degrees, in ``(0, 180]``.
         min_keep: When fewer grasps pass, keep the ``min_keep`` best-aligned ones
             instead (the fallback of ThinkGrasp's gravity cone). ``0`` may return none.
         plane: With ``table_normal``: the table as ``[a, b, c, d]`` (unit normal towards
-            the camera, metres) instead of fitting it to the cloud.
+            the camera, meters) instead of fitting it to the cloud.
         cloud: With ``table_normal``: the cloud the plane is fitted to.
-        plane_threshold: With ``table_normal``: inlier distance of the fit, metres.
+        plane_threshold: With ``table_normal``: inlier distance of the fit, meters.
         min_inliers: With ``table_normal``: refuse a fitted plane that holds a smaller
             share of the cloud.
     """
@@ -216,27 +216,27 @@ class TablePlaneFilter(PostProcessor):
     widths. Its eight corners must stay ``clearance`` above the table plane. The plane
     is fitted to the cloud (RANSAC, the largest plane) or given. ZeroGrasp's detector
     tests the gripper's box vertices against ``z = 0`` of a calibrated table frame in
-    the same way; here no calibration is needed.
+    the same way; this filter needs no calibration.
 
     A cloud-based collision filter sees the table only where the table is in the cloud;
     a workspace crop or a shadow removes it. This filter extends it as a plane.
 
     Args:
-        clearance: Required height of every gripper corner above the plane, metres.
+        clearance: Required height of every gripper corner above the plane, meters.
         plane: The table as ``[a, b, c, d]`` with ``a·x + b·y + c·z + d`` the height of
-            a point in metres (unit normal towards the camera), in the frame of the
+            a point in meters (unit normal towards the camera), in the frame of the
             grasps. ``None`` fits it to the cloud of each frame.
         cloud: The cloud the plane is fitted to; ``points`` is used when ``full_points``
             is absent.
-        plane_threshold: Inlier distance of the fit, metres.
+        plane_threshold: Inlier distance of the fit, meters.
         min_inliers: Refuse a fitted plane that holds a smaller share of the cloud.
-        finger_length: Length of the gripper box behind the fingertips, metres.
+        finger_length: Length of the gripper box behind the fingertips, meters.
     """
 
     status = "tested"
     source = (
-        "Generic; the table test of the ZeroGrasp collision detector (Iwase et al., "
-        "CVPR 2025) with a plane fitted to the cloud instead of a calibrated table frame"
+        "Generic; the table test of the ZeroGrasp collision filter (Iwase et al., "
+        "CVPR 2025) with a plane fitted to the cloud in place of a calibrated table frame"
     )
     primary = "clearance"
 
@@ -261,7 +261,7 @@ class TablePlaneFilter(PostProcessor):
         self.finger_length = finger_length
 
     def heights(self, grasps: GraspGroup, plane: Tensor) -> Tensor:
-        """``(G,)`` height of the lowest gripper corner above the plane, metres."""
+        """``(G,)`` height of the lowest gripper corner above the plane, meters."""
         finger_width = grasps.gripper.finger_width
         ends = torch.stack([grasps.depth - self.finger_length - finger_width, grasps.depth], dim=1)
         half_y = grasps.width / 2 + finger_width
@@ -299,7 +299,7 @@ class MaskFilter(PostProcessor):
     instance or a language-grounded segmentation projected onto the cloud). A grasp is
     kept when a masked point lies within ``max_distance`` of its grasp point. Seed-based
     detectors put the grasp point on a point of the cloud, so a small distance selects
-    exactly the grasps seeded on the target; HGGD computes its centres, so the distance
+    exactly the grasps seeded on the target; HGGD computes its centers, so the distance
     is a tolerance. Contact-GraspNet (``filter_grasps``) and the AnyGrasp SDK
     (``apply_object_mask``) select grasps this way.
 
@@ -308,7 +308,7 @@ class MaskFilter(PostProcessor):
 
     Args:
         mask: Name of the mask in ``observation.masks``.
-        max_distance: Largest distance between a grasp point and a masked point, metres.
+        max_distance: Largest distance between a grasp point and a masked point, meters.
         invert: Keep the grasps that are *not* on the mask (avoid an object).
     """
 

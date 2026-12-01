@@ -2,7 +2,7 @@
 
 The page served by ``grasppanda explore`` names a ported method (or the selection composed
 on the page), a weights file and an input: the synthetic example scene, or a depth image
-with its intrinsics, an optional colour image and an optional workspace box.
+with its intrinsics, an optional color image and an optional workspace box.
 :class:`Runner` checks the request, runs :class:`~grasppanda.apis.GraspInferencer` on that
 one frame in a worker thread, and keeps what ``grasppanda demo`` prints and draws: the
 picture, the best grasps, the counts through the post-processing chain and the
@@ -105,7 +105,7 @@ _HINTS = {
 _INTRINSICS = (
     "a depth image needs the intrinsics of the camera that took it: fx, fy, cx, cy in pixels, "
     "for example 925, 925, 640, 360. Without them a depth image cannot become a point cloud. "
-    "Your camera's SDK reports them (RealSense: rs-enumerate-devices -c)."
+    "The SDK of the camera reports them (RealSense: rs-enumerate-devices -c)."
 )
 
 
@@ -689,13 +689,14 @@ class Runner:
         if kind == "example":
             if given:
                 raise RunError(
-                    "the example scene brings its own depth image, colour image and intrinsics; "
+                    "the example scene has its own depth image, color image and intrinsics; "
                     f"{', '.join(given)} cannot be combined with it",
                     "input",
                 )
         elif request.get("depth") in (None, ""):
             raise RunError(
-                "choose a depth image: a 16-bit PNG in millimetres or a .npy in metres", "input"
+                "choose a depth image: a 16-bit PNG in millimeters or a .npy file in meters",
+                "input",
             )
         work = Path(tempfile.mkdtemp(prefix="grasppanda-run-"))
         plan = _Plan(
@@ -727,7 +728,7 @@ class Runner:
             request.get("workspace"),
             6,
             "the workspace box is six numbers, the corners (xmin, ymin, zmin, xmax, ymax, "
-            "zmax) of a box in the camera frame in metres; leave all six empty for none",
+            "zmax) of a box in the camera frame in meters; leave all six empty for none",
         )
         stored: dict[str, str] = {}
         try:
@@ -742,7 +743,7 @@ class Runner:
             plan.depth = readers.read_depth(path)
             if request.get("rgb") not in (None, ""):
                 path, plan.rgb_name = _store(
-                    request["rgb"], "rgb", "colour image", _RGB_SUFFIXES, plan.work
+                    request["rgb"], "rgb", "color image", _RGB_SUFFIXES, plan.work
                 )
                 stored[str(path)] = plan.rgb_name
                 _check_size(path, plan.rgb_name)
@@ -875,7 +876,7 @@ class Runner:
         depth = plan.depth
         assert depth is not None and plan.intrinsics is not None
         scale = 1000.0 if depth.dtype.kind in "ui" else 1.0
-        unit = "millimetres" if scale == 1000.0 else "metres"
+        unit = "millimeters" if scale == 1000.0 else "meters"
         call = {
             "depth": depth,
             "intrinsics": np.asarray(plan.intrinsics, dtype=np.float64),
@@ -886,7 +887,7 @@ class Runner:
         )
         if plan.rgb is not None:
             call["rgb"] = plan.rgb
-            line += f"; colour {plan.rgb_name}"
+            line += f"; color {plan.rgb_name}"
         if plan.workspace is not None:
             call["workspace"] = plan.workspace
             line += "; workspace " + " ".join(f"{value:g}" for value in plan.workspace)

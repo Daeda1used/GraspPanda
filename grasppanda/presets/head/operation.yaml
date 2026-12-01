@@ -1,10 +1,9 @@
 # OperationHead as GraspNet-baseline uses it: score, angle class, width and tolerance per
 # (angle, depth bin).
 #
-# The class defaults are the reference values; what cannot be guessed is what it reads.
-# It expects crop features with a depth axis (DepthCylinderGroup) and supervises a grasp
-# tolerance, a derived label the training dataset must serve: the `tolerance` section,
-# built with
+# The class defaults are the values of the official implementation. The head expects
+# crop features with a depth axis (DepthCylinderGroup) and supervises a grasp tolerance,
+# a derived label that the training dataset must serve in the `tolerance` section, built with
 #   grasppanda prepare <dataset> --tolerance --config <this config>
 # A base config that has the section keeps its own.
 #
@@ -22,13 +21,13 @@ model:
     num_depth: 4
     depth_step: 0.01
     hidden_channels: 128
-    width_decode_gain: 1.2        # reference quirk
+    width_decode_gain: 1.2        # as in the official implementation
     max_tolerance: 0.05
     score_target: log_friction_batch_max   # must equal view.score_target
     max_friction: 1.0
     min_score_target: 0.1
     score_supervision: supervised_depths
-    score_decode: score_x_tolerance   # reference quirk
+    score_decode: score_x_tolerance   # as in the official implementation
     score_loss: {type: SmoothL1, weight: 0.2, beta: 1.0}
     angle_loss: {type: CrossEntropy, weight: 0.2}
     width_loss: {type: SmoothL1, weight: 0.2, beta: 1.0}

@@ -1,9 +1,9 @@
 """Bridge to the point-cloud convolutions of PyTorch Geometric.
 
 PyTorch Geometric (Fey and Lenssen, "Fast Graph Representation Learning with PyTorch
-Geometric", ICLR 2019 workshop; MIT licence) implements the message-passing layers of
+Geometric", ICLR 2019 workshop; MIT license) implements the message-passing layers of
 many point-cloud papers. :class:`PyGPointEncoder` stacks one of them at full resolution
-on a k-nearest-neighbour graph and returns a feature per input point:
+on a k-nearest-neighbor graph and returns a feature per input point:
 
 * ``conv: pointnet``: ``PointNetConv``, the layer of PointNet++ (NeurIPS 2017);
 * ``conv: edge``: ``EdgeConv``, the layer of DGCNN (ACM TOG 2019);
@@ -11,7 +11,7 @@ on a k-nearest-neighbour graph and returns a feature per input point:
   Transformer (ICCV 2021);
 * ``conv: pointgnn``: ``PointGNNConv``, the layer of Point-GNN (CVPR 2020).
 
-The graph is built here, with a blocked neighbour search per cloud, so the bridge needs
+The graph is built here, with a blocked neighbor search per cloud, so the bridge needs
 ``torch_geometric`` alone (its own ``knn_graph`` asks for further compiled packages).
 Only the layers come from the library: the stack around them (stem, batch norm,
 residual, output projection) is this module's and is not a published network.
@@ -52,27 +52,27 @@ class PyGPointEncoder(Backbone):
     """A stack of PyTorch Geometric point convolutions with features on every input point.
 
     ``stem -> [conv -> batch norm -> ReLU (+ residual when widths agree)] x L -> linear``
-    on one spatial k-nearest-neighbour graph per frame. No subsampling, so the receptive
-    field is ``L`` hops of ``k`` neighbours: local features, comparable to a shallow
+    on one spatial k-nearest-neighbor graph per frame. No subsampling, so the receptive
+    field is ``L`` hops of ``k`` neighbors: local features, comparable to a shallow
     sparse CNN, not to a U-Net.
 
     Args:
         in_channels: Feature channels per point besides the coordinates.
-        conv: Which layer to stack: ``pointnet`` (max over an MLP of neighbour feature
+        conv: Which layer to stack: ``pointnet`` (max over an MLP of neighbor feature
             and offset), ``edge`` (max over an MLP of ``(x_i, x_j - x_i)``),
             ``point_transformer`` (vector attention with a learned position encoding),
             ``pointgnn`` (Point-GNN's update with a learned alignment offset; all
             ``channels`` must be equal).
         channels: Output width of every layer.
         out_channels: Channels of the returned features.
-        k: Neighbours per point (the point itself included). Every cloud needs at least
+        k: Neighbors per point (the point itself included). Every cloud needs at least
             ``k`` points.
         coords_as_features: Put the coordinates in front of the input features.
             ``edge`` sees geometry only this way; the other layers also receive the
-            neighbour offsets from the library.
+            neighbor offsets from the library.
         conv_args: Further keyword arguments of the library layer, e.g.
             ``{aggr: mean}``.
-        knn_chunk: Queries per block of the neighbour search.
+        knn_chunk: Queries per block of the neighbor search.
     """
 
     output = "dense"
@@ -157,7 +157,7 @@ class PyGPointEncoder(Backbone):
             x = torch.cat([coords, feats], dim=-1)
         rows = _knn_rows(coords, sizes, self.k, self.knn_chunk)
         target = torch.arange(len(coords), device=coords.device).repeat_interleave(self.k)
-        edges = torch.stack([rows.reshape(-1), target])  # messages flow neighbour -> point
+        edges = torch.stack([rows.reshape(-1), target])  # messages flow neighbor -> point
         x = self.stem(x)
         for layer, norm in zip(self.convs, self.norms):
             out = layer(x, edges) if self.conv == "edge" else layer(x, coords, edges)

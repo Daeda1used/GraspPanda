@@ -9,26 +9,24 @@ slot           reference component         what it does
 ``backbone``   ``PointNet2``               1024 seeds with 256 channels (sub-sampled)
 ``proposal``   ``SubsampledSeeds``         the backbone's subsample is the seed set
 ``view``       ``ObjectnessViewStage``     objectness + 300 view scores, arg-max view
-``assigner``   ``NearestLabelAssigner``    labels, crop frame and crop centre from labels
+``assigner``   ``NearestLabelAssigner``    labels, crop frame and crop center from labels
 ``grouper``    ``DepthCylinderGroup``      one scene-cloud cylinder per depth bin
 ``head``       ``OperationHead``           score, angle class, width, tolerance
 =============  ==========================  ==============================================
 
-``configs/_base_/models/graspnet_baseline.yaml`` is the full reference model. The
-implementation is written from the paper and from the behaviour of
-``graspnet/graspnet-baseline`` (commit ``fb2f089``); with the authors' checkpoint
-converted by ``tools/convert_checkpoint.py`` it is compared stage by stage against
-activations recorded from that implementation
-(``tests/integration/test_baseline_parity.py``).
+``configs/_base_/models/graspnet_baseline.yaml`` is the full model. The implementation
+follows the paper and ``graspnet/graspnet-baseline`` at commit ``fb2f089``.
+``tests/integration/test_baseline_parity.py`` compares it stage by stage with activations
+recorded from the official implementation, with the released weights converted by
+``tools/convert_checkpoint.py``.
 
-What sets it apart from the methods with dense features (GSNet, EconomicGrasp, FineGrasp)
-is visible in the contracts, slot by slot: the backbone returns ``subsampled`` features,
-so a proposal that scores every scene point is refused; the grouper has
-``support = "scene"`` and emits ``(seed, depth, channel)``, so a head written for
-``(seed, channel)`` is refused.
+The contracts separate it from the methods with dense features (GSNet, EconomicGrasp,
+FineGrasp), slot by slot: the backbone returns ``subsampled`` features, so a proposal that
+scores every scene point is refused; the grouper has ``support = "scene"`` and emits
+``(seed, depth, channel)``, so a head written for ``(seed, channel)`` is refused.
 
-Behaviours of the reference that change numbers are named options whose defaults
-reproduce it: the training crop is centred at the matched label point, not at the seed
+Settings of the official implementation that change results are options whose defaults
+match it: the training crop is centered at the matched label point, not at the seed
 (``assigner.crop_centre``); only seeds on an object are supervised
 (``assigner.supervise``); the score target is scaled by the worst friction level of
 the batch (``score_target`` of the view stage and the head); widths are widened in the
@@ -36,12 +34,12 @@ decoder only (``head.width_decode_gain``); the decoded score is multiplied by th
 predicted tolerance (``head.score_decode``); background seeds yield no grasp
 (``view.reject_background``).
 
-Known, deliberate differences from the reference:
+Differences from the official implementation:
 
 * One model instance trains and predicts; the mode follows ``model.train()`` /
   ``model.eval()``.
-* Losses are means over the supervised entries; the reference divides the sum by the
-  count plus 1e-6. Losses over an empty selection are zero rather than NaN.
+* Losses are means over the supervised entries; the official implementation divides the
+  sum by the count plus 1e-6. Losses over an empty selection are zero, not NaN.
 """
 
 from __future__ import annotations
@@ -67,7 +65,7 @@ def _target_problems(view: Any, head: Any, get: Callable[[Any, str], Any]) -> It
     """Compare the score encoding of the view stage and the head bundle.
 
     Only when both use the score definition of :mod:`grasppanda.models.heads.friction`:
-    a stage with a target of its own kind (a view graspness, a normalised score grid)
+    a stage with a target of its own kind (a view graspness, a normalized score grid)
     shares no definition with the other, even where an option happens to have the same
     name.
     """
@@ -85,7 +83,8 @@ def _target_problems(view: Any, head: Any, get: Callable[[Any, str], Any]) -> It
 
 @DETECTORS.register()
 class GraspNetBaseline(SeedGraspDetector):
-    """The GraspNet-1Billion baseline; see the module docstring and ``graspnet_baseline.yaml``.
+    """Predicts 6-DoF grasps from a scene point cloud, scored per seed and view on
+    depth-sliced cylinder crops of the scene.
 
     The arguments are those of :class:`SeedGraspDetector`. On top of its contract checks,
     two things that a pair of stages states separately are required to agree: the score

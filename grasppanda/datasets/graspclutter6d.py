@@ -10,7 +10,7 @@ The dataset is laid out in BOP style and read in place::
     scenes/<scene:06d>/scene_gt.json        per image: per instance cam_{R,t}_m2c, obj_id
     grasp_label/obj_<object:06d>_labels.npz
     collision_label/<scene:06d>.npz         one array per instance, in scene_gt order
-    models_m/obj_<object:06d>.ply           object models in metres (evaluator, view grasps)
+    models_m/obj_<object:06d>.ply           object models in meters (evaluator, view grasps)
     dex_models/obj_<object:06d>.pkl         force-closure data of the evaluator
 
 What differs from GraspNet-1Billion, and how the reader deals with it:
@@ -20,10 +20,10 @@ What differs from GraspNet-1Billion, and how the reader deals with it:
   D415, 2 RealSense D435, 3 Azure Kinect, 4 Zivid. ``SampleKey.frame`` is the view
   (0 to 12) and ``SampleKey.camera`` the camera name.
 * **Intrinsics and depth scale are per image.** ``depth_scale`` converts raw depth to
-  millimetres (1 for the RealSense cameras, 0.1 for Azure Kinect and Zivid), and even
+  millimeters (1 for the RealSense cameras, 0.1 for Azure Kinect and Zivid), and even
   the intrinsics of one camera vary between views. Image size differs per camera.
-* **Lengths are millimetres** in ``scene_gt.json`` and ``scene_camera.json``; poses
-  leave this module in metres.
+* **Lengths are millimeters** in ``scene_gt.json`` and ``scene_camera.json``; poses
+  leave this module in meters.
 * **``cam_R_w2c`` / ``cam_t_w2c`` hold the camera pose in the world frame**, that is,
   they map camera coordinates to world coordinates, contrary to what the BOP names say.
   The official tool uses them that way, and only under this reading do the table and
@@ -225,7 +225,7 @@ class GraspClutter6D(GraspSceneDataset):
         return self.root / "collision_label" / f"{scene:06d}.npz"
 
     def object_model_file(self, object_id: int) -> Path:
-        """Vertices of an object model in metres (``models/`` holds millimetres)."""
+        """Vertices of an object model in meters (``models/`` holds millimeters)."""
         return self.root / "models_m" / f"obj_{object_id:06d}.ply"
 
     @property
@@ -284,7 +284,7 @@ class GraspClutter6D(GraspSceneDataset):
                 f"{key}: depth image {image:06d}.png is {depth.shape}, expected {expected} for "
                 f"{key.camera}"
             )
-        # Camera pose in the world frame, translation in millimetres (see the module
+        # Camera pose in the world frame, translation in millimeters (see the module
         # docstring: the fields are named w2c but map camera coordinates to the world).
         world_from_camera = np.eye(4)
         world_from_camera[:3, :3] = np.array(camera["cam_R_w2c"], dtype=np.float64).reshape(3, 3)
@@ -292,7 +292,7 @@ class GraspClutter6D(GraspSceneDataset):
         frame = Frame(
             key=key,
             depth=depth,
-            # raw units per metre: depth_scale is millimetres per raw unit
+            # raw units per meter: depth_scale is millimeters per raw unit
             depth_scale=1000.0 / float(camera["depth_scale"]),
             intrinsics=np.array(camera["cam_K"], dtype=np.float64).reshape(3, 3),
             table_from_camera=world_from_camera,
@@ -301,7 +301,7 @@ class GraspClutter6D(GraspSceneDataset):
             frame.rgb = read_image(directory / "rgb" / f"{image:06d}.png")
             if frame.rgb.shape != (*expected, 3):
                 raise ContractError(
-                    f"{key}: colour image {image:06d}.png is {frame.rgb.shape}, expected "
+                    f"{key}: color image {image:06d}.png is {frame.rgb.shape}, expected "
                     f"{(*expected, 3)} for {key.camera}"
                 )
         if self.reads_ground_truth:
@@ -328,7 +328,7 @@ class GraspClutter6D(GraspSceneDataset):
     def object_poses(
         self, key: SampleKey, source: str | None = None
     ) -> list[tuple[int, np.ndarray]]:
-        """``(object_id, (4, 4) float32 object-to-camera pose in metres)`` of every instance."""
+        """``(object_id, (4, 4) float32 object-to-camera pose in meters)`` of every instance."""
         if (source or "scene_gt") != "scene_gt":
             raise ValueError(f"pose source must be one of {self.pose_sources}, got {source!r}")
         ids, poses = [], []

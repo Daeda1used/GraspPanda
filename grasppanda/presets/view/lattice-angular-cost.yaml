@@ -1,7 +1,7 @@
 # LatticeViewStage that classifies the best view with the angular class loss of RGB Matters on
 # top of the cross-entropy.
 #
-# A wrong view costs (1 - cos)/2 of its angle to the best view, so a neighbour of the best
+# A wrong view costs (1 - cos)/2 of its angle to the best view, so a neighbor of the best
 # view is nearly free and the opposite view costs 1. `metric/view_error_deg` is logged.
 #
 # Settings to tune:

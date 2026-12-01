@@ -3,24 +3,24 @@
 One class per library; each exposes every model of its library that can return spatial
 feature maps. The three share how the input is treated, because the libraries do not:
 
-* **Colour** arrives in ``[0, 1]`` and is normalised here with the mean and standard
+* **Color** arrives in ``[0, 1]`` and is normalized here with the mean and standard
   deviation the pretrained weights expect (read from the library where it states them).
 * **Depth** is an explicit choice, ``depth``:
 
   ``rgb_only``
-      the encoder sees colour only (``in_channels`` 3). Pretrained weights are used
+      the encoder sees color only (``in_channels`` 3). Pretrained weights are used
       exactly as released.
   ``fourth_channel``
-      the first convolution (or patch embedding) is widened to four inputs. The colour
+      the first convolution (or patch embedding) is widened to four inputs. The color
       filters keep their pretrained values; the depth filters start at zero
-      (``depth_init: zero``, the network starts as the colour model) or at the mean of
-      the colour filters (``depth_init: mean``). No library ships weights that were
-      pretrained on RGB-D: the depth filters are always trained here, and with
-      ``frozen`` the widened convolution is the one layer of the model that still is.
-      (timm's own ``in_chans=4`` repeats the colour filters instead; it is not used.)
+      (``depth_init: zero``, the network starts as the color model) or at the mean of
+      the color filters (``depth_init: mean``). No library ships weights that were
+      pretrained on RGB-D: the depth filters are always trained, and with ``frozen``
+      the widened convolution is the one trained layer of the model. timm's own
+      ``in_chans=4``, which repeats the color filters, is not used.
   ``depth_stem``
       a small convolutional stem of its own turns depth into a three-channel residual
-      that is added to the normalised colour image; its last layer starts at zero.
+      that is added to the normalized color image; its last layer starts at zero.
       The pretrained network is untouched.
 
 * **Image size.** Convolutional networks take any size. Transformers often do not: a
@@ -61,10 +61,10 @@ _IMAGENET_STD = (0.229, 0.224, 0.225)
 def _widen_image_convolutions(model: nn.Module, init: str) -> None:
     """Give every convolution that reads the 3-channel image a fourth input channel.
 
-    Usually that is one layer. Re-parameterisable stems (FastViT, RepViT) read the image
+    Usually that is one layer. Re-parameterizable stems (FastViT, RepViT) read the image
     with several parallel convolutions; all of them are widened. The modules are changed
     in place, so a library's own convolution class (TensorFlow-style padding, weight
-    standardisation) keeps its behaviour.
+    standardization) keeps its behavior.
     """
     found = [
         module
@@ -95,7 +95,7 @@ _ANNOUNCED: set[tuple[str, str]] = set()
 
 def _announce_weights(bridge: str, library: str, name: str, licence: str | None) -> None:
     """Say once per process that pretrained weights come through a library, which
-    downloads them on first use, and under which licence; to standard error."""
+    downloads them on first use, and under which license; to standard error."""
     if (library, name) in _ANNOUNCED:
         return
     _ANNOUNCED.add((library, name))
@@ -104,7 +104,7 @@ def _announce_weights(bridge: str, library: str, name: str, licence: str | None)
     restricted = any(mark in terms.lower() for mark in marks)
     print(
         f"{bridge}: pretrained weights '{name}' come through {library}, which downloads "
-        f"them on first use. Licence: {terms}"
+        f"them on first use. License: {terms}"
         + (" (NON-COMMERCIAL)" if restricted else "")
         + ". They are not part of GraspPanda.",
         file=sys.stderr,
@@ -315,14 +315,14 @@ class HFImageEncoder(_LibraryEncoder):
             states) or ``depth_backbone`` (the backbone inside a depth-estimation model,
             ``AutoModelForDepthEstimation``: Depth Anything V2). ``radio`` is for
             NVIDIA's RADIO models, whose hub code returns ``(summary, spatial tokens)``
-            and normalises the image itself (``model_args: {trust_remote_code: true}``,
+            and normalizes the image itself (``model_args: {trust_remote_code: true}``,
             ``mean: [0, 0, 0]``, ``std: [1, 1, 1]``; needs ``open_clip_torch``).
         out_indices: Stages (``backbone``) or hidden states (``model``) to return;
             ``None`` is the last one.
         depth: ``rgb_only``, ``fourth_channel`` or ``depth_stem``; see the module docstring.
         depth_init: Initial depth filters of ``fourth_channel``: ``zero`` or ``mean``.
         frozen: Keep the library model fixed. What handles depth is trained all the same.
-        mean, std: Colour normalisation; the ImageNet statistics unless given (SigLIP
+        mean, std: Color normalization; the ImageNet statistics unless given (SigLIP
             uses 0.5 and 0.5).
         model_args: Further keyword arguments of ``from_pretrained``.
         input_size: Resample every image to this ``(H, W)`` before the model (models with

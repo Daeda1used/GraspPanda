@@ -1,6 +1,6 @@
-"""Terminal output helpers: colour, tables and YAML highlighting without dependencies.
+"""Terminal output helpers: color, tables and YAML highlighting without dependencies.
 
-Colour is used only on a TTY and honours ``NO_COLOR`` / ``FORCE_COLOR``.
+Color is used only on a TTY and honors ``NO_COLOR`` / ``FORCE_COLOR``.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ _CODES = {
     "gray": "90",
 }
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
+#: The line under the name in ``--version`` and in command headers.
+TAGLINE = "An open-source toolbox and benchmark for robotic grasping"
 
 
 def supports_color(stream: TextIO | None = None) -> bool:
@@ -37,7 +39,7 @@ def supports_color(stream: TextIO | None = None) -> bool:
 
 
 def style(text: str, *styles: str, enabled: bool | None = None) -> str:
-    """Wrap ``text`` in ANSI styles when colour is enabled."""
+    """Wrap ``text`` in ANSI styles when color is enabled."""
     if enabled is None:
         enabled = supports_color()
     if not enabled or not styles:
@@ -70,15 +72,15 @@ def table(
 def banner(version: str, *, enabled: bool | None = None) -> str:
     """One-line product header for ``--version`` and command output."""
     name = style("GraspPanda", "bold", enabled=enabled)
-    tagline = style("6-DoF grasp detection in clutter", "gray", enabled=enabled)
-    return f"ʕ•ᴥ•ʔ  {name} {version}  ·  {tagline}"
+    tagline = style(TAGLINE, "gray", enabled=enabled)
+    return f"{name} {version}  ·  {tagline}"
 
 
 _YAML_LINE = re.compile(r"^(?P<indent>\s*(?:- )*)(?P<key>[^\s:#][^:#]*)(?P<colon>:)(?P<rest>.*)$")
 
 
 def highlight_yaml(text: str, *, enabled: bool | None = None) -> str:
-    """Colour YAML keys, and component names after ``type:``, for terminal display."""
+    """Color YAML keys, and component names after ``type:``, for terminal display."""
     if enabled is None:
         enabled = supports_color()
     if not enabled:

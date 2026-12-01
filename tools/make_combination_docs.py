@@ -1,27 +1,23 @@
-"""Generate what follows from the presets and from the measured grid.
+"""Generate the pages of the component combinations from the presets and the measured grid.
 
-* ``docs/advanced_guides/measured_combinations.md`` (*Measured combinations*) is written from
-  ``docs/advanced_guides/measured_combinations.json``, the compact record of
-  ``tools/probe_grid.py``: the answer as a slot × method matrix at each level, how a cell
-  is judged, and per slot every option with where it reached each level and who is left
-  out and why, in the fractions and tails of :mod:`grasppanda.combine.reach` (the words of
-  the explorer and of ``grasppanda compose --list``); the per-cell numbers stay in the
-  records and the explorer. Nothing on the page is inferred: a method without a record is
-  named as undecided.
-* ``docs/evidence/index.md`` (*Component combinations*): the answer per slot (the options of
-  ``docs_chips.option_count``, how many run and pass the training check everywhere), the slot ×
-  method scope (folded), the words of the evidence pages and what was measured on, from the
-  same records; the card of the encoders counts the table of ``docs/model_zoo_backbones.md``.
-* ``docs/slots/index.md``: the first page of the slot documentation.
-* ``configs/experimental/*.yaml`` are written by ``grasppanda compose`` from the command
-  in their own header, so their numbers are those of the presets.
+* ``docs/advanced_guides/measured_combinations.md`` (*Measured combinations*) from
+  ``docs/advanced_guides/measured_combinations.json``, the records of ``tools/probe_grid.py``:
+  the protocol of a probe, the results per slot and method at each level, and per option the
+  methods under which it reached each level, with the reasons of
+  :mod:`grasppanda.combine.reach` (the words of the explorer and of
+  ``grasppanda compose --list``). A method without a record is named as undecided.
+* ``docs/evidence/index.md`` (*Component combinations*): the verification levels and the
+  result values of each level, from :mod:`grasppanda.combine`.
+* ``docs/slots/index.md`` (*Components*): the slots, their scope and their option counts.
+* ``configs/experimental/*.yaml``: written by ``grasppanda compose`` from the command in their
+  header.
 
-Run it after changing a preset, ``grasppanda compose`` or the measured file::
+Usage::
 
     python -m tools.make_combination_docs           # rewrite
-    python -m tools.make_combination_docs --check   # exit 1 and name what is stale
+    python -m tools.make_combination_docs --check   # exit 1 and name the stale files
 
-``tests/unit/test_combine_grid.py`` runs the check, so a stale page or config fails CI.
+``tests/unit/test_combine_grid.py`` runs the check.
 """
 
 from __future__ import annotations
@@ -44,7 +40,6 @@ from grasppanda.combine.grid import (
     FAMILIES,
     LOSS_NOT_PROBED,
     METHODS,
-    POST_NOT_PROBED,
     STAGE_SLOTS,
     Cell,
     cells,
@@ -53,8 +48,7 @@ from grasppanda.combine.grid import (
     stage_variants,
 )
 from grasppanda.combine.levels import (
-    CAVEAT,
-    CLASS_WORDS,
+    BELOW_REFERENCE,
     LEVELS,
     NO,
     UNDECIDED,
@@ -64,7 +58,8 @@ from grasppanda.combine.levels import (
     refusal_kind,
 )
 from grasppanda.combine.presets import LOSS_SLOT, POST_SLOT, presets
-from grasppanda.combine.probe import JUDGE, SCHEDULES, TREND_FLAGS, VERDICTS
+from grasppanda.combine.probe import JUDGE, TREND_FLAGS
+from grasppanda.combine.reach import UNDECIDED_WORDS
 from grasppanda.combine.recipes import recipes
 
 REPO = Path(__file__).resolve().parents[1]
@@ -73,16 +68,9 @@ PAGE = REPO / "docs" / "advanced_guides" / "measured_combinations.md"
 EXPERIMENTAL = REPO / "configs" / "experimental"
 SLOTS_INDEX = REPO / "docs" / "slots" / "index.md"
 
-#: The class words of a stage decided under all five seed-based methods (levels.py),
-#: then the columns of a relative class and of an undecided one.
-CLASSES = tuple(CLASS_WORDS)
-RELATIVE = "N of M probed"
-UNDECIDED_COLUMN = "undecided"
 #: Verdicts of a probe that ran and has numbers: built, trained and predicted.
 WORKS = ("runs", "runs-empty", "runs-unstable")
 VERDICT_ORDER = ("runs", "runs-empty", "runs-unstable", "refused", "fails")
-#: The sentence every place that shows a class carries next to it.
-CAVEAT_SENTENCE = f"*Class: {CAVEAT}.*"
 SLOT_TITLES = {
     "backbone": "Scene encoders",
     "proposal": "Seed proposals",
@@ -92,11 +80,11 @@ SLOT_TITLES = {
     "head": "Head bundles",
 }
 GROUP_TITLES = {
-    "reference": "the methods as shipped",
+    "reference": "the method configs",
     "encoder": "one scene encoder replaced",
     "stage": "one other stage replaced",
     "stage-set": "sets of stages",
-    "family": "other detector families, as shipped",
+    "family": "the method configs of other detector families",
     "family-slot": "one component of another detector family replaced",
     "post": "one post-processing step as the variant `post`",
     "loss": "one loss of one stage replaced",
@@ -285,29 +273,6 @@ def verdict_text(
     return verdict
 
 
-def class_text(found: dict[str, OptionClass]) -> str:
-    """The classes of an option at the four levels, levels of the same class said once:
-    ``**universal** (composes, runs) · not checked (learns, predicts)``."""
-    groups: list[tuple[str, list[str]]] = []
-    for level in LEVELS:
-        text = found[level].text
-        if groups and groups[-1][0] == text:
-            groups[-1][1].append(level)
-        else:
-            groups.append((text, [level]))
-    return " · ".join(
-        (f"**{text}**" if text in CLASS_WORDS else text) + f" ({', '.join(levels)})"
-        for text, levels in groups
-    )
-
-
-def column_of(found: OptionClass) -> str:
-    """The column of a class table an option goes into at one level."""
-    if found.name in CLASS_WORDS:
-        return found.name
-    return RELATIVE if found.decided else UNDECIDED_COLUMN
-
-
 # ---------------------------------------------------------------------------- tables
 
 
@@ -340,32 +305,16 @@ def _bare_sentence() -> str:
         return ""
     named = ", ".join(f"`{component}`" for _, component in bare)
     return (
-        f"A component that needs an option only a preset supplies ({named}) has no cell "
-        "under its type name: that request is refused for the missing option before any "
-        "contract is compared, which says nothing about a combination. Its presets have cells."
+        f"{named} have cells under their presets only. Each requires an option that only a "
+        "preset supplies."
     )
 
 
-def _schedule_sentence(records: list[dict[str, Any]]) -> str:
-    """How many probes of the page ran which schedule."""
+def schedule_counts(records: list[dict[str, Any]]) -> dict[str, int]:
+    """``schedule`` of a record → the number of probes on the page with it (``""`` for a
+    record without the field)."""
     probed = [record for record in records if "probe" in record and "refusal" not in record]
-    held = sum(record.get("schedule") == "constant" for record in probed)
-    recipe = sum(record.get("schedule") == "recipe" for record in probed)
-    before = len(probed) - held - recipe
-    parts = [
-        f"{held} held the peak rate (`schedule: constant` in the record)" if held else "",
-        f"{recipe} ran the recipe's schedule (`schedule: recipe`)" if recipe else "",
-        f"{before} were made before the probe had the option and ran the recipe's schedule "
-        "over the probe's epochs (no `schedule` in the record)"
-        if before
-        else "",
-    ]
-    if before == len(probed):
-        return (
-            f"All {before} probes on this page were made before the probe had the option and "
-            "ran the recipe's schedule over the probe's epochs (no `schedule` in their records)."
-        )
-    return f"Of the {len(probed)} probes on this page, " + "; ".join(p for p in parts if p) + "."
+    return dict(Counter(str(record.get("schedule", "")) for record in probed))
 
 
 def slot_classes(
@@ -379,82 +328,12 @@ def slot_classes(
     ]
 
 
-def _drop_empty_columns(
-    headers: list[str], rows: list[list[str]], keep: int
-) -> tuple[list[str], list[list[str]]]:
-    """A class table without the class columns no row uses (the first ``keep`` stay)."""
-    used = [
-        index
-        for index in range(len(headers))
-        if index < keep or any(row[index] != "—" for row in rows)
-    ]
-    return [headers[i] for i in used], [[row[i] for i in used] for row in rows]
+#: What a record without ``judge: 2`` shows at `learns` and `predicts`: it holds neither.
+NOT_CHECKED = "no loss trend in the record"
 
 
-def _undecided_sentence(level: str, options: int, reasons: Counter[str]) -> str:
-    """A level no option of a table is decided at, in one sentence with the reasons."""
-    return (
-        f"No option of the {options} below is decided at the level **{level}**. Of their "
-        "cells where the level before it was reached or undecided, "
-        + ", ".join(
-            f"{count} {'is' if count == 1 else 'are'} *{reason}*"
-            for reason, count in reasons.most_common()
-        )
-        + ". "
-        + " ".join(
-            f"*{reason[0].upper() + reason[1:]}*: {UNDECIDED[reason]}."
-            for reason in reasons
-            if reason in UNDECIDED
-        )
-    )
-
-
-def class_tables(
-    rows_by_slot: list[tuple[list[str], list[tuple[str, dict[str, OptionClass]]]]],
-    first: list[str],
-) -> list[str]:
-    """One table per level: every option of every slot under its class at that level.
-
-    ``rows_by_slot`` holds ``(the first cells of a row, [(option label, level → class)])``;
-    ``first`` the headers of those cells. A level no option is decided at is one sentence.
-    """
-    lines: list[str] = []
-    columns = [*CLASSES, RELATIVE, UNDECIDED_COLUMN]
-    for level in LEVELS:
-        rows = []
-        undecided: Counter[str] = Counter()
-        options = 0
-        decided = False
-        for head, members in rows_by_slot:
-            row = list(head)
-            for column in columns:
-                found = []
-                for label, classes in members:
-                    item = classes[level]
-                    if column_of(item) != column:
-                        continue
-                    decided = decided or bool(item.checked)
-                    if column == UNDECIDED_COLUMN:
-                        options += 1
-                        undecided.update(dict(item.undecided))
-                    shown = label if column in CLASSES else f"{label} ({item.text})"
-                    found.append(shown)
-                row.append("<br>".join(found) or "—")
-            rows.append(row)
-        if not decided:
-            lines += [_undecided_sentence(level, options, undecided), ""]
-            continue
-        headers, rows = _drop_empty_columns([*first, *columns], rows, len(first))
-        lines += [f"**{level}**", "", *_table(headers, rows), ""]
-    return lines
-
-
-#: What a record of the first judge says at `learns` and `predicts`: it recorded neither.
-NOT_CHECKED = "not checked"
-
-
-#: What a cell of the grid without a record says.
-NOT_YET = "not probed"
+#: What a cell of the grid without a record shows.
+NOT_YET = "no record"
 
 
 # ------------------------------------------------------------ where an option works
@@ -488,8 +367,8 @@ SECTIONS: dict[str, tuple[str, tuple[str, ...]]] = {
 SECTION_OF = {slot: anchor for anchor, slots in SECTIONS.values() for slot in slots}
 #: The columns of the table of a section; the last is level 2 (``docs_chips.LEVEL2_HEADER``).
 OPTION_HEADERS = ["Option", "Runs", "Learns", "Predicts", "Training check"]
-#: The words that introduce the list under a table: who each option leaves out.
-LEFT_OUT = "Who is left out, and why:"
+#: The words that introduce the list under a table: the levels each option did not reach.
+LEFT_OUT = "Levels not reached, by option:"
 
 
 def _tool(name: str) -> Any:
@@ -513,7 +392,7 @@ def explorer_link(slot: str, depth: str = "../../") -> str:
     """A link that opens the explorer's comparison of ``slot`` under every method. Raw HTML,
     with the path as the site serves it (a page is a folder): the hash is the explorer's
     state, not a heading the link check could find."""
-    return f'<a href="{depth}explorer/#grid={slot}">Compare in the explorer</a>'
+    return f'<a href="{depth}explorer/#grid={slot}">Open in the explorer</a>'
 
 
 class Reached(NamedTuple):
@@ -658,36 +537,9 @@ def _plural(count: int, word: str) -> str:
     return f"{count} {word}" + ("" if count == 1 else "s")
 
 
-def counted(rows: list[Reached], options: int) -> str:
-    """One line of chips: how many of the ``options`` of a section (``docs_chips.
-    option_count``) run under every method they were tried under, under some, under none;
-    how many pass the training check under every method they were compared under; an option no
-    method has as a swap (it writes out a method's own component) counts as shipped."""
-    chips = _chips()
-    tones = Counter(row.levels["runs"].tone for row in rows)
-    no_record = sum(row.levels["runs"].fraction == "no record" for row in rows)
-    own = sum(row.levels["runs"].fraction == "default only" for row in rows)
-    undecided = tones["muted"] - no_record - own
-    shown = [
-        f"**{_plural(options, 'option')}**",
-        chips.chip(f"{tones['ok']} run everywhere", "ok" if tones["ok"] else "muted"),
-    ]
-    shown += [chips.chip(f"{tones['warn']} under some", "warn")] if tones["warn"] else []
-    shown += [chips.chip(f"{tones['no']} under none", "no")] if tones["no"] else []
-    shown += [chips.chip(f"{undecided} undecided", "muted")] if undecided else []
-    shipped = chips.chip(f"{own} as shipped", "muted", "the method's own component, not a swap")
-    shown += [shipped] if own else []
-    shown += [chips.chip(f"{no_record} without a record", "muted")] if no_record else []
-    compared = [row for row in rows if row.level2.compared]
-    if compared:
-        par = sum(len(row.level2.on_a_par) == len(row.level2.compared) for row in compared)
-        title = f"{chips.LEVEL2_NAME}: on a par under every method compared"
-        shown.append(chips.chip(f"{par} of {len(compared)} pass the training check", "", title))
-    return " ".join(shown)
-
-
 def answer_matrix(found: dict[str, list[Reached]], level: str) -> list[str]:
-    """Slot × method: the options that reached ``level``, out of those tried as a swap."""
+    """Slot × method: the options that reached ``level``, out of those that replace a
+    component of the method; the options that did not reach it as the tooltip."""
     chips = _chips()
     names = [info.name for info in chips.methods()]
     rows = []
@@ -707,7 +559,7 @@ def answer_matrix(found: dict[str, list[Reached]], level: str) -> list[str]:
             tone = "ok" if not missed else "warn" if reached else "no"
             title = ""
             if missed:
-                title = "left out: " + ", ".join(missed[:6])
+                title = "not reached: " + ", ".join(missed[:6])
                 title += f" and {len(missed) - 6} more" if len(missed) > 6 else ""
             cells.append(chips.chip(f"{reached}/{len(tried)}", tone, title))
         title = chips.SLOT_TITLES[slot].replace(" ", "\u00a0")  # one line per slot
@@ -737,9 +589,8 @@ def _section_notes(slots: tuple[str, ...]) -> list[str]:
     bare = [component for slot, component in bare_components() if slot in slots]
     if bare:
         notes.append(
-            "No row for " + ", ".join(f"`{name}`" for name in bare) + " named by its type: it "
-            "needs an option only a preset supplies, so the bare request is refused before any "
-            "contract is compared. Its presets have rows."
+            ", ".join(f"`{name}`" for name in bare) + " have rows under their presets only. "
+            "Each requires an option that only a preset supplies."
         )
     if LOSS_SLOT in slots:
         shown = _chips().options_of(LOSS_SLOT)  # a row of its own says where it was measured
@@ -751,9 +602,8 @@ def _section_notes(slots: tuple[str, ...]) -> list[str]:
     encoder = [name for name in RECIPE_ENCODER_PRESETS if name.split("/")[0] in slots]
     if encoder:
         notes.append(
-            "A preset that names the scene encoder ("
-            + ", ".join(f"`{name.replace('/', '=')}`" for name in encoder)
-            + ") applies to the seed-based methods only: HGGD has no scene encoder."
+            ", ".join(f"`{name.replace('/', '=')}`" for name in encoder)
+            + " name the scene encoder and apply to the seed-based methods only."
         )
     return notes
 
@@ -770,8 +620,8 @@ def loss_terms_table() -> list[str]:
         for method in METHODS
     ]
     return [
-        "A loss cell replaces **one term per kind and method: the last term of that kind in "
-        "the pipeline** (proposal, view, head), the one nearest the grasp. Those terms:",
+        "A loss cell replaces one term per kind and method: the last term of that kind in the "
+        "order proposal, view, head.",
         "",
         *_table(["Method", *(f"`{kind}` term" for kind in kinds)], rows),
         "",
@@ -779,7 +629,7 @@ def loss_terms_table() -> list[str]:
 
 
 #: The words that introduce what a section lists that is not an option.
-NOT_OPTIONS = "Not options, so not counted:"
+NOT_OPTIONS = "Entries that are not options:"
 
 
 def not_options_list(extra: list[Reached]) -> list[str]:
@@ -798,11 +648,11 @@ def option_section(
     rows: list[Reached],
     extra: list[Reached] | None = None,
 ) -> list[str]:
-    """One section of the measured page: a line that counts, then every option and the
-    explorer in a fold; what the section lists that is not an option comes after the
-    options, each with where it was measured."""
+    """One section of the measured page: every option in a fold, with the levels each did
+    not reach below the table; then the entries that are not options, each with where it
+    was measured."""
     options = sum(_chips().option_count(slot) for slot in slots)
-    fold = [f"{explorer_link(slots[0])}: the same options, cell by cell.", ""]
+    fold = [explorer_link(slots[0]), ""]
     fold += ["<div data-search-exclude markdown>", "", *_table(OPTION_HEADERS, option_rows(rows))]
     fold += ["", *left_out_list(rows), "", "</div>"]
     before = loss_terms_table() if LOSS_SLOT in slots else []
@@ -811,9 +661,7 @@ def option_section(
     return [
         f"### {title} {{#{anchor}}}",
         "",
-        counted(rows, options),
-        "",
-        f'??? note "{title}: {_plural(options, "option")}, one row each"',
+        f'??? note "{title}: {_plural(options, "option")}"',
         "",
         *_indent(
             [
@@ -829,7 +677,7 @@ def option_section(
 
 def level_cell(record: dict[str, Any], levels: CellLevels, level: str) -> str:
     """Whether a probe reached ``level``: a chip, with what kept it from the level beside it;
-    :data:`NOT_CHECKED` for a record of the first judge."""
+    :data:`NOT_CHECKED` for a record without ``judge: 2``."""
     if record.get("judge", 1) < JUDGE:
         return NOT_CHECKED
     state = levels.states.get(level, "")
@@ -842,7 +690,7 @@ def level_cell(record: dict[str, Any], levels: CellLevels, level: str) -> str:
 
 
 def references_section(records: Records) -> list[str]:
-    """Every method as shipped: its verdict, its grasps and the levels it reached."""
+    """Every method config: its probe result, its grasps and the levels it reached."""
     rows = []
     for info in _chips().methods():
         record = records.measured.reference(info.name)
@@ -861,10 +709,11 @@ def references_section(records: Records) -> list[str]:
             ]
         )
     return [
-        "Each method's own config, probed the same way: the base every swap is held against. A "
-        "level the method as shipped does not reach in a short run is undecided for its swaps.",
+        "The method configs, probed with the settings of the [protocol](#protocol). A level "
+        "that the method config does not reach is undecided for every option under that "
+        f"method (*{UNDECIDED_WORDS[BELOW_REFERENCE]}*).",
         "",
-        *_table(["Method", "Verdict", "Grasps", "Learns", "Predicts"], rows),
+        *_table(["Method", "Result", "Grasps per frame", "Learns", "Predicts"], rows),
         "",
     ]
 
@@ -882,14 +731,13 @@ def registered_sets() -> int:
 
 
 def stage_sets_section(records: Records) -> list[str]:
-    """The sets of stages: how many the rules accept, how many were probed, their verdicts."""
+    """The sets of stages: how many the rules accept, how many have a record, their results."""
     wanted = grid("stage-set")
     recorded = [cell for cell in wanted if records.get(cell.id) is not None]
     if not recorded:
         return [
-            f"None of the {len(wanted)} sets of stage options (per kind of encoder output) the "
-            "contract rules accept was probed yet. "
-            "`python -m tools.probe_grid run --groups stage-set` probes them.",
+            f"The contract rules accept {len(wanted)} sets of stage options (counted per kind "
+            "of encoder output). No set has a record.",
             "",
         ]
 
@@ -915,23 +763,22 @@ def stage_sets_section(records: Records) -> list[str]:
         )
     counts = Counter(verdict.values())
     return [
-        "A set replaces the encoder and every stage at once. The rules accept "
-        f"{len(wanted)} sets of stage options (per kind of encoder output); "
-        f"**{len(recorded)} were probed** ("
+        "A set replaces the scene encoder and every stage. The contract rules accept "
+        f"{len(wanted)} sets of stage options (counted per kind of encoder output); "
+        f"{len(recorded)} have a record ("
         + ", ".join(f"{counts[name]} `{name}`" for name in used)
-        + f"), covering {len(seen)} of the {len(listed)} pairs of a stage variant and a kind of "
-        "encoder. A set that runs says nothing about another set with the same parts.",
+        + f"). The records cover {len(seen)} of the {len(listed)} pairs of a stage variant and "
+        "a kind of encoder. [Composition rules](swapping.md#every-legal-set-of-stages) counts "
+        f"the sets of registered classes: {registered_sets()}.",
         "",
-        '??? note "The probed sets, by the method whose data recipe serves their labels"',
+        '??? note "Sets of stages by data recipe"',
         "",
         *_indent(
             [
-                *_table(["Data recipe of", "Sets probed", *(f"`{name}`" for name in used)], rows),
+                *_table(["Data recipe of", "Sets", *(f"`{name}`" for name in used)], rows),
                 "",
-                "Every probed set, with its request and its verdict, is in the "
-                "[records](measured_combinations.json) (group `stage-set`). "
-                "[Composition rules](swapping.md#every-legal-set-of-stages) counts the same rules "
-                f"over registered classes: {registered_sets()} sets.",
+                "Each set, with its request and its result, is in the "
+                "[records](measured_combinations.json) (group `stage-set`).",
             ]
         ),
         "",
@@ -943,7 +790,7 @@ def cross_section(records: Records) -> list[str]:
     wanted = grid("cross")
     recorded = [cell for cell in wanted if records.get(cell.id) is not None]
     if not recorded:
-        return ["No request that replaces several slots at once was probed yet.", ""]
+        return ["No request that replaces several slots has a record.", ""]
     verdict = {cell.id: records.get(cell.id)["verdict"] for cell in recorded}
     used = [name for name in VERDICT_ORDER if name in verdict.values()]
     rows, requests = [], []
@@ -965,19 +812,18 @@ def cross_section(records: Records) -> list[str]:
         ]
     counts = Counter(verdict.values())
     return [
-        "These cells replace an encoder and options of other slots in one request: a "
-        f"hand-picked sample of {len(recorded)}, at least two per method ("
+        "Requests that replace a scene encoder (HGGD: the image encoder) and options of other "
+        f"slots in one command: {len(recorded)} requests, at least two per method ("
         + ", ".join(f"{counts[name]} `{name}`" for name in used)
-        + "). A combination not listed was not probed; its verdict does not follow from its "
-        "parts.",
+        + ").",
         "",
-        f'??? note "The {len(requests)} requests, method by method"',
+        '??? note "Requests by method"',
         "",
         *_indent(
             [
-                *_table(["Method", "Requests probed", *(f"`{name}`" for name in used)], rows),
+                *_table(["Method", "Requests", *(f"`{name}`" for name in used)], rows),
                 "",
-                *_table(["Method", "Request", "Verdict"], requests),
+                *_table(["Method", "Request", "Result"], requests),
             ]
         ),
         "",
@@ -988,24 +834,25 @@ def findings_section(records: list[dict[str, Any]]) -> list[str]:
     """Cells that passed the config check and failed afterwards, grouped by reason."""
     failed = [record for record in records if record["verdict"] == "fails"]
     if not failed:
-        return ["No combination that passed the config check failed afterwards.", ""]
+        return ["No cell has the result `fails`.", ""]
     groups: dict[str, list[dict[str, Any]]] = {}
     for record in failed:
         groups.setdefault(re.sub(r"\b\d+\b", "N", reason(record)), []).append(record)
-    lines = [
-        f"{len(failed)} cell(s) passed the config check and failed afterwards: each group is a "
-        "gap between what the config check knows and what the components need (*N* stands for "
-        "a number that differs from cell to cell).",
+    rows = [
+        [_cell(key), ", ".join(f"`{record['id']}`" for record in members)]
+        for key, members in groups.items()
+    ]
+    return [
+        "Cells with the result `fails`: the config check accepted the config, and the probe "
+        "raised an exception. *N* is a number that differs between cells.",
+        "",
+        *_table(["Error", "Cells"], rows),
         "",
     ]
-    for key, members in groups.items():
-        listed = ", ".join(f"`{record['id']}`" for record in members)
-        lines += [f"- **{key}** {len(members)} cell(s): {listed}."]
-    return [*lines, ""]
 
 
 def counts_section(records: list[dict[str, Any]]) -> list[str]:
-    """Cells and verdicts per group of the grid."""
+    """Cells and results per group of the grid."""
     rows = []
     every = grid()
     for group, title in GROUP_TITLES.items():
@@ -1027,137 +874,134 @@ def counts_section(records: list[dict[str, Any]]) -> list[str]:
             *(f"**{counts[verdict]}**" for verdict in VERDICT_ORDER),
         ]
     )
-    return _table(["Group", "Cells recorded", *(f"`{v}`" for v in VERDICT_ORDER)], rows)
+    return _table(["Group", "Records", *(f"`{v}`" for v in VERDICT_ORDER)], rows)
 
 
 def _runs(about: dict[str, Any], records: list[dict[str, Any]]) -> list[str]:
-    """One sentence per environment (GPU model, PyTorch, Python) that measured cells of the
-    file, with the number of its cells."""
+    """One item per environment (GPU model, PyTorch, Python) of the records, with the number
+    of its cells."""
     counts: Counter[tuple[str, str, str]] = Counter()
     for record in records:
         run = about["runs"][record["run"]]
         gpu = re.sub(r"^NVIDIA (GeForce )?", "", run["gpu"])
         counts[gpu, run["torch"], run["python"]] += 1
     return [
-        f"{count} cells on one {gpu} with PyTorch {torch} and Python {python}."
+        f"one {gpu}, PyTorch {torch}, Python {python} ({count} cells)"
         for (gpu, torch, python), count in counts.most_common()
     ]
 
 
-def judges_text(records: list[dict[str, Any]]) -> list[str]:
-    """Which judge gave the verdicts, and what the flags of judge 2 mean."""
+def predicted_frames(records: Records) -> int:
+    """How many frames a probe predicts: those of the first method config's record."""
+    reference = records.measured.reference(_chips().methods()[0].name) or {}
+    return len(reference.get("grasps_per_frame") or []) or 2
+
+
+def protocol_section(about: dict[str, Any], cells_: list[dict[str, Any]]) -> list[str]:
+    """The settings of a probe, as the records hold them."""
+    records = Records(cells_)
+    iterations, frames = about["probe"]["iterations"], about["probe"]["frames"]
+    shared = sum("probed_as" in record for record in cells_)
+    schedules = schedule_counts(cells_)
+    return [
+        f"Each cell is one probe: {iterations} training iterations on {frames} frames of "
+        f"GraspNet-1Billion, then prediction on {predicted_frames(records)} of them.",
+        "",
+        "- **Cell**: one option under one method. `grasppanda compose <method config> --set "
+        "<slot>=<option>` writes the config, with the adapters and fitted options that compose "
+        "adds.",
+        f"- **Probe**: `grasppanda probe <composed config> --iters {iterations} --frames "
+        f"{frames} --schedule constant`, with the trainer and the recipe of the method config.",
+        "- **Data**: GraspNet-1Billion, RealSense, split `sample` (scene 0, frames 0, 32, …, 224).",
+        "- **Seed**: 0. One probe per cell.",
+        "- **Learning rate**: the peak rate of the recipe, scaled by the ratio of the batch "
+        "sizes when the probe batch is smaller (FineGrasp: 0.008 for 32 frames, 0.002 for 8).",
+        "- **Batch-norm momentum**: a momentum that `BNMomentumHook` decays per epoch stays at "
+        "its first-epoch value.",
+        f"- **Schedule**: `schedule: constant` ({schedules.get('constant', 0)} probes), the peak "
+        "rate at every iteration. `schedule: recipe` "
+        f"({schedules.get('recipe', 0)} probes), the schedule of a request that sets one (a "
+        "schedule preset, a schedule-free optimizer, a recipe preset) over the epochs of the "
+        "probe.",
+        "- **Width histogram**: configs that read the width histogram of Scale-Balanced-Grasp "
+        "use the histogram of the official implementation (`scale_statistic.source: "
+        "legacy_import`).",
+        "- **Shared probes**: a cell that composes to the config of another cell (the same "
+        f"config hash) shares its probe ({shared} of {len(cells_)} cells). A cell that "
+        "composes to the method config counts as the method config.",
+        "- **Coverage**: every option under every method it applies to. Without a cell of "
+        f"their own: {without_record(where_options_work(records), not_options(records))}.",
+        *([f"- **Components named by type**: {_bare_sentence()}"] if _bare_sentence() else []),
+        "- **Environment**: " + "; ".join(_runs(about, cells_)) + ".",
+        "",
+    ]
+
+
+def columns_section() -> list[str]:
+    """The definitions of the columns of the option tables."""
+    return [
+        "- **Runs**, **Learns**, **Predicts**: methods under which the option reached the "
+        "level, out of the methods under which it replaces a component "
+        "([levels](../evidence/index.md#levels)). `HGGD ✓`, `HGGD ✗`, `HGGD ?`: the option "
+        "applies to one method; `?` marks an undecided level. `default only`: the option is "
+        "the default of every method it applies to. `no record`: the option has no cell.",
+        f"- **{_chips().LEVEL2_HEADER}**: outcomes on [Training comparison]"
+        "(learns_like_reference.md), counted over the methods compared. `not compared`: no "
+        "outcome counts. `—`: the slot has no training check.",
+        f"- **{LEFT_OUT.removesuffix(':')}**: the list under each table. It names the methods "
+        "under which the option did not reach a level, or under which the level is "
+        "undecided, with the reason.",
+        "",
+        '??? note "Flags of a loss term in the reasons"',
+        "",
+        "    An iteration is *active* for a term when the term is reported, finite and not 0.",
+        "",
+        *_indent([f"- `{name}`: {meaning}." for name, meaning in TREND_FLAGS.items()]),
+        "",
+    ]
+
+
+def records_section(about: dict[str, Any], records: list[dict[str, Any]]) -> list[str]:
+    """The files of the records, the fields of judge 2, the cells per group and how a new
+    component gets its cells."""
     second = sum(record.get("judge", 1) >= JUDGE for record in records)
+    unjudged = sum(
+        record.get("judge", 1) < JUDGE and record["verdict"] in WORKS for record in records
+    )
     side = DATA.with_suffix("") / _runner().SERIES_NAME
     series = f"measured_combinations/{side.name}"
     where = f"[{series}]({series})" if side.is_file() else f"`{series}`"
     return [
-        f"**{second} of the {len(records)} records** on this page were judged by judge "
-        f"{JUDGE} (`judge: {JUDGE}` in the records), which also records whether the parts of "
-        "a model learned: the trend of every loss term, the units no gradient reached, the "
-        "parts that did not change and the spread of the scores. A record of the first judge "
-        f"has none of it, so its `learns` and `predicts` are undecided ({NOT_CHECKED}). The "
-        f"loss of every iteration of every probe of judge 2 is in {where}.",
+        "- [measured_combinations.json](measured_combinations.json): every cell with its two "
+        "commands, its result, the refusal or failure message and the probe values.",
+        f"- {where}: every loss term at every iteration of the probes with `judge: {JUDGE}`.",
+        f"- `judge: {JUDGE}` ({second} of {len(records)} records): the trend and flags of "
+        "every loss term, the units without a gradient, the unchanged parts and the score "
+        "quantiles."
+        + (
+            f" {unjudged} records of probes that ran hold none of these, and their `learns` "
+            f"and `predicts` are undecided (*{NOT_CHECKED}*)."
+            if unjudged
+            else ""
+        ),
+        "- [Explorer](../explorer/index.md): any selection of the records, with the command.",
         "",
-        "The flags of a loss term, named in the tails (*active* iterations: the term was "
-        "reported, finite and not exactly 0):",
+        '??? note "Records by group"',
         "",
-        *[f"- `{name}`: {meaning}." for name, meaning in TREND_FLAGS.items()],
+        *_indent(counts_section(records)),
         "",
-        "The schedules of a probe (`schedule` in a record):",
+        '??? note "Adding a component to the grid"',
         "",
-        *[f"- `{name}`: {meaning}." for name, meaning in SCHEDULES.items()],
-    ]
-
-
-def _but(without: dict[str, str]) -> str:
-    """`` (but `target-mask`: …)``: the presets a group of the grid has no cell for."""
-    if not without:
-        return ""
-    return " (" + "; ".join(f"but `{name}`: {why}" for name, why in without.items()) + ")"
-
-
-def what_was_run(about: dict[str, Any], cells_: list[dict[str, Any]]) -> list[str]:
-    """The fold of the measured page that says what ran, where, and how it was judged."""
-    counts = Counter(record["verdict"] for record in cells_)
-    shared = sum("probed_as" in record for record in cells_)
-    iterations, frames = about["probe"]["iterations"], about["probe"]["frames"]
-    body = [
-        f"**{len(cells_)} recorded cells** ("
-        + ", ".join(f"{counts[v]} `{v}`" for v in VERDICT_ORDER if counts[v])
-        + "): every shipped method config as it is, every registered scene encoder under every "
-        "seed-based method, every variant of every other stage with one stage replaced at a "
-        "time, every image-encoder preset under HGGD, every post-processing preset under every "
-        f"method{_but(POST_NOT_PROBED)}, every recipe preset under every method it applies to, "
-        f"every loss preset in one term of each kind it accepts{_but(LOSS_NOT_PROBED)}, a "
-        "sample of the sets of stages and a few requests that replace several slots at once. "
-        + _bare_sentence(),
+        "    A registered scene encoder or stage has cells in the grid. "
+        "`tests/unit/test_combine_grid.py` fails while a cell of a registered component has "
+        "no record. A component whose options cannot be inferred needs a preset "
+        "([Config composition](../user_guides/combinations.md)).",
         "",
-        *counts_section(cells_),
-        "",
-        f"- **A cell**: `grasppanda compose <method config> --set <slot>=<choice>` (so an encoder "
-        "is fitted and adapters are inserted exactly as a user gets them), then `grasppanda "
-        f"probe <composed config> --iters {iterations} --frames {frames} --schedule constant`: "
-        "the real trainer with the method's own recipe on the split `sample` of "
-        "GraspNet-1Billion (RealSense; scene 0, frames 0, 32, …, 224), then prediction on two "
-        "of those frames. Both commands of every cell are in the "
-        "[records](measured_combinations.json).",
-        "- **The learning rate**: the recipe's peak rate at every step (`--schedule constant`), "
-        "scaled by the ratio of the batch sizes when the probe's batches are smaller (FineGrasp's "
-        "0.008 for 32 frames trains at 0.002 on 8); the optimizer, weight decay, clipping and "
-        "hooks as the recipe has them. Over the few epochs of a probe the schedules would decay "
-        "some methods far more than others, and the trends would not compare. A request that "
-        "sets the schedule (a schedule preset, a schedule-free optimizer, a recipe preset) runs "
-        "that schedule. " + _schedule_sentence(cells_),
-        '- **One exception to "as a user gets them"**: configs that read the width histogram of '
-        "Scale-Balanced-Grasp were probed with the reference's own file "
-        "(`scale_statistic.source: legacy_import`): the native histogram is a statistic of the "
-        "whole training split, and a probe reads eight frames.",
-        "- **Two cells with one config are one experiment**: a cell that composes to the config "
-        f"of another cell (the same config hash) shares its probe; {shared} of the "
-        f"{len(cells_)} cells do. A cell that composes to its method's shipped config is the "
-        "method's own component and is not counted as a swap.",
-        "- **Environment**: " + " ".join(_runs(about, cells_)),
-        "",
-        *judges_text(cells_),
-        "",
-        "**Passed the check, failed afterwards.**",
-        "",
-        *findings_section(cells_),
-    ]
-    while body and not body[-1]:
-        body.pop()
-    return ['??? note "What was run, and how it was judged in detail"', "", *_indent(body), ""]
-
-
-def levels_section() -> list[str]:
-    """The levels a cell reaches and the classes of an option, with their definitions and
-    thresholds as :mod:`grasppanda.combine.levels` holds them. The measured page, the slot
-    index and the method pages print it."""
-    return [
-        f"**{CAVEAT[0].upper() + CAVEAT[1:]}.** A cell (one option under one method) is "
-        "decided at four levels, each from its record alone; every level needs the one "
-        "before it:",
-        "",
-        *[f"- **{level}**: {meaning}." for level, meaning in LEVELS.items()],
-        "",
-        "A level that cannot be decided from a record says why:",
-        "",
-        *[f"- *{reason}*: {meaning}." for reason, meaning in UNDECIDED.items()],
-        "",
-        "The **class** of an option at a level counts the methods under which it reached "
-        "that level. For a stage of the seed-based skeleton decided under all five "
-        "seed-based methods (" + ", ".join(METHODS) + "):",
-        "",
-        *[f"- **{name}**: {meaning}." for name, (_, meaning) in CLASS_WORDS.items()],
-        "",
-        "An option of another slot (post-processing, loss, recipe, image encoder) is "
-        "**universal** only when it reached the level under every method it applies to and "
-        "those include the five seed-based ones. Every other class reads **N of M probed**: "
-        "it reached the level under N of the M methods where the level was decided, and the "
-        "methods where it was not are named after it (*+2 not checked*). A level that no "
-        "method decided is named by the reason. A level decided only where the level before "
-        "it failed is not checked: the class says so instead of counting the failures again.",
-        "",
+        "    ```bash",
+        "    python -m tools.probe_grid run --only 'encoder/*/MyEncoder' 'stage/*/*/my-preset'",
+        "    python -m tools.probe_grid export",
+        "    python -m tools.make_combination_docs",
+        "    ```",
     ]
 
 
@@ -1166,14 +1010,14 @@ def levels_section() -> list[str]:
 #: What the reach note of an entry without a record of its own starts with → how a sentence
 #: counts such entries (one, several).
 NO_RECORD_KINDS = {
-    "an adapter": ("adapter compose inserts", "adapters compose inserts"),
+    "an adapter": ("adapter that compose inserts", "adapters that compose inserts"),
     "point painting": ("point-painting wrapper", "point-painting wrappers"),
 }
 
 
 def without_record(found: dict[str, list[Reached]], extra: dict[str, list[Reached]]) -> str:
     """The entries of the grid without a record of their own, in words: ``two adapters
-    compose inserts, two point-painting wrappers, `post=target-mask` and
+    that compose inserts, two point-painting wrappers, `post=target-mask` and
     `loss=distribution-focal`, measured inside `decoupled-grid-bins```, counted from the
     reach notes (the adapters and wrappers are not options; an option without a cell is
     named, and so is a loss measured inside a head bundle, last)."""
@@ -1203,22 +1047,6 @@ def without_record(found: dict[str, list[Reached]], extra: dict[str, list[Reache
     return _join_words([*words, *named])
 
 
-def coverage(
-    found: dict[str, list[Reached]], extra: dict[str, list[Reached]], brief: bool = False
-) -> str:
-    """What the records cover, in two sentences: never more than they hold.
-
-    ``brief`` leaves the options without a record unnamed (the landing page; *Measured combinations*
-    names them).
-    """
-    named = "" if brief else f" of their own ({without_record(found, extra)})"
-    return (
-        "Every option was composed under each method it fits; those accepted were probed on "
-        f"real frames. The few without a record{named}, "
-        "the refusals and the options that require consent are named per option."
-    )
-
-
 def page() -> str:
     """``docs/advanced_guides/measured_combinations.md``: *Measured combinations*."""
     data = measured()
@@ -1233,40 +1061,32 @@ def page() -> str:
         "",
         "# Measured combinations",
         "",
-        "Which option trains on real frames under which method? " + coverage(found, extra),
+        "Config check and probe results of every component option under every method it "
+        "applies to. Levels and result values: [Component combinations](../evidence/index.md).",
         "",
         CAVEAT_SNIPPET,
         "",
-        "## The answer, slot by method {#the-answer}",
+        "## Protocol {#protocol}",
+        "",
+        *protocol_section(about, cells_),
+        "## Columns {#columns}",
+        "",
+        *columns_section(),
+        "## Results by slot {#the-answer}",
+        "",
+        "Options of the slot that reached the level under the method, out of the options that "
+        "replace a component of the method. The tooltip of a cell names the options that did "
+        "not reach the level. `—`: the method has no such slot.",
         "",
         *answer_tabs(found),
-        "A cell counts the options that reached the level, out of those tried there as a swap "
-        "(a method's own component is not counted); — : no such slot. Hover a cell for who is "
-        "left out; [below](#measured-classes), why.",
+        "## Results by option {#measured-classes}",
         "",
-        "## How it was judged {#how-it-was-judged}",
+        f"Per slot: the options ({chips.option_count()} in all), the options that reach `runs` "
+        "under every method where they replace a component, and the options with the training "
+        "check outcome `on a par` under every method compared. The sections below list every "
+        "option.",
         "",
-        "- **One cell, one option under one method**: `grasppanda compose <method config> --set "
-        "<slot>=<option>`, then `grasppanda probe` on the composed config. Measured on: "
-        f"{chips.measured_on(1)}.",
-        "- **Four levels, each needing the one before**: `composes` (config accepted), `runs` "
-        "(trains on real frames without an error), `learns` (its losses fall), `predicts` (it "
-        "ranks grasps). [Exact definitions](../evidence/index.md#levels).",
-        "- **A refusal is the config check's answer**: nothing was built, and the kind says why "
-        "([refusal words](../evidence/index.md#refusals)).",
-        "- **Undecided counts against**: a method where a level could not be decided stays in the "
-        "count, named with the reason.",
-        "- **One run per cell**: the config hash and the first losses repeat exactly; later "
-        "numbers may differ in the next run.",
-        "",
-        *what_was_run(about, cells_),
-        "## Where each option works {#measured-classes}",
-        "",
-        f"Each section counts the options a user can `--set` ({chips.option_count()} in all). "
-        "In its table, a chip counts the methods under which the option reached the level, out "
-        f"of those it was tried under as a swap; the *{chips.LEVEL2_NAME}* is on "
-        "[Training comparison](learns_like_reference.md). The list under it says who is left out, "
-        "and why.",
+        *matrix(per_slot_summary(found, "#")),
         "",
     ]
     for title, (anchor, slots) in SECTIONS.items():
@@ -1274,110 +1094,72 @@ def page() -> str:
         if rows:
             more = [row for slot in slots for row in extra.get(slot, [])]
             lines += option_section(title, anchor, slots, rows, more)
-    lines += ["## The methods as shipped {#the-methods-as-shipped}", ""]
-    lines += references_section(records)
+    lines += ["## Method configs {#method-configs}", "", *references_section(records)]
     lines += ["## Sets of stages {#sets-of-stages}", "", *stage_sets_section(records)]
-    lines += ["## Several slots at once {#several-slots-at-once}", "", *cross_section(records)]
     lines += [
-        "## The records {#the-records}",
+        "## Requests over several slots {#several-slots-at-once}",
         "",
-        "[measured_combinations.json](measured_combinations.json) holds every cell: its two "
-        "commands, its verdict, why it was refused or failed, and what the probe saw; "
-        "[losses_per_iteration.json](measured_combinations/losses_per_iteration.json) every loss "
-        "term at every iteration. The [explorer](../explorer/index.md) answers any selection "
-        "from them, with the command.",
-        "",
-        '??? note "Add a component to the grid"',
-        "",
-        "    A new encoder or stage enters the grid by being registered. Give it a preset if its "
-        "options cannot be guessed ([Config composition](../user_guides/combinations.md)), probe "
-        "its cells and regenerate. `tests/unit/test_combine_grid.py` fails until every cell of "
-        "a registered component has a record.",
-        "",
-        "    ```bash",
-        "    python -m tools.probe_grid run --only 'encoder/*/MyEncoder' 'stage/*/*/my-preset'",
-        "    python -m tools.probe_grid export",
-        "    python -m tools.make_combination_docs",
-        "    ```",
+        *cross_section(records),
     ]
+    lines += ["## Failures after the config check {#failures}", "", *findings_section(cells_)]
+    lines += ["## Records {#the-records}", "", *records_section(about, cells_)]
     return "\n".join(lines).rstrip() + "\n"
 
 
 # ------------------------------------------------------------------ the evidence index
 
-#: The levels in one line each; the exact definitions are :data:`LEVELS`.
-LEVEL_LINES = {
-    "composes": "the config check accepts the composed config",
-    "runs": "it trains on real frames without an error",
-    "learns": "its losses fall",
-    "predicts": "it ranks grasps: every frame has one, and the scores differ",
-}
-#: The verdicts of a probe in one line each; the exact definitions are :data:`VERDICTS`.
+#: The results of a probe (``grasppanda.combine.probe.VERDICTS``), each with its definition.
 VERDICT_LINES = {
-    "runs": "built, trained on real frames with finite losses, and predicted grasps",
-    "runs-empty": "as `runs`, but no probed frame has a grasp",
-    "runs-unstable": "a loss or a weight became non-finite, or a part got no seed or no gradient",
-    "fails": "an exception after the config check had passed",
-    "refused": "the config check said no, with the fix; nothing was built",
-    "wired": "a synthetic scene only (no dataset): shows the stages connect, nothing else",
+    "runs": (
+        "the detector was built, every training iteration ran with finite losses, every part "
+        "with trainable parameters received a gradient, and at least one predicted frame has "
+        "a grasp"
+    ),
+    "runs-empty": "as `runs`, with no grasp on any predicted frame",
+    "runs-unstable": (
+        "a loss or a weight became non-finite, an iteration had no seed, or a part with "
+        "trainable parameters received no gradient"
+    ),
+    "fails": (
+        "the probe raised an exception after the config check; the record names the phase "
+        "and the component"
+    ),
+    "refused": "the config check refused the config; nothing was built",
+    "wired": "built, trained and predicted on a synthetic scene; no real frame read",
 }
-#: The level-2 outcomes in one line each, worst last; the exact definitions are the
-#: ``outcomes`` of ``learns_like_reference.json``.
+#: The outcomes of a training check (``grasppanda.combine.reach.LEVEL2_ORDER`` in the words
+#: of ``LEVEL2_WORDS``), best first, each with its definition.
 LEVEL2_LINES = {
-    "on a par": "every comparable loss ends within the method's tolerance of its own component's",
-    "worse": "a comparable loss ends above that tolerance, or a part got no gradient",
-    "not comparable": "the option redefines every loss term",
-    "diverging": "a loss rises at the end, a value became non-finite, or no grasp was predicted",
-    "did not train": "the run did not finish (record value `fails`)",
+    "on a par": (
+        "the ratio of every comparable loss term to the method config is within the "
+        "tolerance, no term rises, every value is finite and a frame has a grasp"
+    ),
+    "worse": (
+        "the ratio of a comparable loss term exceeds the tolerance, or a part with trainable "
+        "parameters receives no gradient"
+    ),
+    "not comparable": "the option redefines every loss term of the method config",
+    "diverging": (
+        "a loss term rises over the last half of the run, a value becomes non-finite, or no "
+        "frame has a grasp"
+    ),
+    "did not train": "the run ended before its last iteration (record value `fails`)",
 }
-#: The pages of the evidence section, with what each answers. ``{iterations}`` is the length
-#: of a level-2 run; ``{encoders}`` counts the table of the encoders' page
-#: (:func:`encoder_card`).
-EVIDENCE_PAGES = (
-    (
-        "Model zoo",
-        "../model_zoo.md",
-        "AP on whole test splits: the authors' weights scored here, and what was trained here.",
-        "chart-box-outline",
+#: Refusal kind (``grasppanda.config.REFUSAL_KINDS``) → its definition on the page.
+REFUSAL_LINES = {
+    "structural": "the components cannot work together with any options",
+    "not-implemented": "no code joins the two components; the message names the missing part",
+    "fixed-by-compose": (
+        "an adapter or an option lifts the refusal, and `grasppanda compose` adds it"
     ),
-    (
-        "Measured combinations",
-        "../advanced_guides/measured_combinations.md",
-        "Each option under each method it fits, trained briefly on real frames.",
-        "play-circle-outline",
-    ),
-    (
-        "Training comparison",
-        "../advanced_guides/learns_like_reference.md",
-        "Each swap that ran, trained {iterations} iterations beside the shipped component.",
-        "chart-line",
-    ),
-    (
-        "Trained combinations",
-        "../advanced_guides/trained_swaps.md",
-        "Swaps trained to the end and scored on the whole test split.",
-        "flag-checkered",
-    ),
-    (
-        "Composition rules",
-        "../advanced_guides/swapping.md",
-        "Which stages fit together, and why a request is refused.",
-        "swap-horizontal",
-    ),
-    (
-        "Encoder verification",
-        "../model_zoo_backbones.md",
-        "{encoders}.",
-        "check-decagram-outline",
-    ),
-)
-#: Below the cards: the explorer is an entry of the navigation, not a page of this section.
-EXPLORER_LINE = "The [explorer](../explorer/index.md) shows every record behind these pages."
-#: The page *Encoder verification* (written by hand) and the heading of its table.
+    "not-a-combination": "a component lacks a required option, or two options disagree",
+    "policy": ("the option loads code from a model hub and requires `accept_remote_code: true`"),
+}
+#: The page *Encoder verification* and the heading of its table of encoders.
 BACKBONES_PAGE = REPO / "docs" / "model_zoo_backbones.md"
 BACKBONES_TABLE = "## Encoders"
-#: The status of an encoder in that table → (what the page's summary calls it, what the
-#: evidence card says of that many encoders).
+#: The status of an encoder in that table → (the name of the level on that page, the
+#: words for that many encoders).
 ENCODER_CHECKS = {
     "`weights-verified`": ("Weights verified", "with released weights loaded and outputs compared"),
     "`tested` + parity": ("Compared on synthetic weights", "compared on synthetic weights"),
@@ -1407,41 +1189,26 @@ def encoder_checks(text: str | None = None) -> dict[str, list[str]]:
     return found
 
 
-def encoder_card() -> str:
-    """``5 encoders with released weights loaded and outputs compared; 3 compared on
-    synthetic weights; 4 unit-tested only``: the table of the encoders' page, counted."""
-    parts = [
-        f"{len(names)} {ENCODER_CHECKS[status][1]}"
-        for status, names in encoder_checks().items()
-        if names
-    ]
-    first, _, rest = parts[0].partition(" ")
-    return "; ".join([f"{first} encoders {rest}", *parts[1:]])
-
-
-#: The headers of the table that answers per slot (the scope of a slot is in the folded
-#: slot × method table below it), in the words of the method pages; the sentence above the
-#: table (:data:`PER_SLOT_LEAD`) says what is counted.
-PER_SLOT_HEADERS = ["Slot", "Options", "Run", "Training check"]
-PER_SLOT_LEAD = (
-    "The {count} options a user can `--set`, slot by slot: how many **run**, and how many "
-    "**pass the training check**, under every method tried."
-)
-
-
-#: Why a slot of the per-slot table has nothing compared at level 2, in a few words: a slot
-#: of ``reach.LEVEL2_NONE``, or the reason ``reach.LEVEL2_EXCLUDED`` gives for every option
-#: of the slot. The long words are in the fold of level 2.
+#: The headers of the table of the options per slot on the measured page.
+PER_SLOT_HEADERS = [
+    "Slot",
+    "Options",
+    "Runs under every method",
+    "Training check on a par under every method",
+]
+#: Why a slot of the per-slot table has no training check, in a few words: a slot of
+#: ``reach.LEVEL2_NONE``, or the reason ``reach.LEVEL2_EXCLUDED`` gives for every option of
+#: the slot.
 NOTHING_COMPARED = {
-    "post": "trains nothing",
-    "schedule": "held fixed",
+    "post": "no training",
+    "schedule": "fixed schedule",
     "excluded:schedule": "own schedules",
-    "excluded:runs": "did not run",
+    "excluded:runs": "probe did not complete",
 }
 
 
 def nothing_compared(slot: str, members: list[Reached]) -> str:
-    """``— (why)``: the level-2 cell of a slot with nothing compared."""
+    """``— (why)``: the training-check cell of a slot with nothing compared."""
     from grasppanda.combine.reach import LEVEL2_EXCLUDED, LEVEL2_NONE
 
     if slot in LEVEL2_NONE:
@@ -1454,10 +1221,11 @@ def nothing_compared(slot: str, members: list[Reached]) -> str:
     return f"— ({'; '.join(reasons)})" if reasons else "— (nothing compared)"
 
 
-def per_slot_summary(found: dict[str, list[Reached]]) -> list[str]:
+def per_slot_summary(found: dict[str, list[Reached]], link: str = "#") -> list[str]:
     """Slot → its options (``docs_chips.option_count``), how many run under every method
-    they were tried under, how many pass the training check under every method they were compared
-    under (``grasppanda.combine.reach``); ``— (why)`` where nothing was compared."""
+    they replace a component of, how many are on a par in the training check under every
+    method compared (``grasppanda.combine.reach``); ``— (why)`` where nothing was compared.
+    ``link`` is the prefix of the links to the sections of the measured page."""
     chips = _chips()
     rows = []
     for slot, members in found.items():
@@ -1468,7 +1236,7 @@ def per_slot_summary(found: dict[str, list[Reached]]) -> list[str]:
         title = chips.SLOT_TITLES[slot].replace(" ", "\u00a0")  # one line per slot
         rows.append(
             [
-                f"[{title}](../advanced_guides/measured_combinations.md#{SECTION_OF[slot]})",
+                f"[{title}]({link}{SECTION_OF[slot]})",
                 str(chips.option_count(slot)),
                 f"{everywhere} of {len(tried)}",
                 f"{par} of {len(compared)}" if compared else nothing_compared(slot, members),
@@ -1477,144 +1245,132 @@ def per_slot_summary(found: dict[str, list[Reached]]) -> list[str]:
     return _table(PER_SLOT_HEADERS, rows)
 
 
-def as_shipped(text: str) -> str:
-    """Level-2 words with *the method as shipped* for its *reference*: the level-2 data and
-    :mod:`grasppanda.combine.reach` call the run of the method as shipped the reference,
-    which the evidence page, where "reference" also means the authors' code, spells out."""
-    for old, new in (
-        ("its reference's", "the shipped method's"),
-        ("the reference's", "the shipped method's"),
-        ("the reference", "the method as shipped"),
-    ):
-        text = text.replace(old, new)
-    return text
+#: The pages of the levels, from ``docs/evidence/``.
+MEASURED_LINK = "[Measured combinations](../advanced_guides/measured_combinations.md)"
+LEVEL2_LINK = "[Training comparison](../advanced_guides/learns_like_reference.md)"
+TRAINED_LINK = "[Trained combinations](../advanced_guides/trained_swaps.md)"
 
 
-def level2_left_out() -> list[str]:
-    """What level 2 does not compare, on every page, in the words of
-    :mod:`grasppanda.combine.reach`."""
-    from grasppanda.combine.reach import LEVEL2_EXCLUDED, LEVEL2_NONE
-
-    return [
-        f"- **Post-processing**: {as_shipped(LEVEL2_NONE['post'])}.",
-        f"- **Schedules**: {as_shipped(LEVEL2_NONE['schedule'])}.",
-        "- **A cell on a schedule of its own** (a recipe preset with a scheduler, a "
-        f"schedule-free optimizer): {as_shipped(LEVEL2_EXCLUDED['schedule'])}.",
-        f"- **A swap that did not run**: {as_shipped(LEVEL2_EXCLUDED['runs'])}; it stays named.",
-    ]
-
-
-def level1_iterations(records: Records) -> int:
-    """The training iterations of a level-1 probe (those of the first method as shipped)."""
+def levels_table(records: Records, settings: dict[str, Any]) -> list[str]:
+    """The four verification levels: what each runs, on which data, what it reports."""
     reference = records.measured.reference(_chips().methods()[0].name) or {}
-    return int(reference.get("iterations", 20))
+    iterations = int(reference.get("iterations", 20))
+    frames = int(reference.get("frames", 8))
+    predicted = predicted_frames(records)
+    rows = [
+        [
+            "Config check",
+            "`grasppanda compose <method config> --set <slot>=<option>`: the contract rules "
+            "and the config check",
+            "none",
+            "`composes`, or a refusal with its kind",
+            MEASURED_LINK,
+        ],
+        [
+            "Probe",
+            f"`grasppanda probe`: {iterations} training iterations with seed 0, prediction on "
+            f"{predicted} frames",
+            f"{frames} RealSense frames of one GraspNet-1Billion scene",
+            "result; levels `runs`, `learns`, `predicts`",
+            MEASURED_LINK,
+        ],
+        [
+            "Training check",
+            f"{settings.get('iterations', 250)} training iterations with seed 0 of the "
+            "composed config and of the method config, prediction on "
+            f"{settings.get('predict_frames', 4)} frames",
+            "the frames of the probe",
+            "outcome; ratio of every loss term to the method config",
+            LEVEL2_LINK,
+        ],
+        [
+            "Full training",
+            "the recipe of the method config: `grasppanda train`, then `grasppanda test`",
+            "GraspNet-1Billion, RealSense: training split, complete test split",
+            "AP on test seen, test similar and test novel",
+            TRAINED_LINK,
+        ],
+    ]
+    return _table(["Level", "Procedure", "Data", "Reports", "Page"], rows)
 
 
 def evidence_index() -> str:
     """``docs/evidence/index.md``: *Component combinations*."""
-    from grasppanda.combine.reach import REFUSAL_WORDS
-    from grasppanda.config import REFUSAL_KINDS
+    from grasppanda.combine.reach import LEVEL2_EXCLUDED, LEVEL2_NONE, REFUSAL_WORDS
 
     data = measured()
     records = Records(data["cells"])
-    found = where_options_work(records)
     chips = _chips()
     level2 = json.loads(chips.LEVEL2.read_text(encoding="utf-8")) if chips.LEVEL2.is_file() else {}
-    about = level2.get("about") or {}
-    outcomes = about.get("outcomes") or {}
-    iterations = (about.get("settings") or {}).get("iterations", 250)
-    filled = {"iterations": iterations, "encoders": encoder_card()}
-    # the cards of a section landing page: icon, linked title, rule, one sentence
-    cards = [
-        f"-   :material-{icon}:{{ .lg .middle }} **[{title}]({link})**\n\n    ---\n\n"
-        f"    {text.format(**filled)}"
-        for title, link, text, icon in EVIDENCE_PAGES
-    ]
+    settings = (level2.get("about") or {}).get("settings") or {}
+    refusals = [["`composes`", "—", "`grasppanda compose` writes the composed config"]]
+    refusals += [[words, f"`{kind}`", REFUSAL_LINES[kind]] for kind, words in REFUSAL_WORDS.items()]
+    outcomes = [[f"`{name}`", text] for name, text in LEVEL2_LINES.items()]
+    outcomes.append(
+        [
+            "`not compared`",
+            f"{LEVEL2_EXCLUDED['runs']}, or {LEVEL2_EXCLUDED['schedule']}. Post-processing "
+            f"and schedules have no training check: {LEVEL2_NONE['post']}; "
+            f"{LEVEL2_NONE['schedule']}",
+        ]
+    )
     lines = [
         "---",
         "title: Component combinations",  # an index page: the browser tab needs a title
         "---",
         "",
-        "<!-- Generated by tools/make_combination_docs.py from the measured records and the",
-        "     words of grasppanda.combine. Do not edit by hand. -->",
+        "<!-- Generated by tools/make_combination_docs.py from the measured records and",
+        "     grasppanda.combine. Do not edit by hand. -->",
         "",
         "# Component combinations",
         "",
-        coverage(found, not_options(records), brief=True),
-        "",
-        '<div class="grid cards" markdown>',
-        "",
-        *[line for card in cards for line in (card, "")],
-        "</div>",
-        "",
-        EXPLORER_LINE,
+        "A component option replaces one component of a method config: `grasppanda compose "
+        "<method config> --set <slot>=<option>`. Each combination of an option and a method "
+        "has results at the verification levels below.",
         "",
         CAVEAT_SNIPPET,
         "",
-        "## Slot by slot {#the-answer}",
+        "## Verification levels {#levels}",
         "",
-        PER_SLOT_LEAD.format(count=chips.option_count()),
+        *matrix(levels_table(records, settings)),
         "",
-        *matrix(per_slot_summary(found)),
+        "## Results",
         "",
-        '??? note "Which slot applies to which method"',
+        "### Config check {#refusals}",
         "",
-        *_indent(matrix(scope_table())),
+        *_table(["Result", "Refusal kind", "Definition"], refusals),
         "",
-        "## The four levels {#levels}",
+        "### Probe {#probe}",
         "",
-        "A cell, one option under one method, is judged at four levels; each needs the one "
-        "before it.",
+        *_table(["Result", "Definition"], [[f"`{k}`", v] for k, v in VERDICT_LINES.items()]),
         "",
-        *[f"- **`{level}`**: {text}." for level, text in LEVEL_LINES.items()],
+        "A cell reaches the levels below in order; each level requires the one before it.",
         "",
-        '??? note "Exact definitions, and why a level can stay undecided"',
+        *_table(["Level", "Reached when"], [[f"`{k}`", v] for k, v in LEVELS.items()]),
         "",
-        *_indent([f"- **{level}**: {meaning}." for level, meaning in LEVELS.items()]),
+        "A level is undecided for the reasons below. The reason follows *undecided* in the "
+        "tables of the results.",
         "",
-        *_indent([f"- *{reason}*: {meaning}." for reason, meaning in UNDECIDED.items()]),
-        "",
-        "## Probe verdicts {#verdicts}",
-        "",
-        *[f"- `{name}`: {text}." for name, text in VERDICT_LINES.items()],
-        "",
-        '??? note "Exact definitions"',
-        "",
-        *_indent([f"- `{name}`: {meaning}" for name, meaning in VERDICTS.items()]),
-        "",
-        f"## {chips.LEVEL2_HEADER} {{#level-2}}",
-        "",
-        f"Level 2: a swap that ran trains {iterations} iterations beside the shipped "
-        "component, and their losses are compared term by term:",
-        "",
-        *[f"- **{name}**: {text}." for name, text in LEVEL2_LINES.items()],
-        "",
-        '??? note "Exact definitions, and what level 2 leaves out"',
-        "",
-        *_indent([f"- `{name}`: {as_shipped(meaning)}." for name, meaning in outcomes.items()]),
-        "",
-        *_indent(
-            [
-                "Level 2 needs `runs`, not `learns`: a term flat after "
-                f"{level1_iterations(records)} iterations can fall by iteration {iterations}.",
-                "",
-            ]
+        *_table(
+            ["Reason", "Definition"],
+            [[UNDECIDED_WORDS[key], text] for key, text in UNDECIDED.items()],
         ),
-        *_indent(["Not compared, on every page:", "", *level2_left_out()]),
         "",
-        "## Why a request is refused {#refusals}",
+        "### Training check {#level-2}",
         "",
-        *[
-            f"- **{words}** (`{kind}`): {REFUSAL_KINDS[kind].split(':')[0].split(';')[0]}."
-            for kind, words in REFUSAL_WORDS.items()
-        ],
+        *_table(["Outcome", "Definition"], outcomes),
         "",
-        "## What it was measured on {#measured-on}",
+        "### Full training {#full-training}",
         "",
-        "- **Measured combinations**: "
-        f"{chips.measured_on(1)[0].upper() + chips.measured_on(1)[1:]}.",
-        f"- **Training comparison**: {chips.measured_on(2)[0].upper() + chips.measured_on(2)[1:]}.",
+        "AP (%) on test seen, test similar and test novel of GraspNet-1Billion, RealSense, "
+        "with the collision filter off and on.",
         "",
+        "## Related pages",
+        "",
+        "- [Composition rules](../advanced_guides/swapping.md)",
+        "- [Model zoo](../model_zoo.md)",
+        "- [Encoder verification](../model_zoo_backbones.md)",
+        "- [Explorer](../explorer/index.md)",
     ]
     return "\n".join(lines).rstrip() + "\n"
 
@@ -1795,14 +1551,14 @@ SLOTS: dict[str, Card] = {
         "image_encoders.md",
         ("image_encoder",),
         "image-outline",
-        "Turns the colour image into feature maps; HGGD predicts its grasp heat-map from them.",
+        "Computes feature maps from the color image. HGGD predicts its grasp heatmap from them.",
     ),
     "backbone": Card(
         "Scene encoder",
         "scene_encoders.md",
         ("backbone",),
         "cube-scan",
-        "One feature vector per point of the depth cloud: what a seed knows before any crop.",
+        "Computes one feature vector per point of the depth point cloud.",
         (
             ("point-based", "scene_encoders_point.md"),
             ("sparse-voxel", "scene_encoders_sparse.md"),
@@ -1814,7 +1570,7 @@ SLOTS: dict[str, Card] = {
         "proposal.md",
         ("proposal",),
         "target",
-        "Picks the points of the scene at which grasps are predicted.",
+        "Selects the seed points at which grasps are predicted.",
     ),
     "view": Card(
         "View",
@@ -1828,37 +1584,36 @@ SLOTS: dict[str, Card] = {
         "grouper.md",
         ("grouper",),
         "select-group",
-        "Gathers the points around a seed into the feature the head reads.",
+        "Pools the points around each seed into the input feature of the head.",
     ),
     "head": Card(
         "Heads and assigners",
         "head_loss.md",
         ("head", "assigner"),
         "crosshairs-gps",
-        "The head predicts the grasp at a seed; the assigner matches seeds with labels in "
-        "training.",
+        "The head predicts the grasp parameters at each seed. The assigner matches seeds to "
+        "grasp labels during training.",
     ),
     LOSS_SLOT: Card(
         "Losses",
         "losses.md",
         (LOSS_SLOT,),
         "chart-bell-curve",
-        "One term of the loss of a stage, replaced on its own.",
+        "Replaces one loss term of a stage.",
     ),
     POST_SLOT: Card(
         "Post-processing",
         "post.md",
         (POST_SLOT,),
         "filter-outline",
-        "Filters, selects and corrects predicted grasps before a robot or an evaluator.",
+        "Filters, selects and corrects predicted grasps.",
     ),
     "recipe": Card(
         "Training recipe",
         "recipe.md",
         ("optimizer", "schedule", "hooks", "augment", "recipe"),
         "tune-variant",
-        "How weights are updated, how the rate moves, what runs around the loop, how a "
-        "sample is perturbed.",
+        "Optimizer, learning-rate schedule, training hooks and data augmentation.",
     ),
 }
 
@@ -1881,7 +1636,7 @@ def seeds_per_frame() -> str:
     }
     counts = sorted(str(count) for count in found if count)
     if len(counts) == 1:
-        return f"{counts[0]} per frame in each of the {_number(len(METHODS))} seed-based methods"
+        return f"{counts[0]} per frame in every seed-based method"
     return f"{' to '.join([counts[0], counts[-1]])} per frame in the seed-based methods"
 
 
@@ -1928,66 +1683,65 @@ def slots_index(records: Records | None = None) -> str:
         "<!-- Generated by tools/make_combination_docs.py from the presets, the option lists of",
         "     the methods and tools/docs_chips.py. Do not edit by hand. -->",
         "",
-        "GraspPanda builds a grasp detector from stages, and every stage is a **slot**: a place "
-        "in the config where one component can be swapped for another with one line, "
-        "`--set <slot>=<option>`. The seed-based methods share one skeleton and its "
-        f"slots; {' and '.join(own)} reads images and has one slot of its own, the "
-        f"{' and the '.join(hggd)}. {_join_words(for_all)} apply to every "
-        f"method. In all, {total} options you can `--set`.",
+        "A grasp detector in GraspPanda is a sequence of stages. Each stage is a **slot**, a "
+        "config entry that `--set <slot>=<option>` replaces with another component. The "
+        f"slots hold {total} options.",
+        "",
+        f"The seed-based methods share one skeleton and its slots. {' and '.join(own)} reads "
+        f"images and has one slot of its own, the {' and the '.join(hggd)}. "
+        f"{_join_words(for_all)} apply to every method.",
         "",
         *pipeline_figure(),
         "",
-        "## Which method has which slot",
+        "## Slots by method",
         "",
         *scope_table(),
         "",
-        "## The slots",
+        "## Slots",
         "",
         '<div class="grid cards" markdown>',
         "",
         *[line for card in SLOTS.values() for line in _card(card)],
         "</div>",
         "",
-        "## Find your way",
+        "## Related pages",
         "",
-        "- **Will an option work under my method?** The [explorer](../explorer/index.md) "
-        "shows what was measured for every option under every method, with the command.",
-        f"- **What do *runs* and *{chips.LEVEL2_NAME}* mean?** "
-        "[Component combinations](../evidence/index.md) defines every word of the tables.",
-        f"- **Every slot of one method:** {links}.",
+        "- [Explorer](../explorer/index.md): probe and training check results of every option "
+        "under every method, with the command.",
+        "- [Component combinations](../evidence/index.md): verification levels and result values.",
+        f"- Slots of each method: {links}.",
         "",
-        "## Words used on these pages",
+        "## Terms",
         "",
         '??? note "Seed, preset, contract, adapter, label set"',
         "",
-        "    - **Seed**: a point of the scene at which a grasp is predicted; the seed proposal "
-        f"picks them ({seeds_per_frame()}).",
-        "    - **Preset**: a small YAML file with a component and settings for table-top depth "
-        "clouds; its name is what follows `--set <slot>=`.",
-        "    - **Contract**: what a component declares about its input and output. `grasppanda "
-        "compose` compares contracts before anything is built and refuses a mismatch with the "
+        "    - **Seed**: a point of the scene at which a grasp is predicted. The seed proposal "
+        f"selects the seeds ({seeds_per_frame()}).",
+        "    - **Preset**: a YAML file with a component and its settings for table-top depth "
+        "point clouds. Its name follows `--set <slot>=`.",
+        "    - **Contract**: the input and output that a component declares. `grasppanda "
+        "compose` compares contracts before it builds anything and refuses a mismatch with a "
         "fix.",
-        "    - **Adapter**: a wrapper `compose` puts around a scene encoder so that it fits the "
-        "next stage.",
-        "    - **Label set**: the grasp labels a head is trained on, *dense* (every view, angle "
-        "and depth of a labelled point) or *compact* (the best grasp per view). A head, its "
-        "assigner and the dataset section use the same one.",
+        "    - **Adapter**: a wrapper that `grasppanda compose` puts around a scene encoder to "
+        "match the input of the next stage.",
+        "    - **Label set**: the grasp labels a head trains on, *dense* (every view, angle and "
+        "depth of a labeled point) or *compact* (the best grasp per view). A head, its "
+        "assigner and the dataset section use the same label set.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 
 
-#: The pipeline figure of ``tools/make_brand_assets.py``, one file per colour scheme.
+#: The pipeline figure of ``tools/make_brand_assets.py``, one file per color scheme.
 PIPELINE = ("../assets/pipeline.png", "../assets/pipeline-dark.png")
 PIPELINE_ALT = (
-    "Two detector families fed by GraspNet-1Billion and GraspClutter6D: the slots of the "
-    "seed-based skeleton, HGGD's image encoder and fixed stages, and the post-processing and "
-    "training recipe all methods share"
+    "Pipeline of the two detector families on GraspNet-1Billion and GraspClutter6D: the slots "
+    "of the seed-based skeleton, the image encoder and fixed stages of HGGD, and the "
+    "post-processing and training recipe of all methods"
 )
 
 
 def pipeline_figure() -> list[str]:
-    """The pipeline in the reader's colour scheme, each image a link to itself at full size
-    (on a phone the figure is too small to read)."""
+    """The pipeline in the reader's color scheme, each image a link to itself at full size."""
     light, dark = PIPELINE
     return [
         f"[![{PIPELINE_ALT}]({light}#only-light)]({light})",

@@ -12,18 +12,18 @@ All four outputs live on the ``num_angle × num_depth`` grid of one
 :class:`AngleDepthCodec`. The bundle owns the prediction layers, the target encoder,
 the loss and the decoder; none of the four can be swapped alone.
 
-Targets (reference behaviour, each a named option):
+Targets (settings of the official implementation, each a named option):
 
 * The score target of a cell is ``log(μ_worst / μ)`` for a usable grasp and 0 otherwise
   (:mod:`.friction`, option ``score_target``).
 * Per (seed, depth bin) only the best angle is supervised: the angle bin with the
   highest score target is the class target of the angle logits, and the score, width
   and tolerance are regressed *at that angle only*. Equal targets are resolved towards
-  the lowest angle bin, and they are common because label frictions are quantised.
+  the lowest angle bin, and they are common because label frictions are quantized.
 * A (seed, depth bin) is supervised when the seed is supervised by the assigner and its
   best score target exceeds ``min_score_target``.
 * Width and tolerance errors are measured in units of the gripper's maximum width and
-  of ``max_tolerance``. The network regresses both in metres; ``width_decode_gain``
+  of ``max_tolerance``. The network regresses both in meters; ``width_decode_gain``
   widens the gripper in the decoder only.
 * When the assigner provides a weight per seed (Scale-Balanced-Grasp), every loss is the
   weighted mean over its supervised entries. That method also supervises the score on
@@ -32,7 +32,7 @@ Targets (reference behaviour, each a named option):
 
 Decoding picks, per (seed, depth bin), the arg-max angle class, then the depth bin with
 the highest score at that angle, so every seed yields one grasp. ``score_decode`` says
-what the emitted score is: the reference multiplies the regressed score by the
+what the emitted score is: the official implementation multiplies the regressed score by the
 predicted tolerance over ``max_tolerance``; Scale-Balanced-Grasp also multiplies in the
 probability that the seed is graspable.
 """
@@ -82,8 +82,8 @@ class OperationPredictions:
     Attributes:
         score: Predicted grasp score.
         angle: Angle-class logits; the class axis is the angle axis, per depth bin.
-        width: Predicted gripper width, metres.
-        tolerance: Predicted grasp tolerance, metres.
+        width: Predicted gripper width, meters.
+        tolerance: Predicted grasp tolerance, meters.
     """
 
     score: Tensor
@@ -99,8 +99,8 @@ class OperationTargets:
     Attributes:
         angle: Angle bin with the best score target; the class target.
         score: Score target at that angle.
-        width: Label width at that angle, metres.
-        tolerance: Label tolerance at that angle, metres.
+        width: Label width at that angle, meters.
+        tolerance: Label tolerance at that angle, meters.
         mask: Which (seed, depth bin) entries are supervised.
         score_mask: Which entries supervise the score; ``mask`` unless the head is
             configured otherwise.
@@ -141,18 +141,18 @@ class OperationHead(HeadBundle):
         num_angle: In-plane angle bins of the grid (owned by the codec).
         num_depth: Depth bins of the grid (owned by the codec). The crop features must
             have exactly this many entries on their depth axis.
-        depth_step: Metres between depth bins.
+        depth_step: Meters between depth bins.
         hidden_channels: Width of the hidden layers of both networks.
-        width_decode_gain: Factor on predicted widths in the decoder only. Reference
-            value 1.2; 1.0 decodes exactly what was regressed.
+        width_decode_gain: Factor on predicted widths in the decoder only. Official
+            implementation: 1.2; 1.0 decodes exactly what was regressed.
         max_tolerance: Unit of the tolerance error and of the tolerance factor in the
-            decoded score, metres. It is the largest value the tolerance labels take.
+            decoded score, meters. It is the largest value the tolerance labels take.
         score_target: Which friction level maps to score 0, see :mod:`.friction`.
-            Reference value ``log_friction_batch_max``. The view stage must use the
+            Official implementation: ``log_friction_batch_max``. The view stage must use the
             same setting.
         max_friction: The level used by ``log_friction_fixed_max``.
         min_score_target: A (seed, depth bin) is supervised only if its best score
-            target exceeds this value. Reference value 0.1.
+            target exceeds this value. Official implementation: 0.1.
         score_supervision: Which entries supervise the score. ``supervised_depths``
             (GraspNet-baseline): the supervised (seed, depth bin) entries, as for the
             other terms. ``seeds_with_a_supervised_depth`` (Scale-Balanced-Grasp): all
@@ -164,13 +164,13 @@ class OperationHead(HeadBundle):
             object, ``SeedSet.scores['objectness']``; ``score`` is the regressed score
             alone.
         score_loss: Loss on the score at the target angle. ``None`` selects the
-            reference, ``SmoothL1`` with weight 0.2.
-        angle_loss: Loss on the angle-class logits. ``None`` selects the reference,
+            official loss, ``SmoothL1`` with weight 0.2.
+        angle_loss: Loss on the angle-class logits. ``None`` selects the official loss,
             ``CrossEntropy`` with weight 0.2.
         width_loss: Loss on the width at the target angle, in units of the gripper's
-            maximum width. ``None`` selects the reference, ``SmoothL1`` with weight 0.2.
+            maximum width. ``None`` selects the official loss, ``SmoothL1`` with weight 0.2.
         tolerance_loss: Loss on the tolerance at the target angle, in units of
-            ``max_tolerance``. ``None`` selects the reference, ``SmoothL1`` with weight 0.2.
+            ``max_tolerance``. ``None`` selects the official loss, ``SmoothL1`` with weight 0.2.
         in_channels: Channels of the crop features; injected by the detector.
         gripper: Gripper the decoded grasps refer to; injected by the detector. Its
             ``max_width`` bounds usable labels and decoded widths.
@@ -244,7 +244,7 @@ class OperationHead(HeadBundle):
             raise ValueError(f"unknown score_supervision '{score_supervision}'")
         if max_tolerance <= 0 or hidden_channels < 1:
             raise ValueError("max_tolerance and hidden_channels must be positive")
-        # The network regresses widths in metres: one width unit per metre.
+        # The network regresses widths in meters: one width unit per meter.
         self.codec = AngleDepthCodec(num_angle, num_depth, depth_step, 1.0, width_decode_gain)
         self.max_tolerance = float(max_tolerance)
         self.score_target = score_target

@@ -33,7 +33,9 @@ def register(commands: Any) -> None:
         help="override config values, e.g. model.backbone.type=PTv3 train.epochs=20",
     )
     parser.add_argument(
-        "--check", action="store_true", help="validate only; print a summary instead of the config"
+        "--check",
+        action="store_true",
+        help="validate only and print a summary in place of the config",
     )
     parser.add_argument(
         "--no-check", action="store_true", help="print the merged config without validating it"
@@ -41,7 +43,7 @@ def register(commands: Any) -> None:
     parser.add_argument(
         "--defaults",
         action="store_true",
-        help="also write out every default GraspPanda decides, as config.resolved.yaml of a run does",
+        help="also print every default value, as config.resolved.yaml of a run holds them",
     )
     parser.add_argument(
         "--for",
@@ -102,7 +104,7 @@ def _list(which: str) -> int:
             obj = registry.get(component)
             rows.append([name, component, getattr(obj, "status", "—"), _origin(obj)])
         if which != "all" and not registry.names():
-            print(f"{name} has no registered components yet.")
+            print(f"{name} has no registered components.")
             return 0
     print(table(["registry", "component", "status", "module"], rows))
     return 0

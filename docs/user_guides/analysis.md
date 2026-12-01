@@ -73,7 +73,7 @@ and rank 50 holds 0.04 %.
       provenance      weights sha256 f24ba97fcf30 · code <commit> · seed 0 · <created>
       metrics         AP 0.4867 · AP0.4 0.4178 · AP0.8 0.5764   (fraction in [0, 1]; multiply by 100 for the figures papers print)
 
-    Where the precision comes from
+    Precision by friction threshold
     friction threshold  μ≤0.2   μ≤0.4   μ≤0.6   μ≤0.8   μ≤1     μ≤1.2   mean
     ──────────────────  ──────  ──────  ──────  ──────  ──────  ──────  ──────
     mean precision      0.1788  0.4178  0.5299  0.5764  0.6005  0.6166  0.4867

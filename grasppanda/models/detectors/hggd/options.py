@@ -4,7 +4,7 @@ The stages are private to the detector (no second method uses them yet), so they
 not registered components. Their options are plain dataclasses instead: the config
 validator checks every key and type of ``model.image``, ``model.proposal`` … against
 these declarations, and each value has exactly one owner. Every default is the value of
-the reference implementation (THU-VCLab/HGGD at ``69580ff``, with the options of its
+the official implementation (THU-VCLab/HGGD at ``69580ff``, with the options of its
 shipped ``train_graspnet.sh`` / ``test_graspnet.sh``).
 """
 
@@ -55,9 +55,10 @@ class ImageOptions:
         size: ``(width, height)`` of the network image. The sensor image must be an
             integer multiple of it.
         resize: ``pil_bicubic`` reproduces Pillow's ``Image.resize`` (two antialiased
-            bicubic passes, colour rounded to 8 bits after each), which the reference
-            feeds its network; ``torch_bicubic`` is PyTorch's antialiased interpolation.
-        depth_clip: Bound of the depth channel after subtracting its mean, metres.
+            bicubic passes, color rounded to 8 bits after each), which the official
+            implementation feeds its network; ``torch_bicubic`` is PyTorch's antialiased
+            interpolation.
+        depth_clip: Bound of the depth channel after subtracting its mean, meters.
     """
 
     size: tuple[int, int] = (640, 360)
@@ -79,7 +80,7 @@ class EncoderOptions:
             different training recipe.
         decoder_channels: Width of the pyramid decoder, and of the feature map of the
             region stage, when ``model.image_encoder`` puts another encoder in place of
-            the reference one. The reference network does not read it; ``base_width``
+            the reference one. The official network does not read it; ``base_width``
             and ``blocks`` in turn describe the reference encoder only.
     """
 
@@ -101,7 +102,7 @@ class ProposalOptions:
             feature map handed to the region stage).
         anchor_width: Width, in pixels of the network image, that a zero width offset
             decodes to.
-        anchor_depth: Depth offset, in metres, that a depth offset of ``0.5`` decodes to.
+        anchor_depth: Depth offset, in meters, that a depth offset of ``0.5`` decodes to.
         blur_kernel, blur_sigma: Gaussian blur of the squashed heat-map.
         grid_size: Edge of the cells the candidates are drawn from, pixels.
         max_proposals, train_max_proposals: Partial grasps kept per frame.
@@ -111,17 +112,17 @@ class ProposalOptions:
             many pixels *and* within ``min_angle`` degrees.
         min_angle: See ``min_distance``.
         heatmap_weight, offset_weight, angle_weight: Weights of the three loss terms.
-            The reference's shell script and its argument defaults disagree
+            The shell script of the official implementation and its argument defaults differ
             (``--reg-b 5`` against a default of 1); these are the script's.
         label_min_score: Labels below this quality are ignored by the dense targets.
         max_labels: Labels used per frame; more are sub-sampled at random.
-        peak_radius: Radius in pixels of the Gaussian drawn per label centre; its
+        peak_radius: Radius in pixels of the Gaussian drawn per label center; its
             standard deviation is ``(2 radius + 1) / 6``.
-        peak_min_distance: A label centre closer than this to an earlier one draws no peak.
+        peak_min_distance: A label center closer than this to an earlier one draws no peak.
         depth_window: Half-size, in sensor pixels, of the window whose median is the
             surface depth below a label.
         positive_count_threshold: Soft label count ``2 / (1 + exp(-n)) - 1`` from which
-            a cell is a positive of its angle class. The reference value 0.5 makes a
+            a cell is a positive of its angle class. The official value 0.5 makes a
             cell with a single label a negative.
     """
 
@@ -158,13 +159,14 @@ class RegionOptions:
         num_points: Points per region.
         min_points: A region needs *more* than this many scene points.
         feature_neighbours: Feature-map cells pooled per scene point.
-        jitter: Standard deviation, in metres, of the noise added to region coordinates
-            before sampling. The reference applies it at inference too.
+        jitter: Standard deviation, in meters, of the noise added to region coordinates
+            before sampling. The official implementation applies it at inference too.
         zero_depth_window: Half-size in sensor pixels of the window searched for depth
-            around a centre pixel that has none.
-        zero_depth_centres: ``append`` reproduces the reference, which moves the centres
-            of pixels without depth to the end of the centre list while the grasp
-            attributes keep their order; ``in_place`` keeps each centre with its grasp.
+            around a center pixel that has none.
+        zero_depth_centres: ``append`` reproduces the official implementation, which moves
+            the centers of pixels without depth to the end of the center list while the
+            grasp attributes keep their order; ``in_place`` keeps each center with its
+            grasp.
     """
 
     num_points: int = 512
@@ -198,16 +200,16 @@ class AnchorOptions:
         num_anchors: Anchors per out-of-plane angle; ``num_anchors ** 2`` classes.
         top_k: Anchors decoded per region (``--local-k 10`` of the test script; the
             argument default is 3).
-        offset_scale: Metres a clipped offset of ``1`` moves the grasp centre.
+        offset_scale: Meters a clipped offset of ``1`` moves the grasp center.
         max_gamma: Anchors with ``|gamma|`` of at least this many degrees are dropped.
-        grasp_depth: Insertion depth of every decoded grasp, metres.
+        grasp_depth: Insertion depth of every decoded grasp, meters.
         finger_pixels: Finger thickness, in sensor pixels, whose back-projection is the
             decoded ``height``.
         frame: ``pixel_keypoints`` builds the in-plane axes from pixel offsets
-            back-projected with ``fx`` and ``fy`` separately, as the reference does;
+            back-projected with ``fx`` and ``fy`` separately, as the official implementation does;
             they are orthogonal only up to ``|fx - fy| / f``. ``orthonormal`` builds an
             exact rotation.
-        match_radius: Labels closer than this to a region centre are its labels, metres.
+        match_radius: Labels closer than this to a region center are its labels, meters.
         max_matches: Nearest labels kept per region (the argument default of the
             training script, which its shell script does not set).
         positive_similarity: Rotation similarity from which an anchor is a positive.

@@ -1,29 +1,29 @@
-"""Which per-view labels do HGGD weights fit?
+"""Compute the training loss of HGGD weights on per-view labels of given suppression settings.
 
-HGGD trains on labels that its converter thins by a suppression: a grasp removes every
-later grasp within a distance *and* a rotation angle. How dense the labels are decides how
-many angle classes of the image network are positive (a cell needs two labels of one class),
-and the released converter and the released checkpoint do not agree on it. This tool
-measures it: for each suppression setting it reads training frames with those labels and
-reports, per frame, the labels and the supervised and positive angle classes, and for each
-set of weights the training loss on them.
+HGGD trains on per-view labels that a suppression thins: a label removes every later label
+within a distance and a rotation angle. The density of the labels sets how many angle classes
+of the image network are positive, since a cell needs two labels of one class. For each
+suppression setting the tool reads training frames with those labels. It reports per frame
+the labels and the supervised and positive angle classes, and for each set of weights the
+training loss on them.
 
     grasppanda prepare graspnet1b --view-grasps --camera realsense --split val_dev \\
-        --config hggd/hggd_r34w8_g1b-realsense_15e      # the shipped labels; for another
-                                                        # density, a config that sets
-                                                        # data.train.dataset.view_grasps
+        --config hggd/hggd_r34w8_g1b-realsense_15e
     python -m tools.hggd_label_fit --density 0.02,60 --density 0.01,30 \\
-        --weights authors=hggd_realsense.pth --weights trained=epoch_0015.pth \\
+        --weights released=hggd_realsense.pth --weights retrained=epoch_0015.pth \\
         --json label_fit.json
 
-``--released <digest>`` adds the label files the authors publish, imported with
+The ``prepare`` command builds the labels of the config, 0.01 m and 30 degrees. Another
+density needs its own ``prepare`` with ``--opts data.train.dataset.view_grasps.nms_distance=<m>
+data.train.dataset.view_grasps.nms_angle=<degrees>``. ``--released <digest>`` adds a row for
+the released label files of the official implementation, imported with
 ``grasppanda prepare graspnet1b --view-grasps --import-legacy`` under that digest
-(``configs/hggd/README.md``), as one more row.
+(``projects/hggd_labels/README.md``).
 
-The losses are those of ``HGGD.loss`` with the weights frozen: no gradient, batch-norm on
-its running statistics, the rotation anchors of the weights left where they are. The
+The losses are those of ``HGGD.loss`` with the weights frozen: no gradient, batch
+normalization on its running statistics, the rotation anchors of the weights fixed. The
 frames are every ``--frame-step``-th frame of the scenes of ``--split`` (default: the ten
-``val_dev`` scenes, training scenes), in order, in batches of four.
+``val_dev`` scenes, which are training scenes), in order, in batches of four.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ LABELS = "view_grasps"
 #: What the record says about itself.
 ABOUT = (
     "Training loss of HGGD weights on training frames whose per-view labels were suppressed "
-    "at the given distance (metres) and angle (degrees), by tools/hggd_label_fit.py: no "
+    "at the given distance (meters) and angle (degrees), by tools/hggd_label_fit.py: no "
     "gradient, batch-norm on its running statistics, anchors fixed. Counts are per frame: "
     "labels, (cell, angle class) entries with a label, and those that are positives of the "
     "angle loss."
@@ -52,8 +52,8 @@ ABOUT = (
 
 
 def freeze_norms(model: nn.Module) -> None:
-    """Training mode for the stages (their proposal budget), running statistics for the
-    batch-norm layers: the weights as they are used, on training frames."""
+    """Training mode for the stages (their proposal budget) and running statistics for the
+    batch-norm layers."""
     model.train()
     for module in model.modules():
         if isinstance(module, nn.modules.batchnorm._BatchNorm):
@@ -173,7 +173,7 @@ def pair(text: str) -> tuple[float, float]:
         distance, angle = (float(part) for part in text.split(","))
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"'{text}' is not DISTANCE,ANGLE (metres, degrees), e.g. 0.02,60"
+            f"'{text}' is not DISTANCE,ANGLE (meters, degrees), e.g. 0.02,60"
         ) from None
     return distance, angle
 
@@ -181,7 +181,7 @@ def pair(text: str) -> tuple[float, float]:
 def named(text: str) -> tuple[str, str]:
     name, separator, path = text.partition("=")
     if not separator or not name or not path:
-        raise argparse.ArgumentTypeError(f"'{text}' is not NAME=PATH, e.g. authors=hggd.pth")
+        raise argparse.ArgumentTypeError(f"'{text}' is not NAME=PATH, e.g. released=hggd.pth")
     return name, path
 
 
@@ -195,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         metavar="DISTANCE,ANGLE",
-        help="suppression of the labels, metres and degrees (repeat; the shipped one is 0.01,30)",
+        help="suppression of the labels in meters and degrees (repeat); the config sets 0.01,30",
     )
     parser.add_argument(
         "--released",
@@ -210,12 +210,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         required=True,
         metavar="NAME=PATH",
-        help="weights in GraspPanda format under a name of your choice (repeat)",
+        help="weights in GraspPanda format, NAME chosen freely (repeat)",
     )
     parser.add_argument("--split", default="val_dev", help="scenes to read (default: val_dev)")
     parser.add_argument("--frame-step", type=int, default=16, help="every n-th frame (default: 16)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--json", type=Path, help="write the record here")
+    parser.add_argument("--json", type=Path, help="file to write the record to")
     args = parser.parse_args(argv)
     if not args.density and not args.released:
         parser.error("name the labels: --density DISTANCE,ANGLE or --released DIGEST")

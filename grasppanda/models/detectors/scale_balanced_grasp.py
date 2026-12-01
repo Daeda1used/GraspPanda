@@ -20,22 +20,21 @@ slot           reference component         what differs from GraspNet-baseline
                                            times P(object)
 =============  ==========================  ==============================================
 
-``configs/_base_/models/scale_balanced_grasp.yaml`` is the full reference model: the
+``configs/_base_/models/scale_balanced_grasp.yaml`` is the full model: the
 ``GraspNet_MSCQ`` network of ``mahaoxiang822/Scale-Balanced-Grasp`` (commit ``995d6f8``)
 with its scale-balanced loss, as that repository's ``train.py`` and ``test.py`` build
-it. With the authors' checkpoint converted by ``tools/convert_checkpoint.py`` it is
-compared stage by stage against activations recorded from that implementation
-(``tests/integration/test_sbg_parity.py``).
+it. ``tests/integration/test_sbg_parity.py`` compares it stage by stage with activations
+recorded from the official implementation, with the released weights converted by
+``tools/convert_checkpoint.py``.
 
 The scale-balanced loss weights come from a histogram of grasp widths over the training
-labels. The model does not own that histogram: the dataset serves it with every batch
-(``scale_statistic:`` section of the dataset config), so it can neither be loaded from
-a path relative to the working directory nor go stale against the label set unnoticed.
+labels. The dataset serves that histogram with every batch (``scale_statistic:`` section
+of the dataset config); the model does not load it from a file.
 
-Not part of this detector, and not implemented: *noisy-clean mixing*, a training-data
-option that also feeds clouds synthesised from the object models at their annotated
-poses, and *object-balanced sampling*, an inference-time re-sampling of the seeds that
-needs instance masks from a second, separately trained segmentation network.
+Not implemented: *noisy-clean mixing*, a training-data option that also feeds clouds
+synthesized from the object models at their annotated poses, and *object-balanced
+sampling*, an inference-time re-sampling of the seeds that needs instance masks from a
+separately trained segmentation network.
 """
 
 from __future__ import annotations
@@ -49,7 +48,8 @@ __all__ = ["ScaleBalancedGrasp"]
 
 @DETECTORS.register()
 class ScaleBalancedGrasp(GraspNetBaseline):
-    """Scale-Balanced-Grasp; see the module docstring and ``scale_balanced_grasp.yaml``.
+    """Predicts 6-DoF grasps from a scene point cloud in the flow of GraspNet-baseline, with
+    multi-radius crops and losses weighted by grasp width.
 
     The arguments and the checks are those of :class:`GraspNetBaseline`: the method is a
     different choice of components and options in the same flow.

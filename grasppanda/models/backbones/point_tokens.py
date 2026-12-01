@@ -3,7 +3,7 @@
 # Copyright (c) 2023 BAAI-Vision
 # Adapted for GraspPanda from https://github.com/baaivision/Uni3D @ 64e03c3 (MIT)
 # Adapted for GraspPanda from https://github.com/LMD0311/PointMamba @ 80858e0 (Apache-2.0;
-# its licence file names no copyright holder)
+# its license file names no copyright holder)
 """Encoders over point-patch tokens: a plain ViT, a Mamba state-space model, Uni3D.
 
 Papers: Yu et al., "Point-BERT", CVPR 2022; Pang et al., "Masked Autoencoders for Point
@@ -11,9 +11,9 @@ Cloud Self-supervised Learning" (Point-MAE), ECCV 2022; Liang et al., "PointMamb
 Simple State Space Model for Point Cloud Analysis", NeurIPS 2024; Zhou et al., "Uni3D:
 Exploring Unified 3D Representation at Scale", ICLR 2024.
 
-The family shares one tokeniser. ``num_group`` centres are drawn from every cloud by
-furthest point sampling; the ``group_size`` nearest points of a centre, relative to it,
-go through a small PointNet and become one token; an MLP of the centre coordinate is
+The family shares one tokenizer. ``num_group`` centers are drawn from every cloud by
+furthest point sampling; the ``group_size`` nearest points of a center, relative to it,
+go through a small PointNet and become one token; an MLP of the center coordinate is
 the position embedding. A sequence model then mixes the tokens of one cloud:
 
 * :class:`PointViT`: standard pre-norm transformer blocks with global attention, the
@@ -21,17 +21,17 @@ the position embedding. A sequence model then mixes the tokens of one cloud:
 * :class:`PointMamba`: Mamba blocks over the tokens ordered along a Hilbert curve and
   along its transposed curve;
 * :class:`Uni3D`: the blocks of an EVA vision transformer from ``timm``, as in Uni3D,
-  whose checkpoints were aligned with CLIP on a million coloured 3-D objects.
+  whose checkpoints were aligned with CLIP on a million colored 3-D objects.
 
-Features live on the centres, so both are ``subsampled`` encoders: the place of
+Features live on the centers, so both are ``subsampled`` encoders: the place of
 PointNet++ in GraspNet-baseline. ``num_group`` is the number of seeds such a method
 gets.
 
-Provenance. Tokeniser and transformer follow ``models/Point_MAE.py`` of the Point-MAE
+Provenance. Tokenizer and transformer follow ``models/Point_MAE.py`` of the Point-MAE
 repository, parameter names included (``encoder.first_conv.0``, ``pos_embed.0``,
 ``blocks.blocks.3.attn.qkv`` ...), so that released checkpoints of the family load
 through :func:`convert_point_token_checkpoint`. The compiled ``KNN_CUDA`` and
-``pointnet2_ops`` of the reference are replaced by :mod:`grasppanda.ops`. The token
+``pointnet2_ops`` of the official implementation are replaced by :mod:`grasppanda.ops`. The token
 order, the order scaling and the block layout of :class:`PointMamba` follow
 ``models/point_mamba_scan.py`` of LMD0311/PointMamba @ 80858e0 (Apache-2.0); its mixer
 is the ``Mamba`` module of the optional ``mamba-ssm`` library. The layout of
@@ -40,7 +40,7 @@ encoder and transformer) follows ``models/point_encoder.py`` of baaivision/Uni3D
 64e03c3 (MIT); its transformer blocks are built by the optional ``timm`` library. The
 released weights of all three were trained on single objects scaled to the unit sphere
 (ShapeNet; Objaverse and others for Uni3D): on a metric scene they are an
-initialisation, not a feature extractor.
+initialization, not a feature extractor.
 """
 
 from __future__ import annotations
@@ -146,7 +146,7 @@ class _Block(nn.Module):
 
 
 class _Blocks(nn.Module):
-    """Holds the blocks under the name the reference checkpoints use (``blocks.blocks``)."""
+    """Holds the blocks under the name the released checkpoints use (``blocks.blocks``)."""
 
     def __init__(self, blocks: Sequence[nn.Module]) -> None:
         super().__init__()
@@ -154,7 +154,7 @@ class _Blocks(nn.Module):
 
 
 class _PointTokenEncoder(Backbone):
-    """Tokeniser, position embedding and output projection shared by the family."""
+    """Tokenizer, position embedding and output projection shared by the family."""
 
     output = "subsampled"
 
@@ -193,15 +193,15 @@ class _PointTokenEncoder(Backbone):
         self.out_channels = embed_dim if out_channels is None else out_channels
 
     def _tokens(self, points: PointSet, feats: Tensor | None) -> tuple[Tensor, Tensor, Tensor]:
-        """``(B, G, C)`` tokens, ``(B, G, 3)`` scaled centres and the ``(B * G,)`` rows kept."""
+        """``(B, G, C)`` tokens, ``(B, G, 3)`` scaled centers and the ``(B * G,)`` rows kept."""
         name = type(self).__name__
         feats = check_features(points, feats, self.in_channels, user=name)
         sizes = cloud_sizes(points)
         needed = max(self.num_group + 1, self.group_size)
         if min(sizes) < needed:
             raise ContractError(
-                f"{name} keeps num_group={self.num_group} centres with group_size="
-                f"{self.group_size} neighbours each, so every cloud needs at least {needed} "
+                f"{name} keeps num_group={self.num_group} centers with group_size="
+                f"{self.group_size} neighbors each, so every cloud needs at least {needed} "
                 f"points; cloud {sizes.index(min(sizes))} of the batch has {min(sizes)}."
             )
         batch = len(sizes)
@@ -239,8 +239,8 @@ class PointViT(_PointTokenEncoder):
             a group. 0 (the default) is coordinates only, as in the released models.
         out_channels: ``None`` returns the ``embed_dim`` channels of the last norm; a
             number adds a linear projection to that width.
-        num_group: Centres (tokens, and returned points) per cloud.
-        group_size: Nearest points gathered around a centre.
+        num_group: Centers (tokens, and returned points) per cloud.
+        group_size: Nearest points gathered around a center.
         embed_dim: Width of the transformer.
         depth: Transformer blocks.
         num_heads: Attention heads.
@@ -249,9 +249,9 @@ class PointViT(_PointTokenEncoder):
         mlp_ratio: Hidden width of a block's MLP over ``embed_dim``.
         qkv_bias: Bias in the query, key and value projection.
         drop_path_rate: Largest stochastic-depth rate; it grows linearly with depth.
-        coord_scale: Factor applied to offsets and centres before the network.
-        centre_clouds: Subtract the mean centre of every cloud before the position
-            embedding (the reference models see objects centred at the origin).
+        coord_scale: Factor applied to offsets and centers before the network.
+        centre_clouds: Subtract the mean center of every cloud before the position
+            embedding (the released models see objects centered at the origin).
     """
 
     status = "tested"
@@ -305,7 +305,7 @@ class PointViT(_PointTokenEncoder):
     def forward(self, points: PointSet, feats: Tensor | None = None) -> PointFeatures:
         tokens, centres, rows = self._tokens(points, feats)
         position = self.pos_embed(centres)
-        for block in self.blocks.blocks:  # the reference adds the position before every block
+        for block in self.blocks.blocks:  # as in the official implementation
             tokens = block(tokens + position)
         return self._features(points, self.norm(tokens), rows)
 
@@ -322,7 +322,7 @@ class _MambaBlock(nn.Module):
 
 
 class _Mixer(nn.Module):
-    """Holds the Mamba blocks under the names of the reference (``blocks.layers``)."""
+    """Holds the Mamba blocks under the names of the official implementation (``blocks.layers``)."""
 
     def __init__(self, channels: int, layers: Sequence[nn.Module]) -> None:
         super().__init__()
@@ -334,12 +334,12 @@ class _Mixer(nn.Module):
 class PointMamba(_PointTokenEncoder):
     """Mamba state-space model over point-patch tokens in Hilbert order (PointMamba).
 
-    The tokens of a cloud are laid out twice, along a Hilbert curve through the centres
+    The tokens of a cloud are laid out twice, along a Hilbert curve through the centers
     and along the curve with x and y swapped; each copy gets its own learned scale and
     shift, and the doubled sequence runs through ``depth`` Mamba blocks. The feature of
-    a centre is the mean of its two copies (the reference pools the whole sequence for
-    classification; this read-out is ours). Cost grows linearly with the number of
-    tokens, where :class:`PointViT` grows quadratically.
+    a center is the mean of its two copies (the official implementation pools the whole
+    sequence for classification; this read-out is specific to GraspPanda). Cost grows
+    linearly with the number of tokens, where :class:`PointViT` grows quadratically.
 
     Needs the ``mamba-ssm`` library, whose selective scan is a CUDA kernel: this encoder
     does not run on the CPU.
@@ -348,16 +348,16 @@ class PointMamba(_PointTokenEncoder):
         in_channels: Extra feature channels per point; 0 is coordinates only.
         out_channels: ``None`` returns ``embed_dim`` channels; a number adds a linear
             projection to that width.
-        num_group: Centres (tokens, and returned points) per cloud.
-        group_size: Nearest points gathered around a centre.
+        num_group: Centers (tokens, and returned points) per cloud.
+        group_size: Nearest points gathered around a center.
         embed_dim: Width of the model.
         depth: Mamba blocks.
         token_dim: Width of the patch encoder's output.
         drop_path_rate: Largest stochastic-depth rate; it grows linearly with depth.
         serialization_grid: Cell edge of the grid the Hilbert curve runs on, in the
             unit of the scaled coordinates.
-        coord_scale: Factor applied to offsets and centres before the network.
-        centre_clouds: Subtract the mean centre of every cloud before the position
+        coord_scale: Factor applied to offsets and centers before the network.
+        centre_clouds: Subtract the mean center of every cloud before the position
             embedding.
         ssm_cfg: Arguments passed to ``mamba_ssm.Mamba`` as they are (``d_state``,
             ``d_conv``, ``expand`` ...); ``None`` keeps the library defaults.
@@ -464,10 +464,10 @@ class PointMamba(_PointTokenEncoder):
 class Uni3D(_PointTokenEncoder):
     """Uni3D point encoder: point-patch tokens through the blocks of a ``timm`` EVA ViT.
 
-    The tokeniser of the family with colour next to the offsets (``in_channels: 3``), a
+    The tokenizer of the family with color next to the offsets (``in_channels: 3``), a
     512-wide patch encoder, a class token, and the transformer blocks of the named
-    ``timm`` model; the feature of a centre is its token after the final norms (Uni3D
-    itself normalises the class token only and projects it into CLIP space; that
+    ``timm`` model; the feature of a center is its token after the final norms (Uni3D
+    itself normalizes the class token only and projects it into CLIP space; that
     projection is not part of this encoder). The released models and their ``timm_model``:
 
     ==========  ===========================  =========
@@ -482,16 +482,16 @@ class Uni3D(_PointTokenEncoder):
 
     Args:
         in_channels: Extra feature channels per point, concatenated to the offsets of a
-            group; the released models read three (colour in 0..1).
+            group; the released models read three (color in 0..1).
         out_channels: ``None`` returns the width of the ``timm`` model; a number adds a
             linear projection to that width.
-        num_group: Centres (tokens, and returned points) per cloud; Uni3D uses 512.
-        group_size: Nearest points gathered around a centre; Uni3D uses 64.
+        num_group: Centers (tokens, and returned points) per cloud; Uni3D uses 512.
+        group_size: Nearest points gathered around a center; Uni3D uses 64.
         timm_model: Name of the ``timm`` model whose blocks and final norm are used.
         token_dim: Width of the patch encoder's output.
         drop_path_rate: Stochastic-depth rate handed to ``timm``.
-        coord_scale: Factor applied to offsets and centres before the network.
-        centre_clouds: Subtract the mean centre of every cloud before the position
+        coord_scale: Factor applied to offsets and centers before the network.
+        centre_clouds: Subtract the mean center of every cloud before the position
             embedding.
         timm_kwargs: Further arguments of ``timm.create_model`` as they are; ``None``
             for none.
@@ -540,7 +540,7 @@ class Uni3D(_PointTokenEncoder):
         self.visual = nn.Module()
         self.visual.blocks = vit.blocks
         self.visual.norm = vit.norm
-        # EVA-02 models normalise in `fc_norm` and leave `norm` an identity.
+        # EVA-02 models normalize in `fc_norm` and leave `norm` an identity.
         fc_norm = getattr(vit, "fc_norm", None)
         self.visual.fc_norm = fc_norm if isinstance(fc_norm, nn.Module) else nn.Identity()
         self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))

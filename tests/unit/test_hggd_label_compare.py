@@ -201,8 +201,8 @@ def test_the_records_are_training_frames_with_every_label_set_identified():
         record, released, converter, zoo = recorded(name)
         assert record["about"] == tool.ABOUT and record["camera"] == camera
         assert (record["split"], record["frame_step"], record["frames"]) == ("val_dev", 16, 160)
-        # the labels generated here are annotated grasps by construction; the released ones
-        # are, but for a handful
+        # generated labels are annotated grasps by construction; the released labels are,
+        # but for at most 8
         for row in (converter, zoo):
             assert row["identified"] == row["total"]
             assert row["width_is_annotated_share"] > 0.999
@@ -226,8 +226,8 @@ def test_the_records_are_training_frames_with_every_label_set_identified():
             assert row["shared_with_released"] < 0.2 * row["labels"]
 
 
-def test_the_pages_of_hggd_state_the_recorded_comparison():
-    """The table and the sentences of the label project are those of
+def test_the_label_project_states_the_recorded_comparison():
+    """The table of label statistics of the label project is that of
     ``configs/hggd/diagnostics/released_labels.json``."""
     record, released, converter, zoo = recorded("released_labels.json")
     whole = record["training_split"]
@@ -236,60 +236,38 @@ def test_the_pages_of_hggd_state_the_recorded_comparison():
     }
     assert whole["frames"] == 25600
     project = (REPO / "projects/hggd_labels/README.md").read_text(encoding="utf-8")
-    rows = {cells[0]: cells[1:] for cells in table_under(project, "**Compared grasp by grasp.**")}
+    # the columns: the released files, then the densities of `converter` and the config
+    assert "| | Released label files | `converter` | Config default |" in project
+    rows = {cells[0]: cells[1:] for cells in table_under(project, "### Label statistics")}
     sets = (released, converter, zoo)
 
     def cm(interval: list[float]) -> str:
         return f"{interval[0] * 100:.1f} to {interval[1] * 100:.1f} cm"
 
+    nearest_pair = "Distance of the nearest two labels rotated by less than"
     assert rows == {
-        "Labels a frame, on the 160 frames": [f"{row['labels']:.0f}" for row in sets],
-        "Labels a frame, on the training split": [
+        "Labels a frame, training split": [
             f"{whole['released']:.0f}",
             f"{whole_by[0.02, 60.0]:.0f}",
             f"{whole_by[0.01, 30.0]:.0f}",
         ],
         "Width of the annotated grasps": [cm(row["annotated_width"]) for row in sets],
-        "Labels whose stored width is the annotated one": [
+        "Labels whose stored width is the annotated width": [
             f"{100 * row['width_is_annotated_share']:.0f} %" for row in sets
         ],
-        "Nearest two labels rotated by less than 60°, annotated points": [
+        f"{nearest_pair} 60°, annotated points": [
             length(nearest(row, "annotated", 60)) for row in sets
         ],
-        "Nearest two labels rotated by less than 60°, stored centres": [
-            length(nearest(row, "stored", 60)) for row in sets
-        ],
-        "Nearest two labels rotated by less than 30°, stored centres": [
-            length(nearest(row, "stored", 30)) for row in sets
-        ],
-        "Grasps shared with the released files, a frame": [
-            "",
+        f"{nearest_pair} 60°, stored centers": [length(nearest(row, "stored", 60)) for row in sets],
+        f"{nearest_pair} 30°, stored centers": [length(nearest(row, "stored", 30)) for row in sets],
+        "Grasps in common with the released label files, a frame": [
+            "—",
             f"{converter['shared_with_released']:.0f}",
             f"{zoo['shared_with_released']:.0f}",
         ],
-        "Grasps shared with the same labels of another seed, a frame": [
-            "",
+        "Grasps in common with the same label set generated with another seed, a frame": [
+            "—",
             f"{converter['generated_again']['shared']:.0f}",
             f"{zoo['generated_again']['shared']:.0f}",
         ],
     }
-    missing = released["total"] - released["identified"]
-    width = released["width_from_annotated"]
-    centre = record["same_grasp_centre"]
-    _, kinect, kinect_converter, kinect_zoo = recorded("released_labels_kinect.json")
-    flat = " ".join(project.split())
-    for sentence in (
-        f"All but {missing} of the {released['total']:,} released labels are such grasps",
-        f"for {100 * released['width_is_annotated_less_twice_shift_share']:.2f} % of the labels",
-        f"{width['p50'] * 100:.1f} cm from the annotated width at the median, "
-        f"{width['p95'] * 100:.1f} cm at the 95th percentile, {width['p100'] * 100:.1f} cm at most",
-        f"are {centre['released_from_generated']['p50'] * 1000:.2f} mm apart at the median and "
-        f"{centre['released_from_generated']['p95'] * 1000:.1f} mm at the 95th percentile",
-        f"are {centre['generated_from_generated_again']['p50'] * 1000:.2f} and "
-        f"{centre['generated_from_generated_again']['p95'] * 1000:.2f} mm apart",
-        f"share {zoo['shared_with_released']:.0f} grasps a frame with the released files, and "
-        f"{zoo['generated_again']['shared']:.0f} with themselves",
-        f"{kinect['labels']:.0f} released labels a frame against {kinect_converter['labels']:.0f} "
-        f"and {kinect_zoo['labels']:.0f}",
-    ):
-        assert sentence in flat, sentence

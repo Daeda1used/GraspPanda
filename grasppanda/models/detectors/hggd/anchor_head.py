@@ -4,14 +4,14 @@ A grasp rotation is factored as ``R = R0(theta) · Rz(gamma) · Ry(beta)``. ``R0
 approach axis on the optical axis and turns the jaws by the in-plane angle ``theta``,
 which the image stage predicts. The region stage classifies ``(gamma, beta)`` over a
 ``n × n`` grid of *anchors*; anchor ``a`` is ``(gamma[a % n], beta[a // n])``, both stored
-as fractions of ``pi / 2``. With every anchor comes a 3-D offset of the grasp centre.
+as fractions of ``pi / 2``. With every anchor comes a 3-D offset of the grasp center.
 
 The anchor positions are not gradient-trained. During the first epochs the labels
 matched to the proposals are pooled, and whenever the pool is full each anchor moves
 half-way towards the mean of the label angles that fall into its bin. The positions are
 buffers of this module and travel with the checkpoint.
 
-Reference behaviours kept on purpose, each a named option or stated here:
+Settings of the official implementation, each a named option or stated below:
 
 * ``frame: pixel_keypoints`` — ``R0`` is built from two pixel offsets back-projected with
   ``fx`` and ``fy`` separately, so its in-plane axes are orthogonal only when
@@ -57,7 +57,7 @@ def euler_quaternion(euler: Tensor) -> Tensor:
 def rotation_similarity(anchors: Tensor, labels: Tensor) -> Tensor:
     """``(A, L)`` similarity in ``[0, 1]`` of ``(theta, gamma, beta)`` triples.
 
-    ``|<q_a, q_l>|`` of the Euler quaternions, maximised over the two descriptions of a
+    ``|<q_a, q_l>|`` of the Euler quaternions, maximized over the two descriptions of a
     symmetric gripper.
     """
     mirrored = anchors * anchors.new_tensor([1.0, -1.0, -1.0])
@@ -127,11 +127,11 @@ class AnchorHead(nn.Module):
         Args:
             theta: ``(G,)`` in-plane angles.
             width: ``(G,)`` jaw openings in sensor pixels.
-            depth: ``(G,)`` camera-z of the grasp centres, metres.
+            depth: ``(G,)`` camera-z of the grasp centers, meters.
             intrinsics: ``(G, 3, 3)`` camera matrices.
 
         Returns:
-            ``(rotation (G, 3, 3), width (G,), height (G,))``, float64, metres.
+            ``(rotation (G, 3, 3), width (G,), height (G,))``, float64, meters.
         """
         fx, fy = intrinsics[:, 0, 0].double(), intrinsics[:, 1, 1].double()
         cx, cy = intrinsics[:, 0, 2].double(), intrinsics[:, 1, 2].double()
@@ -178,7 +178,7 @@ class AnchorHead(nn.Module):
 
         Args:
             logits: ``(R, A)`` anchor logits.
-            offsets: ``(R, A, 3)`` raw centre offsets.
+            offsets: ``(R, A, 3)`` raw center offsets.
             regions: The regions the predictions belong to.
             intrinsics: ``(B, 3, 3)`` camera matrices of the sensor images.
             scale: Sensor pixels per pixel of the network image.
@@ -211,7 +211,8 @@ class AnchorHead(nn.Module):
         gamma, beta = angles[..., 0][keep], angles[..., 1][keep]
         theta = grasps.theta.double()[:, None].expand_as(anchor)[keep]
         width = (grasps.width.double() * scale)[:, None].expand_as(anchor)[keep]
-        # Through the image and back, as the reference stores decoded grasps as pixels.
+        # Through the image and back: the official implementation stores decoded grasps as
+        # pixels.
         pixel_u = centre[:, 0] / centre[:, 2] * fx + cx
         pixel_v = centre[:, 1] / centre[:, 2] * fy + cy
         z = centre[:, 2] * 1e3 / 1000
@@ -255,7 +256,7 @@ class AnchorHead(nn.Module):
 
         The in-plane axes of the ``pixel_keypoints`` frame enclose an angle whose cosine
         is at most ``|fx² - fy²| / (fx² + fy²)`` (2e-4 and 5e-4 for the GraspNet-1Billion
-        cameras). That is the reference decode, not an error; anything beyond it is.
+        cameras). The official implementation decodes the same way; a larger deviation is an error.
         """
         if self.frame == "orthonormal":
             return 1e-4
@@ -272,7 +273,7 @@ class AnchorHead(nn.Module):
     ) -> list[Tensor]:
         """Per region, its labels as ``(M, 8)`` float32 rows, nearest first.
 
-        Columns: centre relative to the region centre (3), ``theta``, ``gamma``, ``beta``,
+        Columns: center relative to the region center (3), ``theta``, ``gamma``, ``beta``,
         width in pixels, score.
         """
         centres = regions.grasps.centre.double()
@@ -315,8 +316,8 @@ class AnchorHead(nn.Module):
         """Targets of the regions: ``(R, A)`` best similarity and ``(R, A, 3)`` offsets.
 
         For every anchor of a region the label with the most similar rotation is
-        looked up; its similarity is the classification target and its centre offset
-        (metres) the regression target. A region without labels gets zeros.
+        looked up; its similarity is the classification target and its center offset
+        (meters) the regression target. A region without labels gets zeros.
         """
         device = self.gamma.device
         regions, classes = len(matched), self.num_classes

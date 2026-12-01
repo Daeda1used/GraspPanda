@@ -110,7 +110,7 @@ picture and an animation to `work_dirs/<config name>/demo/`
 ??? example "Output of GraspNet-baseline on the example scene"
 
     ```text
-      input     camera/depth.png: 1280 x 720 uint16, read as millimetres
+      input     camera/depth.png: 1280 x 720 uint16, read as millimeters
       cloud     20,000 points to the model, sampled from 445,990 in the workspace
       grasps    942 predicted in 3.51 s (first call, includes warm-up); 240 left after ModelFreeCollisionFilter
     ```

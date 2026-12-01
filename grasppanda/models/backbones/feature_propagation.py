@@ -40,7 +40,7 @@ class FeaturePropagation(Backbone):
     """Turn a ``subsampled`` backbone into a ``dense`` one by learned interpolation.
 
     The defaults are one PointNet++ propagation level as configured in
-    GraspNet-baseline: three neighbours, inverse-distance weights (``p = 1``), a
+    GraspNet-baseline: three neighbors, inverse-distance weights (``p = 1``), a
     two-layer shared MLP of width 256 with batch norm and ReLU.
 
     Args:

@@ -45,7 +45,7 @@ def check_unit_target(name: str, target: Tensor) -> None:
         raise ContractError(
             f"{name} reads the prediction as a logit and needs targets in [0, 1], got "
             f"[{float(target.min()):.3g}, {float(target.max()):.3g}]. This is a `value` term "
-            "(a width, a tolerance, an unnormalised score): a sigmoid cross-entropy has no "
+            "(a width, a tolerance, an unnormalized score): a sigmoid cross-entropy has no "
             "minimum there. Use SmoothL1, Huber, L1, MSE, BalancedL1 or GHMR."
         )
 
@@ -92,7 +92,7 @@ class QualityFocal(ElementwiseLoss):
     """Quality focal loss: sigmoid cross-entropy to a soft target, focused on large errors.
 
     ``|y - sigmoid(x)|^beta x BCE(x, y)`` per element, for a target quality ``y`` in
-    ``[0, 1]``. The prediction is a logit. In a grasp head the target is the normalised
+    ``[0, 1]``. The prediction is a logit. In a grasp head the target is the normalized
     grasp score of a cell (0 where there is no usable grasp), so the many empty cells of
     a score grid are down-weighted once they are predicted as empty.
 
@@ -120,7 +120,7 @@ class QualityFocal(ElementwiseLoss):
         check_unit_target(type(self).__name__, target)
 
     def penalty(self, prediction: Tensor, target: Tensor) -> Tensor:
-        # Upstream treats the cells with target 0 apart; the expression is the same one.
+        # MMDetection treats the cells with target 0 apart; the expression is the same one.
         target = target.type_as(prediction)
         scale = (target - prediction.sigmoid()).abs().pow(self.beta)
         return F.binary_cross_entropy_with_logits(prediction, target, reduction="none") * scale
@@ -140,7 +140,7 @@ class Varifocal(ElementwiseLoss):
         alpha: Factor on the cells with target 0.
         gamma: Exponent of their modulating factor.
         quality_weighted: Weight the cells with a positive target by that target
-            (upstream ``iou_weighted``); false weights them by 1.
+            (``iou_weighted`` in MMDetection); false weights them by 1.
     """
 
     source = (
@@ -222,7 +222,8 @@ class DistributionFocal(ElementwiseLoss):
 
     def penalty(self, prediction: Tensor, target: Tensor) -> Tensor:
         target = target.type_as(prediction)
-        # Upstream clamps its targets below the last bin; here the last bin is a target.
+        # MMDetection clamps its targets below the last bin; GraspPanda keeps the last bin
+        # as a target.
         left = target.long().clamp(max=prediction.shape[1] - 2)
         right = left + 1
         weight_left = right.to(target.dtype) - target
@@ -315,7 +316,7 @@ class _GradientHarmonised(SetLoss):
 
 @LOSSES.register()
 class GHMC(_GradientHarmonised):
-    """Gradient harmonising, classification form: sigmoid cross-entropy re-weighted so
+    """Gradient harmonizing, classification form: sigmoid cross-entropy re-weighted so
     that every range of gradient norms contributes alike.
 
     The gradient norm of an element is ``|sigmoid(x) - y|``. Elements are counted in
@@ -361,7 +362,7 @@ class GHMC(_GradientHarmonised):
 
 @LOSSES.register()
 class GHMR(_GradientHarmonised):
-    """Gradient harmonising, regression form: a smooth L1 re-weighted so that every
+    """Gradient harmonizing, regression form: a smooth L1 re-weighted so that every
     range of gradient norms contributes alike.
 
     The penalty is ``sqrt(d^2 + mu^2) - mu`` (its gradient norm ``|d| / sqrt(d^2 + mu^2)``
@@ -370,8 +371,8 @@ class GHMR(_GradientHarmonised):
     Args:
         weight: Weight of the term.
         mu: Error scale at which the penalty turns from quadratic to linear, in the
-            units of the target. The detection default 0.02 suits unit-normalised
-            targets; a width in metres x 10 has the same order of magnitude.
+            units of the target. The detection default 0.02 suits unit-normalized
+            targets; a width in meters x 10 has the same order of magnitude.
         bins: Ranges of the gradient norm.
         momentum: Running mean of the populations over calls, see :class:`GHMC`.
     """

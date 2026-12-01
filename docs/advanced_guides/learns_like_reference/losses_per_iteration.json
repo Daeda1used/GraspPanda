@@ -1,6 +1,6 @@
 {
  "about": {
-  "what": "The losses of every level-2 run of learns_like_reference.json: per run, per loss term and for the total `loss`, the mean of every 5 iterations of the 250 (reported, finite values; null for none), four significant digits. Every iteration is in the run's file under $GRASPPANDA_CACHE/verification/L2/. No number here is an accuracy.",
+  "what": "The losses of every level-2 run of learns_like_reference.json: per run, per loss term and for the total `loss`, the mean of every 5 iterations of the 250 (reported, finite values; null for none), four significant digits. Every iteration is in the run's file under $GRASPPANDA_CACHE/verification/L2/. The values are losses, not accuracies.",
   "block": 5,
   "records": "learns_like_reference.json"
  },

@@ -2,7 +2,8 @@
 #
 # The crops of all depth bins are reduced by a maximum, which lets a (seed, depth,
 # channel) grouper feed the head bundles of GSNet, EconomicGrasp and FineGrasp. The
-# wrapped crop here is GraspNet-baseline's: scene geometry only, no learned features.
+# wrapped crop of this preset is GraspNet-baseline's: scene geometry only, no learned
+# features.
 #
 # Settings to tune:
 # * grouper: any scene-support grouper that emits (seed, depth, channel); its `hmax` sets

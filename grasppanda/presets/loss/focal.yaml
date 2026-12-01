@@ -8,12 +8,12 @@
 #
 # Settings to tune:
 # * alpha: 0.25 weights positives by 0.25 and negatives by 0.75, the detection default for a rare
-#   foreground. Table-top objectness is far less imbalanced than anchors: try -1 (no balance)
-#   first.
+#   foreground. Table-top objectness is less imbalanced than detection anchors; -1 turns the
+#   balance off.
 # * gamma: 2.0. 0 is the plain sigmoid cross-entropy; larger values focus harder.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than CrossEntropy (it is a sum over classes of small values), so
-#   compare the logged `loss/...` values of both runs and re-tune.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than CrossEntropy (it is a sum over classes of
+#   small values), so compare the logged `loss/...` values of both runs and re-tune.
 model:
   loss:
     type: FocalLoss

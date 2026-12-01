@@ -7,9 +7,9 @@
 # Settings to tune:
 # * no option. It sorts the errors of the set at every call: on 20 000 points per frame that costs
 #   a sort per class.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than CrossEntropy, so compare the logged `loss/...` values of both
-#   runs and re-tune.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than CrossEntropy, so compare the logged `loss/...`
+#   values of both runs and re-tune.
 model:
   loss:
     type: LovaszSoftmaxLoss

@@ -137,7 +137,9 @@ def test_reference_format_is_read_without_running_pickled_code(tmp_path, capsys)
     assert "this must never run" not in capsys.readouterr().out
     plain = tmp_path / "plain.npy"
     np.save(plain, np.arange(4.0))
-    with pytest.raises(AssetError, match="not a scale statistic in the reference's format"):
+    with pytest.raises(
+        AssetError, match="not a scale statistic in the format of the official implementation"
+    ):
         read_reference_statistic(plain)
     path, _ = reference_file(tmp_path / "empty_bin.npy", counts=np.array([4, 0, 30, 12]))
     with pytest.raises(AssetError, match="K positive counts"):
@@ -155,7 +157,7 @@ def test_legacy_import_takes_only_the_file_the_config_names(tmp_path):
     assert manifest["provenance"] == "legacy-import"
     assert manifest["parameters"]["reference_sha256"] == digest
     other, _ = reference_file(tmp_path / "other.npy", counts=COUNTS + 1)
-    with pytest.raises(AssetError, match="but the configuration names the reference file"):
+    with pytest.raises(AssetError, match="but `scale_statistic.reference_sha256` of the"):
         store.import_reference(other)
     native = ScaleStatisticStore("unit", ScaleStatisticConfig(**NATIVE), {}, root=tmp_path / "c")
     with pytest.raises(AssetError, match="only a legacy_import statistic can be imported"):

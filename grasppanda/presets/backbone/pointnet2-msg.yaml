@@ -3,14 +3,13 @@
 # The GraspNet-baseline encoder with two balls per level in place of one: the same
 # 2048 / 1024 / 512 / 256 points, the same 1024 seeds and 256 channels, so it replaces
 # `pointnet2` under any method without touching the other stages. Contact-GraspNet and
-# GPR use multi-scale grouping on scene clouds; no GraspNet-1Billion result for this
-# layout is claimed.
+# GPR use multi-scale grouping on scene clouds. No AP is measured.
 #
 # Settings to tune:
 # * radii: (0.02, 0.04), (0.05, 0.1), (0.1, 0.2), (0.2, 0.3) m. The larger ball of each
-#   level is the baseline's; the smaller one is half of it. A choice by analogy with
-#   Contact-GraspNet's (0.02, 0.04, 0.08) first level, not a tuned value.
-# * nsamples: more neighbours in the larger ball. Memory grows with the sum over scales.
+#   level is the baseline's; the smaller one is half of it. The smaller balls follow the
+#   first level of Contact-GraspNet (0.02, 0.04, 0.08); the values are untuned.
+# * nsamples: more neighbors in the larger ball. Memory grows with the sum over scales.
 # * in_channels: 0, coordinates only.
 # * optimizer and schedule: the base method's.
 # * memory and speed: about twice the single-scale encoder (two ball queries per level).

@@ -58,8 +58,9 @@ class TopK(Loss):
     """
 
     source = (
-        "Online Hard Example Mining (Shrivastava et al., CVPR 2016); top-k of the penalties "
-        "as in Contact-GraspNet (Sundermeyer et al., ICRA 2021), written here"
+        "GraspPanda implementation of Online Hard Example Mining (Shrivastava et al., "
+        "CVPR 2016) as the top-k of the penalties of Contact-GraspNet (Sundermeyer et al., "
+        "ICRA 2021)"
     )
     status = "tested"
     accepts = ("class", "unit", "value", "bins")
@@ -145,8 +146,8 @@ class ClassBalanced(Loss):
     """
 
     source = (
-        "Class-Balanced Loss Based on Effective Number of Samples (Cui et al., CVPR 2019); "
-        "the weight formula of the paper, written here"
+        "GraspPanda implementation of the weight formula of Class-Balanced Loss Based on "
+        "Effective Number of Samples (Cui et al., CVPR 2019)"
     )
     status = "tested"
     accepts = ("class",)
@@ -218,13 +219,13 @@ class ClassBalanced(Loss):
 
 @LOSSES.register()
 class UncertaintyWeighted(Loss):
-    """Uncertainty weighting: a learned factor on the term, which pays for being small.
+    """Uncertainty weighting: a learned factor on the term, with a penalty on small factors.
 
     The wrapped term ``L`` becomes ``L / (2 exp(s)) + s / 2`` with one learned ``s`` (the
     log-variance of the task) per wrapped term. A term that is hard to fit raises its
     ``s`` and counts less; the ``s / 2`` keeps every ``s`` from growing without bound.
     Wrap every loss term that should take part in the balance; a term that is not
-    wrapped keeps its fixed weight. ``s`` is a parameter of the model: it is optimised
+    wrapped keeps its fixed weight. ``s`` is a parameter of the model: it is optimized
     with the network, saved in the checkpoint, and decayed by a weight decay that covers
     all parameters. The value of a wrapped term can be negative.
 
@@ -235,9 +236,9 @@ class UncertaintyWeighted(Loss):
     """
 
     source = (
-        "Multi-Task Learning Using Uncertainty to Weigh Losses (Kendall et al., CVPR 2018); "
-        "the weighting formula as in LibMTL (UW), one log-variance per wrapped term, written "
-        "here"
+        "GraspPanda implementation of Multi-Task Learning Using Uncertainty to Weigh Losses "
+        "(Kendall et al., CVPR 2018) with the weighting formula of LibMTL (UW), one "
+        "log-variance per wrapped term"
     )
     status = "tested"
     accepts = ("class", "unit", "value", "bins")

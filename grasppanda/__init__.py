@@ -1,4 +1,4 @@
-"""GraspPanda: a toolbox for 6-DoF grasp detection in cluttered scenes."""
+"""GraspPanda: an open-source toolbox and benchmark for robotic grasping."""
 
 from typing import Any
 

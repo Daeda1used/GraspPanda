@@ -4,8 +4,8 @@
 # and the average (`ema`).
 #
 # Settings to tune:
-# * decay: 0.999 averages over about 1000 optimizer steps; a run of a few thousand steps wants
-#   0.99 to 0.999, a long one 0.9999.
+# * decay: 0.999 averages over about 1000 optimizer steps; 0.99 to 0.999 for a run of a few
+#   thousand steps, 0.9999 for a long one.
 # * evaluation.weights: `ema` scores the average during training and in `grasppanda test`; set
 #   `model` to score the trained weights of the same checkpoint.
 hooks:

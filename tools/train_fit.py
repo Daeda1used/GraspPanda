@@ -1,31 +1,26 @@
-"""How closely do weights fit the training frames, and do they need their training mode?
+"""Compute the training loss of weights on training frames in training and evaluation mode.
 
-The training loss of each set of weights on training frames, twice:
+The tool writes two rows per set of weights:
 
-* ``training``: every layer as in training, dropout drawing and batch-norm normalising by
-  the batch;
-* ``evaluation``: no dropout, batch-norm on its running statistics, the layers as
-  ``predict`` uses them.
-
-Two sets of weights of one config compare by either row: the one with the lower loss fits
-the training scenes closer. And one set compares with itself: a loss that is higher in
-``evaluation`` than in ``training`` says the weights lean on their training mode and
-predict worse than they trained.
+* ``training``: every layer in training mode, dropout active and batch normalization on the
+  statistics of the batch;
+* ``evaluation``: dropout inactive and batch normalization on its running statistics, the
+  layers as ``predict`` uses them.
 
     python -m tools.train_fit finegrasp/finegrasp_sunet14_g1b-realsense_10e \\
-        --weights authors=finegrasp_realsense.pth --weights trained=epoch_0010.pth \\
+        --weights released=finegrasp_realsense.pth --weights retrained=epoch_0010.pth \\
         --json train_fit.json
 
-``--between`` adds the two rows between the modes, one kind of layer switched alone
-(``dropout off``, ``running statistics``), and ``--off NAME=REGEX`` a row with the dropout
-layers of that name off. No run is ever in these states: they locate a difference that
-``evaluation`` shows, and mean nothing without one.
+``--between`` adds two rows with one kind of layer switched alone (``dropout off``,
+``running statistics``). ``--off NAME=REGEX`` adds a row with the dropout layers whose
+module name matches ``REGEX`` switched off.
 
-The losses are those of the model's ``loss`` without a gradient. The stages stay in
-training mode in every row (a detector samples and assigns labels there), so the rows
+The losses are those of the ``loss`` of the model, computed without a gradient. The stages
+stay in training mode in every row, where a detector samples and assigns labels. The rows
 differ in the named layers only. The frames are every ``--frame-step``-th frame of the
-scenes of ``--split`` (default: the ten ``val_dev`` scenes, training scenes), in order, in
-batches of four, with the augmentation of the config and the same random draws in each row.
+scenes of ``--split`` (default: the ten ``val_dev`` scenes, which are training scenes), in
+order, in batches of four, with the augmentation of the config and the same random draws in
+each row.
 """
 
 from __future__ import annotations
@@ -48,7 +43,7 @@ ABOUT = (
     "`training` with every layer as in training, `evaluation` with no dropout and "
     "batch-norm on its running statistics, as the model predicts. The lower loss fits the "
     "training frames closer; a loss that is higher in `evaluation` than in `training` "
-    "says the weights lean on their training mode. Any other row switches one kind of "
+    "shows that the weights depend on the training mode of their layers. Any other row switches one kind of "
     "layer alone, a state no run is in."
 )
 NORMS = nn.modules.batchnorm._BatchNorm
@@ -59,7 +54,7 @@ def set_mode(
     model: nn.Module, *, dropout_off: str | None = None, running_norms: bool = False
 ) -> list[str]:
     """Training mode, with the dropout layers whose name matches ``dropout_off`` and, with
-    ``running_norms``, every batch-norm layer in their evaluation behaviour.
+    ``running_norms``, every batch-norm layer in their evaluation behavior.
 
     Returns the names of the dropout layers that were switched off.
     """
@@ -200,7 +195,7 @@ def run(
 def named(text: str) -> tuple[str, str]:
     name, separator, value = text.partition("=")
     if not separator or not name or not value:
-        raise argparse.ArgumentTypeError(f"'{text}' is not NAME=VALUE, e.g. authors=file.pth")
+        raise argparse.ArgumentTypeError(f"'{text}' is not NAME=VALUE, e.g. released=file.pth")
     return name, value
 
 
@@ -224,12 +219,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         required=True,
         metavar="NAME=PATH",
-        help="weights in GraspPanda format under a name of your choice (repeat)",
+        help="weights in GraspPanda format, NAME chosen freely (repeat)",
     )
     parser.add_argument(
         "--between",
         action="store_true",
-        help="also the rows with dropout alone off and with batch-norm alone on its statistics",
+        help="add the rows with only dropout off and with only batch-norm on running statistics",
     )
     parser.add_argument(
         "--off",
@@ -237,13 +232,13 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         metavar="NAME=REGEX",
-        help="a row with the dropout layers whose module name matches switched off (repeat)",
+        help="add a row with the dropout layers whose module name matches REGEX off (repeat)",
     )
     parser.add_argument("--opts", nargs="*", default=[], help="overrides of the config")
     parser.add_argument("--split", default="val_dev", help="scenes to read (default: val_dev)")
     parser.add_argument("--frame-step", type=int, default=16, help="every n-th frame (default: 16)")
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--json", type=Path, help="write the record here")
+    parser.add_argument("--json", type=Path, help="file to write the record to")
     args = parser.parse_args(argv)
     try:
         record = run(

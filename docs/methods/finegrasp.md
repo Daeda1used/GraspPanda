@@ -198,8 +198,8 @@ grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e \
     | <code class="gp-nowrap">pointvector</code> | predicts n/a | worse |
     | <code class="gp-nowrap">point-vit</code> | predicts n/a | worse |
     | <code class="gp-nowrap">pyg-edgeconv</code> | unstable in two probes | not compared |
-    | <code class="gp-nowrap">pyg-point-transformer</code> | unstable in one probe, not repeated | not compared |
-    | <code class="gp-nowrap">pyg-pointgnn</code> | unstable in one probe, not repeated | not compared |
+    | <code class="gp-nowrap">pyg-point-transformer</code> | unstable in one probe | not compared |
+    | <code class="gp-nowrap">pyg-pointgnn</code> | unstable in one probe | not compared |
     | <code class="gp-nowrap">pyg-pointnet</code> | ✓ | worse |
     | <code class="gp-nowrap">randlanet</code> | predicts n/a | diverging |
     | <code class="gp-nowrap">spunet-gaussiancross</code> | learns ✗: view rising; angle rising | on a par |

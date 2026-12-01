@@ -1,15 +1,15 @@
 """The stage skeleton of seed-based grasp detectors.
 
-Methods of the GraspNet family share one flow (``docs/design/ARCHITECTURE.md`` §8.5):
+Methods of the GraspNet family share one flow
+(``docs/design/ARCHITECTURE.md``, "Seed-based detectors"):
 
     backbone → proposal → view → (assigner, with labels only) → grouper → head bundle
 
-``SeedGraspDetector`` holds that flow and nothing method-specific: which stages run is
-decided by the configured components, and their compatibility is decided by the
-contracts they declare. It is deliberately small. Five methods are built on it:
-GraspNet-baseline, GSNet, Scale-Balanced-Grasp and EconomicGrasp, each with a detector
-type of its own, and FineGrasp, which configures the EconomicGrasp type with its own
-stages (``configs/_base_/models/finegrasp.yaml``). HGGD is a detector family of its own.
+``SeedGraspDetector`` holds that flow and no method-specific code. The configured
+components decide which stages run, and the contracts they declare decide their
+compatibility. GraspNet-baseline, GSNet, Scale-Balanced-Grasp and EconomicGrasp each have
+a detector type built on it; FineGrasp configures the EconomicGrasp type with its own
+stages (``configs/_base_/models/finegrasp.yaml``). HGGD is a separate detector family.
 
 Ground truth enters in exactly one place, the assigner, and only through the
 ``supervision`` argument of :meth:`SeedGraspDetector.loss`.
@@ -125,7 +125,7 @@ class _Stage:
     Built from a config node (class from the registry, options from the constructor
     defaults overlaid with the node), from a bare class (defaults only), or from a built
     component (options read from the attributes named like its constructor parameters).
-    The rules therefore give the same verdict before and after construction.
+    The rules therefore give the same result before and after construction.
     """
 
     def __init__(self, slot: str, component: Any) -> None:
@@ -193,7 +193,7 @@ Rule = Callable[[Mapping[str, "_Stage"]], Iterator[str]]
 def _rule(kind: str) -> Callable[[Rule], Rule]:
     """Declare what a contract rule's refusals are (:data:`REFUSAL_KINDS`).
 
-    A message the rule yields as a plain string gets this kind; a rule whose verdict
+    A message the rule yields as a plain string gets this kind; a rule whose result
     depends on the case yields a :class:`Refusal` with the kind of that case.
     """
     if kind not in REFUSAL_KINDS:
@@ -547,7 +547,7 @@ def _built_width(node: str) -> int | None:
     """Output width of an encoder node (JSON text), found by building it once.
 
     Released weights are left out of that build: the width belongs to the architecture,
-    and the verdict must not depend on which files are on the machine that checks.
+    and the result must not depend on which files are on the machine that checks.
     """
 
     def bare(value: Any) -> Any:  # an adapter holds the encoder as a nested node
@@ -671,7 +671,7 @@ def _shared_score_rule(stages: Mapping[str, _Stage]) -> Iterator[str]:
 
 @_rule("not-a-combination")
 def _angle_bins_rule(stages: Mapping[str, _Stage]) -> Iterator[str]:
-    """Size of the in-plane angle axis: a view stage that turns the labelled angle bin
+    """Size of the in-plane angle axis: a view stage that turns the labeled angle bin
     into a rotation target against the angle grid of the head bundle."""
     view, head = stages.get("view"), stages.get("head")
     if view is None or head is None:
@@ -754,7 +754,7 @@ def _loss_terms_rule(stages: Mapping[str, _Stage]) -> Iterator[str]:
             except RegistryError:
                 continue  # an unknown loss: the config check names it
             if found is None:
-                continue  # left to the stage: it builds the loss of its reference
+                continue  # left to the stage: it builds its default loss
             cls, accepted = found
             where = f"{stage.name}.{option}"
             if kind not in accepted:
@@ -785,7 +785,7 @@ def _loss_terms_rule(stages: Mapping[str, _Stage]) -> Iterator[str]:
 
 
 #: The contract rules, each with the kind of what it refuses (``rule.kind``, one of
-#: :data:`~grasppanda.config.errors.REFUSAL_KINDS`; a rule whose verdict depends on the
+#: :data:`~grasppanda.config.errors.REFUSAL_KINDS`; a rule whose result depends on the
 #: case states the kind of each message).
 CONTRACT_RULES: tuple[Rule, ...] = (
     _encoder_rule,
@@ -890,7 +890,7 @@ class SeedGraspDetector(BaseGraspDetector):
         gripper: Gripper the predictions refer to; ``None`` is the benchmark gripper.
             It is the single owner of the maximum width and the finger height.
         point_features: Input features of the backbone. ``ones`` feeds a constant 1 in
-            every channel (the Graspness reference: geometry only); ``observation``
+            every channel (``graspness_unofficial``: geometry only); ``observation``
             feeds ``observation.point_feats``.
     """
 
@@ -916,7 +916,7 @@ class SeedGraspDetector(BaseGraspDetector):
             {"points"} | ({"point_feats"} if point_features == "observation" else set())
         )
         self.backbone = BACKBONES.build(backbone)
-        # A scene encoder that reads more than the cloud (point painting reads the colour
+        # A scene encoder that reads more than the cloud (point painting reads the color
         # image) says so; it is then handed the observation as a third argument.
         self.required_inputs |= frozenset(getattr(self.backbone, "required_inputs", ()))
         channels = self.backbone.out_channels
@@ -990,14 +990,14 @@ class SeedGraspDetector(BaseGraspDetector):
         """Run the stage flow once and return every intermediate result.
 
         :meth:`loss` and :meth:`predict` are thin wrappers around this method. With
-        ``supervision`` the assigner runs and the crop uses its centre and frame;
-        without it the crop is centred at the seed and uses the template frame of the
+        ``supervision`` the assigner runs and the crop uses its center and frame;
+        without it the crop is centered at the seed and uses the template frame of the
         chosen view.
 
         ``seed_index`` and ``view_index`` replace the seed selection and the view
         choice by recorded ones. They exist to replay a run whose seeds or sampled
         views are known, which is how the stages after a threshold or a random draw are
-        compared with a reference implementation.
+        compared with the official implementation.
         """
         name = type(self).__name__
         if observation.points is None:
@@ -1065,7 +1065,7 @@ class SeedGraspDetector(BaseGraspDetector):
 
         Padded or otherwise invalid seeds are dropped, so a frame may yield fewer
         grasps than seeds, down to an empty group; a zero-coordinate placeholder is
-        never emitted. Call ``model.eval()`` first: view selection and normalisation
+        never emitted. Call ``model.eval()`` first: view selection and normalization
         layers follow ``nn.Module.training``.
         """
         return self.decode(self.run_stages(observation), observation)

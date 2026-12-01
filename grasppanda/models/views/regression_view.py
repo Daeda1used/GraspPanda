@@ -3,13 +3,13 @@
 Three stages share one body:
 
 * :class:`DirectionViewStage` regresses the approach vector (3 numbers per seed);
-* :class:`TwoVectorViewStage` regresses two vectors and orthonormalises them by
+* :class:`TwoVectorViewStage` regresses two vectors and orthonormalizes them by
   Gram-Schmidt into a full grasp frame (approach, closing direction, their cross
   product), in the order of the 6-D representation or in the order Contact-GraspNet uses;
 * :class:`RomaRotationViewStage` regresses a full rotation through one of the mappings
   of the RoMa library (6-D, 9-D with SVD, quaternion, rotation vector).
 
-What the neighbours receive is the same in all three, and the same as from a stage
+What the neighbors receive is the same in all three, and the same as from a stage
 that scores a lattice: ``ApproachSet.direction`` is the regressed unit approach,
 ``rotation`` its zero-angle frame (``approach_to_rotation``), and ``view_index`` the
 view of the 300-view label lattice nearest to it, by which the assigner looks labels
@@ -25,7 +25,7 @@ Targets, from the labels the assigner matched:
   any graspable view are not supervised. Loss ``1 - cos``.
 * frame (the two stages with a frame): the label frame of the view the seed was
   snapped to, rotated in-plane to its best grasp (dense labels: the cell with the
-  lowest positive friction; compact labels: the labelled angle bin). A parallel-jaw
+  lowest positive friction; compact labels: the labeled angle bin). A parallel-jaw
   grasp turned by half a turn about its approach is the same grasp, so the loss is
   the smaller of the squared Frobenius distances to the target and to that copy.
 
@@ -246,7 +246,7 @@ def _mean(values: Tensor, mask: Tensor, weight: Tensor | None) -> Tensor:
 
 _SHARED = """label_views: Size of the Fibonacci lattice the grasp labels are indexed by (300
             for GraspNet-1Billion and GraspClutter6D). Not a free choice.
-        max_friction: A labelled grasp counts towards the graspness of its view when its
+        max_friction: A labeled grasp counts towards the graspness of its view when its
             friction coefficient lies in ``(0, max_friction]``. Compact labels must have
             been encoded with the same value.
         direction_weight: Weight of ``loss/view``.
@@ -264,7 +264,7 @@ class DirectionViewStage(_RegressionStage):
 
     The alternative the GraspNet-1Billion paper ablates against view classification,
     and what the approach network of Generalizing-Grasp (Ma et al., CVPR 2024) ships:
-    three numbers per seed, normalised, with a cosine loss to the best label view.
+    three numbers per seed, normalized, with a cosine loss to the best label view.
 
     Args:
         concentration: Predict a fourth number, the concentration ``κ`` of a von
@@ -278,9 +278,10 @@ class DirectionViewStage(_RegressionStage):
 
     status = "tested"
     source = (
-        "direct regression of the approach vector (ablation of GraspNet-1Billion, Fang et "
-        "al., CVPR 2020; Generalizing-Grasp, Ma et al., CVPR 2024), optional von Mises-Fisher "
-        "likelihood (vMF-Contact, Shi et al., ICRA 2025); written for GraspPanda"
+        "GraspPanda implementation of the direct regression of the approach vector "
+        "(ablation of GraspNet-1Billion, Fang et al., CVPR 2020; Generalizing-Grasp, Ma et "
+        "al., CVPR 2024) with an optional von Mises-Fisher likelihood (vMF-Contact, Shi et "
+        "al., ICRA 2025)"
     )
 
     def __init__(
@@ -342,12 +343,12 @@ class DirectionViewStage(_RegressionStage):
 
 @VIEWS.register()
 class TwoVectorViewStage(_RegressionStage):
-    __doc__ = f"""Regress two vectors per seed and orthonormalise them into a grasp frame.
+    __doc__ = f"""Regress two vectors per seed and orthonormalize them into a grasp frame.
 
     Six numbers per seed: an approach vector and a baseline (closing direction).
-    ``keep: approach`` normalises the approach and projects the baseline onto its
+    ``keep: approach`` normalizes the approach and projects the baseline onto its
     normal plane, which is the 6-D rotation representation (Zhou et al., CVPR 2019);
-    ``keep: baseline`` normalises the baseline and projects the approach, the order of
+    ``keep: baseline`` normalizes the baseline and projects the approach, the order of
     Contact-GraspNet (Sundermeyer et al., ICRA 2021), whose idea this is (none of its
     code is used).
 
@@ -359,9 +360,9 @@ class TwoVectorViewStage(_RegressionStage):
 
     status = "tested"
     source = (
-        "two-vector Gram-Schmidt frame: 6-D rotation representation (Zhou et al., CVPR "
-        "2019) and the approach/baseline parameterisation of Contact-GraspNet (Sundermeyer "
-        "et al., ICRA 2021); written for GraspPanda"
+        "GraspPanda implementation of a two-vector Gram-Schmidt frame: the 6-D rotation "
+        "representation (Zhou et al., CVPR 2019) and the approach/baseline "
+        "parameterization of Contact-GraspNet (Sundermeyer et al., ICRA 2021)"
     )
 
     def __init__(
@@ -416,7 +417,7 @@ class RomaRotationViewStage(_RegressionStage):
     ``representation`` picks the mapping from the unconstrained output to SO(3): ``6d``
     (Gram-Schmidt on two columns, Zhou et al., CVPR 2019), ``9d`` (special Procrustes:
     the nearest rotation by SVD, Levinson et al., arXiv 2006.14616), ``quaternion``
-    (normalised, XYZW) or ``rotvec`` (axis-angle). The first column of the rotation is
+    (normalized, XYZW) or ``rotvec`` (axis-angle). The first column of the rotation is
     the approach.
 
     Args:

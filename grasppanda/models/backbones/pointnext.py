@@ -4,8 +4,8 @@ Paper: Qian, Li, Peng, Mai, Hammoud, Elhoseiny, Ghanem, "PointNeXt: Revisiting
 PointNet++ with Improved Training and Scaling Strategies", NeurIPS 2022.
 
 PointNeXt keeps the PointNet++ recipe (furthest point sampling, ball grouping, shared
-MLPs, max pooling, three-neighbour propagation) and changes what the paper found to
-matter: a point-wise stem, offsets normalised by the ball radius, a residual connection
+MLPs, max pooling, three-neighbor propagation) and changes what the paper found to
+matter: a point-wise stem, offsets normalized by the ball radius, a residual connection
 in the smallest model's set abstraction, and, for the larger models, inverted residual
 MLP blocks after each abstraction. This module is the encoder-decoder of the
 segmentation models and returns ``dense`` features on the input points.
@@ -14,9 +14,9 @@ Sampling is by ratio: stage ``i`` keeps ``floor(n / stride)`` points of each clo
 clouds of different sizes stay different in size at every level. Each cloud must be
 large enough to leave three points at the coarsest level for the interpolation.
 
-Provenance. Written for this code base on the reference operators of
-:mod:`grasppanda.ops`, from the paper and the behaviour of the official implementation
-(``openpoints``, Guocheng Qian, MIT licence). The module tree and parameter names
+Provenance. GraspPanda implementation on the pure-PyTorch operators of
+:mod:`grasppanda.ops`, from the paper and the behavior of the official implementation
+(``openpoints``, Guocheng Qian, MIT license). The module tree and parameter names
 (``encoder.encoder.1.0.convs.0.0``, ``decoder.decoder.0.0.convs.0.0`` ...) follow the
 official ``BaseSeg`` model on purpose, so that its state dicts load once the
 ``head.*`` entries are dropped.
@@ -69,7 +69,7 @@ def _rows(module: nn.Module, feats: Tensor) -> Tensor:
 
 
 def _groups(module: nn.Module, feats: Tensor) -> Tensor:
-    """Apply a 2-D module to ``(M, K, C)`` neighbourhoods and max-pool over neighbours."""
+    """Apply a 2-D module to ``(M, K, C)`` neighborhoods and max-pool over neighbors."""
     return module(feats.permute(2, 0, 1)[None])[0].amax(dim=-1).T
 
 
@@ -83,7 +83,7 @@ def _grouped(
     nsample: int,
     normalize_dp: bool,
 ) -> Tensor:
-    """``(M, K, 3 + C)``: offsets to the neighbours, then the neighbours' features."""
+    """``(M, K, 3 + C)``: offsets to the neighbors, then the neighbors' features."""
     index = ball_query_packed(centres, centre_sizes, coords, sizes, radius, nsample)
     offset = coords[index] - centres[:, None, :]
     if normalize_dp:
@@ -207,10 +207,10 @@ class _Propagation(nn.Module):
 class PointNeXt(Backbone):
     """PointNeXt: PointNet++ with inverted residual MLP blocks, features on every input point.
 
-    The defaults are PointNeXt-S as published for S3DIS: 4 input channels (colour and
+    The defaults are PointNeXt-S as published for S3DIS: 4 input channels (color and
     height), width 32 doubling at each of four stride-4 stages, one block per stage,
     two-layer set abstraction with a residual connection, radius 0.1 m doubling per
-    stage, 32 neighbours, 32 output channels. The larger published models change three
+    stage, 32 neighbors, 32 output channels. The larger published models change three
     arguments:
 
     ========  =================  ==========  =============
@@ -222,7 +222,7 @@ class PointNeXt(Backbone):
     XL        1, 4, 7, 4, 4      64          1 / false
     ========  =================  ==========  =============
 
-    The radius is tuned to rooms voxelised at 4 cm; tabletop clouds need a smaller one.
+    The radius is tuned to rooms voxelized at 4 cm; tabletop clouds need a smaller one.
 
     Args:
         in_channels: Feature channels per point, at least one.
@@ -238,7 +238,7 @@ class PointNeXt(Backbone):
             ``radius_scaling``; inverted residual blocks of a subsampled stage use the
             radius of the next stage.
         radius_scaling: Growth of the radius per stage.
-        nsample: Neighbours gathered per ball.
+        nsample: Neighbors gathered per ball.
         normalize_dp: Divide grouped offsets by the ball radius.
         decoder_layers: Layers of each propagation level's MLP.
     """

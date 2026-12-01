@@ -297,7 +297,7 @@ def test_the_swapping_page_states_what_the_matrix_test_proves():
 
     tool = docs_tool()
     page = (REPO / "docs" / "advanced_guides" / "swapping.md").read_text(encoding="utf-8")
-    for name in ("encoders", "pairs", "stage-sets"):
+    for name in ("refusals", "encoders", "pairs", "stage-sets", "configs"):
         assert (
             f"<!-- generated:{name}:begin -->" in page and f"<!-- generated:{name}:end -->" in page
         )
@@ -344,6 +344,16 @@ def test_the_swapping_page_states_what_the_matrix_test_proves():
     for method, item in published["methods"].items():
         assert item in published["sets"], method
     assert "](stage_sets.json)" in page
+    assert "{#every-legal-set-of-stages}" in page, "the id other pages link to"
+    # Refusal kinds: every kind of the config check, with the label the pages print.
+    from grasppanda.combine.reach import REFUSAL_WORDS
+    from grasppanda.config.errors import REFUSAL_KINDS
+
+    for kind in REFUSAL_KINDS:
+        assert f"| `{kind}` | {REFUSAL_WORDS[kind]} |" in page, kind
+    # Composed configs: one row per file of configs/experimental/.
+    for path in (REPO / "configs" / "experimental").glob("*.yaml"):
+        assert f"| `experimental/{path.stem}` |" in page, path.name
 
 
 def test_the_swapping_page_says_it_covers_the_seed_based_skeleton_and_names_its_methods():
@@ -358,7 +368,7 @@ def test_the_swapping_page_says_it_covers_the_seed_based_skeleton_and_names_its_
     for name in seed:
         assert name in opening, name
     assert "HGGD" in opening and "../slots/image_encoders.md" in opening
-    header = "| Encoder | `output` | Width | Status | Needs | " + " | ".join(seed) + " |"
+    header = "| Encoder | `output` | Width | Status | Extras | " + " | ".join(seed) + " |"
     assert header in page
     by_detector = tool.encoder_verdicts()
     models = tool.method_models()

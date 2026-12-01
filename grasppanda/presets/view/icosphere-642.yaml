@@ -1,13 +1,13 @@
 # IcosphereViewStage on 642 views: finer than the 300 views of the labels (needs trimesh).
 #
-# Neighbouring views share a label view, so the targets are piecewise constant: a finer
+# Neighboring views share a label view, so the targets are piecewise constant: a finer
 # lattice does not add label resolution.
 #
 # Settings to tune:
 # * subdivisions: 3. The output layer has 642 units.
 # * loss weight: 100, as GSNet, EconomicGrasp and FineGrasp ship it (GraspNet-baseline and
 #   Scale-Balanced-Grasp ship 1, with MSE): under those two it changes the balance of the
-#   loss terms. No AP has been measured for this stage under any method.
+#   loss terms. No AP is measured for this stage.
 # * label_views: 300 is the lattice the label files are indexed by. The stage ties every
 #   view of its own lattice to the nearest of those 300; it does not create finer labels.
 # * max_friction: 0.6 must equal the value compact labels were encoded with

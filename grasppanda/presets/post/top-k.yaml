@@ -7,8 +7,8 @@
 # compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
 # Settings to tune:
-# * k: 50 is what the GraspNet-1Billion evaluator scores per frame. A robot that tries
-#   candidates in order until one is reachable needs 10 to 20.
+# * k: 50, the number of grasps per frame that the GraspNet-1Billion evaluator scores. A
+#   robot that tries candidates in order until one is reachable needs 10 to 20.
 evaluation:
   variants:
     post:

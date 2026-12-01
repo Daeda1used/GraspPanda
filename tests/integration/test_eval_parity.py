@@ -14,9 +14,10 @@ evaluation. Three kinds of tests use them:
   configured (minutes per scene), otherwise the test is skipped with the command.
 * ``test_dataset_*`` checks the facts about the dataset that the evaluator relies on.
 
-Criterion (``docs/design/ARCHITECTURE.md`` §11.2): for tie-free predictions every
-stage must be *equal* (selection after NMS, object assignment, grasps kept by the
-cuts, collision and emptiness masks, friction scores, the ``(50, 6)`` table). A frame
+Criterion (``docs/design/ARCHITECTURE.md``, "Equality with the official evaluator"):
+for tie-free predictions every stage must be *equal* (selection after NMS, object
+assignment, grasps kept by the cuts, collision and emptiness masks, friction scores, the
+``(50, 6)`` table). A frame
 whose prediction has tied scores has no single official result (the official sorts
 are unstable); such frames are counted and reported, not compared.
 """

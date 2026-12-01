@@ -1,4 +1,4 @@
-# Gradient harmonising, regression form (GHM-R): a smooth L1 in which every range of gradient
+# Gradient harmonizing, regression form (GHM-R): a smooth L1 in which every range of gradient
 # norms counts alike.
 #
 # For `value` and `unit` terms: widths, tolerances, regressed scores. Outliers (wrong labels) and
@@ -6,12 +6,12 @@
 #
 # Settings to tune:
 # * mu: 0.02, the error at which the penalty turns from quadratic to linear, in the units of the
-#   target (SWAD and Economic widths: metres x 10; Operation widths: fractions of the gripper
+#   target (SWAD and Economic widths: meters x 10; Operation widths: fractions of the gripper
 #   opening).
 # * bins: 10 and momentum: 0.0 as in GHM-C.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than SmoothL1, so compare the logged `loss/...` values of both runs
-#   and re-tune.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than SmoothL1, so compare the logged `loss/...`
+#   values of both runs and re-tune.
 model:
   loss:
     type: GHMR

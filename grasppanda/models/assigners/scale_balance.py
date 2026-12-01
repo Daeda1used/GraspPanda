@@ -1,6 +1,6 @@
 """Scale-balanced seed weights (Scale-Balanced-Grasp, CoRL 2022).
 
-Labelled grasps are not spread evenly over gripper widths: seeds on large objects are
+Labeled grasps are not spread evenly over gripper widths: seeds on large objects are
 many, seeds whose best grasp is narrow are few. The method re-weights the view and grasp
 losses of a seed by how rare the *scale* of its label is, with the scale read from a
 histogram of grasp widths over the training labels:
@@ -11,7 +11,7 @@ The scale of a seed is the label width of the best grasp of its matched label po
 *all* views, angles and depths, where "best" is the highest score target of
 :mod:`grasppanda.models.heads.friction` and the first cell wins a tie.
 
-Reference behaviours, kept:
+Settings of the official implementation, kept:
 
 * A width that lies in no bin, i.e. on an edge or outside the histogram's range, gets
   the weight of bin 0. The comparisons are strict on both sides, in single precision.
@@ -56,7 +56,8 @@ HISTOGRAM_KEY = "scale_histogram"
 
 
 def bin_weights(counts: Tensor) -> Tensor:
-    """``1 − ln(count / max count)`` per bin, in single precision as the reference."""
+    """``1 − ln(count / max count)`` per bin, in single precision as in the official
+    implementation."""
     counts = counts.to(torch.float32)
     if counts.ndim != 1 or len(counts) == 0 or not bool((counts > 0).all()):
         raise ContractError(
@@ -114,17 +115,17 @@ def scale_balanced_weights(
 
     Args:
         view_friction: ``(M, V, A, D)`` friction grids of every view of the matched point.
-        view_width: ``(M, V, A, D)`` label widths of the same grasps, metres.
+        view_width: ``(M, V, A, D)`` label widths of the same grasps, meters.
         max_width: A grasp wider than this is not usable.
-        edges: ``(K + 1,)`` bin edges of the width histogram, metres.
+        edges: ``(K + 1,)`` bin edges of the width histogram, meters.
         counts: ``(K,)`` labels per bin.
     """
     width = best_grasp_width(view_friction, view_width, max_width)
     edges = edges.to(width)  # the comparison is made in the precision of the widths
     inside = (width[:, None] > edges[None, :-1]) & (width[:, None] < edges[None, 1:])
     index = inside.to(torch.uint8).argmax(dim=1)  # bins are disjoint; no bin → bin 0
-    # The logarithm is taken on the CPU, as the reference does once at import: the last
-    # bit of a float32 logarithm is not the same on every device.
+    # The logarithm is taken on the CPU, as the official implementation does once at
+    # import: the last bit of a float32 logarithm is not the same on every device.
     return bin_weights(counts.cpu()).to(width.device)[index]
 
 
@@ -145,12 +146,12 @@ def collect_seed_scales(
     For every ``frame_step``-th sample of ``dataset`` (which must serve labels): the
     seeds are the first ``num_seeds`` furthest point samples of the input cloud, taken
     as the PointNet++ lineage does (never a point next to the origin, ties in the order
-    of its kernel), i.e. the seeds the reference backbones keep. Each seed is matched to
+    of its kernel), i.e. the seeds the official backbones keep. Each seed is matched to
     its nearest label point; it counts when it lies on an object and more than
     ``min_graspable_views`` of its views have a score target above ``graspable_score``.
 
     Returns:
-        ``(K,)`` widths in metres, on the CPU.
+        ``(K,)`` widths in meters, on the CPU.
     """
     template = ViewTemplate.fibonacci(dataset.label_grid.num_view).to(device)
     assigner = NearestLabelAssigner(supervise="object_seeds", view_widths=True, template=template)
@@ -192,8 +193,8 @@ class ScaleBalancedAssigner(NearestLabelAssigner):
 
     Args:
         max_match_distance, crop_centre, padded_seeds, supervise: As in
-            :class:`NearestLabelAssigner`; the defaults here are those of the
-            Scale-Balanced-Grasp reference.
+            :class:`NearestLabelAssigner`; the defaults are those of the
+            official Scale-Balanced-Grasp implementation.
         template: The view template of the view stage; injected by the detector.
         gripper: Gripper the labels are read for; injected by the detector. A grasp
             wider than its ``max_width`` cannot be the best grasp of a label point.

@@ -1,41 +1,43 @@
-"""Are the label files HGGD's authors publish the labels generated here?
+"""Compare the released per-view label files of HGGD with generated labels.
 
-HGGD trains on per-view grasp labels. Its authors publish such files for GraspNet-1Billion,
-and ``grasppanda prepare --view-grasps`` generates them from the dense labels as the
-released converter does. This tool compares the two on training frames, grasp by grasp:
+HGGD trains on per-view grasp labels. The official implementation publishes label files for
+GraspNet-1Billion, and ``grasppanda prepare --view-grasps`` generates such labels from the
+dense labels with the steps of ``convert_grasp.py`` of the official implementation. The tool
+compares the two on training frames, grasp by grasp:
 
     python -m tools.hggd_label_compare --released /path/to/6dto2drefine_realsense \\
         --density 0.02,60 --density 0.01,30 --json released_labels.json
 
-``--released`` is the directory that holds ``6d_dataset``; each ``--density`` is a
-suppression setting (metres, degrees) whose labels were built with ``grasppanda prepare``.
+``--released`` is the directory that holds ``6d_dataset``. Each ``--density`` is a
+suppression setting (meters, degrees) whose labels were built with ``grasppanda prepare``.
 The frames are every ``--frame-step``-th frame of the scenes of ``--split`` (default: the
-ten ``val_dev`` scenes, which are training scenes). ``--reference-sha256`` names the
-release as imported (``view_grasps.source: legacy_import``); with it the record also
-holds the labels a frame over the whole training split, read from the manifests of the
-imported asset and of each density.
+ten ``val_dev`` scenes, which are training scenes). ``--reference-sha256`` names the release
+as imported (``view_grasps.source: legacy_import``). With it the record also holds the
+labels a frame over the complete training split, read from the manifests of the imported
+asset and of each density.
 
-How a label is recognised. A per-view label holds a pixel, a depth, three angles and a
-width. The angles are a function of the grasp frame alone, and the converter moves a
-grasp centre only along its closing axis. So a label is *the* annotated grasp whose frame
-gives the same angles on the same object and whose closing line passes through the
-label's centre: :func:`identify` returns that grasp and the distance from the line, which
-is zero to rounding for a label derived from the dense labels. With the grasp known,
-every stored value can be compared with what the dense labels say.
+A per-view label holds a pixel, a depth, three angles and a width. The angles are a function
+of the grasp frame alone, and ``convert_grasp.py`` moves a grasp center only along its
+closing axis. A label is matched to the annotated grasp whose frame gives the same angles on
+the same object and whose closing line passes through the center of the label.
+:func:`identify` returns that grasp and the distance from the line, which is zero up to
+rounding for a label derived from the dense labels. Each stored value is then compared with
+the value of the dense labels.
 
-What is reported, per set of labels:
+Reported per set of labels:
 
-* labels a frame, and how many are annotated grasps that pass the converter's filters;
-* the widths of those grasps in the dense labels, and how the stored width relates to them;
-* how far the stored centre is from the annotated point along the closing axis;
+* labels a frame, and the number of them that are annotated grasps passing the filters of
+  ``convert_grasp.py``;
+* the widths of those grasps in the dense labels, and the stored width relative to them;
+* the distance of the stored center from the annotated point along the closing axis;
 * for pairs of labels closer than a distance, the smallest rotation between them, and the
-  nearest pair rotated by less than an angle, on the stored centres and on the annotated
-  points: a suppression leaves no pair below both of its thresholds, on the centres it
-  was applied to;
+  nearest pair rotated by less than an angle, on the stored centers and on the annotated
+  points. A suppression leaves no pair below both of its thresholds on the centers it was
+  applied to.
 
-and between sets: how many grasps two sets share, and how far apart the centres of a
-shared grasp are. Both are also given for the labels generated twice with different
-seeds, which is what "the same labels" can mean when ties are broken at random.
+Reported between sets: the number of grasps that two sets share, and the distance between
+the centers of a shared grasp. Both are also given for labels generated twice with different
+seeds, since the suppression breaks ties at random.
 """
 
 from __future__ import annotations
@@ -55,11 +57,9 @@ import numpy as np
 CONFIG = "hggd/hggd_r34w8_g1b-realsense_15e"
 #: What the record says about itself.
 ABOUT = (
-    "Per-view grasp labels of HGGD on training frames, by tools/hggd_label_compare.py: the "
-    "label files the authors publish (`released`) beside the labels generated here at a "
-    "suppression distance (metres) and angle (degrees). A label is identified with the "
-    "annotated grasp of the dense labels that has its angles and whose closing line passes "
-    "through its centre. Lengths are metres, angles degrees, counts are per frame unless "
+    "Per-view grasp labels of HGGD on training frames, by tools/hggd_label_compare.py: the released label files (`released`) beside labels generated by GraspPanda at a "
+    "suppression distance (meters) and angle (degrees). A label is identified with the "
+    "annotated grasp of the dense labels that has its angles and whose closing line passes through its center. Lengths are in meters, angles degrees, counts are per frame unless "
     "they are totals over the frames."
 )
 #: A label is an annotated grasp when its centre is this close to the closing line, metres.
@@ -79,7 +79,7 @@ def pair(text: str) -> tuple[float, float]:
         distance, angle = (float(part) for part in text.split(","))
     except ValueError:
         raise argparse.ArgumentTypeError(
-            f"a density is `<metres>,<degrees>`, e.g. 0.01,30; got {text!r}"
+            f"a density is `<meters>,<degrees>`, e.g. 0.01,30; got {text!r}"
         ) from None
     return distance, angle
 
@@ -95,7 +95,7 @@ def lift(labels: Mapping[str, np.ndarray], intrinsics: Sequence[float]) -> np.nd
 
 
 def closing_lines(rotation: np.ndarray) -> np.ndarray:
-    """``(G, 3)`` unit direction along which the converter moves a grasp centre."""
+    """``(G, 3)`` unit direction along which ``convert_grasp.py`` moves a grasp center."""
     from grasppanda.datasets.view_grasps import _dual_closing_axis
 
     axis = _dual_closing_axis(rotation)
@@ -527,27 +527,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument(
-        "--released", required=True, help="released label files: the directory with 6d_dataset/"
+        "--released", required=True, help="directory of the released label files, with 6d_dataset/"
     )
     parser.add_argument(
         "--density",
         type=pair,
         action="append",
         required=True,
-        help="a suppression setting of the labels generated here, `<metres>,<degrees>`; repeat",
+        help="suppression setting of generated labels, `<meters>,<degrees>` (repeat)",
     )
     parser.add_argument("--camera", default="realsense")
     parser.add_argument("--split", default="val_dev", help="a split of training scenes")
     parser.add_argument("--frame-step", type=int, default=16)
-    parser.add_argument("--root", help="dataset directory (default: resolved as in configs)")
+    parser.add_argument(
+        "--root", help="dataset directory (default: the dataset root of the config)"
+    )
     parser.add_argument(
         "--reference-sha256",
         metavar="DIGEST",
-        help="the release as imported: adds the labels a frame over the whole training split",
+        help="digest of the imported release; adds the labels a frame over the training split",
     )
     parser.add_argument("--workers", type=int, default=4, help="processes, one scene each")
     parser.add_argument("--threads", type=int, default=1, help="threads of each process")
-    parser.add_argument("--json", type=Path, help="write the record here")
+    parser.add_argument("--json", type=Path, help="file to write the record to")
     args = parser.parse_args(argv)
 
     from grasppanda.datasets.graspnet1b import GraspNet1B

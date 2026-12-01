@@ -8,7 +8,7 @@
 #
 # Settings to tune:
 # * translation_threshold: 0.03 m and rotation_threshold: 30 degrees; both must be undercut for
-#   a grasp to be suppressed. 0.05 m thins harder.
+#   a grasp to be suppressed. 0.05 m suppresses more grasps.
 evaluation:
   variants:
     post:

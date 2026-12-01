@@ -6,13 +6,13 @@
 # can be mined: replace the inner `loss`.
 #
 # Settings to tune:
-# * fraction: 0.25 of the supervised elements is kept. Contact-GraspNet (ICRA 2021) back-
-#   propagates the k = 512 points with the largest errors; a share is used here because a loss
-#   does not know the number of points of a frame.
+# * fraction: 0.25 of the supervised elements is kept. Contact-GraspNet (ICRA 2021)
+#   back-propagates the k = 512 points with the largest errors. A loss does not know the
+#   number of points of a frame; this preset keeps a share.
 # * the inner loss: `--opts model.<stage>.<term>.loss.type=FocalLoss` mines another penalty.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than the unmined loss (a mean over the hardest elements only), so
-#   compare the logged `loss/...` values of both runs and re-tune.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than the unmined loss (a mean over the hardest
+#   elements only), so compare the logged `loss/...` values of both runs and re-tune.
 model:
   loss:
     type: TopK

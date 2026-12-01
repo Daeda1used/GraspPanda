@@ -242,7 +242,7 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
     | <code class="gp-nowrap">schedulefree-adamw</code> | learns ✗: offsets flat; anchor_offset rose 11 % | not compared |
     | <code class="gp-nowrap">schedulefree-radam</code> | learns ✗: offsets flat; anchor flat | not compared |
     | <code class="gp-nowrap">schedulefree-sgd</code> | ✓ | not compared |
-    | <code class="gp-nowrap">soap</code> | not verified: the probe ended with a CUDA illegal memory access | — |
+    | <code class="gp-nowrap">soap</code> | no result: the probe ends with a CUDA illegal memory access | — |
     | <code class="gp-nowrap">stableadamw</code> | ✓ | on a par |
     | <code class="gp-nowrap">timm-adan</code> | ✓ | worse |
     | <code class="gp-nowrap">timm-adopt</code> | ✓ | on a par |
@@ -250,8 +250,8 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
     | <code class="gp-nowrap">timm-lion</code> | learns ✗: anchor_offset flat | worse |
     | <code class="gp-nowrap">timm-madgrad</code> | ✓ | on a par |
     | <code class="gp-nowrap">timm-mars</code> | ✓ | on a par |
-    | <code class="gp-nowrap">encoder-lr-0.1</code> | refused (incompatible by design): it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have. | — |
-    | <code class="gp-nowrap">layer-decay</code> | refused (incompatible by design): it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have. | — |
+    | <code class="gp-nowrap">encoder-lr-0.1</code> | refused (incompatible by design): written for the scene encoder of the seed-based methods (`model.backbone`), which HGGD does not have. | — |
+    | <code class="gp-nowrap">layer-decay</code> | refused (incompatible by design): written for the scene encoder of the seed-based methods (`model.backbone`), which HGGD does not have. | — |
 
     </div>
 
@@ -285,7 +285,7 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
     | <code class="gp-nowrap">ema</code> | ✓ | on a par |
     | <code class="gp-nowrap">grad-clip</code> | ✓ | on a par |
     | <code class="gp-nowrap">swa</code> | ✓ | on a par |
-    | <code class="gp-nowrap">freeze-encoder</code> | refused (incompatible by design): it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have. | — |
+    | <code class="gp-nowrap">freeze-encoder</code> | refused (incompatible by design): written for the scene encoder of the seed-based methods (`model.backbone`), which HGGD does not have. | — |
 
     </div>
 
@@ -310,7 +310,7 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
     | Option | Probe | Training check |
     |---|---|---|
     | <code class="gp-nowrap">adamw-onecycle</code> | ✓ | not compared |
-    | <code class="gp-nowrap">finetune-encoder</code> | refused (incompatible by design): it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which HGGD does not have. | — |
+    | <code class="gp-nowrap">finetune-encoder</code> | refused (incompatible by design): written for the scene encoder of the seed-based methods (`model.backbone`), which HGGD does not have. | — |
     | <code class="gp-nowrap">ptv3-adamw-onecycle</code> | refused (incompatible by design): requires `--set backbone=ptv3` in the same command, and HGGD has no slot `backbone`. | — |
 
     </div>

@@ -14,7 +14,7 @@ parts open, so that the well-known alternatives can be tried by changing one opt
     mean or an attention does not count them; ``cyclic`` repeats the members in turn
     and counts every slot (PointRCNN);
 ``geometry``
-    how a neighbour's position is written: its offset in the crop frame divided by the
+    how a neighbor's position is written: its offset in the crop frame divided by the
     radius, optionally with its length (the relative point position encoding of
     RandLA-Net, in the crop frame);
 ``encoder``
@@ -30,8 +30,8 @@ the crops of GSNet, EconomicGrasp and FineGrasp. :class:`DepthLocalGroup` crops 
 scene cloud and returns ``(seed, depth, channel)``, like the crop of GraspNet-baseline:
 one feature per insertion depth, pooled over the members in front of that depth.
 
-Nothing here was copied: the parts are a few lines each on the operators of
-:mod:`grasppanda.ops`, written from the papers named in ``source``.
+The parts are a few lines each on the operators of :mod:`grasppanda.ops`, implemented
+from the papers named in ``source``; no third-party code is included.
 """
 
 from __future__ import annotations
@@ -71,11 +71,11 @@ def crop_members(
     """Members of every crop: ``(B, M, nsample)`` indices and a mask of the real ones.
 
     Args:
-        shape: ``ball`` (within ``radius`` of the centre), ``knn`` (the ``nsample``
+        shape: ``ball`` (within ``radius`` of the center), ``knn`` (the ``nsample``
             nearest), ``box`` (``hmin < x < hmax`` along the approach axis and
             ``|y|, |z| < radius`` in the crop frame) or ``cylinder`` (``hmin < x < hmax``
             and ``y² + z² < radius²``).
-        centre: ``(B, M, 3)`` crop centres.
+        centre: ``(B, M, 3)`` crop centers.
         coords: ``(B, N, 3)`` points to search.
         frame: ``(B, M, 3, 3)`` crop frames; column 0 is the approach axis.
         padding: ``first`` repeats the first member in empty slots and masks them;
@@ -112,14 +112,14 @@ def crop_members(
 def crop_geometry(
     coords: Tensor, index: Tensor, centre: Tensor, frame: Tensor, scale: float, geometry: str
 ) -> tuple[Tensor, Tensor]:
-    """Neighbour positions in the crop frame.
+    """Neighbor positions in the crop frame.
 
     Returns:
         ``(encoded, local)``: ``(B, M, K, 3 or 4)`` offsets ``Rᵀ (p - c) / scale``, with
-        their length appended for ``offset+distance``, and the offsets in metres.
+        their length appended for ``offset+distance``, and the offsets in meters.
     """
     offset = group_points(coords, index) - centre[:, :, None, :]
-    local = torch.matmul(offset, frame)  # row vectors: Rᵀ (p - c) for every neighbour
+    local = torch.matmul(offset, frame)  # row vectors: Rᵀ (p - c) for every neighbor
     encoded = local / scale
     if geometry == "offset+distance":
         encoded = torch.cat([encoded, encoded.norm(dim=-1, keepdim=True)], dim=-1)
@@ -127,10 +127,10 @@ def crop_geometry(
 
 
 def masked_pool(hidden: Tensor, mask: Tensor, pool: str, score: nn.Module | None) -> Tensor:
-    """Reduce ``(M, K, C)`` neighbour features to ``(M, C)`` over the slots in ``mask``.
+    """Reduce ``(M, K, C)`` neighbor features to ``(M, C)`` over the slots in ``mask``.
 
     ``max`` and ``mean`` see the masked slots only; a row without any yields zeros.
-    ``attentive`` weights every channel of a neighbour by a soft-max over the neighbours
+    ``attentive`` weights every channel of a neighbor by a soft-max over the neighbors
     of a learned score (``score``: a linear map ``C -> C``).
     """
     keep = mask[..., None]
@@ -152,7 +152,7 @@ def _shared_mlp(widths: Sequence[int]) -> nn.Sequential:
 
 
 def _tokens(mlp: nn.Module, grouped: Tensor) -> Tensor:
-    """A shared MLP over ``(M, K, C)`` neighbours (batch norm over all of them)."""
+    """A shared MLP over ``(M, K, C)`` neighbors (batch norm over all of them)."""
     seeds, neighbours, channels = grouped.shape
     return mlp(grouped.reshape(seeds * neighbours, channels)).reshape(seeds, neighbours, -1)
 
@@ -178,11 +178,11 @@ class LocalGroup(Grouper):
 
     Args:
         shape: ``ball``, ``knn``, ``box`` or ``cylinder``; see :func:`crop_members`.
-        radius: Ball or cylinder radius, half the side of the box section, metres. For
+        radius: Ball or cylinder radius, half the side of the box section, meters. For
             ``knn`` only the unit the offsets are divided by.
-        hmin: Near end of a box or cylinder along the approach axis, metres.
-        hmax: Far end of a box or cylinder along the approach axis, metres.
-        nsample: Neighbours per crop (``k`` of ``knn``).
+        hmin: Near end of a box or cylinder along the approach axis, meters.
+        hmax: Far end of a box or cylinder along the approach axis, meters.
+        nsample: Neighbors per crop (``k`` of ``knn``).
         padding: ``first`` or ``cyclic``; see :func:`crop_members`.
         geometry: ``offset`` or ``offset+distance``.
         encoder: ``mlp``, ``edge`` or ``invres`` (see the module text).
@@ -196,10 +196,10 @@ class LocalGroup(Grouper):
     out_axes = ("seed", "channel")
     status = "tested"
     source = (
-        "Parts from PointNet++ (Qi et al., NeurIPS 2017), DGCNN (Wang et al., TOG 2019), "
-        "PointRCNN (Shi et al., CVPR 2019), RandLA-Net (Hu et al., CVPR 2020), Point "
-        "Transformer (Zhao et al., ICCV 2021) and PointNeXt (Qian et al., NeurIPS 2022), "
-        "written here on grasppanda.ops"
+        "GraspPanda implementation on grasppanda.ops of the grouping parts of PointNet++ "
+        "(Qi et al., NeurIPS 2017), DGCNN (Wang et al., TOG 2019), PointRCNN (Shi et al., "
+        "CVPR 2019), RandLA-Net (Hu et al., CVPR 2020), Point Transformer (Zhao et al., "
+        "ICCV 2021) and PointNeXt (Qian et al., NeurIPS 2022)"
     )
 
     def __init__(
@@ -265,7 +265,7 @@ class LocalGroup(Grouper):
 
         Returns:
             ``(geometry, feats, mask, own)``: ``(M, K, 3 or 4)`` encoded positions,
-            ``(M, K, in_channels)`` features of the neighbours, ``(M, K)`` mask of the
+            ``(M, K, in_channels)`` features of the neighbors, ``(M, K)`` mask of the
             real members and ``(M, in_channels)`` feature of every seed itself.
         """
         name = type(self).__name__
@@ -341,13 +341,13 @@ class DepthLocalGroup(Grouper):
 
     Args:
         shape: ``ball``, ``knn``, ``box`` or ``cylinder``; see :func:`crop_members`.
-        radius: Ball or cylinder radius, half the side of the box section, metres.
-        hmin: Near end along the approach axis, metres.
-        hmax: Far end of each depth bin, metres, increasing; its length is the size of
+        radius: Ball or cylinder radius, half the side of the box section, meters.
+        hmin: Near end along the approach axis, meters.
+        hmax: Far end of each depth bin, meters, increasing; its length is the size of
             the depth axis.
         nsample: Members per crop.
         padding: ``first`` or ``cyclic``.
-        geometry: ``offset`` (metres, as the baseline) or ``offset+distance``.
+        geometry: ``offset`` (meters, as the baseline) or ``offset+distance``.
         normalize_offsets: Divide the offsets by ``radius``.
         pool: ``max``, ``mean`` or ``attentive``.
         mlp_channels: Widths of the shared MLP; the last one is ``out_channels``.
@@ -360,8 +360,8 @@ class DepthLocalGroup(Grouper):
     out_axes = ("seed", "depth", "channel")
     status = "tested"
     source = (
-        "The depth-sliced crop of GraspNet-baseline (Fang et al., CVPR 2020) with the "
-        "shapes and poolings of LocalGroup, written here on grasppanda.ops"
+        "GraspPanda implementation of the depth-sliced crop of GraspNet-baseline (Fang et "
+        "al., CVPR 2020) with the crop shapes and poolings of LocalGroup"
     )
 
     def __init__(

@@ -42,7 +42,7 @@ def _inside_closed_mesh(triangles: Tensor, points: Tensor, block: int = 2_000_00
 
     A ray from the point crosses the surface an odd number of times exactly when the
     point is inside (Möller-Trumbore intersection, all rays in one fixed direction).
-    Written here so that the check needs neither ``rtree`` nor ``embreex``.
+    The check needs neither ``rtree`` nor ``embreex``.
     """
     ray = points.new_tensor(_RAY)
     origin = triangles[:, 0]
@@ -70,14 +70,14 @@ class GripperMeshCollisionFilter(PostProcessor):
 
     **The tool frame.** The mesh is expressed in the tool frame of a grasp: origin in
     the middle between the fingertips, x along the approach (out of the gripper, into
-    the object), y along the closing direction, z along the finger height, metres. For
+    the object), y along the closing direction, z along the finger height, meters. For
     a grasp that is ``translation + depth * approach``, with the axes of its rotation.
-    A mesh file in another frame (a URDF link frame, millimetres) is brought there with
+    A mesh file in another frame (a URDF link frame, millimeters) is brought there with
     ``mesh_transform`` and ``scale``.
 
     **What is tested.** The gripper as the mesh shows it, usually fully open, at the
     grasp pose. Points between the fingers are outside the mesh and do not count, so
-    the object to be grasped is not a collision; a neighbour that an open finger would
+    the object to be grasped is not a collision; a neighbor that an open finger would
     hit is. There is no approach sweep and no per-grasp width: use it beside the box
     filter, not instead of it, when the approach path matters.
 
@@ -86,20 +86,20 @@ class GripperMeshCollisionFilter(PostProcessor):
             ``opening``, from three boxes (two fingers and a palm).
         mesh_transform: ``(4, 4)`` rigid transform from the coordinates of the mesh file
             (after ``scale``) to the tool frame; nested lists or a ``.npy``/text file.
-        scale: Factor applied to the mesh coordinates first (``0.001`` for millimetres).
-        opening: Opening of the built-in gripper, metres; ``None`` uses the largest
+        scale: Factor applied to the mesh coordinates first (``0.001`` for millimeters).
+        opening: Opening of the built-in gripper, meters; ``None`` uses the largest
             opening of the gripper of the grasps. Ignored with a mesh file.
         bodies: ``exact`` tests containment in every watertight body of the mesh by ray
             parity (cost grows with points × triangles: use a collision mesh of a few
             hundred to a few thousand triangles, not a visual mesh). ``convex`` replaces every body by its convex hull
             and tests half-spaces in PyTorch: fast, and right when fingers and palm are
             separate bodies; a one-piece hand would fill the gap between its fingers.
-        voxel_size: The scene cloud is down-sampled to this edge length first, metres;
+        voxel_size: The scene cloud is down-sampled to this edge length first, meters;
             ``0`` uses every point.
         max_points: A grasp with more than this many points inside the mesh is removed.
         cloud: ``full_points`` (before sub-sampling; ``points`` when the observation
             does not keep it) or ``points``.
-        finger_length: Finger length of the built-in gripper, metres.
+        finger_length: Finger length of the built-in gripper, meters.
     """
 
     status = "bridge"

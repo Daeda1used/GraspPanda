@@ -251,7 +251,7 @@ LEVEL2_HEADER = "Training check"
 LEVEL2_MEANING = "every comparable loss term decreases as with the default component of the method"
 #: ``Option.reason`` prefixes of entries that are not options: the adapters that compose
 #: inserts and the point-painting wrappers.
-_NOT_OPTIONS = ("an encoder adapter", "a wrapper around the method's encoder")
+_NOT_OPTIONS = ("an encoder adapter", "a wrapper around the encoder of the method")
 
 
 @functools.cache

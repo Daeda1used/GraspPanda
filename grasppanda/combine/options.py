@@ -9,7 +9,7 @@ The options of a slot under a method are the cells of the measured grid
 (:mod:`grasppanda.combine.grid`) that replace that one slot of that method, plus the presets
 of the slot the grid has no cell for, each with the reason. Each option carries its record
 from the measured file (``docs/advanced_guides/measured_combinations.json``, packaged in
-the wheel as ``grasppanda/_measured/``): the verdict, the levels of
+the wheel as ``grasppanda/_measured/``): the probe result, the levels of
 :mod:`grasppanda.combine.levels`, the class of the option at each level across the methods
 it applies to, the grasps per frame and the fall of every loss term; for a refusal the
 messages, their kind and the lift. An option without a record is *not probed*. Where an
@@ -102,19 +102,19 @@ SLOT_KEYS = {
 SINGLE_GROUPS = ("encoder", "stage", "family-slot", "post", "loss", "recipe")
 #: Why an encoder adapter or wrapper among the presets of the scene encoder has no cell.
 ADAPTER_REASON = (
-    "an encoder adapter: compose inserts it where the contract between encoder and proposal "
-    "asks for it, so it is measured inside the cells it was inserted in, not as an option"
+    "an encoder adapter. Compose inserts it where the contract rules between encoder and "
+    "proposal require it, and the records of those combinations hold its results"
 )
 WRAPPER_REASON = (
-    "a wrapper around the method's encoder (point painting) that a config names on purpose; "
-    "the grid has no cell for it"
+    "a wrapper around the encoder of the method (point painting), written into a config by "
+    "hand. The grid has no cell for it"
 )
 ENCODER_RECIPE_REASON = (
-    "it is written for the scene encoder of the seed-based skeleton (`model.backbone`), which "
-    "{method} does not have; compose refuses it"
+    "written for the scene encoder of the seed-based methods (`model.backbone`), which "
+    "{method} does not have. Compose refuses it"
 )
 PENDING_REASON = (
-    "a cell of the grid without a record yet: `python -m tools.probe_grid run --only '{cell}'`"
+    "a cell of the grid without a record: `python -m tools.probe_grid run --only '{cell}'`"
 )
 
 
@@ -646,7 +646,7 @@ def _shipped_component(method: str, slot: str) -> str:
     if isinstance(node, Mapping):
         return str(node.get("type") or "")
     if slot == "image_encoder" and isinstance(model.get("encoder"), Mapping):
-        return "the reference encoder of the detector (built in)"
+        return "the image encoder of the detector (built in)"
     return ""
 
 

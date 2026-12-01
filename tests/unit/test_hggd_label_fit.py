@@ -15,7 +15,7 @@ from .conftest import REPO
 from .test_hggd_detector import batch, tiny
 from .test_zoo_pages import table_under
 
-#: How HGGD's README names a suppression setting → (distance in metres, angle in degrees).
+#: Suppression of a label set as the label project prints it → (metres, degrees).
 SHOWN = {
     "2 cm, 60°": (0.02, 60.0),
     "1 cm, 30°": (0.01, 30.0),
@@ -48,7 +48,7 @@ def test_measure_refuses_to_average_nothing():
 
 def test_a_density_is_two_numbers_and_weights_have_a_name():
     assert tool.pair("0.01,30") == (0.01, 30.0)
-    assert tool.named("authors=some/file.pth") == ("authors", "some/file.pth")
+    assert tool.named("released=some/file.pth") == ("released", "some/file.pth")
     for parse, text in ((tool.pair, "0.01"), (tool.pair, "a,b"), (tool.named, "file.pth")):
         with pytest.raises(argparse.ArgumentTypeError):
             parse(text)
@@ -124,7 +124,7 @@ def test_released_labels_are_read_from_the_asset_their_digest_names():
 
 
 def test_the_label_project_states_the_recorded_fit_on_the_released_labels():
-    """The table of the label project is that of
+    """The loss table of the label project is that of
     ``configs/hggd/diagnostics/label_fit_released.json``. On the two densities the record
     repeats the values of ``label_fit.json`` for the released weights."""
     path = REPO / "configs/hggd/diagnostics/label_fit_released.json"
@@ -149,28 +149,15 @@ def test_the_label_project_states_the_recorded_fit_on_the_released_labels():
             assert by_density[key]["labels"] == row["labels"]
     project = (REPO / "projects/hggd_labels/README.md").read_text(encoding="utf-8")
     assert f"reference_sha256: {released['released']}" in project
-    table = table_under(project, "**The authors' checkpoint fits them best.**")
+    table = table_under(project, "### Training loss on each label set")
     assert [cells[0] for cells in table] == [
         "`converter`",
-        "1 cm, 30°: the model zoo's row",
-        "the released files",
+        "config default",
+        "released label files",
     ]
     for cells, row in zip(table, (converter, zoo, released), strict=True):
         assert cells[1:] == [
-            f"{row['labels']:.0f}",
             f"{row['positive']:.0f}",
             f"{row['weights']['authors']['loss']:.2f}",
             f"{row['weights']['zoo']['loss']:.2f}",
         ], cells[0]
-    # what the pages conclude: the checkpoint's loss is lowest on the released files, term by term
-    authors = {name: row["weights"]["authors"] for name, row in (("r", released), ("z", zoo))}
-    assert all(authors["r"][term] < authors["z"][term] for term in authors["r"])
-    assert all(
-        released["weights"]["authors"]["loss"] < row["weights"]["authors"]["loss"]
-        for row in earlier["rows"]
-    )
-    flat = " ".join(project.split())
-    assert (
-        f"({authors['r']['loss/offsets']:.3f}, against {authors['z']['loss/offsets']:.3f} on the "
-        "model zoo's labels)" in flat
-    )

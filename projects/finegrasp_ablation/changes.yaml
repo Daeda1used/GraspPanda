@@ -5,17 +5,17 @@
 # and is scored on the whole test split.
 #
 #   grasppanda prepare graspnet1b --graspness --camera realsense \
-#       --config finegrasp/finegrasp_sunet14_g1b-realsense_10e      # the instance-normalised asset
+#       --config finegrasp/finegrasp_sunet14_g1b-realsense_10e      # the instance-normalized asset
 #   grasppanda sweep projects/finegrasp_ablation/changes.yaml --dry-run
 #   grasppanda sweep projects/finegrasp_ablation/changes.yaml --gpus 0,1,2,3 \
 #       --opts evaluation.num_workers=8
 #
-# The cell without a change is the model zoo's EconomicGrasp row: the same config and seed.
+# The cell without a change has the config and seed of the EconomicGrasp row of the model zoo.
 base: economicgrasp/economicgrasp_sunet14_g1b-realsense_10e
 seeds: [0]
 axes:
   change:
-    # Graspness is normalised within every object before the frame.
+    # Graspness is normalized within every object before the frame.
     graspness: &graspness
       - "data.train.dataset.graspness.normalization=instance"
     # The encoder reads [x, y, z | surface normal] per point instead of three ones.
@@ -31,7 +31,7 @@ axes:
     # Every seed is cropped at four radii; attention over the scales fuses the four.
     multi-scale: &multi_scale
       - "model.grouper={type: MultiScaleGroup, radius: 0.07, radius_scales: [0.25, 0.5, 0.75, 1.0], fusion_layers: 2, fusion_heads: 8, fusion_feedforward_channels: 1024, fusion_dropout: 0.1, branch: {type: CylinderInteractionGroup, hmin: -0.02, hmax: 0.04, nsample: 16, mlp_channels: [256, 256], centre_coordinates: true, attention_heads: 1, attention_dropout: 0.05, post_mlp_channels: [256, 256]}}"
-    # The crop with one of the two other changes: alone it loses, with both it does not.
+    # The crop with one of the two other changes.
     graspness+multi-scale: [*graspness, *multi_scale]
     normals+multi-scale: [*normals, *multi_scale]
     all: [*graspness, *normals, *multi_scale]

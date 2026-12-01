@@ -106,8 +106,8 @@ class FurthestGraspSampling(PostProcessor):
     ``candidates`` grasps by score, then selects ``num`` of them whose grasp points are
     mutually far apart, starting from the best grasp. The result is sorted by score.
     It is the diversity step of Contact-GraspNet's ``select_grasps`` (furthest point
-    sampling among confident grasps), written here on the toolbox's own sampling
-    operator.
+    sampling among confident grasps), on the sampling operator of
+    :mod:`grasppanda.ops`.
 
     Args:
         num: Number of grasps to return.
@@ -117,8 +117,8 @@ class FurthestGraspSampling(PostProcessor):
 
     status = "tested"
     source = (
-        "Generic, on grasppanda.ops.furthest_point_sample; the idea is the grasp "
-        "selection of Contact-GraspNet (Sundermeyer et al., ICRA 2021)"
+        "Generic; GraspPanda implementation of the grasp selection of Contact-GraspNet "
+        "(Sundermeyer et al., ICRA 2021) on grasppanda.ops.furthest_point_sample"
     )
     primary = "num"
 

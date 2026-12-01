@@ -20,8 +20,8 @@ stores it (``backbone.``, ``module.backbone.``, ...), ignores what lies outside 
 heads, projection heads of a pre-training method) and reports every tensor of the
 encoder: loaded, absent from the file, of another shape, or in the file but not in the
 model. ``pretrained_mismatch`` decides about the middle two: ``error`` (the default)
-refuses, ``skip`` leaves those tensors at their initialisation and says which. A grasp
-model that feeds three constant channels into a network published for colour and normal
+refuses, ``skip`` leaves those tensors at their initialization and says which. A grasp
+model that feeds three constant channels into a network published for color and normal
 has exactly one such tensor, the stem kernel; ``skip`` is how its presets start.
 
 A grasp checkpoint trained from such a model holds the encoder like any other. Loading
@@ -80,7 +80,7 @@ class ReleasedWeights:
         options: Constructor options with which every tensor of the class is in the file
             with the same shape (a strict load). A grasp config changes ``grid_size``
             freely; changing ``in_channels`` or a width needs ``pretrained_mismatch: skip``.
-        licence: Licence of the weights as their publisher states it; ``NC`` marks
+        licence: License of the weights as their publisher states it; ``NC`` marks
             non-commercial terms.
         megabytes: Size of the file.
         trained_on: Data and task of the checkpoint.
@@ -243,7 +243,7 @@ RELEASED: dict[str, ReleasedWeights] = {
         "MIT",
         446,
         "Point Prompt Training: supervised jointly on ScanNet, S3DIS and Structured3D "
-        "with one set of normalisation layers per dataset (0 ScanNet, 1 S3DIS, 2 Structured3D)",
+        "with one set of normalization layers per dataset (0 ScanNet, 1 S3DIS, 2 Structured3D)",
         "PPT (Wu et al., CVPR 2024) with Point Transformer V3",
     ),
     "pointcontrast-nce": ReleasedWeights(
@@ -284,8 +284,8 @@ RELEASED: dict[str, ReleasedWeights] = {
         187,
         "OpenScene: MinkUNet18A distilled on ScanNet (2 cm voxels) to predict per-point "
         "OpenSeg / CLIP features (768 channels); its input is geometry alone, three "
-        "constant ones per point, exactly what GSNet, EconomicGrasp and GraspNet-baseline "
-        "feed (FineGrasp feeds six channels)",
+        "constant ones per point, the input of GSNet, EconomicGrasp and GraspNet-baseline "
+        "(FineGrasp feeds six channels)",
         "OpenScene (Peng et al., CVPR 2023)",
     ),
 }
@@ -550,9 +550,9 @@ _CONDITIONED = re.compile(
 
 
 def select_condition(state: Mapping[str, Tensor], index: int, *, user: str) -> dict[str, Tensor]:
-    """Keep one set of the normalisation layers of a prompt-driven-normalisation model.
+    """Keep one set of the normalization layers of a prompt-driven-normalization model.
 
-    Pointcept's ``PDNorm`` (Wu et al., CVPR 2024) replaces every normalisation layer by
+    Pointcept's ``PDNorm`` (Wu et al., CVPR 2024) replaces every normalization layer by
     one layer per training dataset, stored as ``<layer>.norm.<i>.<tensor>``. Set
     ``index`` is renamed to ``<layer>.<tensor>``, the name the layer has without
     ``PDNorm``; the other sets are left out. All other tensors pass through.
@@ -591,13 +591,13 @@ def load_pretrained(
         module: The encoder.
         spec: A name of :data:`RELEASED` or a file path.
         mismatch: ``error`` refuses when a tensor of the encoder is absent from the file
-            or has another shape there; ``skip`` leaves such tensors as initialised.
+            or has another shape there; ``skip`` leaves such tensors as initialized.
         convert: Re-layout of a state dict of the original code base for the class (for
             example :func:`grasppanda.models.backbones.spunet.convert_pointcept_state`).
             It must treat every tensor on its own; it is applied to the whole file, and
             a tensor outside the encoder that it cannot re-lay is left as it is.
-        condition: For a checkpoint with prompt-driven normalisation, the index of the
-            set of normalisation layers to load (:func:`select_condition`).
+        condition: For a checkpoint with prompt-driven normalization, the index of the
+            set of normalization layers to load (:func:`select_condition`).
     """
     user = type(module).__name__
     if mismatch not in ("error", "skip"):
@@ -633,7 +633,7 @@ def load_pretrained(
         raise PretrainedError(
             f"{user}: {report.summary()}.\nThe file does not fit the encoder as configured. "
             "Give the encoder the options of the checkpoint, or set "
-            "`pretrained_mismatch: skip` to keep the initialisation of these tensors "
+            "`pretrained_mismatch: skip` to keep the initialization of these tensors "
             "(usual when only the number of input channels or the output width differs)."
         )
     module.load_state_dict(accepted, strict=False)

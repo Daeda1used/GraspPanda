@@ -1,93 +1,139 @@
 # Data contracts
 
-Stages exchange small typed structures instead of a shared dictionary. Each structure
-checks its own invariants, so a mismatch fails where it is introduced, with a message that
-names the stage.
-
-Which structures a method uses depends on its family:
+The dataclasses of `grasppanda.structures` carry data between datasets, the stages of a
+detector, post-processors and evaluators. Each structure checks its shapes when it is
+built and raises `ContractError` with the name of the field.
 
 | Structures | Used by |
 |---|---|
-| `Observation`, `Supervision`, `GraspGroup` | every detector: the outer contract of every method |
-| `PointSet`, `PointFeatures`, `SeedSet`, `ApproachSet`, `GroupFeatures` | the seed-based skeleton: GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
-| `ImagePredictions`, `PartialGraspSet`, `RegionSet` | HGGD only, private to `grasppanda/models/detectors/hggd/structures.py` |
+| `Observation`, `Supervision`, `Batch`, `GraspGroup` | All detectors |
+| `PointSet`, `PointFeatures`, `SeedSet`, `ApproachSet`, `GroupFeatures` | Seed-based detectors: GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp |
+| `ImagePredictions`, `PartialGraspSet`, `RegionSet` | HGGD, in `grasppanda/models/detectors/hggd/structures.py` |
 
-## Observation and Supervision
+## Detector interface
 
 ```python
-losses = model.loss(observation, supervision)   # training
-grasps = model.predict(observation)             # inference: no ground truth in reach
+losses = model.loss(observation, supervision)  # dict of named scalar tensors
+grasps = model.predict(observation)            # list of GraspGroup, one per frame
 ```
 
-- [`Observation`](../api/structures.md) holds what a model may see: depth, RGB,
-  intrinsics, points, per-point features, and masks.
-- `Supervision` holds labels and is only ever passed to `loss`.
-- A mask carries its `Provenance` (`sensor`, `calibration`, `predicted`,
-  `ground_truth`). `observation.gt_assisted()` lists inputs derived from ground truth,
-  and results are stamped with that list. The workspace crop that the five seed-based
-  methods apply at test time on GraspNet-1Billion is derived from the ground-truth
-  segmentation; here that is visible instead of implicit. HGGD crops nothing.
-- The dense grasp labels of an object (`ObjectGraspLabels`, read by the methods that train
-  on dense label grids) hold their score and width grids either as tensors or as a reader
-  that leaves them in the label store. Code that consumes them calls `gather_grids` and
-  gets the same values either way; see [Data loading](data_loading.md).
+`predict` receives an `Observation` only. Ground truth reaches a model through the
+`supervision` argument of `loss`. Entries of the `loss` result whose key starts with
+`loss/` are summed by the trainer, and the other entries are logged as metrics.
 
-## Points and features (seed-based skeleton)
+## Observation
 
-| Structure | Invariant |
-|---|---|
-| `PointSet` | `(N, 3)` coordinates with batch offsets, a reference frame and an **identity**. A sub-sampled set remembers its parent. |
-| `PointFeatures` | `(N, C)` features **bound to a `PointSet`**. `feats.expect(points, user=...)` raises if they belong to a different set. |
+An `Observation` holds a batch of `B` frames. `N` is the number of points of all frames
+together.
 
-This is what stops per-point features of a sub-sampled cloud from being indexed as if
-they lived on the full cloud, and what stops a voxelisation's inverse map from being
-reused with another point set. Every scene encoder returns them.
-
-## Stage outputs (seed-based skeleton)
-
-| Structure | Produced by | Notes |
+| Field | Shape and type | Content |
 |---|---|---|
-| `SeedSet` | proposal | Seeds, optional features, **named** scores (`graspness`, `objectness`, …) and a validity mask. No score is mandatory. |
-| `ApproachSet` | view stage | One approach direction per seed, optionally a crop frame and a template index. |
-| `GroupFeatures` | grouper | Features with **named axes**, e.g. `("seed", "channel")` or `("seed", "depth", "channel")`. A head states the axes it expects. |
-| `GraspGroup` | head bundle | The single output type of every detector. |
+| `keys` | list of `B` `SampleKey` | Dataset, scene, camera and frame of each frame |
+| `intrinsics` | `(B, 3, 3)` float32 | Camera matrices |
+| `depth` | `(B, H, W)` | Depth in meters, zero where invalid |
+| `rgb` | `(B, 3, H, W)` float32 | Color in `[0, 1]` |
+| `points` | `PointSet`, `(N, 3)` float32 | Scene points the network reads, camera frame, meters |
+| `point_feats` | `(N, C)` | Input features aligned with `points` |
+| `full_points` | `PointSet` | The cloud before sub-sampling, for post-processors. It is not a network input. |
+| `masks` | `dict[str, Mask]` | Per-point boolean masks aligned with `points`, each with a `Provenance` |
+| `provenance` | `dict[str, Provenance]` | Origin of inputs that shaped the observation, for example `workspace` |
 
-## HGGD's own path
+`Provenance` takes the values `sensor`, `calibration`, `predicted` and `ground_truth`.
+`observation.gt_assisted()` lists the inputs with provenance `ground_truth`, and each
+result record stores this list. The workspace crop of the seed-based methods on
+GraspNet-1Billion is derived from the ground-truth segmentation and is recorded as
+`{"workspace": "ground_truth"}`.
 
-HGGD is not built on the seed-based skeleton. Its image network proposes *partial grasps*
-(`PartialGraspSet`: a centre pixel, an in-plane angle, a width and a depth offset), not
-seeds; its region stage lifts them into point regions (`RegionSet`), and its anchor head
-turns those into a `GraspGroup`. These structures are private to the detector: its one
-registered slot is the image encoder, which takes an image and returns feature maps
-(`grasppanda.models.image_encoders.base.ImageEncoder`).
+## Supervision
+
+| Field | Content |
+|---|---|
+| `objects` | Per frame, one `ObjectGraspLabels` per object instance |
+| `point_labels` | Named `(N,)` labels aligned with `observation.points`: `objectness`, `instance` and, if configured, `graspness` |
+| `extras` | Method-specific targets, one list entry per frame. Compact labels are stored under `compact_labels`, per-view grasps under `view_grasps`. |
+
+`ObjectGraspLabels` holds the dense labels of one object instance. `P` is the number of
+kept label points, and `(V, A, D)` is the label grid of 300 views, 12 in-plane angles
+and 4 depths.
+
+| Field | Shape and type | Content |
+|---|---|---|
+| `object_id` | int | Dataset id of the object model |
+| `pose` | `(4, 4)` | Object-to-camera transform of the frame |
+| `points` | `(P, 3)` | Label points in the object frame |
+| `scores` | `(P, V, A, D)` float32 | Minimum friction coefficient for force closure. Lower is better, values ≤ 0 are invalid. |
+| `widths` | `(P, V, A, D)` float32 | Gripper width in meters |
+| `collision` | `(P, V, A, D)` bool | Collision of the grasp in the scene, optional |
+| `tolerance` | `(P, V, A, D)` float32 | Grasp tolerance in meters, optional |
+| `deferred` | `DeferredGrids` | Reader of the grids in place of the tensors |
+
+Labels hold either the tensors (dense) or the reader (deferred). `gather_grids` and
+the `gather_*` methods return the same values for both
+([Data loading](data_loading.md)).
+
+## Points and features
+
+| Structure | Content and invariant |
+|---|---|
+| `PointSet` | `(N, 3)` coordinates, `(B + 1,)` batch offsets, a reference frame and a unique `id`. A subset created with `subset()` records `parent_id` and `parent_index`. |
+| `PointFeatures` | `(N, C)` features bound to one `PointSet`. `feats.expect(points, user=...)` raises if the features belong to another set. |
+
+Every scene encoder returns `PointFeatures`. A backbone with `output: "dense"` returns
+features on the input point set, and a backbone with `output: "subsampled"` returns
+them on a child set.
+
+## Stage outputs
+
+`M` is the number of seeds of all frames together.
+
+| Structure | Produced by | Content |
+|---|---|---|
+| `SeedSet` | Proposal | `(M, 3)` seeds as a `PointSet`, `(M, C)` features, named `(M,)` scores such as `graspness` or `objectness`, and a `(M,)` validity mask for padding |
+| `ApproachSet` | View stage | `(M, 3)` approach directions, `(M, 3, 3)` crop frames, `(M,)` view indices and the view logits |
+| `GroupFeatures` | Grouper | Features with named axes, for example `("seed", "channel")` or `("seed", "depth", "channel")` |
+| `GraspGroup` | Head bundle | The grasps of one frame |
+
+A head bundle declares the axes it reads in `in_axes`, and `GroupFeatures.expect`
+raises on another layout.
+
+## HGGD structures
+
+HGGD reads an RGB-D image. Its image network proposes partial grasps, each with an image
+pixel, an in-plane angle, a width, a depth offset and a score (`PartialGraspSet`). Its
+region stage lifts them to point regions (`RegionSet`), and its anchor head returns a
+`GraspGroup`.
+
+These structures are private to the detector. The image encoder of HGGD is a registered
+slot (`grasppanda.models.image_encoders.base.ImageEncoder`). It maps an image to a list
+of feature maps.
 
 ## GraspGroup
 
-Geometry follows GraspNet-1Billion; all lengths are metres.
+Geometry follows GraspNet-1Billion. `G` is the number of grasps, and lengths are in meters.
 
-| Field | Meaning |
-|---|---|
-| `translation` | Grasp point. |
-| `rotation` | Proper rotation. Column 0 approach axis, column 1 closing axis, column 2 finger-height axis. |
-| `width` | Jaw opening. |
-| `depth` | How far the fingers reach past the grasp point along the approach axis. Not a camera depth. |
-| `score` | Ranking score, higher is better; `score_kind` says what it means. |
-| `frame`, `gripper`, `key` | Reference frame, gripper geometry, sample identity. |
+| Field | Shape | Content |
+|---|---|---|
+| `translation` | `(G, 3)` | Grasp point in `frame` |
+| `rotation` | `(G, 3, 3)` | Proper rotation. Column 0 is the approach axis, column 1 the closing axis, column 2 the finger-height axis. |
+| `width` | `(G,)` | Jaw opening along the closing axis |
+| `depth` | `(G,)` | Insertion depth past the grasp point along the approach axis |
+| `score` | `(G,)` | Ranking score, higher is better. `score_kind` names its meaning. |
+| `height` | `(G,)` | Finger height, by default that of the gripper |
+| `object_id` | `(G,)` int64 | Object instance, `-1` when unknown |
+| `frame`, `gripper`, `score_kind`, `key` | | Reference frame, gripper geometry, score semantics, `SampleKey` |
 
 ```python
-grasps.validate()              # finite, orthonormal, det +1, widths ≥ 0
-grasps.sort_by_score()         # stable: ties keep their order on every platform
-grasps.to_graspnet_array()     # (G, 17), only at the I/O boundary
+grasps.validate()           # finite values, orthonormal rotations with det +1, widths >= 0
+grasps.sort_by_score()      # stable sort: equal scores keep their order
+grasps.to_graspnet_array()  # (G, 17) float32: score, width, height, depth, R (9), t (3), object id
 ```
 
-GraspNet label scores are friction coefficients: lower is better and −1 means invalid.
-They are labels, not confidences, and exist only inside `Supervision`.
+`GraspGroup.empty()` is a valid prediction without grasps. Prediction files store the
+`(G, 17)` array of each frame as `scene_XXXX/<camera>/NNNN.npy`.
 
 ## Operators
 
-`grasppanda.ops` holds pure-PyTorch reference implementations that run on CPU and define
-correct behaviour: furthest point sampling, ball and cylinder query, kNN, grasp NMS,
-voxelisation, view templates. Their conventions (first sample is index 0, first hits in
-index order, strict thresholds, 0-based indices) are documented in the
-[API reference](../api/ops.md) and pinned by tests against brute-force oracles; compiled
-backends are described in [Operators and backends](operators.md).
+`grasppanda.ops` holds the geometric operators: furthest point sampling, ball,
+cylinder and box queries, kNN, grasp NMS, voxelization and view templates. Each has a
+pure-PyTorch reference implementation. [Operators and backends](operators.md) lists
+their conventions and the compiled backends.

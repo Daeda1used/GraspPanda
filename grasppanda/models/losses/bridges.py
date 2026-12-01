@@ -29,7 +29,7 @@ ROBUST_KINDS = ("charbonnier", "welsch", "cauchy", "geman_mcclure")
 
 @LOSSES.register()
 class FocalLoss(ElementwiseLoss):
-    """Sigmoid focal loss: cross-entropy that turns down well-classified elements.
+    """Sigmoid focal loss: cross-entropy that down-weights well-classified elements.
 
     Runs ``torchvision.ops.sigmoid_focal_loss``. On a ``class`` term the indices are
     expanded to one-hot targets and every class is a binary problem of its own (the
@@ -152,7 +152,7 @@ class _Overlap(SetLoss):
 
 @LOSSES.register()
 class DiceLoss(_Overlap):
-    """Dice loss: one minus the overlap of predicted and labelled classes over the set.
+    """Dice loss: one minus the overlap of predicted and labeled classes over the set.
 
     Runs ``kornia.losses.dice_loss`` on the softmax of the logits. It is a property of
     the whole supervised set, not a mean of per-element penalties: its value does not
@@ -192,7 +192,7 @@ class LovaszSoftmaxLoss(_Overlap):
     """Lovász-Softmax: a convex surrogate of the mean intersection-over-union of the set.
 
     Runs ``kornia.losses.lovasz_softmax_loss``. Like :class:`DiceLoss` it scores the
-    supervised set as a whole; it optimises the Jaccard index of every class directly.
+    supervised set as a whole; it optimizes the Jaccard index of every class directly.
 
     Args:
         weight: Weight of the term.

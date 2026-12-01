@@ -2,12 +2,12 @@
 #
 # The crop is GSNet's seed cylinder. The seed is the query:
 # `sum_j softmax(g(q(f_i) - k(h_j) + d_j)) * (v(h_j) + d_j)` with `d_j` an MLP of the
-# crop-frame offset (Zhao et al., ICCV 2021). One weight per channel and neighbour;
+# crop-frame offset (Zhao et al., ICCV 2021). One weight per channel and neighbor;
 # padded slots are masked.
 #
 # Settings to tune:
-# * radius / hmin / hmax: the crop gathers among the SEEDS (1024 per frame in the shipped
-#   recipes), at most `nsample` of them: how many neighbours a size holds depends on how
+# * radius / hmin / hmax: the crop gathers among the seeds (1024 per frame in the shipped
+#   recipes), at most `nsample` of them: how many neighbors a size holds depends on how
 #   densely the proposal places seeds, so re-tune it with the proposal and the object
 #   size.
 # * mlp_channels: the last width is the width the head bundle is built for (256).

@@ -1,57 +1,29 @@
-# FineGrasp's changes, one at a time
+# FineGrasp ablation
 
-**Support level: experimental.** One seed; one to three training runs per row.
+Support level: `experimental`.
 
-FineGrasp is EconomicGrasp with three changes, and here it is built as exactly that: three
-groups of config entries. This project switches each on alone, and all three together,
-under EconomicGrasp's recipe (one process, batches of four, Adam at 1e-3), data and
-evaluator, and scores each run on the whole GraspNet-1Billion test split. No code is
-written for it: the sweep file is the experiment.
+FineGrasp extends EconomicGrasp with three changes. The sweep file `changes.yaml` trains
+[`economicgrasp_sunet14_g1b-realsense_10e`](../../configs/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml)
+with each change, with the multi-scale crop and one other change, and with all three, under the
+recipe of EconomicGrasp. Each training is evaluated on the complete test split of
+GraspNet-1Billion.
 
-```bash
-grasppanda prepare graspnet1b --labels
-grasppanda prepare graspnet1b --graspness --camera realsense          # EconomicGrasp's labels
-grasppanda prepare graspnet1b --graspness --camera realsense \
-    --config finegrasp/finegrasp_sunet14_g1b-realsense_10e            # normalised per object
-grasppanda prepare graspnet1b --compact-labels \
-    --config economicgrasp/economicgrasp_sunet14_g1b-realsense_10e
-grasppanda sweep projects/finegrasp_ablation/changes.yaml --dry-run   # six runs, each config checked
-grasppanda sweep projects/finegrasp_ablation/changes.yaml --gpus 0,1,2,3 \
-    --opts evaluation.num_workers=8                                   # one run per GPU
-```
-
-Every run writes into `work_dirs/changes/<change>/seed0/`, and the table of the six into
-`work_dirs/changes/summary_test.md`. A run that is recorded is not repeated.
-
-| Name | What changes | Config entries |
+| Change | Description | Config entries |
 |---|---|---|
-| `graspness` | Graspness is normalised within every object before the frame, so a small object beside an easy one keeps seeds. | the label asset: `graspness.normalization: instance` |
-| `normals` | The encoder reads `[x, y, z, normal]` per point instead of three ones. | `model.point_features`, `backbone.in_channels`, two data transforms |
-| `multi-scale` | Every seed is cropped at four radii; attention over the scales fuses the four. | `model.grouper`: `MultiScaleGroup` around EconomicGrasp's crop |
-| `graspness+multi-scale` | The crop with per-object graspness. | the two groups |
-| `normals+multi-scale` | The crop with normals as encoder input. | the two groups |
-| `all` | The three together: FineGrasp's model and data, trained as EconomicGrasp is. | all of the above |
-
-The run without a change is the model zoo's
-[EconomicGrasp row](../../configs/economicgrasp/README.md#results-and-models):
-the same config and seed. A test holds `all` to the shipped FineGrasp config, entry by
-entry (`tests/unit/test_sweep.py`).
-
-**Why.** Trained here with its own recipe, FineGrasp ends 1.2 to 3.1 AP below its paper,
-while EconomicGrasp reaches its authors' checkpoint
-([FineGrasp's README](../../configs/finegrasp/README.md#results-and-models)).
-`all` separates the two things that could explain it: if the FineGrasp model gains over
-EconomicGrasp under this recipe, the gap lies in FineGrasp's recipe as it was run here; if
-it does not, in the three changes as they are generated here.
+| `graspness` | Graspness normalized per object | `data.train.dataset.graspness.normalization: instance` |
+| `normals` | Point normals as encoder input, `[x, y, z, normal]` per point | `model.point_features`, `model.backbone.in_channels`, two data transforms |
+| `multi-scale` | Crop of each seed at 4 radii, fused by attention | `model.grouper`: `MultiScaleGroup` |
+| `graspness+multi-scale` | `graspness` and `multi-scale` | entries of both |
+| `normals+multi-scale` | `normals` and `multi-scale` | entries of both |
+| `all` | The three changes, the model and data of [`finegrasp_sunet14_g1b-realsense_10e`](../../configs/finegrasp/finegrasp_sunet14_g1b-realsense_10e.yaml) | entries of the three |
 
 ## Results
 
-AP on the whole GraspNet-1Billion test split (RealSense, 23,040 frames) as seen / similar /
-novel. A row *trained again* repeats the row above it from the same config and seed. The
-three trainings of EconomicGrasp lie 0.50 / 1.57 / 1.12 AP apart without the collision
-filter ([its README](../../configs/economicgrasp/README.md#results-and-models)),
-and two trainings of a change up to 1.29 / 1.95 / 0.70: a change that moves a split by less
-is not a finding. The two rows that pair the crop with one other change were trained once.
+AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense, 23,040 frames.
+**Collision filter off**, **On**: without and with the collision filter of the config. Recipe of
+EconomicGrasp: one process, batch size 4, Adam, learning rate 1e-3, cosine decay to 0,
+10 epochs. A row *trained again* or *trained a third time* repeats the row above it with the
+same config and seed.
 
 | Change | Collision filter off | On |
 |---|---|---|
@@ -69,42 +41,46 @@ is not a finding. The two rows that pair the crop with one other change were tra
 | `all` | 70.54 / 61.27 / 25.41 | 71.72 / 62.09 / 25.96 |
 | `all`, trained again | 69.25 / 60.34 / 25.66 | 70.67 / 61.36 / 26.24 |
 
-**No difference is shown for `graspness`.** Its first training ends 0.69 AP above the three
-trainings of EconomicGrasp on seen scenes without the collision filter, its second 0.08;
-on the other splits both lie inside their range. Between the means that is
-+0.66 / −0.16 / +0.47 AP.
+## Usage
 
-**`normals` ends lower on seen scenes.** Both of its trainings end below all three of
-EconomicGrasp's there, by 0.75 to 1.29 AP without the collision filter, and lie 0.04 AP
-apart; on the other splits both lie inside the range of the three, but for +0.02 AP on
-novel. Between the means that is −0.99 / −0.13 / +0.49 AP. Its training loss is
-EconomicGrasp's: 2.97 in both trainings against 2.98 over the last epoch.
+```bash
+grasppanda prepare graspnet1b --labels
+grasppanda prepare graspnet1b --graspness --camera realsense
+grasppanda prepare graspnet1b --graspness --camera realsense \
+    --config finegrasp/finegrasp_sunet14_g1b-realsense_10e
+grasppanda prepare graspnet1b --compact-labels \
+    --config economicgrasp/economicgrasp_sunet14_g1b-realsense_10e
+grasppanda sweep projects/finegrasp_ablation/changes.yaml --dry-run
+grasppanda sweep projects/finegrasp_ablation/changes.yaml --gpus 0,1,2,3 \
+    --opts evaluation.num_workers=8
+```
 
-**`multi-scale` alone ends lower.** Both of its trainings end below all three of
-EconomicGrasp's on every split, with the collision filter and without. Between the means
-that is 1.41 / 3.35 / 1.97 AP without the filter. It is not under-trained: its training
-loss is the lower one, 2.77 and 2.78 against EconomicGrasp's 2.98 over the last epoch with
-the same labels and loss terms. Nor does it lean on its training mode: on 160 training
-frames its loss is 2.86 with the layers as in training and 2.73 as in evaluation, measured
-on the first training ([`tools/train_fit.py`](../../tools/train_fit.py)). Why the lower
-loss comes with the lower AP is not known.
+The second `prepare` builds the graspness labels of EconomicGrasp, the third the graspness
+labels normalized per object. `--dry-run` validates the config of each run and prints the plan.
+The sweep writes each run to `work_dirs/changes/<change>/seed0/` and the table of the runs to
+`work_dirs/changes/summary_test.md`. Finished runs are skipped.
 
-**`all`, the FineGrasp model, is not shown to differ from EconomicGrasp.** Its first
-training ends above the three trainings of EconomicGrasp on seen scenes, by 1.20 to 1.70 AP
-without the collision filter; its second ends inside their range on every split. Between
-the means the difference is +0.83 / −0.20 / −0.13 AP without the filter and
-+0.45 / −0.44 / −0.21 with it. Over its two trainings it is 1.0 to 3.3 AP below the authors'
-checkpoint, where FineGrasp trained with its own recipe is 1.2 to 3.1 below: the recipe is
-not what separates the model trained here from the authors'.
+## Files
 
-**The parts do not add up: the crop needs both other changes.** The crop loses
-1.41 / 3.35 / 1.97 AP alone, and every training of `all` ends above every training of
-`multi-scale` on every split. With per-object graspness alone the crop still ends below all
-three trainings of EconomicGrasp on every split, −0.99 / −1.48 / −0.78 AP from their mean
-without the filter; with normals alone below them on similar scenes only,
-−0.13 / −1.76 / −0.27. One run each.
+| File | Content |
+|---|---|
+| `changes.yaml` | Sweep: the changes of the table above, one run each |
+| `records/<change>_test_{raw,cd}.json` | Result records of the first training of each change |
+| `records/<change>_run2_test_{raw,cd}.json` | Result records of the second training |
+| `records/training_loss.json` | Total training loss of each epoch of the trainings that use the labels and loss terms of EconomicGrasp |
+| `records/train_fit.json` | Training loss of the first `multi-scale` training on 160 frames of the `val_dev` scenes, with the layers in training mode and in evaluation mode (`python -m tools.train_fit`) |
 
-Records: [`records/`](records/), with the loss of every epoch; EconomicGrasp's
-[reproduced records](../../configs/economicgrasp/records/) for the first row and its
-[repeats](../../configs/economicgrasp/repeats/) for the two below it. Unit tests hold the
-table and these sentences to them.
+## Notes
+
+- Each row is one training with seed 0 and one evaluation with seed 0.
+- Three trainings of EconomicGrasp with the same config and seed differ by up to 1.75 AP.
+- Two trainings with the same config and seed differ by up to 0.61 AP for `graspness`, 0.36 AP
+  for `normals`, 1.95 AP for `multi-scale` and 1.29 AP for `all`.
+- The configs crop the point cloud to the workspace with the segmentation masks of the
+  dataset (`gt_assisted: workspace`).
+- The rows `none` are the retrained EconomicGrasp row of the model zoo
+  ([records](../../configs/economicgrasp/records/)) and its two repeats
+  ([records](../../configs/economicgrasp/repeats/)).
+- `tests/unit/test_sweep.py` compares the config of `all` with `finegrasp_sunet14_g1b-realsense_10e`
+  entry by entry.
+- The retrained weights are not released.

@@ -8,23 +8,23 @@ Semantic Segmentation of Large-Scale Point Clouds", CVPR 2020 (oral).
 
 An encoder-decoder that subsamples by *random* sampling, which costs nothing, and makes
 up for the points it drops with a local feature aggregation module: every point encodes
-the positions of its ``k`` nearest neighbours (distance, offset, both absolute
+the positions of its ``k`` nearest neighbors (distance, offset, both absolute
 positions), pools them with learned attention weights, and does so twice, which widens
 its view before the next random cut. The decoder copies features back from the nearest
 kept point. Features come back on every input point: ``output = "dense"``.
 
-Differences from the upstream, each because the slot needs it:
+Differences from Open3D-ML, each required by the slot:
 
-* the upstream shuffles a cloud and computes neighbour, pooling and interpolation
-  indices in its data pipeline, on the CPU; here the model does it, per cloud of the
+* Open3D-ML shuffles a cloud and computes neighbor, pooling and interpolation
+  indices in its data pipeline, on the CPU; the model does it, per cloud of the
   packed batch, with :func:`grasppanda.ops.knn`;
 * random sampling is random in training and a fixed, seeded permutation in evaluation
   (a function of the cloud size only), so that inference is repeatable and a frame gives
   the same result alone or in a batch;
 * the classifier is replaced by a projection to ``out_channels``.
 
-Upstream weights are not loadable as they are (1x1 convolutions are linear layers here).
-The official TensorFlow repository of the authors is CC BY-NC-SA 4.0 and was not used.
+Open3D-ML weights do not load as they are (1x1 convolutions are linear layers in this class).
+The official TensorFlow repository is CC BY-NC-SA 4.0; none of its code is included.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ class _Shared(nn.Module):
 
 
 class _AttentivePooling(nn.Module):
-    """Softmax scores over the neighbours of a point, weighted sum, shared layer."""
+    """Softmax scores over the neighbors of a point, weighted sum, shared layer."""
 
     def __init__(self, inputs: int, outputs: int) -> None:
         super().__init__()
@@ -67,7 +67,7 @@ class _AttentivePooling(nn.Module):
         self.mlp = _Shared(inputs, outputs)
 
     def forward(self, x: Tensor) -> Tensor:
-        scores = torch.softmax(self.score_fn(x), dim=1)  # over the K neighbours
+        scores = torch.softmax(self.score_fn(x), dim=1)  # over the K neighbors
         return self.mlp((scores * x).sum(dim=1))
 
 
@@ -112,13 +112,13 @@ class RandLANet(Backbone):
     """RandLA-Net: random sub-sampling with attentive local aggregation, per-point output.
 
     The defaults are the published network: four levels that each keep a quarter of the
-    points, 16 neighbours, widths 16 / 64 / 128 / 256 (doubled at each level's output),
+    points, 16 neighbors, widths 16 / 64 / 128 / 256 (doubled at each level's output),
     and a 32-channel output.
 
     Args:
         in_channels: Feature channels per point besides the coordinates, which the
             network always reads as its first three input channels.
-        num_neighbors: Neighbours of the local feature aggregation.
+        num_neighbors: Neighbors of the local feature aggregation.
         sub_sampling_ratio: Ratio of random subsampling of every level.
         dim_features: Channels of the point-wise stem.
         dim_output: Width of every level; a level returns twice its width.
@@ -183,7 +183,7 @@ class RandLANet(Backbone):
         if min(sizes) < max(needed, math.prod(self.ratios)):
             raise ContractError(
                 f"RandLANet keeps 1/{math.prod(self.ratios[:-1])} of a cloud at its coarsest "
-                f"level and needs {self.num_neighbors} neighbours there, so every cloud needs "
+                f"level and needs {self.num_neighbors} neighbors there, so every cloud needs "
                 f"at least {max(needed, math.prod(self.ratios))} points; cloud "
                 f"{sizes.index(min(sizes))} of the batch has {min(sizes)}."
             )

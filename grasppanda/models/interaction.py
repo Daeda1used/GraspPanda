@@ -1,13 +1,13 @@
 """Token interaction: one self-attention block over a short sequence.
 
 EconomicGrasp lets the members of a small set exchange information twice: the
-neighbours of a cylinder crop before they are pooled, and the four task tokens of its
+neighbors of a cylinder crop before they are pooled, and the four task tokens of its
 grasp head before each predicts its quantity. Both use the same block,
 
     y = LayerNorm(x + W_o · Attention(W_q x, W_k x, W_v x))
 
 with scaled dot-product attention, dropout on the attention weights, and neither a
-feed-forward sub-layer nor a second normalisation. It is written out here instead of
+feed-forward sub-layer nor a second normalization. It is written out here instead of
 wrapping ``nn.MultiheadAttention`` so that the order of the floating-point operations,
 and with it the result, is fixed by this file.
 
@@ -33,7 +33,7 @@ class TokenInteraction(nn.Module):
         channels: Width of the tokens; kept by the block.
         num_heads: Attention heads; must divide ``channels``.
         dropout: Probability of dropping an attention weight during training. The
-            weights are *not* renormalised afterwards.
+            weights are *not* renormalized afterwards.
         residual_dropout: Probability of dropping an element of the attention output
             before it is added to the tokens, during training. EconomicGrasp has none
             (0); a transformer encoder layer uses the same rate as ``dropout``.

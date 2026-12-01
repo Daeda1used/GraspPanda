@@ -1,10 +1,10 @@
 # DepthLocalGroup over the 64 nearest scene points of a seed, sliced per depth bin.
 #
-# A k-nearest-neighbour crop of the scene: the reach follows the point density instead of
+# A k-nearest-neighbor crop of the scene: the reach follows the point density instead of
 # a radius. Members behind `hmin` or beyond the far end of a bin are left out of it.
 #
 # Settings to tune:
-# * nsample: k; with 20 000 scene points 64 neighbours lie within about a centimetre, so
+# * nsample: k; with 20 000 scene points 64 neighbors lie within about a centimeter, so
 #   the far depth bins may hold the same members as the near ones. Raise it for sparser
 #   clouds or deeper bins.
 # * hmax: one far end per depth bin of the head (0.01 to 0.04 m for `num_depth: 4`).

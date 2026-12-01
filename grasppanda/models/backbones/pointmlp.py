@@ -1,7 +1,7 @@
-# Copyright the authors of pointMLP-pytorch (Xu Ma et al.). The upstream licence file is
-# the unmodified Apache-2.0 text and names no copyright holder.
+# Copyright the authors of pointMLP-pytorch (Xu Ma et al.). The license file of
+# pointMLP-pytorch is the unmodified Apache-2.0 text and names no copyright holder.
 # Adapted for GraspPanda from https://github.com/ma-xu/pointMLP-pytorch @ 1ab7f04
-# (Apache-2.0): ``part_segmentation/model/pointMLP.py``. Changes made here: packed
+# (Apache-2.0): ``part_segmentation/model/pointMLP.py``. Changes: packed
 # batches of clouds of any size, anchors by ratio, the operators of grasppanda.ops, no
 # object category token, no classifier, no batch norm on the per-cloud context vector.
 """PointMLP, dense (segmentation) form.
@@ -11,7 +11,7 @@ Cloud: A Simple Residual MLP Framework", ICLR 2022.
 
 A hierarchy of residual point-wise MLPs without any hand-made local operator. Each
 stage samples anchors with furthest point sampling, gathers the ``k`` nearest
-neighbours of every anchor, normalises the group with the *geometric affine* module
+neighbors of every anchor, normalizes the group with the *geometric affine* module
 (subtract the anchor, divide by one standard deviation taken over the whole cloud, then
 a learned scale and shift per channel), runs residual MLPs before and after a max-pool.
 A propagation decoder with residual MLPs returns to the input points, and a max-pooled
@@ -67,7 +67,7 @@ class _Residual(nn.Module):
 
 
 class _Stage(nn.Module):
-    """Sample anchors, group neighbours with the geometric affine, residual MLPs, max-pool."""
+    """Sample anchors, group neighbors with the geometric affine, residual MLPs, max-pool."""
 
     def __init__(
         self,
@@ -110,7 +110,7 @@ class _Stage(nn.Module):
 
 
 class _Propagation(nn.Module):
-    """Three-neighbour interpolation (inverse squared distance), fuse, residual MLPs."""
+    """Three-neighbor interpolation (inverse squared distance), fuse, residual MLPs."""
 
     def __init__(self, inputs: int, outputs: int, blocks: int, expansion: float) -> None:
         super().__init__()
@@ -139,7 +139,7 @@ class PointMLP(Backbone):
 
     The defaults are the part-segmentation network of the official repository
     (``pointMLP``): 64-channel embedding, four stages that keep a quarter of the points
-    and double the width, 32 neighbours, two residual blocks before and after each
+    and double the width, 32 neighbors, two residual blocks before and after each
     pooling, decoder widths 512 / 256 / 128 / 128 with four blocks each, a 64-channel
     context vector, 128 output channels.
 
@@ -151,7 +151,7 @@ class PointMLP(Backbone):
         dim_expansion: Width multiplier of every stage.
         pre_blocks: Residual blocks before the max-pool of every stage.
         pos_blocks: Residual blocks after the max-pool of every stage.
-        k_neighbors: Neighbours per anchor of every stage.
+        k_neighbors: Neighbors per anchor of every stage.
         reducers: Subsampling ratio of every stage (the official code fixes anchor
             counts for 2048-point objects; a ratio serves clouds of any size).
         de_dims: Width of every decoder level, coarsest first.
@@ -241,7 +241,7 @@ class PointMLP(Backbone):
         if min(sizes) < needed:
             raise ContractError(
                 f"PointMLP subsamples by {'x'.join(map(str, self.reducers))}, gathers "
-                f"{max(self.k_neighbors)} neighbours and interpolates over 3 points at the "
+                f"{max(self.k_neighbors)} neighbors and interpolates over 3 points at the "
                 f"coarsest level, so every cloud needs at least {needed} points; cloud "
                 f"{sizes.index(min(sizes))} of the batch has {min(sizes)}."
             )

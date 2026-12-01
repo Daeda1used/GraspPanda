@@ -1,9 +1,10 @@
 """Grasp non-maximum suppression as an inference-time post-processor.
 
-Some reference test scripts thin their predictions before dumping them (HGGD: 0.03 m
+Some official test scripts thin their predictions before dumping them (HGGD: 0.03 m
 and 30°, after its collision filter). The benchmark evaluator applies the same rule
-again on whatever it is given, so on its own this step does not change a score; it
-matters for what a robot receives, and for comparing a dump with a reference dump.
+again on whatever it is given, so on its own this step does not change a score. It
+changes what a robot receives, and the comparison of a dump with a dump of the official
+implementation.
 
 This is :func:`grasppanda.ops.grasp_nms`. The evaluator keeps its own pinned copy of
 the rule, so nothing configured here can change how predictions are scored.
@@ -31,7 +32,7 @@ class GraspNMS(PostProcessor):
     descending score.
 
     Args:
-        translation_threshold: Distance between grasp points, metres.
+        translation_threshold: Distance between grasp points, meters.
         rotation_threshold: Angle between grasp rotations, degrees.
     """
 

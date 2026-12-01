@@ -3,13 +3,51 @@
 
 # Training comparison
 
-An option that runs ([Measured combinations](measured_combinations.md)) may still train badly. Here each swap that ran trains 250 iterations beside the method as shipped (the *reference* below, not the authors' code), and the losses are compared term by term. Other pages call this check *training check*.
+Training check results of every component option whose probe completed: the loss terms of the composed config against those of the method config. Levels and outcomes: [Component combinations](../evidence/index.md).
 
 --8<-- "docs/includes/caveat_probe.md"
 
-**One run per cell, 250 iterations on 8 frames of one scene.** An outcome is about training dynamics, **not an accuracy measurement**: a cell on a par may still detect worse grasps, and one that is worse here may catch up over a full schedule. [Trained combinations](trained_swaps.md) has swaps trained in full, two of them on a par here and 10 and 14 AP lower there.
+## Protocol {#protocol}
 
-## The answer, kind by method {#the-answer}
+Each cell is one training check: 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, beside the method config trained with the same settings.
+
+- **Cell**: one option under one method, the composed config of [Measured combinations](measured_combinations.md). One run per cell.
+- **Training**: 250 iterations, seed 0, split `sample`; prediction on 4 frames.
+- **Learning rate**: constant at the peak rate of the recipe (`--schedule constant`).
+- **FineGrasp**: the method config and its cells run under `--schedule recipe`.
+- **Reference**: the method config, trained with the same settings under seed 0 and seed 1.
+- **Ratio**: per loss term, the mean of the last 25 iterations of the cell divided by that of the reference with seed 0. The total `loss` is not compared.
+- **Rise**: over iterations 126 to 250, the mean of the second half divided by the mean of the first half, minus 1.
+- **Tolerance**: per method, 1.25, or the first multiple of 0.05 above the largest ratio between the two reference runs ([Reference runs](#the-noise-floor)).
+- **Rising threshold**: per method, 0.1, or the first multiple of 0.05 above the largest difference of rise between the two reference runs. A term rises when its rise exceeds the threshold and exceeds the rise of the reference by more than the threshold.
+
+## Outcomes {#outcomes}
+
+The outcome of a cell is the first that applies, in the order of the table.
+
+| Outcome | Definition |
+|---|---|
+| `did not train` | the run ended before its last iteration (record value `fails`) |
+| `no reference` | the method config has no completed run with the same settings |
+| `diverging` | a loss term rises above the rising threshold, a loss or a weight becomes non-finite, or no frame has a grasp while the reference predicts grasps |
+| `worse` | the ratio of a comparable loss term exceeds the tolerance, or a part with trainable parameters receives no gradient |
+| `not comparable` | the option redefines every loss term of the reference |
+| `on a par` | the ratio of every comparable loss term is within the tolerance, at least one term is comparable, no term rises, every value is finite and a frame has a grasp |
+
+Terms that a cell does not compare:
+
+- the term that a loss preset replaces
+- every head term under a head bundle
+- every view and head term under an assigner
+- every term of a proposal or view stage whose class computes its targets or its loss with other code than the stage of the reference
+- a term that only one of the two runs reports
+- a term whose mean is not positive
+
+A comparable term below 1/tolerance of the reference is listed as `lower` in the tooltip of its chip and does not change the outcome.
+
+## Results by kind {#the-answer}
+
+Options of the kind under the method, counted by outcome: <span class="gp-chip gp-chip--ok">on a par</span> <span class="gp-chip gp-chip--warn">worse</span> <span class="gp-chip gp-chip--no">diverging or did not train</span> <span class="gp-chip gp-chip--muted">not comparable</span>. `—`: the method has no such kind. `not counted`: every cell of the kind under the method is in [Cells not counted](#not-on-this-page).
 
 <div class="gp-matrix" markdown>
 
@@ -27,67 +65,15 @@ An option that runs ([Measured combinations](measured_combinations.md)) may stil
 
 </div>
 
-A cell counts the options of a kind under that method: <span class="gp-chip gp-chip--ok">on a par</span> <span class="gp-chip gp-chip--warn">worse</span> <span class="gp-chip gp-chip--no">diverging or did not train</span> <span class="gp-chip gp-chip--muted">not comparable</span>. — : the method has no such kind. Every option is [below](#option-by-option); what is not counted is [at the end](#not-on-this-page).
+## Results by option {#option-by-option}
 
-## How a cell is judged {#how-a-cell-is-judged}
-
-- **The same settings for a cell and its reference**: 250 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, seed 0, constant learning rate (FineGrasp: the warm-up of its config), compared with two runs of the unmodified method config under the same settings.
-- **Per loss term**, the mean of the last 25 iterations of the cell is divided by the reference's.
-- **On a par**: every comparable term ends within the method's tolerance, nothing rises, every value is finite and a frame has a grasp. **Worse**: a term ends above the tolerance, or a part got no gradient. **Diverging**: a term rises at the end, a value became non-finite, or no grasp was predicted.
-- **A term the option redefines is not compared** (a loss preset, a head bundle, an assigner, a stage with its own loss code); the cell is judged on the other terms.
-- **Counted only where the comparison holds**: a swap that did not run at level 1, and a cell trained on a schedule other than its reference's, are not counted; [Not on this page](#not-on-this-page) names them.
-- **The tolerance of a method** is 1.25 unless its two reference runs (seed 0 and 1) differ by more; then it is the next step of 0.05 above that spread.
-- **FineGrasp** runs under `--schedule recipe`, its reference and its cells alike: at the constant 0.002 without the recipe's 800-iteration warm-up, the two post-norm transformer layers that fuse FineGrasp's four crop scales give every seed one feature (the reference implementation's fusion does the same), so the head learns the label distribution and every grasp gets one score until about iteration 530; under the warm-up the fusion recovers by iteration 80.
-
-??? note "Thresholds, measures and outcomes in full"
-
-    - **mean**: the mean of a loss term over the last 25 of the 250 iterations (reported, finite values; the total `loss` is not judged, it sums terms whose definitions may differ).
-    - **ratio**: the cell's mean divided by the reference's mean of the same term.
-    - **rise**: over the last half of the run (iterations 126 to 250), the mean of its second half divided by the mean of its first half, minus 1 (the middle iteration of an odd count in neither half): +0.30 means the term ended 30 % higher than it was half-way.
-    - **tolerance**: per method: 1.25, or the first multiple of 0.05 above the largest ratio between two seeds of its reference (any term but the total, either way round), when that is larger.
-    - **rising**: a rise above the rising threshold of the method that also exceeds the reference's rise of the term by more than it (the rise alone for a term the reference does not report); the threshold is 0.1, or the first multiple of 0.05 above the largest difference between the rises of one term under two seeds of the reference, when that is larger.
-    - **lower**: a comparable term below 1/tolerance of the reference's: reported, not judged.
-
-    Outcomes, in order of precedence:
-
-    | Outcome | Meaning |
-    |---|---|
-    | `fails` | the run did not finish: an exception, a crash, a timeout, or no real frame read. A run that died of GPU memory is not recorded (it says nothing about the config) and is run again |
-    | `no reference` | the method as shipped has no finished run under the same settings: nothing to compare with |
-    | `diverging` | a loss term is rising over the last half of the run (see `rising`), a loss or a weight became non-finite, or no grasp was predicted on any of the 4 frames while the reference predicts some |
-    | `worse` | not diverging, and a comparable loss term ends above the tolerance of the method times the reference's (mean of the last 25 iterations), or a part of the model that holds trainable parameters received no gradient in any iteration |
-    | `not comparable` | not diverging, nothing worse, but the cell changes the definition of every term the reference has: there is no term to compare |
-    | `on a par` | every comparable loss term ends within the tolerance of the method, at least one term is comparable, nothing rises, every value is finite and a frame has a grasp. A term far below the reference's is reported (`lower`), not judged |
-
-    A term is **not comparable** when the cell changes its definition; the cell is judged on the others:
-
-    - loss: a loss preset replaces the function of the term it is put in.
-    - head: a head bundle defines the targets and the loss of every head term (score, width, angle, depth, tolerance).
-    - assigner: an assigner changes the labels the view stage and the head see (a view stage sees the labels through the assigner only): every view and head term.
-    - stage code: a proposal or view stage owns its targets and its loss: one whose class computes them with other code (its own `loss` or target methods, not inherited from the reference's stage) defines every term of that stage anew; one that computes them as the reference's does, with the same loss options, keeps them (a proposal that changes only how it samples).
-    - presence: a term only one of the two runs reports.
-    - sign: a term whose mean is not positive (a weighted loss can go below zero).
-
-    **The tolerance and the rising threshold of a method.** A cell and its reference are two runs, so a ratio away from 1 means something only beyond what two runs of the very same config show. Every reference was therefore trained twice, under seed 0 and seed 1 (*The noise floor*). Under the five seed-based methods, a term that has settled (it rose or fell by less than 10 % over the last half) agrees within 7 % between the seeds; a term still falling steeply at the end differs more (EconomicGrasp's graspness by 1.32x), and HGGD at its peak rate differs by up to 1.55x (angle, offsets). One tolerance for all would be blind under the stable methods or trigger-happy under HGGD, so each method gets its own: 1.25 (the plan's value, more than three times the spread of a settled term) unless its references spread more, then the first multiple of 0.05 above their largest ratio. The rising threshold follows the same rule from the rises. The spread comes from one pair of runs per method: a third seed would firm it up.
-
-    | Method | Largest ratio between two seeds | Tolerance | Largest difference of rise | Rising threshold |
-    |---|---|---|---|---|
-    | GraspNet-baseline | 1.117 | **1.25** | 0.051 | **0.1** |
-    | GSNet | 1.088 | **1.25** | 0.192 | **0.2** |
-    | Scale-Balanced-Grasp | 1.178 | **1.25** | 0.055 | **0.1** |
-    | EconomicGrasp | 1.174 | **1.25** | 0.108 | **0.15** |
-    | FineGrasp | 1.058 | **1.25** | 0.034 | **0.1** |
-    | HGGD | 1.307 | **1.35** | 0.079 | **0.1** |
-
-## Option by option {#option-by-option}
-
-One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not train*, *n/c* not comparable. Hover a chip for the ratios to the reference; the list under a table says why a cell is not on a par. A loss preset put in several terms shows the worst of them.
+One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not train*, *n/c* not comparable. The tooltip of a chip holds the ratio of every term to the reference. A loss preset in several terms shows the outcome of its worst term.
 
 ### HGGD image encoders {#hggd-image-encoders}
 
-**36 options compared** <span class="gp-chip gp-chip--ok">14 on a par under every method compared</span> · 37 of 37 selected cells run. 1 not counted ([why](#not-on-this-page)).
+**36 options** · on a par under every method compared: 14 · records: 37 of 37 cells · [not counted](#not-on-this-page): 1
 
-??? note "HGGD image encoders: one row per option"
+??? note "HGGD image encoders: 36 options"
 
     <div data-search-exclude markdown>
 
@@ -130,7 +116,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | tv-regnet-y-800mf | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: anchor 1.28, heatmap 1.25, anchor_offset 1.06, offsets 0.82, angle 0.78. —">✓</span> |
     | tv-resnet34 | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: anchor 1.38, heatmap 1.22, anchor_offset 1.10, angle 0.84, offsets 0.70. loss/anchor 1.378x the reference (tolerance 1.35); lower than the reference: loss/offsets 0.70x">worse</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `convnextv2-tiny`: HGGD: diverging (anchor rises 241-fold over the last half)
     - `dinov2-small-reg-depth-stem`: HGGD: worse (heatmap 1.68x)
@@ -159,9 +145,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Scene encoders {#scene-encoders}
 
-**47 options compared** <span class="gp-chip gp-chip--ok">9 on a par under every method compared</span> · 230 of 230 selected cells run. 18 not counted ([why](#not-on-this-page)).
+**47 options** · on a par under every method compared: 9 · records: 230 of 230 cells · [not counted](#not-on-this-page): 18
 
-??? note "Scene encoders: one row per option"
+??? note "Scene encoders: 47 options"
 
     <div data-search-exclude markdown>
 
@@ -215,7 +201,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | uni3d | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.05, angle 0.98, objectness 0.92, score 0.91, width 0.91, tolerance 0.78. lower than the reference: loss/tolerance 0.78x">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: objectness 1.65, graspness 1.46, width 0.98, view 0.80, score 0.75. loss/objectness 1.647x the reference (tolerance 1.25); loss/graspness 1.461x the reference (tolerance 1.25); lower than the reference: loss/score 0.75x">worse</span> | <span class="gp-chip gp-chip--no" title="diverging. Ratios to the reference: objectness 1.19, width 1.09, tolerance 1.06, view 0.98, angle 0.94, score 0.85. loss/width rises +29 % over the last half; the reference +14 %">diverging</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: objectness 2.77, graspness 2.47, view 0.94, width 0.92, score 0.77, angle 0.77, depth 0.75. loss/objectness 2.768x the reference (tolerance 1.25); loss/graspness 2.473x the reference (tolerance 1.25); lower than the reference: loss/angle 0.77x, loss/depth 0.75x, loss/score 0.77x">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.94, objectness 1.66, view 1.01, width 0.92, depth 0.89, score 0.89, angle 0.85. loss/objectness 1.659x the reference (tolerance 1.25); loss/graspness 1.938x the reference (tolerance 1.25)">worse</span> |
     | volt | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.10, width 1.09, angle 1.03, tolerance 0.95, score 0.88, objectness 0.76. lower than the reference: loss/objectness 0.76x">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.06, objectness 1.04, score 1.04, graspness 1.00, width 0.97. —">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: tolerance 1.34, view 1.09, width 1.08, angle 0.99, objectness 0.90, score 0.89. loss/tolerance 1.340x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--no" title="diverging. Ratios to the reference: graspness 3.43, objectness 2.07, width 1.04, view 0.89, depth 0.75, score 0.74, angle 0.74. no grasp on any of the 4 frames; loss/objectness 2.071x the reference (tolerance 1.25); loss/graspness 3.434x the reference (tolerance 1.25); lower than the reference: loss/angle 0.74x, loss/depth 0.75x, loss/score 0.74x">diverging</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 3.53, objectness 2.08, width 1.28, view 1.06, score 1.04, angle 1.02, depth 0.99. loss/objectness 2.075x the reference (tolerance 1.25); loss/graspness 3.531x the reference (tolerance 1.25); loss/width 1.276x the reference (tolerance 1.25)">worse</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `dgcnn-static`: GSNet: worse (objectness 2.86x); Scale-Balanced-Grasp: worse (objectness 1.27x); EconomicGrasp: worse (objectness 2.72x); FineGrasp: worse (objectness 2.74x)
     - `dgcnn`: GraspNet-baseline: worse (objectness 1.26x); GSNet: worse (objectness 2.99x); Scale-Balanced-Grasp: diverging (no grasp on any of the 4 frames); EconomicGrasp: worse (objectness 3.44x); FineGrasp: worse (objectness 2.60x)
@@ -260,9 +246,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Seed proposals {#seed-proposals}
 
-**24 options compared** <span class="gp-chip gp-chip--ok">1 on a par under every method compared</span> · 111 of 111 selected cells run.
+**24 options** · on a par under every method compared: 1 · records: 111 of 111 cells
 
-??? note "Seed proposals: one row per option"
+??? note "Seed proposals: 24 options"
 
     <div data-search-exclude markdown>
 
@@ -293,7 +279,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | scored-fps | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: view 1.86, objectness 1.18, width 1.10, tolerance 1.03, angle 0.96, score 0.90. loss/view 1.857x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: graspness 1.08, objectness 1.04, score 1.03, width 1.01, view 0.97. —">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: objectness 2.11, tolerance 1.55, view 1.12, width 1.11, angle 0.94, score 0.88. loss/objectness 2.110x the reference (tolerance 1.25); loss/tolerance 1.550x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: angle 1.02, score 1.02, depth 1.02, view 1.01, width 1.00, objectness 1.00, graspness 0.97. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: angle 1.03, score 1.03, depth 1.03, width 1.02, graspness 1.01, objectness 1.01, view 1.00. —">✓</span> |
     | SubsampledSeeds | — | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: width 1.18, view 0.31, score 0.26. lower than the reference: loss/view 0.31x, loss/score 0.26x">✓</span> | — | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: width 1.26, score 0.81, angle 0.79, depth 0.73, view 0.69. loss/width 1.258x the reference (tolerance 1.25); lower than the reference: loss/view 0.69x, loss/angle 0.79x, loss/depth 0.73x">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: width 1.47, angle 0.94, score 0.91, depth 0.89, view 0.78. loss/width 1.468x the reference (tolerance 1.25); lower than the reference: loss/view 0.78x">worse</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `dense-ffps`: FineGrasp: worse (angle 1.53x)
     - `dense-fps`: FineGrasp: worse (width 1.53x)
@@ -323,9 +309,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### View stages {#view-stages}
 
-**21 options compared** <span class="gp-chip gp-chip--ok">3 on a par under every method compared</span> · 96 of 96 selected cells run.
+**21 options** · on a par under every method compared: 3 · records: 96 of 96 cells
 
-??? note "View stages: one row per option"
+??? note "View stages: 21 options"
 
     <div data-search-exclude markdown>
 
@@ -353,7 +339,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | two-vector-baseline | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: width 1.13, angle 0.96, tolerance 0.93, score 0.87. —">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 2.42, score 1.21, objectness 1.08, width 0.92. loss/graspness 2.419x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: tolerance 1.83, angle 1.06, width 1.04, score 0.84. loss/tolerance 1.827x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.83, objectness 1.25, score 1.07, angle 1.05, depth 1.03, width 0.50. loss/objectness 1.252x the reference (tolerance 1.25); loss/graspness 1.830x the reference (tolerance 1.25); lower than the reference: loss/width 0.50x">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: depth 1.58, score 1.57, angle 1.56, graspness 1.44, objectness 1.13, width 0.69. loss/graspness 1.440x the reference (tolerance 1.25); loss/angle 1.565x the reference (tolerance 1.25); loss/depth 1.577x the reference (tolerance 1.25); loss/score 1.570x the reference (tolerance 1.25); lower than the reference: loss/width 0.69x">worse</span> |
     | two-vector | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: width 1.43, angle 0.97, tolerance 0.94, score 0.86. loss/width 1.433x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 2.62, objectness 1.72, score 1.29, width 0.97. loss/objectness 1.720x the reference (tolerance 1.25); loss/graspness 2.615x the reference (tolerance 1.25); loss/score 1.288x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: tolerance 1.07, width 1.07, angle 1.04, score 0.84. —">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.84, objectness 1.18, score 1.13, depth 1.11, angle 1.09, width 0.51. loss/graspness 1.843x the reference (tolerance 1.25); lower than the reference: loss/width 0.51x">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 2.65, angle 1.65, score 1.62, depth 1.60, objectness 1.38, width 0.94. loss/objectness 1.382x the reference (tolerance 1.25); loss/graspness 2.651x the reference (tolerance 1.25); loss/angle 1.652x the reference (tolerance 1.25); loss/depth 1.599x the reference (tolerance 1.25); loss/score 1.621x the reference (tolerance 1.25)">worse</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `direction-regression`: GSNet: worse (score 1.75x); Scale-Balanced-Grasp: diverging (width rises +32 % over the last half); EconomicGrasp: worse (graspness 1.69x); FineGrasp: worse (angle 1.47x)
     - `direction-vmf`: GSNet: worse (graspness 1.38x); Scale-Balanced-Grasp: worse (tolerance 1.70x); EconomicGrasp: worse (graspness 1.40x); FineGrasp: worse (graspness 1.41x)
@@ -378,9 +364,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Assigners {#assigners}
 
-**3 options compared** <span class="gp-chip gp-chip--ok">1 on a par under every method compared</span> · 6 of 6 selected cells run.
+**3 options** · on a par under every method compared: 1 · records: 6 of 6 cells
 
-??? note "Assigners: one row per option"
+??? note "Assigners: 3 options"
 
     <div data-search-exclude markdown>
 
@@ -390,7 +376,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | scale-balanced | <span class="gp-chip gp-chip--muted" title="not comparable. Ratios to the reference: —. —">n/c</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.29, objectness 1.07. loss/graspness 1.288x the reference (tolerance 1.25)">worse</span> | — |
     | NearestLabelAssigner | <span class="gp-chip gp-chip--muted" title="not comparable. Ratios to the reference: —. —">n/c</span> | — | <span class="gp-chip gp-chip--no" title="diverging. Ratios to the reference: —. no grasp on any of the 4 frames">diverging</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `scale-balanced`: GSNet: worse (graspness 1.29x)
     - `NearestLabelAssigner`: Scale-Balanced-Grasp: diverging (no grasp on any of the 4 frames)
@@ -399,9 +385,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Groupers {#groupers}
 
-**28 options compared** <span class="gp-chip gp-chip--ok">6 on a par under every method compared</span> · 128 of 128 selected cells run.
+**28 options** · on a par under every method compared: 6 · records: 128 of 128 cells
 
-??? note "Groupers: one row per option"
+??? note "Groupers: 28 options"
 
     <div data-search-exclude markdown>
 
@@ -436,7 +422,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | CylinderInteractionGroup | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: objectness 1.27, angle 1.16, score 1.10, view 1.06, width 0.42, tolerance 0.27. loss/objectness 1.271x the reference (tolerance 1.25); lower than the reference: loss/width 0.42x, loss/tolerance 0.27x">worse</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: graspness 1.14, objectness 1.01, score 1.00, view 0.98, width 0.97. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: angle 1.19, objectness 1.11, score 1.08, view 1.00, tolerance 0.75, width 0.45. lower than the reference: loss/width 0.45x, loss/tolerance 0.75x">✓</span> | — | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: width 1.26, angle 1.16, graspness 1.16, score 1.15, depth 1.14, objectness 1.10, view 1.03. loss/width 1.263x the reference (tolerance 1.25)">worse</span> |
     | DepthCylinderGroup | — | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: graspness 1.13, objectness 1.03, score 0.99, view 0.99, width 0.80. lower than the reference: loss/width 0.80x">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: tolerance 2.24, width 1.13, angle 1.00, view 0.99, score 0.98, objectness 0.84. loss/tolerance 2.241x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.03, depth 0.92, score 0.86, angle 0.83, width 0.77, objectness 0.73, graspness 0.41. lower than the reference: loss/objectness 0.73x, loss/graspness 0.41x, loss/width 0.77x">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: depth 1.27, width 1.19, score 1.15, angle 1.06, view 0.68, objectness 0.54, graspness 0.46. loss/depth 1.273x the reference (tolerance 1.25); lower than the reference: loss/objectness 0.54x, loss/graspness 0.46x, loss/view 0.68x">worse</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `ball`: FineGrasp: worse (angle 1.30x)
     - `box`: FineGrasp: worse (objectness 1.27x)
@@ -465,9 +451,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Head bundles {#head-bundles}
 
-**10 options compared** <span class="gp-chip gp-chip--ok">3 on a par under every method compared</span> · 41 of 41 selected cells run.
+**10 options** · on a par under every method compared: 3 · records: 41 of 41 cells
 
-??? note "Head bundles: one row per option"
+??? note "Head bundles: 10 options"
 
     <div data-search-exclude markdown>
 
@@ -484,7 +470,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | swad-focal | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.99, objectness 0.94. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: objectness 1.03, view 0.99, graspness 0.97. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.98, objectness 0.84. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.03, objectness 0.76, graspness 0.46. lower than the reference: loss/objectness 0.76x, loss/graspness 0.46x">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.76, objectness 0.57, graspness 0.51. lower than the reference: loss/objectness 0.57x, loss/graspness 0.51x, loss/view 0.76x">✓</span> |
     | swad | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.99, objectness 0.98. —">✓</span> | — | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.98, objectness 0.83. —">✓</span> | <span class="gp-chip gp-chip--no" title="diverging. Ratios to the reference: view 1.06, objectness 0.76, graspness 0.46. loss/score rises +26 % over the last half; the reference +4 %; lower than the reference: loss/objectness 0.76x, loss/graspness 0.46x">diverging</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 0.77, objectness 0.59, graspness 0.51. lower than the reference: loss/objectness 0.59x, loss/graspness 0.51x, loss/view 0.77x">✓</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `decoupled-grid-bins`: EconomicGrasp: diverging (score rises +19 % over the last half)
     - `decoupled-grid-class`: GSNet: worse (graspness 1.28x); EconomicGrasp: diverging (score rises +24 % over the last half)
@@ -498,9 +484,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Losses {#losses}
 
-**19 options compared** <span class="gp-chip gp-chip--ok">10 on a par under every method compared</span> · 130 of 130 selected cells run. 11 not counted ([why](#not-on-this-page)).
+**19 options** · on a par under every method compared: 10 · records: 130 of 130 cells · [not counted](#not-on-this-page): 11
 
-??? note "Losses: one row per option"
+??? note "Losses: 19 options"
 
     <div data-search-exclude markdown>
 
@@ -526,7 +512,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | lovasz-softmax | <span class="gp-chip gp-chip--ok" title="head.angle_loss: on a par. Ratios to the reference: objectness 1.01, view 1.00, score 0.98, tolerance 0.86, width 0.66. lower than the reference: loss/width 0.66x">✓</span> | <span class="gp-chip gp-chip--warn" title="proposal.objectness_loss: worse. Ratios to the reference: graspness 1.27, width 1.01, view 0.95, score 0.91. loss/graspness 1.273x the reference (tolerance 1.25)">worse</span> | — | <span class="gp-chip gp-chip--ok" title="head.score_loss: on a par. Ratios to the reference: view 1.03, angle 1.02, objectness 1.01, width 1.01, depth 0.99, graspness 0.99. —">✓</span> | <span class="gp-chip gp-chip--ok" title="head.score_loss: on a par. Ratios to the reference: depth 0.98, view 0.97, angle 0.96, width 0.92, objectness 0.88, graspness 0.84. —">✓</span> |
     | uncertainty-weighting | <span class="gp-chip gp-chip--ok" title="on a par (the worst of its terms). head.angle_loss: on a par, ratios width 1.07, view 1.00, tolerance 0.98, objectness 0.98, score 0.95; head.tolerance_loss: on a par, ratios score 1.00, view 0.99, width 0.98, angle 0.97, objectness 0.97">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par (the worst of its terms). proposal.objectness_loss: on a par, ratios graspness 1.00, score 0.99, width 0.99, view 0.98; head.score_loss: on a par, ratios graspness 1.08, objectness 1.02, width 0.97, view 0.97; head.width_loss: on a par, ratios graspness 1.09, objectness 0.99, view 0.97, score 0.97">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par (the worst of its terms). head.angle_loss: on a par, ratios width 1.23, tolerance 1.03, view 1.00, score 0.96, objectness 0.95; head.tolerance_loss: on a par, ratios angle 1.00, view 0.99, score 0.96, objectness 0.93, width 0.87">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par (the worst of its terms). head.score_loss: on a par, ratios angle 1.03, depth 1.03, objectness 1.00, view 1.00, graspness 0.99, width 0.97; view.loss: on a par, ratios graspness 1.06, objectness 1.06, angle 1.00, depth 1.00, width 0.99, score 0.99; head.width_loss: on a par, ratios graspness 1.06, objectness 1.04, view 1.01, depth 0.99, angle 0.99, score 0.99">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par (the worst of its terms). head.score_loss: on a par, ratios objectness 1.03, width 1.02, depth 1.02, angle 1.01, view 1.01, graspness 0.97; view.loss: on a par, ratios width 1.00, objectness 1.00, score 0.99, depth 0.99, angle 0.98, graspness 0.93; head.width_loss: on a par, ratios depth 1.02, view 1.01, graspness 1.01, score 1.00, angle 1.00, objectness 0.98">✓</span> |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `balanced-l1`: EconomicGrasp: worse (graspness 1.59x); EconomicGrasp: worse (graspness 1.71x); FineGrasp: worse (objectness 1.41x); FineGrasp: worse (graspness 1.31x)
     - `varifocal`: GSNet: diverging (score rises +43 % over the last half)
@@ -542,9 +528,9 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
 ### Training recipe {#training-recipe}
 
-**23 options compared** <span class="gp-chip gp-chip--ok">6 on a par under every method compared</span> · 204 of 204 selected cells run. 77 not counted ([why](#not-on-this-page)).
+**23 options** · on a par under every method compared: 6 · records: 204 of 204 cells · [not counted](#not-on-this-page): 77
 
-??? note "Training recipe: one row per option"
+??? note "Training recipe: 23 options"
 
     <div data-search-exclude markdown>
 
@@ -574,7 +560,7 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
     | augment=jitter | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: tolerance 1.07, width 1.02, view 1.02, objectness 0.99, score 0.98, angle 0.97. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: objectness 1.05, graspness 1.04, width 1.02, score 1.00, view 0.96. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: view 1.02, angle 0.99, objectness 0.96, score 0.93, tolerance 0.85, width 0.77. lower than the reference: loss/width 0.77x">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: width 1.04, objectness 1.04, score 1.01, angle 1.00, depth 1.00, view 0.99, graspness 0.99. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: objectness 1.07, angle 1.06, score 1.06, depth 1.05, width 1.05, view 1.04, graspness 1.03. —">✓</span> | — |
     | augment=shift | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: width 1.01, score 1.00, tolerance 1.00, view 1.00, angle 0.99, objectness 0.97. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: graspness 1.22, objectness 1.17, width 1.03, view 0.95, score 0.93. —">✓</span> | <span class="gp-chip gp-chip--ok" title="on a par. Ratios to the reference: tolerance 1.06, angle 1.01, view 1.00, objectness 0.94, score 0.87, width 0.78. lower than the reference: loss/width 0.78x">✓</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.45, objectness 1.31, width 1.07, view 1.01, score 1.01, depth 1.00, angle 1.00. loss/objectness 1.315x the reference (tolerance 1.25); loss/graspness 1.454x the reference (tolerance 1.25)">worse</span> | <span class="gp-chip gp-chip--warn" title="worse. Ratios to the reference: graspness 1.59, objectness 1.41, width 1.14, angle 1.11, depth 1.11, score 1.11, view 1.05. loss/objectness 1.411x the reference (tolerance 1.25); loss/graspness 1.588x the reference (tolerance 1.25)">worse</span> | — |
 
-    Not on a par, and why:
+    Outcomes other than on a par:
 
     - `optimizer=adamw-no-decay-1d`: FineGrasp: worse (objectness 1.70x)
     - `optimizer=adamw`: Scale-Balanced-Grasp: worse (width 1.27x); FineGrasp: worse (objectness 1.64x)
@@ -596,26 +582,33 @@ One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not tra
 
     </div>
 
-## The noise floor: the references twice {#the-noise-floor}
+## Reference runs {#the-noise-floor}
 
-Each reference trained under seed 0 and again under seed 1, nothing else changed: the spread two runs of one config show, which sets each method's tolerance. Over 36 terms (the total left out), the largest ratio away from 1 is 1.31x and the root mean square 1.084x.
+The method configs trained under seed 0 and seed 1 with the settings of the protocol. Over 36 loss terms (the total `loss` excluded), the largest ratio between the two seeds is 1.31x and the root mean square 1.084x.
 
-??? note "The references, and every term under both seeds"
+| Method | Largest ratio between two seeds | Tolerance | Largest difference of rise | Rising threshold |
+|---|---|---|---|---|
+| GraspNet-baseline | 1.117 | **1.25** | 0.051 | **0.1** |
+| GSNet | 1.088 | **1.25** | 0.192 | **0.2** |
+| Scale-Balanced-Grasp | 1.178 | **1.25** | 0.055 | **0.1** |
+| EconomicGrasp | 1.174 | **1.25** | 0.108 | **0.15** |
+| FineGrasp | 1.058 | **1.25** | 0.034 | **0.1** |
+| HGGD | 1.307 | **1.35** | 0.079 | **0.1** |
 
-    | Reference | Loss terms (mean of the last window) | Grasps | Median score | Run |
-    |---|---|---|---|---|
-    | GraspNet-baseline | objectness 0.374, view 0.0298, score 0.0225, angle 0.334, width 0.0129, tolerance 0.0201 | 413, 249, 490, 498 | 0.205, 0.125, 0.232, 0.202 | 98 s |
-    | GSNet | objectness 0.156, graspness 0.076, view 0.848, score 0.0313, width 0.101 | 1024, 1024, 1024, 1024 | 0.0722, 0.0725, 0.0748, 0.0754 | 164 s |
-    | Scale-Balanced-Grasp | objectness 0.198, view 0.0824, score 0.0142, angle 0.313, width 0.0115, tolerance 0.00707 | 8, 16, 3, 5 | 0.0499, 0.0513, 0.0167, 0.0104 | 142 s |
-    | EconomicGrasp | objectness 0.126, graspness 0.0634, view 0.83, angle 1.54, depth 0.778, score 1.31, width 0.574 | 1024, 1024, 1024, 1024 | -2.02, -1.83, -1.79, -0.849 | 160 s |
-    | FineGrasp | objectness 0.0899, graspness 0.0472, view 0.733, angle 0.937, depth 0.436, score 0.812, width 0.315 | 1024, 1024, 1024, 1024 | -3.37, -2.23, -3.24, -3.21 | 669 s |
-    | HGGD | heatmap 1.21, angle 0.785, offsets 0.273, anchor 0.666, anchor_offset 0.216 | 480, 480, 480, 470 | 0.252, 0.253, 0.252, 0.254 | 283 s |
+??? note "Reference runs and their loss terms"
 
-    *Run* is the wall time of the probe, to an order of magnitude.
+    | Reference | Loss terms (mean of the last window) | Grasps | Median score |
+    |---|---|---|---|
+    | GraspNet-baseline | objectness 0.374, view 0.0298, score 0.0225, angle 0.334, width 0.0129, tolerance 0.0201 | 413, 249, 490, 498 | 0.205, 0.125, 0.232, 0.202 |
+    | GSNet | objectness 0.156, graspness 0.076, view 0.848, score 0.0313, width 0.101 | 1024, 1024, 1024, 1024 | 0.0722, 0.0725, 0.0748, 0.0754 |
+    | Scale-Balanced-Grasp | objectness 0.198, view 0.0824, score 0.0142, angle 0.313, width 0.0115, tolerance 0.00707 | 8, 16, 3, 5 | 0.0499, 0.0513, 0.0167, 0.0104 |
+    | EconomicGrasp | objectness 0.126, graspness 0.0634, view 0.83, angle 1.54, depth 0.778, score 1.31, width 0.574 | 1024, 1024, 1024, 1024 | -2.02, -1.83, -1.79, -0.849 |
+    | FineGrasp | objectness 0.0899, graspness 0.0472, view 0.733, angle 0.937, depth 0.436, score 0.812, width 0.315 | 1024, 1024, 1024, 1024 | -3.37, -2.23, -3.24, -3.21 |
+    | HGGD | heatmap 1.21, angle 0.785, offsets 0.273, anchor 0.666, anchor_offset 0.216 | 480, 480, 480, 470 | 0.252, 0.253, 0.252, 0.254 |
 
-    *ratio* is seed 1 over seed 0 (mean of the last window); *rise* is each run's rise over the last half.
+    *Ratio*: seed 1 over seed 0, mean of the last window. *Rise*: the rise of each run over the last half.
 
-    | Method | Again with | Term | Seed 0 | Other seed | Ratio | Rise (seed 0 / other) |
+    | Method | Second run | Term | Seed 0 | Seed 1 | Ratio | Rise (seed 0 / seed 1) |
     |---|---|---|---|---|---|---|
     | GraspNet-baseline | seed 1 | `loss/objectness` | 0.3739 | 0.3587 | 0.96 | -0.066 / -0.09 |
     | GraspNet-baseline | seed 1 | `loss/view` | 0.02976 | 0.02988 | 1 | -0.036 / -0.051 |
@@ -660,21 +653,21 @@ Each reference trained under seed 0 and again under seed 1, nothing else changed
     | HGGD | seed 1 | `loss/anchor_offset` | 0.2157 | 0.2215 | 1.03 | 0.059 / -0.01 |
     | HGGD | seed 1 | `loss` | 3.147 | 3.006 | 0.955 | -0.11 / -0.077 |
 
-## Not on this page {#not-on-this-page}
+## Cells not counted {#not-on-this-page}
 
-- **Post-processing**: post-processing trains nothing, so a training run says nothing about it; its check is to compare the grasps in and out of the chain (and the evaluator) on 20 frames of a trained method, which is not part of this page yet.
-- **Sets of stages, and requests that replace several slots**: several slots replaced at once: no single stage of the reference to compare with.
-- **Schedules** (42 cells): level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: its own warm-up), so a schedule swap is not compared.
+- **Post-processing**: the options change the predicted grasps and leave the training unchanged.
+- **Sets of stages, and requests that replace several slots**: the cells replace more than one component of the method config.
+- **Schedules** (42 cells): the training check runs at the schedule of the method config (a constant learning rate; FineGrasp: the warm-up of its config).
 - **On a schedule of its own** (30 cells): the option sets its own schedule (a schedule-free optimizer, a recipe preset with a scheduler).
-- **Did not run at level 1** (23 cells): the probe did not complete; it stays named on every page.
-- **Several loss terms at once** (11 cells): a loss preset is read from its cells of one term.
-- **The method's own component** (1 cell): it is the method as shipped, not a swap.
+- **Probe did not complete** (23 cells): the table below gives the probe result of each cell.
+- **Several loss terms at once** (11 cells): a loss preset is counted from its cells of one term.
+- **Component of the method config** (1 cell): the option states the component of the method config.
 
-??? note "The cells not counted, option by option"
+??? note "Cells not counted, by option"
 
     <div data-search-exclude markdown>
 
-    | Option | Under | Why |
+    | Option | Methods | Reason |
     |---|---|---|
     | `schedule=constant` | GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD | Schedules |
     | `schedule=cosine-restarts` | GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD | Schedules |
@@ -689,19 +682,19 @@ Each reference trained under seed 0 and again under seed 1, nothing else changed
     | `recipe=adamw-onecycle` | GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD | On a schedule of its own |
     | `recipe=finetune-encoder` | GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp | On a schedule of its own |
     | `backbone=ptv3, recipe=ptv3-adamw-onecycle` | GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp | On a schedule of its own |
-    | `oacnns` | GSNet, EconomicGrasp, FineGrasp | Did not run at level 1: unstable in two probes |
-    | `ptv3-encoder` | GSNet, EconomicGrasp, FineGrasp | Did not run at level 1: unstable in two probes |
-    | `ptv3-scannet200` | FineGrasp | Did not run at level 1: unstable in two probes |
-    | `ptv3-sonata-small` | GSNet, EconomicGrasp, FineGrasp | Did not run at level 1: unstable in two probes |
-    | `ptv3-sonata` | GSNet, EconomicGrasp | Did not run at level 1: unstable in two probes |
-    | `ptv3-utonia` | GSNet, EconomicGrasp | Did not run at level 1: unstable in two probes |
-    | `pyg-edgeconv` | FineGrasp | Did not run at level 1: unstable in two probes |
-    | `pyg-point-transformer` | FineGrasp | Did not run at level 1: unstable in one probe, not repeated |
-    | `pyg-pointgnn` | FineGrasp | Did not run at level 1: unstable in one probe, not repeated |
-    | `spunet` | FineGrasp | Did not run at level 1: unstable in two probes |
-    | `optimizer=schedulefree-sgd` | GSNet, EconomicGrasp, FineGrasp | Did not run at level 1: unstable in two probes |
-    | `hooks=freeze-encoder` | FineGrasp | Did not run at level 1: unstable in two probes |
-    | `recipe=finetune-encoder` | FineGrasp | Did not run at level 1: unstable in two probes |
+    | `oacnns` | GSNet, EconomicGrasp, FineGrasp | Probe did not complete: unstable in two probes |
+    | `ptv3-encoder` | GSNet, EconomicGrasp, FineGrasp | Probe did not complete: unstable in two probes |
+    | `ptv3-scannet200` | FineGrasp | Probe did not complete: unstable in two probes |
+    | `ptv3-sonata-small` | GSNet, EconomicGrasp, FineGrasp | Probe did not complete: unstable in two probes |
+    | `ptv3-sonata` | GSNet, EconomicGrasp | Probe did not complete: unstable in two probes |
+    | `ptv3-utonia` | GSNet, EconomicGrasp | Probe did not complete: unstable in two probes |
+    | `pyg-edgeconv` | FineGrasp | Probe did not complete: unstable in two probes |
+    | `pyg-point-transformer` | FineGrasp | Probe did not complete: unstable in one probe |
+    | `pyg-pointgnn` | FineGrasp | Probe did not complete: unstable in one probe |
+    | `spunet` | FineGrasp | Probe did not complete: unstable in two probes |
+    | `optimizer=schedulefree-sgd` | GSNet, EconomicGrasp, FineGrasp | Probe did not complete: unstable in two probes |
+    | `hooks=freeze-encoder` | FineGrasp | Probe did not complete: unstable in two probes |
+    | `recipe=finetune-encoder` | FineGrasp | Probe did not complete: unstable in two probes |
     | `proposal.objectness_loss=focal, head.score_loss=quality-focal, head.width_loss=balanced-l1` | GSNet | Several loss terms at once |
     | `proposal.objectness_loss=softmax-focal, head.score_loss=varifocal, head.width_loss=huber` | GSNet | Several loss terms at once |
     | `proposal.objectness_loss=label-smoothing, proposal.graspness_loss=bce, head.width_loss=ghm-r` | GSNet | Several loss terms at once |
@@ -713,25 +706,23 @@ Each reference trained under seed 0 and again under seed 1, nothing else changed
     | `view.view_loss=huber, head.angle_loss=class-balanced, head.width_loss=huber` | Scale-Balanced-Grasp | Several loss terms at once |
     | `proposal.objectness_loss=uncertainty-weighting, proposal.graspness_loss=uncertainty-weighting, view.loss=uncertainty-weighting, head.score_loss=uncertainty-weighting, head.width_loss=uncertainty-weighting` | GSNet | Several loss terms at once |
     | `view.objectness_loss=uncertainty-weighting, view.view_loss=uncertainty-weighting, head.score_loss=uncertainty-weighting, head.angle_loss=uncertainty-weighting, head.width_loss=uncertainty-weighting, head.tolerance_loss=uncertainty-weighting` | GraspNet-baseline | Several loss terms at once |
-    | `hggd-residual` | HGGD | The method's own component: the preset writes out HGGD's own image encoder, parameter for parameter |
+    | `hggd-residual` | HGGD | Component of the method config: the preset states the image encoder of HGGD with the same parameters |
 
     </div>
 
-Accuracy of any kind is on the [model zoo](../model_zoo.md). The noise floor above is the only repeat: every cell is one run.
-
-## The records {#the-records}
+## Records {#the-records}
 
 - [learns_like_reference.json](learns_like_reference.json): every cell with its outcome, its reasons, the ratio of every term and its two commands.
-- [learns_like_reference/losses_per_iteration.json](learns_like_reference/losses_per_iteration.json): the losses of every run, the mean of every 5 iterations.
+- [learns_like_reference/losses_per_iteration.json](learns_like_reference/losses_per_iteration.json): the losses of every run, as the mean of every 5 iterations.
 
-??? note "Run it again"
+??? note "Commands"
 
     ```bash
     python -m tools.learn_check references --seeds 0 1 --scale-statistic-sha <SHA-256>
     python -m tools.learn_check run --kind encoder --scale-statistic-sha <SHA-256>
-    python -m tools.learn_check status    # selected, run and pending cells; time left
+    python -m tools.learn_check status    # selected, recorded and pending cells
     python -m tools.learn_check export    # compare -> learns_like_reference.json
     python -m tools.learn_check page      # this page
     ```
 
-    The runs are those of `tools/probe_grid.py` (`--iters 250 --predict-frames 4`), one run directory per kind, so an interrupted run continues where it stopped. The SHA-256 is that of the imported width histogram of Scale-Balanced-Grasp.
+    `<SHA-256>` is the SHA-256 of the imported width histogram of Scale-Balanced-Grasp. The runs use `tools/probe_grid.py` with `--iters 250 --predict-frames 4` and one run directory per kind; a run continues from its directory.

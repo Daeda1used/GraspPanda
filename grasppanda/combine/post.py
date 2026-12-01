@@ -1,7 +1,7 @@
 """Post-processing chains from short text: ``collision+nms+top-k=50``.
 
-A chain is what ``evaluation.variants.<name>`` holds: a list of post-processor nodes,
-applied in order to the predictions of a frame. This module turns the text a person
+A chain is the value of ``evaluation.variants.<name>``: a list of post-processor nodes,
+applied one after the other to the predictions of a frame. This module turns the text a person
 types after ``--post`` (``grasppanda test``, ``infer``, ``demo``) or after
 ``--set post=`` (``grasppanda compose``) into that list.
 

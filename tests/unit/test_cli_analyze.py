@@ -217,7 +217,7 @@ def test_compare_pairs_scenes_and_sorts_by_size(runs):
         "3 paired scenes" in text
         and "bootstrap over the 3 scenes, 10 000 resamples, seed 0" in text
     )
-    assert "only 3 scenes: read the interval as a rough guide" in text
+    assert "only 3 scenes; the interval is approximate" in text
     assert "Per scene, largest difference first (the 2 largest of 3; --scenes 0 lists all)" in text
     assert f"{order[0]}  " in text and order[2] not in text.split("Per scene")[1]
     assert "differs:" not in text  # same split, cameras, inputs, chain, weights and code
@@ -241,7 +241,7 @@ def test_sign_test_is_exact():
 def test_command_line(runs, tmp_path, capsys):
     assert main(["analyze", str(runs["first"])]) == 0
     printed = capsys.readouterr().out
-    assert printed.count("Where the precision comes from") == 2  # both variants of the run
+    assert printed.count("Precision by friction threshold") == 2  # both variants of the run
     assert "All records" in printed and "first · raw" in printed and "first · cd" in printed
 
     plot = tmp_path / "plots/one.png"
@@ -341,7 +341,7 @@ def test_a_training_run_is_read_at_its_last_evaluation(runs, tmp_path, capsys):
     assert "a training run: the records of its last evaluation" in capsys.readouterr().out
     (tmp_path / "unscored/results").mkdir(parents=True)
     assert main(["analyze", str(tmp_path / "unscored")]) == 1
-    assert "holds no result record; was the run scored" in capsys.readouterr().err
+    assert "holds no result record; `grasppanda test` writes" in capsys.readouterr().err
 
 
 def test_a_record_is_read_by_its_file_among_the_records_of_other_runs(tmp_path, capsys):
@@ -365,7 +365,7 @@ def test_a_record_is_read_by_its_file_among_the_records_of_other_runs(tmp_path, 
     assert [item.path.name for item in filtered] == ["a_test_cd.json", "b_test_cd.json"]
     assert [item.short for item in filtered] == ["a_test_cd", "b_test_cd"]
     assert main(["analyze", str(records)]) == 0
-    assert capsys.readouterr().out.count("Where the precision comes from") == 4
+    assert capsys.readouterr().out.count("Precision by friction threshold") == 4
 
     pair = [str(records / "a_test_cd.json"), str(records / "b_test_cd.json")]
     assert main(["analyze", "--compare", *pair]) == 0

@@ -4,11 +4,11 @@
 # Huber(delta) = delta x SmoothL1(beta = delta).
 #
 # Settings to tune:
-# * delta: 1.0, in the units of the target. Width targets are below 1.2 (metres x 10): a delta of
-#   0.1 makes errors beyond one centimetre count linearly.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than SmoothL1 when delta is not 1, so compare the logged `loss/...`
-#   values of both runs and re-tune.
+# * delta: 1.0, in the units of the target. Width targets are below 1.2 (meters x 10): a delta of
+#   0.1 makes errors beyond one centimeter count linearly.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than SmoothL1 when delta is not 1, so compare the
+#   logged `loss/...` values of both runs and re-tune.
 model:
   loss:
     type: Huber

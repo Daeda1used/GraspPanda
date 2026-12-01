@@ -1,4 +1,4 @@
-"""The combination explorer: its data is generated, complete and honest.
+"""The explorer: its data is generated and complete, and the page states no AP.
 
 The page logic is JavaScript (``docs/explorer/explorer_logic.js``); it is exercised with
 node against every measured record where node is installed, and its lookup is mirrored
@@ -362,7 +362,7 @@ def test_links_to_the_documentation_are_internal_on_the_site():
     there (only `grasppanda explore`, which links to the hosted site, draws one)."""
     script = (EXPLORER / "explorer.js").read_text(encoding="utf-8")
     assert "external(" not in script
-    assert 'docLink("user_guides/inference#run-in-the-browser", "How it works")' in script
+    assert 'docLink("user_guides/inference#run-in-the-browser", "Inference")' in script
     assert "/^https?:/.test(docsBase)" in script
 
 
@@ -372,13 +372,13 @@ def test_the_page_claims_no_accuracy_and_says_what_is_measured(data, chips):
     assert data["no_accuracy"] == " ".join(re.sub(r"<[^>]+>", " ", caveat).split())
     assert data["measured_on"] == chips.measured_on(1)
     assert '--8<-- "docs/includes/caveat_probe.md"' in page, "the caveat of every page"
-    assert "**No accuracy**" in page and "*not measured*" in page
+    assert "**no AP**" in page and "*No record*" in page
     assert '--8<-- "docs/explorer/explorer.json"' in page
     assert "../evidence/index.md" in page, "the questions lead to how it is measured"
-    assert page.count('??? note "') <= 4, "at most four questions below the tool"
+    assert page.count('??? note "') <= 4, "at most four notes below the tool"
     script = (EXPLORER / "explorer.js").read_text(encoding="utf-8")
     assert "data.no_accuracy" in script and "data.measured_on" in script
-    assert "Not tested together yet" in script
+    assert "No record and no stored config check" in script
     # No number of the data is an accuracy: the records hold none, and none is derived.
     for cell in data["cells"]:
         assert not {"ap", "AP", "accuracy", "score"} & set(cell)

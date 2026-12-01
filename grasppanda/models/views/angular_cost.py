@@ -7,7 +7,7 @@ how far it is from the right one: the cost of predicting class ``j`` when ``i`` 
 right is ``(1 - cos∠(i, j)) / 2`` (0 for the same direction, 1 for the opposite one),
 and the loss of a sample is the expected cost under the softmax of its logits.
 
-Adapted from ``rgbd_graspnet/net/loss.py`` of the upstream repository: the cost matrix
+Adapted from ``rgbd_graspnet/net/loss.py`` of the official implementation: the cost matrix
 is built from the directions the caller passes instead of a fixed 60-view template, it
 is a buffer of a module instead of a tensor moved by hand, and the reduction takes the
 mask and the per-seed weights that GraspPanda losses take.

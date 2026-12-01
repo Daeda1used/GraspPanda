@@ -9,7 +9,7 @@
 #
 # Settings to tune:
 # * collision_threshold: 0.0 with voxel_size 0.01 m; a noisy cloud removes most grasps.
-#   precision: float16 only matters for parity with HGGD's reference code.
+#   precision: float16, as in the official HGGD implementation.
 # * cloud: points, the sub-sampled cloud; `full_points` needs keep_full_points.
 evaluation:
   variants:

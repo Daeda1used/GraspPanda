@@ -6,7 +6,7 @@
 # with grasppanda compose; or copy the fragment into `evaluation.variants.<name>` of a config.
 #
 # Settings to tune:
-# * max_shift: 0.02 m, so that a stray point cannot drag a grasp off its object.
+# * max_shift: 0.02 m limits how far a stray point moves a grasp.
 # * min_points: 5 points between the fingers, else the grasp is left as it is.
 evaluation:
   variants:

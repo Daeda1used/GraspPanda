@@ -32,27 +32,30 @@ __all__ = ["register"]
 def register(commands: Any) -> None:
     parser = commands.add_parser(
         "infer",
-        help="run on a dataset split or a directory and dump grasps",
+        help="predict grasps on a split or a directory and write them per frame",
         description=(
             "Predict and write one GraspNet (G, 17) array per frame, for the raw predictions "
             "and for every post-processing variant of evaluation.variants."
         ),
     )
     parser.add_argument("config", help="config file or name of a shipped config")
-    parser.add_argument("--weights", metavar="PATH", help="shorthand for runtime.load_from=PATH")
+    parser.add_argument(
+        "--weights", metavar="PATH", help="weights file, shorthand for runtime.load_from=PATH"
+    )
     parser.add_argument(
         "--input",
         metavar="SPLIT|DIR",
-        help="a data section (train, val, test) or a directory for that section's reader",
+        help="data section to predict on (train, val or test), or a directory that the reader of "
+        "the evaluated section reads as its dataset root",
     )
     parser.add_argument("--output", metavar="DIR", help="run directory to create and write into")
     parser.add_argument(
         "--post",
         nargs="+",
         metavar="STEP",
-        help="also write the variant `post`: this chain of post-processing steps, e.g. "
-        "collision nms top-k=50 (presets of `grasppanda compose --list post`, or component "
-        "names; name=value sets the main option, name:option=value,... any option)",
+        help="also write a variant named `post` that applies these post-processing steps, e.g. "
+        "collision nms top-k=50. A step is a preset of `grasppanda compose --list post` or a "
+        "component name; name=value sets its main option, name:option=value,... any option",
     )
     parser.add_argument(
         "--opts", nargs="+", default=[], metavar="KEY=VALUE", help="override config values"

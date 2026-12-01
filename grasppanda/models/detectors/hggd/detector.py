@@ -9,36 +9,36 @@ stage           module                      what it does
 input           :mod:`.image`               ``[depth, R, G, B]`` at the network resolution
 image network   :class:`.ImageNet`          heat-map, in-plane angle classes and offsets
 proposal        :class:`.HeatmapStage`      heat-map peaks → partial grasps; 2-D targets
-regions         :class:`.RegionStage`       lift centres, attach image features, ball crop
+regions         :class:`.RegionStage`       lift centers, attach image features, ball crop
 region network  :class:`.LocalNet`          PointNet + partial-grasp info
 anchors         :class:`.AnchorHead`        ``(gamma, beta)`` anchors, offsets, decoding
 ==============  ==========================  ===============================================
 
 The stages are private to this detector; partial grasps travel between them as a
-:class:`.PartialGraspSet`. ``configs/_base_/models/hggd.yaml`` is the full reference
-model. The implementation is written from the paper and from the behaviour of
-``THU-VCLab/HGGD`` (commit ``69580ff``); with the authors' checkpoints converted by
-``tools/convert_checkpoint.py`` it is compared stage by stage against values recorded
-from that implementation (``tests/integration/test_hggd_parity.py``).
+:class:`.PartialGraspSet`. ``configs/_base_/models/hggd.yaml`` is the full model. The
+implementation follows the paper and ``THU-VCLab/HGGD`` at commit ``69580ff``.
+``tests/integration/test_hggd_parity.py`` compares it stage by stage with values
+recorded from the official implementation, with the released weights converted by
+``tools/convert_checkpoint.py``.
 
 Training. No ground truth enters the forward pass: the dense image targets are built
 from the per-view labels, and the region targets are matched *after* the forward pass to
-the centres the network itself proposed. Both losses are summed into one step; the
+the centers the network itself proposed. Both losses are summed into one step; the
 feature map is handed to the region stage without gradient, so the region loss does not
 reach the image network (``encoder.detach_features``).
 
-Known, deliberate differences from the reference:
+Differences from the official implementation:
 
 * One model instance trains and predicts; the mode follows ``model.train()`` /
   ``model.eval()`` and selects the proposal budget and score threshold.
 * Camera intrinsics come from the observation, not from per-camera constants.
 * A frame without proposals or without a region yields an explicit empty group (the
-  reference writes no file, or fails); a training batch without regions still trains
-  the image network (the reference skips the step).
-* The reference's random draws at inference (region jitter, sampling start points,
-  re-sampling of small regions) come from PyTorch's generators here as well, so
-  predictions are reproducible under a seed but not bit-equal to a reference run;
-  ``run_stages`` accepts recorded draws for comparisons.
+  official implementation writes no file, or fails); a training batch without regions
+  still trains the image network (the official implementation skips the step).
+* The random draws at inference (region jitter, sampling start points, re-sampling of
+  small regions) come from PyTorch's generators, as in the official implementation.
+  Predictions are reproducible under a seed and not bit-equal to a run of the official
+  implementation; ``run_stages`` accepts recorded draws for comparisons.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ class StageOutputs:
         regions: Regions with the partial grasps they belong to.
         proposals: Number of partial grasps per frame, before regions were cut.
         logits: ``(R, A)`` anchor logits.
-        offsets: ``(R, A, 3)`` raw centre offsets.
+        offsets: ``(R, A, 3)`` raw center offsets.
     """
 
     image: Tensor
@@ -103,7 +103,8 @@ class StageOutputs:
 
 @DETECTORS.register()
 class HGGD(BaseGraspDetector):
-    """Heat-map guided grasp detector; see the module docstring and ``hggd.yaml``.
+    """Predicts 6-DoF grasps from an RGB-D image, proposed from a heat-map and completed
+    from local point regions.
 
     Args:
         gripper: Gripper the predictions refer to; ``None`` is the benchmark gripper.
@@ -271,7 +272,7 @@ class HGGD(BaseGraspDetector):
 
         :meth:`loss` and :meth:`predict` are thin wrappers around this method. The
         keyword arguments replace steps that cannot be reproduced otherwise by recorded
-        values, which is how the stages behind them are compared with a reference
+        values, which is how the stages behind them are compared with the official
         implementation: ``image`` the encoded network input, ``candidates`` the
         candidate pixels per frame, ``draws`` the random choices of the region stage.
         """
@@ -306,7 +307,8 @@ class HGGD(BaseGraspDetector):
             )
         if len(regions):
             grasps = regions.grasps
-            # The side input in the units the reference feeds: radians, pixels, millimetres.
+            # The side input in the units of the official implementation: radians, pixels,
+            # millimeters.
             info = torch.stack(
                 [grasps.theta, grasps.width, grasps.depth_offset * 1000.0], dim=1
             ).to(torch.float32)
@@ -399,7 +401,7 @@ class HGGD(BaseGraspDetector):
                     for name in ("translation", "rotation", "width", "depth", "score", "height")
                 }
             )
-            # The reference frame is a rotation only up to the camera's |fx - fy|.
+            # The official frame is a rotation only up to the camera's |fx - fy|.
             tolerance = self.anchors.rotation_tolerance(observation.intrinsics[frame])
             results.append(single.validate(atol=tolerance))
         return results

@@ -106,7 +106,7 @@ def test_a_pattern_that_matches_no_dropout_layer_names_the_layers():
 
 
 def test_names_and_patterns_are_checked_on_the_command_line():
-    assert tool.named("authors=some/file.pth") == ("authors", "some/file.pth")
+    assert tool.named("released=some/file.pth") == ("released", "some/file.pth")
     assert tool.pattern(r"crop=grouper\.branches\.\d+") == ("crop", r"grouper\.branches\.\d+")
     for parse, text in ((tool.named, "file.pth"), (tool.pattern, "crop=("), (tool.pattern, "x")):
         with pytest.raises(argparse.ArgumentTypeError):
@@ -138,10 +138,12 @@ def flat(path: str) -> str:
     return " ".join((REPO / path).read_text(encoding="utf-8").split())
 
 
-def test_the_ablation_states_the_recorded_fit_of_its_multi_scale_run():
-    """The run with the four-radius crop alone: the record is that of the sweep cell, and
-    its loss with the layers as in evaluation is not above the one in training."""
+def test_the_ablation_lists_the_recorded_fit_of_its_multi_scale_run():
+    """``records/train_fit.json`` of the ablation is the record of the run ``multi-scale``
+    of its sweep, on the 160 frames that the Files table of the README names."""
     from grasppanda.sweep import load_sweep
+
+    from .test_zoo_pages import table_under
 
     found = record("projects/finegrasp_ablation/records/train_fit.json")
     cell = next(
@@ -151,13 +153,13 @@ def test_the_ablation_states_the_recorded_fit_of_its_multi_scale_run():
     )
     assert found["about"] == tool.ABOUT and found["opts"] == cell.overrides
     assert (found["split"], found["frames"]) == ("val_dev", 160)
-    rows = found["weights"]["multi-scale"]
-    assert list(rows) == ["training", "evaluation"]
-    assert rows["evaluation"]["loss"] < rows["training"]["loss"]
+    assert list(found["weights"]["multi-scale"]) == ["training", "evaluation"]
+    readme = (REPO / "projects/finegrasp_ablation/README.md").read_text(encoding="utf-8")
+    files = {row[0].strip("`"): row[1] for row in table_under(readme, "## Files")}
     assert (
-        f"on {found['frames']} training frames its loss is {rows['training']['loss']:.2f} with "
-        f"the layers as in training and {rows['evaluation']['loss']:.2f} as in evaluation"
-    ) in flat("projects/finegrasp_ablation/README.md")
+        f"{found['frames']} frames of the `{found['split']}` scenes"
+        in files["records/train_fit.json"]
+    )
 
 
 def test_the_recorded_fit_of_finegrasp_and_economicgrasp():
@@ -180,10 +182,9 @@ def test_the_recorded_fit_of_finegrasp_and_economicgrasp():
 
 
 def test_the_graspness_labels_of_finegrasp_are_checked_through_the_released_weights():
-    """The authors' graspness files are not published. Their weights tell which kind they
-    were trained on: the graspness loss on the labels generated here, normalised per
-    object, is far below the one on labels normalised over the scene, and every other
-    term is the same, because nothing else reads these labels."""
+    """The graspness loss of both sets of weights on graspness labels normalized per
+    object is below half of the loss on labels normalized over the scene. Every other loss
+    term is equal, since no other term reads these labels."""
     ours = record("configs/finegrasp/diagnostics/train_fit.json")
     scene = record("configs/finegrasp/diagnostics/train_fit_scene_graspness.json")
     assert scene["about"] == tool.ABOUT

@@ -1,6 +1,6 @@
 """Proposals with a swappable sampler: scored seeds and plainly sampled seeds.
 
-``GraspnessFPS`` hard-wires one choice of each part of a proposal, as its reference
+``GraspnessFPS`` hard-wires one choice of each part of a proposal, as its official
 implementation does. The two proposals here make the parts options:
 
 * :class:`ScoredSeeds` keeps the scorer of ``GraspnessFPS`` (objectness and graspness
@@ -90,7 +90,7 @@ class ScoredSeeds(GraspnessFPS):
     layer predicts two objectness logits and a graspness value per scene point,
     supervised with ``point_labels['objectness']`` and ``['graspness']``. The defaults
     select as GSNet does (object by arg-max, graspness above 0.1, furthest point
-    sampling), without the two quirks of the reference sampling kernel that
+    sampling), without the two sampling rules of the official kernel that
     ``GraspnessFPS`` reproduces for checkpoint parity.
 
     Args:
@@ -108,7 +108,7 @@ class ScoredSeeds(GraspnessFPS):
             here: the stage leaves it to a view stage that owns it (ObjectnessViewStage),
             whose objectness then also rejects background seeds at inference.
         graspness_threshold: See ``select_by``. It belongs to the label definition:
-            0.1 suits graspness normalised to ``[0, 1]`` per frame.
+            0.1 suits graspness normalized to ``[0, 1]`` per frame.
         objectness_threshold: Probability above which a point counts as object; 0.5 is
             the arg-max of the two logits.
         top_fraction: Instead of the thresholds, the candidates are this share of the
@@ -321,7 +321,7 @@ class SampledSeeds(Proposal):
     """Seeds picked by a sampler among all points of a dense encoder; nothing is scored.
 
     The dense counterpart of ``SubsampledSeeds``: where a sub-sampling encoder decides
-    the seeds inside its own layers, here the encoder returns one feature per scene
+    the seeds inside its own layers, a dense encoder returns one feature per scene
     point and the sampler of this stage decides. There is no score, no target and no
     loss, so it fits detectors whose view stage owns objectness (GraspNet-baseline,
     Scale-Balanced-Grasp) as well as the graspness family, whose decoders then run

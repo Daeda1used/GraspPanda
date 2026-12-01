@@ -8,11 +8,11 @@
 #
 # Settings to tune:
 # * average: micro computes one overlap over all classes; macro one per class.
-# * the value lies in [0, 1] and does not go to zero as fast as a cross-entropy; it is often added
-#   to one rather than used alone, which needs a second term in the stage.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than CrossEntropy, so compare the logged `loss/...` values of both
-#   runs and re-tune.
+# * the value lies in [0, 1] and goes to zero slower than a cross-entropy. Dice is commonly
+#   combined with a cross-entropy, which needs a second term in the stage.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than CrossEntropy, so compare the logged `loss/...`
+#   values of both runs and re-tune.
 model:
   loss:
     type: DiceLoss

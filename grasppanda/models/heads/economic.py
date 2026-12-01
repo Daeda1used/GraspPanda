@@ -11,10 +11,10 @@ one grasp.
 The bundle owns the prediction layers, the target encoder, the loss and the decoder,
 all tied to one :class:`AngleDepthCodec`. None of the four can be swapped alone.
 
-Reference behaviour, each a named option:
+Settings of the official implementation, each a named option:
 
 * ``unmatched_class``: the angle and depth classifiers have one output more than there
-  are bins. The reference gives that extra class to seeds whose view has no label and
+  are bins. The official implementation gives that extra class to seeds whose view has no label and
   then masks exactly those seeds out of the loss, so the class is never a target; it
   only competes in the softmax.
 * ``decode_argmax = all_logits``: the decoder takes the arg-max over all outputs,
@@ -25,10 +25,10 @@ Reference behaviour, each a named option:
   unbounded and not an expectation. ``softmax_expectation`` applies the softmax first.
 * Quality classes are coarser than the labels: a label quality ``q`` in ``[0, 1]`` goes
   to class ``⌊q · (num_score - 1)⌋``. With six classes and labels in steps of 0.1 two
-  neighbouring label levels share a class, "no usable grasp" shares class 0 with the
+  neighboring label levels share a class, "no usable grasp" shares class 0 with the
   worst level, and only the best level has a class of its own.
 * The width is supervised on every supervised seed, including those whose view holds no
-  usable grasp; targets are metres × ``width_target_scale`` and the decoder additionally
+  usable grasp; targets are meters × ``width_target_scale`` and the decoder additionally
   applies ``width_decode_gain`` (see the codec).
 """
 
@@ -107,29 +107,29 @@ class EconomicHead(HeadBundle):
     Args:
         num_angle: In-plane angle bins (owned by the codec).
         num_depth: Depth bins (owned by the codec).
-        depth_step: Metres between depth bins.
+        depth_step: Meters between depth bins.
         num_score: Quality classes.
-        width_target_scale: Width targets are metres times this factor.
-        width_decode_gain: Factor on predicted widths in the decoder only. Reference
-            value 1.2; 1.0 decodes exactly what was regressed.
+        width_target_scale: Width targets are meters times this factor.
+        width_decode_gain: Factor on predicted widths in the decoder only. Official
+            implementation: 1.2; 1.0 decodes exactly what was regressed.
         unmatched_class: Give the angle and depth classifiers one extra, never
-            supervised output each, see the module docstring. Reference value: true.
+            supervised output each, see the module docstring. Official implementation: true.
         decode_argmax: Outputs the decoder's arg-max runs over, see the module
-            docstring. ``all_logits`` replicates upstream commit ``7361bb6``,
-            ``supervised`` upstream commit ``4119bdc``. Without ``unmatched_class`` the
+            docstring. ``all_logits`` replicates the official implementation at commit
+            ``7361bb6``, ``supervised`` at commit ``4119bdc``. Without ``unmatched_class`` the
             two are the same.
         score_decode: How quality logits become the decoded score, see the module
-            docstring. Reference value ``logit_weighted``.
+            docstring. Official implementation: ``logit_weighted``.
         token_channels: Width of the task tokens.
         attention_heads: Heads of the token interaction.
         attention_dropout: Dropout on its attention weights during training.
-        angle_loss: Loss on the angle logits. ``None`` selects the reference,
+        angle_loss: Loss on the angle logits. ``None`` selects the official loss,
             ``CrossEntropy`` with weight 1.
-        depth_loss: Loss on the depth logits. ``None`` selects the reference,
+        depth_loss: Loss on the depth logits. ``None`` selects the official loss,
             ``CrossEntropy`` with weight 1.
-        score_loss: Loss on the quality logits. ``None`` selects the reference,
+        score_loss: Loss on the quality logits. ``None`` selects the official loss,
             ``CrossEntropy`` with weight 1.
-        width_loss: Loss on the width. ``None`` selects the reference, ``SmoothL1``
+        width_loss: Loss on the width. ``None`` selects the official loss, ``SmoothL1``
             with weight 10.
         in_channels: Channels of the crop features; injected by the detector.
         gripper: Gripper the decoded grasps refer to; injected by the detector. Its
@@ -255,8 +255,8 @@ class EconomicHead(HeadBundle):
                     f"but the head is configured for {count} {what} bins. The label set and "
                     "the head bundle must use the same grid."
                 )
-            # Seeds without a label are never supervised; the reference parks them on the
-            # extra class.
+            # Seeds without a label are never supervised; the official implementation parks
+            # them on the extra class.
             parked = count if self.unmatched_class else 0
             classes[what] = torch.where(labelled, label, torch.full_like(label, parked))
         if (

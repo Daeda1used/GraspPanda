@@ -6,10 +6,10 @@
         "economicgrasp/economicgrasp_sunet14_g1b-realsense_10e", "economicgrasp_realsense.pth"
     )
     grasps = inferencer(depth=depth_mm, intrinsics=K, depth_scale=1000.0)
-    array = grasps.to_graspnet_array()          # (G, 17), camera frame, metres
+    array = grasps.to_graspnet_array()          # (G, 17), camera frame, meters
 
     hggd = GraspInferencer("hggd/hggd_r34w8_g1b-realsense_15e", "hggd_realsense.pth")
-    grasps = hggd(depth=depth_mm, intrinsics=K, rgb=rgb, depth_scale=1000.0)  # reads colour too
+    grasps = hggd(depth=depth_mm, intrinsics=K, rgb=rgb, depth_scale=1000.0)  # reads color too
 
 **What runs.** The transforms of the config's test pipeline (``data.<evaluation.split>``),
 built from the same config nodes ``grasppanda test`` builds them from: the image-space
@@ -18,7 +18,7 @@ input features), then ``model.predict`` and, on request, one of the config's
 post-processing chains. A dataset frame goes through the dataset reader itself, so it
 yields the grasps ``grasppanda test`` writes for that frame.
 
-**Units and frames.** Lengths are metres. Images are indexed ``[row, column]``. Points
+**Units and frames.** Lengths are meters. Images are indexed ``[row, column]``. Points
 and grasps are in the camera frame, the optical frame of the depth sensor: x to the
 right, y down, z forward along the viewing direction. A grasp's rotation has the
 approach direction in column 0, the closing direction in column 1 and the finger-height
@@ -61,7 +61,7 @@ __all__ = ["GraspInferencer", "InferenceWarning", "InputError", "parse_frame_key
 
 #: Key of a sample that does not come from a dataset.
 USER_KEY = SampleKey("input", 0, "camera", 0)
-#: A depth image or cloud whose median range is outside these bounds (metres) is in
+#: A depth image or cloud whose median range is outside these bounds (meters) is in
 #: another unit; no depth camera used for grasping works outside them.
 _PLAUSIBLE_RANGE = (0.03, 20.0)
 _FRAME_KEY = re.compile(
@@ -69,7 +69,7 @@ _FRAME_KEY = re.compile(
 )
 #: How to supply each observation field the detectors know.
 _HOW_TO_SUPPLY = {
-    "rgb": "the colour image registered to the depth image: rgb=... (--rgb FILE)",
+    "rgb": "the color image registered to the depth image: rgb=... (--rgb FILE)",
     "depth": "a depth image: depth=... with intrinsics=... (--depth FILE --intrinsics ...)",
     "intrinsics": "the camera matrix of the depth image: intrinsics=... (--intrinsics ...)",
     "points": "a point cloud: points=..., or a depth image with intrinsics",
@@ -134,7 +134,7 @@ def _box(workspace: Any) -> tuple[list[float], list[float]]:
     if values.shape != (6,) or not np.isfinite(values).all():
         raise InputError(
             "workspace must be six numbers, the corners (xmin, ymin, zmin, xmax, ymax, zmax) "
-            "of a box in the camera frame in metres"
+            "of a box in the camera frame in meters"
         )
     lower, upper = values[:3].tolist(), values[3:].tolist()
     if any(low >= high for low, high in zip(lower, upper)):
@@ -148,7 +148,7 @@ def _extent(points: np.ndarray) -> str:
 
 
 def _check_range(median: float, what: str, too_large: str, too_small: str) -> None:
-    """Refuse input whose typical range (metres) no depth camera used for grasping measures."""
+    """Refuse input whose typical range (meters) no depth camera used for grasping measures."""
     low, high = _PLAUSIBLE_RANGE
     if median > high:
         raise InputError(f"{what} has a median range of {median:.4g} m. {too_large}")
@@ -167,7 +167,7 @@ class GraspInferencer:
         inferencer(frame="graspclutter6d:scene_12/realsense-d435/3")  # (also GraspClutter6D)
 
     Each call returns one :class:`~grasppanda.structures.GraspGroup` in the camera
-    frame, metres, in the order the detector emits them (not sorted; use
+    frame, meters, in the order the detector emits them (not sorted; use
     ``sort_by_score()``). ``to_graspnet_array()`` gives the 17-column GraspNet layout
     ``[score, width, height, depth, R (9, row-major), t (3), object_id]``.
 
@@ -421,7 +421,7 @@ class GraspInferencer:
         if depth.ndim != 2 or depth.dtype.kind not in "uif":
             raise InputError(
                 f"depth must be a (H, W) array of numbers, got shape {depth.shape} and dtype "
-                f"{depth.dtype}. A colour-mapped depth picture is not a depth image."
+                f"{depth.dtype}. A color-mapped depth picture is not a depth image."
             )
         if intrinsics is None:
             raise InputError(
@@ -431,20 +431,20 @@ class GraspInferencer:
         matrix = _camera_matrix(intrinsics, depth.shape)
         if not depth_scale > 0:
             raise InputError(
-                f"depth_scale must be positive (depth units per metre), got {depth_scale}"
+                f"depth_scale must be positive (depth units per meter), got {depth_scale}"
             )
         if depth.dtype.kind == "f" and not np.isfinite(depth).all():
             depth = np.where(np.isfinite(depth), depth, 0)  # NaN and Inf mean "no measurement"
         measured = depth[depth > 0]
         if measured.size == 0:
-            raise InputError("the depth image has no positive value: there is nothing to see")
+            raise InputError("the depth image has no positive value")
         raw = float(np.median(measured))
         _check_range(
             raw / depth_scale,
             f"the depth image (median value {raw:.4g}, depth_scale={depth_scale:g})",
-            "The values are probably millimetres: pass depth_scale=1000 (--depth-scale 1000).",
+            "Depth in millimeters gives such values: pass depth_scale=1000 (--depth-scale 1000).",
             "The declared unit is too small: depth_scale is the number of depth units per "
-            "metre, 1 for an image in metres and 1000 for millimetres.",
+            "meter, 1 for an image in meters and 1000 for millimeters.",
         )
 
         frame = Frame(key=USER_KEY, depth=depth, depth_scale=float(depth_scale), intrinsics=matrix)
@@ -452,7 +452,7 @@ class GraspInferencer:
             frame.rgb = _colour_image(rgb, depth.shape)
         if "rgb" in self.images and frame.rgb is None:
             raise InputError(
-                f"{type(self.model).__name__} reads the colour image; pass " + _HOW_TO_SUPPLY["rgb"]
+                f"{type(self.model).__name__} reads the color image; pass " + _HOW_TO_SUPPLY["rgb"]
             )
         if mask is not None:
             mask = np.asarray(mask)
@@ -484,7 +484,7 @@ class GraspInferencer:
             seen = frame.cloud[frame.depth > 0]
             raise InputError(
                 f"the workspace is empty: no pixel with depth lies inside it "
-                f"({type(provider).__name__}). The cloud spans {_extent(seen)} metres in the "
+                f"({type(provider).__name__}). The cloud spans {_extent(seen)} meters in the "
                 "camera frame (x right, y down, z forward)."
             )
         sample = align(frame, keep_full_points=self.keep_full_points, images=self.images)
@@ -498,14 +498,14 @@ class GraspInferencer:
                 f"{points.shape}"
             )
         points = points[:, :3].astype(np.float64)
-        points = points[np.isfinite(points).all(axis=1)]  # organised clouds mark holes with NaN
+        points = points[np.isfinite(points).all(axis=1)]  # organized clouds mark holes with NaN
         if len(points) == 0:
             raise InputError("the point cloud has no finite point")
         _check_range(
             float(np.median(np.linalg.norm(points, axis=1))),
             "the point cloud",
-            "Points are metres in the camera frame; a millimetre cloud must be divided by 1000.",
-            "Points are metres in the camera frame, so a table-top scene lies some decimetres "
+            "Points are meters in the camera frame; a millimeter cloud must be divided by 1000.",
+            "Points are meters in the camera frame, so a table-top scene lies some decimeters "
             "from the origin; this cloud is in another unit or another frame.",
         )
         if workspace is not None:
@@ -513,7 +513,7 @@ class GraspInferencer:
             if not inside.any():
                 raise InputError(
                     f"the workspace is empty: no point lies inside it. The cloud spans "
-                    f"{_extent(points)} metres in the camera frame (x right, y down, z forward)."
+                    f"{_extent(points)} meters in the camera frame (x right, y down, z forward)."
                 )
             points = points[inside]
         elif any(step.uses_ground_truth for step in self.preprocess):
@@ -777,11 +777,11 @@ class GraspInferencer:
 
         Args:
             depth: ``(H, W)`` depth image, zero (or NaN) where the sensor measured
-                nothing. Metres by default; for a 16-bit millimetre image pass the
+                nothing. Meters by default; for a 16-bit millimeter image pass the
                 integer array and ``depth_scale=1000``.
             intrinsics: Camera matrix of the depth image: ``(3, 3)``, or
                 ``(fx, fy, cx, cy)`` in pixels.
-            rgb: ``(H, W, 3)`` colour image registered to ``depth``, uint8 or float in
+            rgb: ``(H, W, 3)`` color image registered to ``depth``, uint8 or float in
                 ``[0, 1]``. Required by detectors that read it (HGGD); ignored by
                 point-cloud detectors.
             mask: ``(H, W)`` object pixels (non-zero), from any segmentation. It takes
@@ -789,19 +789,19 @@ class GraspInferencer:
                 provider, which crops the cloud to a box around the marked pixels (the
                 table below the objects stays in). Ignored, with a warning, by a
                 pipeline without such a provider.
-            points: ``(N, 3)`` cloud in the camera frame, metres, already cropped to
+            points: ``(N, 3)`` cloud in the camera frame, meters, already cropped to
                 the workspace. Rows with NaN are dropped. The image-space steps of the
                 pipeline do not apply; sampling and input features do.
             frame: A dataset frame, ``<dataset>:scene_<N>/<camera>/<frame>`` or a
                 :class:`~grasppanda.structures.SampleKey`. It is read by the dataset
                 reader of the config, so the result is what ``grasppanda test`` dumps
                 for that frame. Needs the dataset on disk.
-            depth_scale: Depth units per metre: ``1`` for metres, ``1000`` for millimetres.
+            depth_scale: Depth units per meter: ``1`` for meters, ``1000`` for millimeters.
             table_from_camera: ``(4, 4)`` transform from the camera frame to a frame
                 fixed to the table (z up). Only workspace providers that work in the
                 table frame use it.
             workspace: ``(xmin, ymin, zmin, xmax, ymax, zmax)``, a box in the camera
-                frame in metres. Replaces the config's workspace provider.
+                frame in meters. Replaces the config's workspace provider.
             seed: Seed of this call: the point sampling and the detector's random
                 draws. ``None`` uses the config's seeds (``data.<split>.dataset.seed``
                 and ``runtime.seed``), which is what ``grasppanda test`` uses.
@@ -811,7 +811,7 @@ class GraspInferencer:
                 ``"gripper-limits=0.08+nms+top-k=20"`` (see :meth:`chain`).
 
         Returns:
-            The grasps of this input, camera frame, metres; possibly empty.
+            The grasps of this input, camera frame, meters; possibly empty.
 
         Raises:
             InputError: The input is incomplete, in the wrong unit, or the detector
@@ -869,8 +869,8 @@ def _colour_image(rgb: Any, image_shape: tuple[int, int]) -> np.ndarray:
     if image.shape[:2] != tuple(image_shape):
         raise InputError(
             f"rgb is {image.shape[1]} x {image.shape[0]} but the depth image is "
-            f"{image_shape[1]} x {image_shape[0]}; the colour image must be registered to the "
-            "depth image, pixel for pixel (align it with your camera's SDK)"
+            f"{image_shape[1]} x {image_shape[0]}; the color image must be registered to the "
+            "depth image, pixel for pixel (the SDK of the camera aligns the two images)"
         )
     if image.dtype == np.uint8:
         return image

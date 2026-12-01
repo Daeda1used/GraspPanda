@@ -154,8 +154,8 @@ def test_the_definitions_are_in_one_place_with_their_thresholds():
     assert f"{ACTIVE_SHARE * 100:g} %" in LEVELS["learns"]
     assert "zero_at_end" in LEVELS["learns"] and "repeat" in LEVELS["runs"]
     assert CAVEAT == (
-        "one run, seed 0, 20 iterations, 8 frames of one scene; a class counts verdicts, "
-        "not accuracy"
+        "one probe per cell: 20 iterations on 8 frames of one scene, seed 0; the results "
+        "include no AP"
     )
     assert set(UNDECIDED) >= {NOT_CHECKED, NOT_REPEATED, "needs consent", "not probed"}
     assert list(CLASS_WORDS) == ["universal", "most", "some", "specific", "none"]
@@ -346,7 +346,7 @@ def test_a_level_the_method_as_shipped_does_not_reach_is_undecided_under_it():
     held = measured.levels(collapsed)
     assert held.states["predicts"] == BELOW_REFERENCE and "predicts" not in held.why
     assert any(
-        note.startswith("predicts: not reached, as the method as shipped") for note in held.notes
+        note.startswith("predicts: not reached by the method config either") for note in held.notes
     )
     assert measured.levels(spread).states["predicts"] == "yes"
     # Under a method whose reference predicts, the same numbers are a plain `no`.

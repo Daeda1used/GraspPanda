@@ -1,18 +1,19 @@
 """Sparse residual U-Net: the scene encoder of the Graspness family.
 
-``SparseUNet14`` voxelises the cloud, runs a four-level encoder-decoder with skip
+``SparseUNet14`` voxelizes the cloud, runs a four-level encoder-decoder with skip
 connections and hands every *input point* the feature of its voxel. Its default widths
-make it the architecture the Graspness reference calls ``MinkUNet14D`` (and
+make it the architecture ``graspness_unofficial`` calls ``MinkUNet14D`` (and
 EconomicGrasp ``TDUnet``): a 5³ stem, four stride-2 stages of one residual block each
 (32-64-128-256), four up-sampling stages (192 each) that concatenate the encoder
 feature of the same resolution, and a linear projection to ``out_channels``.
 
 It is written against :mod:`grasppanda.ops.sparse`, not against a sparse library.
-``tools/convert_checkpoint.py`` maps a MinkowskiEngine checkpoint of the reference
+``tools/convert_checkpoint.py`` maps a MinkowskiEngine checkpoint of the official
 network onto this module; ``tests/integration/test_gsnet_parity.py`` compares the two
 level by level.
 
-The voxel size lives here and nowhere else (``docs/design/ARCHITECTURE.md`` §8.6).
+The voxel size lives here and nowhere else
+(``docs/design/ARCHITECTURE.md``, "Ownership of constants").
 """
 
 from __future__ import annotations
@@ -35,14 +36,14 @@ __all__ = ["SparseUNet14", "VoxelMap"]
 
 @dataclass(eq=False)
 class VoxelMap:
-    """The voxelisation of one point set, and the only way back from it.
+    """The voxelization of one point set, and the only way back from it.
 
     Attributes:
         voxels: ``(V, 4)`` occupied ``[batch, x, y, z]`` voxels.
         inverse: ``(N,)`` voxel row of every point.
         first: ``(V,)`` first point of every voxel.
-        voxel_size: Edge length in metres.
-        source: The point set that was voxelised.
+        voxel_size: Edge length in meters.
+        source: The point set that was voxelized.
     """
 
     voxels: Tensor
@@ -65,11 +66,11 @@ class VoxelMap:
         return total / count[:, None]
 
     def devoxelize(self, voxel_feats: Tensor, points: PointSet) -> PointFeatures:
-        """Per-point features on ``points``, which must be the set that was voxelised."""
+        """Per-point features on ``points``, which must be the set that was voxelized."""
         if points.id != self.source.id:
             raise ContractError(
                 f"this voxel map was built from point set #{self.source.id} and cannot map "
-                f"features onto point set #{points.id}; voxelise that set instead"
+                f"features onto point set #{points.id}; voxelize that set instead"
             )
         if voxel_feats.shape[0] != len(self.voxels):
             raise ContractError(
@@ -132,20 +133,22 @@ class SparseUNet14(Backbone):
     Args:
         in_channels: Channels of the per-point input features.
         out_channels: Channels of the returned per-point features.
-        voxel_size: Edge length of a voxel in metres. Points are quantised by
+        voxel_size: Edge length of a voxel in meters. Points are quantized by
             ``floor(xyz / voxel_size)``.
         stem_channels: Width of the full-resolution stem.
         encoder_channels: Width after each of the four down-sampling stages.
         decoder_channels: Width after each of the four up-sampling stages.
         stem_kernel: Edge length of the stem kernel.
         voxel_features: How points sharing a voxel are reduced to one input feature:
-            ``first`` takes the first point's (what the reference collate does; any rule
+            ``first`` takes the first point's (what the official collate does; any rule
             is equivalent for constant features), ``mean`` averages.
     """
 
     output = "dense"
     status = "tested"
-    source = "MinkUNet14D (Choy et al., CVPR 2019), as GSNet, EconomicGrasp and FineGrasp use it"
+    source = (
+        "MinkUNet14D (Choy et al., CVPR 2019) in the layout of GSNet, EconomicGrasp and FineGrasp"
+    )
     extras = ("spconv",)
     #: Each stage halves the resolution.
     stage_stride = 2
@@ -208,12 +211,12 @@ class SparseUNet14(Backbone):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """Initialise like the reference network, layer type by layer type.
+        """Initialize like the official network, layer type by layer type.
 
         Convolutions: normal, ``std = sqrt(2 / (out_channels · kernel_volume))``.
         Up-sampling convolutions: uniform within ``±1 / sqrt(out_channels · kernel_volume)``.
         Linear layers (the 1×1 projections): normal with ``std = sqrt(2 / in_channels)``;
-        the reference initialiser reads the fan of a volume-one kernel from its input
+        the official initializer reads the fan of a volume-one kernel from its input
         side. Biases: uniform within ``±1 / sqrt(in_channels)``. Batch norm: identity.
         """
         for module in self.modules():

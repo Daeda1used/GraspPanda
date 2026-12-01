@@ -505,7 +505,7 @@ grasppanda compose \
     | <code class="gp-nowrap">ema</code> | predicts n/a | on a par |
     | <code class="gp-nowrap">freeze-encoder</code> | ✓ | on a par |
     | <code class="gp-nowrap">grad-clip</code> | predicts n/a | on a par |
-    | <code class="gp-nowrap">swa</code> | not verified: the probe is shorter than the epoch at which averaging starts | — |
+    | <code class="gp-nowrap">swa</code> | no result: the probe ends before the epoch at which averaging starts | — |
 
     </div>
 

@@ -1,32 +1,32 @@
-"""Probe a config: does this combination really build, train and predict?
+"""Probe a config: build it, train it for a few iterations and predict.
 
 A probe is a miniature of ``grasppanda train`` followed by a few predictions. It runs the
-real trainer on a handful of real frames (the split ``sample`` of a dataset exists for
-this), with the config's own recipe: its optimizer, schedule, gradient accumulation and
-clipping, and the hooks it lists. Nothing is written: no run directory, no checkpoint.
+trainer on a few real frames (the split ``sample`` of a dataset), with the config's own
+recipe: its optimizer, schedule, gradient accumulation and clipping, and the hooks it
+lists. It writes no run directory and no checkpoint.
 
-The outcome is one verdict of a fixed vocabulary, :data:`VERDICTS`, and the numbers it
-rests on. The probe never reports more than it ran: without a dataset tree, or without
-the label assets of the real frames, it says which and falls back to a wiring check on a
-synthetic scene, whose best verdict is ``wired``, not ``runs``.
+The outcome is one result of a fixed vocabulary, :data:`VERDICTS`, with the numbers it
+rests on. Without a dataset tree, or without the label assets of the real frames, the
+probe names the missing input and runs a wiring check on a synthetic scene, whose best
+result is ``wired``.
 
-Beyond the verdict the report says whether the parts *learned* anything (judge 2,
-:data:`JUDGE`): every loss term at every iteration and its trend over the iterations in
-which it was active (:func:`loss_trend`, flags :data:`TREND_FLAGS`), which sub-modules
-received a gradient, which parts changed, the scores of the predicted grasps and how far
-the learning rate decayed. :data:`JUDGE_FIELDS` defines each field. They are reported,
-not judged; only an empty prediction changes the verdict (``runs-empty``).
+The report also records how the parts trained (rule version 2, :data:`JUDGE`): every loss
+term at every iteration and its trend over the iterations in which it was active
+(:func:`loss_trend`, flags :data:`TREND_FLAGS`), which sub-modules received a gradient,
+which parts changed, the scores of the predicted grasps and the decay of the learning
+rate. :data:`JUDGE_FIELDS` defines each field. Of these, only an empty prediction changes
+the result (``runs-empty``).
 
-A probe is one run, and training on a GPU is not repeatable here. The config hash and
-the parameter count are the same every time and the losses of the first iteration agree
-to about six digits; everything after the first optimizer step (later losses, seed
-fractions, the number of predicted grasps) differs from run to run. A combination near
-the edge can therefore be ``runs`` in one probe and ``runs-unstable`` in the next.
+A probe is one run. Training on a GPU is not bit-reproducible: the config hash and the
+parameter count are the same every time, and the losses of the first iteration agree to
+about six digits. Everything after the first optimizer step (later losses, seed
+fractions, the number of predicted grasps) differs between runs, and a combination near
+the edge can be ``runs`` in one probe and ``runs-unstable`` in the next.
 
 The learning rate follows the recipe's schedule by default, run over the few epochs of
-the probe. Schedules then treat methods unequally (one decays to 2 % within 20
-iterations, another is still in its warm-up), so ``schedule="constant"`` trains every
-step at the recipe's peak rate instead (:data:`SCHEDULES`, :func:`peak_rates`).
+the probe: one method decays to 2 % within 20 iterations, another is still in its
+warm-up. ``schedule="constant"`` trains every step at the recipe's peak rate
+(:data:`SCHEDULES`, :func:`peak_rates`).
 
     report = probe("experimental/economicgrasp_ptv3_g1b-realsense_10e", iters=20, frames=8)
     report.verdict, report.detail
@@ -69,9 +69,9 @@ __all__ = [
     "probe",
 ]
 
-#: Version of the judgement. A report (and a record of the measured grid) without a
-#: ``judge`` field was judged by the first judge, which had no ``runs-empty`` and reported
-#: none of :data:`JUDGE_FIELDS` except ``no_gradient`` at the granularity of top-level parts.
+#: Version of the result rules. A report (and a record of the measured grid) without a
+#: ``judge`` field follows version 1, which has no ``runs-empty`` and reports none of
+#: :data:`JUDGE_FIELDS` except ``no_gradient`` at the granularity of top-level parts.
 JUDGE = 2
 #: A loss term is ``flat`` when the mean of its last quarter differs from its first active
 #: value by less than this fraction of it.
@@ -110,7 +110,7 @@ SCHEDULES: dict[str, str] = {
         "Scale-Balanced-Grasp, HGGD) is held at its first epoch's value likewise "
         "(`hooks.<i>.decay=1`): decayed over epochs of a few iterations it can reach its "
         "floor of 0.001 within the probe (Scale-Balanced-Grasp's at iteration 73), and the "
-        "running statistics, which prediction normalises with, then stop following the "
+        "running statistics, which prediction normalizes with, then stop following the "
         "weights; training itself does not read them. The optimizer (its weight decay and "
         "its momentum as configured), clipping, accumulation and every other hook are the "
         "recipe's"
@@ -121,7 +121,7 @@ SCHEDULES: dict[str, str] = {
 #: scheduler makes for a run of a few steps.
 _NOMINAL_STEPS = 10_000
 
-#: The verdicts of a probe and what each one means. Exactly one is reported.
+#: The results of a probe and what each one means. Exactly one is reported.
 VERDICTS: dict[str, str] = {
     "runs": (
         "On real frames: the detector was built, every requested training iteration ran "
@@ -132,8 +132,8 @@ VERDICTS: dict[str, str] = {
     ),
     "runs-empty": (
         "As `runs`, except that no probed frame has a grasp: prediction returned one valid "
-        "grasp group for every probed frame and every group is empty. Every stage ran; a "
-        "model trained for a few iterations often keeps no seed. A run that is also unstable "
+        "grasp group for every probed frame and every group is empty. Every stage ran. A "
+        "model trained for a few iterations can keep no seed. A run that is also unstable "
         "is `runs-unstable`."
     ),
     "runs-unstable": (
@@ -156,10 +156,10 @@ VERDICTS: dict[str, str] = {
     "wired": (
         "No real frame was read. On a synthetic table-top scene with random labels the "
         "detector was built, back-propagated a loss through every stage and predicted. "
-        "This shows that the stages connect; it says nothing about real data."
+        "The result shows that the stages connect and carries no information on real data."
     ),
 }
-#: Exit status of ``grasppanda probe`` per verdict. ``wired`` is 0 only when the synthetic
+#: Exit status of ``grasppanda probe`` per result. ``wired`` is 0 only when the synthetic
 #: check was asked for; as a fallback for missing real frames it is 3.
 EXIT_STATUS = {
     "runs": 0,
@@ -196,11 +196,11 @@ TREND_FLAGS: dict[str, str] = {
         "one of them, zeros included"
     ),
 }
-#: What judge 2 adds to a report, field by field. Reported, not judged: none of these
-#: changes the verdict, except that a dead top-level part (an entry of ``no_gradient``
-#: without a dot) makes a run ``runs-unstable``, as it did for the first judge.
+#: What rule version 2 adds to a report, field by field. None of these changes the
+#: result, except that a dead top-level part (an entry of ``no_gradient`` without a dot)
+#: makes a run ``runs-unstable``, as in version 1.
 JUDGE_FIELDS: dict[str, str] = {
-    "judge": f"the version of the judgement, {JUDGE}; absent from a report of the first judge",
+    "judge": f"the version of the result rules, {JUDGE}; absent from a report of version 1",
     "losses_per_iteration": (
         "every loss term and the total `loss` at every completed iteration, to "
         f"{DIGITS} significant digits; null where the detector did not report the term"
@@ -312,14 +312,14 @@ class ProbeReport:
         postprocessing: For the evaluation variant ``post``, when the config has one:
             ``steps`` (component types, in order), ``grasps`` (per predicted frame:
             the number predicted, then the number left after every step) and
-            ``seconds`` (per frame, per step; measured on this machine).
+            ``seconds`` (per frame, per step; measured in this run).
         predicted_frames: Their keys.
         no_gradient: Units of the model that never received a gradient (see
             :data:`JUDGE_FIELDS`); a top-level part when none of its units did (a dead
             stage). Empty when every unit was reached, and when no iteration ran.
         judge, losses_per_iteration, loss_trends, unchanged, units_checked,
-            parts_checked, score_quantiles, learning_rate, lr_factor: What judge 2
-            adds, defined in :data:`JUDGE_FIELDS`.
+            parts_checked, score_quantiles, learning_rate, lr_factor: What rule
+            version 2 adds, defined in :data:`JUDGE_FIELDS`.
         nonfinite: Non-finite values that were met, as sentences.
         failure: Phase, component, exception type and message of a failure.
         refusal: Messages of the config check.
@@ -389,7 +389,7 @@ class _NoRealFrames(Exception):
 
 class ProbeRequestError(ValueError):
     """The probe was asked for something that cannot be run: a split the dataset does not
-    have, or a count below one. A problem of the request, not a verdict about the config."""
+    have, or a count below one. The error concerns the request and not the config."""
 
 
 # -------------------------------------------------------------------------- failures
@@ -502,7 +502,7 @@ def _unit(name: str) -> str:
 
 def dead_parts(no_gradient: Sequence[str]) -> list[str]:
     """The top-level parts of ``no_gradient`` (entries without a dot): parts none of whose
-    units received a gradient. The first judge listed parts only, so its entries all are."""
+    units received a gradient. Records of rule version 1 list parts only."""
     return [name for name in no_gradient if "." not in name]
 
 
@@ -572,7 +572,7 @@ class _Recorder:
             torch.cuda.synchronize(self.device)
 
     def begin(self, observation: Any) -> None:
-        """Called just before the loss of an iteration is computed."""
+        """Called immediately before the loss of an iteration is computed."""
         self._started = time.perf_counter()
         self.waiting.append(self._started - self._mark)
         self.keys.append([str(key) for key in observation.keys])
@@ -813,7 +813,7 @@ def _decaying_momentum(given: Config) -> list[tuple[int, Any, int]]:
     The schedule ``constant`` holds them at the momentum of the first epoch, as it holds
     the learning rate at its peak: the recipe decays the momentum per epoch, an epoch of a
     probe is a few iterations long, and a momentum at its floor of 0.001 leaves the running
-    statistics, which prediction normalises with, where they were while the weights train on.
+    statistics, which prediction normalizes with, where they were while the weights train on.
     """
     from grasppanda.engine.hooks.bn_momentum import BNMomentumHook
 
@@ -895,20 +895,21 @@ def _plan(
     except AssetError as error:
         if "scale_statistic asset" in str(error):
             # A histogram over a whole split: the few frames of a probe leave bins empty,
-            # and the generator refuses that. The reference's own file does not depend on
-            # the split.
+            # and the generator refuses that. The file of the official implementation does not
+            # depend on the split.
             name = cfg["data"]["train"]["dataset"].get("type", "<dataset>").lower()
             section = "data.train.dataset.scale_statistic"
             values = f"{section}.source=legacy_import {section}.reference_sha256=<SHA-256>"
             raise _NoRealFrames(
                 "the width histogram of Scale-Balanced-Grasp (`scale_statistic`) does not "
                 "exist for the frames of the probe, and cannot be built from them: it is a "
-                "statistic of a whole training split. Use the reference's own file, which "
-                "does not depend on the split. If it is imported on this machine, probe with "
+                "statistic of a whole training split. Use the file of the official "
+                "implementation, which does not depend on the split. If it is imported on this "
+                "machine, probe with "
                 f"`--opts {values}`. To import it once: write those two values into a config "
                 f"(`grasppanda compose <config> --opts {values} -o <file>`) and run `grasppanda "
                 f"prepare {name} --scale-statistic --import-legacy --scale-statistic-file "
-                "<statistic/scale_distribution.npy of the reference repository> --config "
+                "<statistic/scale_distribution.npy of the official implementation> --config "
                 "<file>`; the SHA-256 is that of the file "
                 "(configs/scale_balanced_grasp/README.md)."
             ) from None
@@ -951,7 +952,7 @@ def _plan(
             f"value in the recipe's first epoch (hooks.{position}.decay=1). The recipe "
             f"(BNMomentumHook) decays it per epoch to {hook.momentum(floor):g}, which an epoch "
             f"of {per_epoch} iteration(s) reaches at iteration {floor * per_epoch + 1}; from "
-            "there the running statistics that prediction normalises with would stay where "
+            "there the running statistics that prediction normalizes with would stay where "
             "they were while the weights train on."
         )
     section = next((name for name in ("val", "test") if (cfg["data"] or {}).get(name)), None)
@@ -1148,7 +1149,7 @@ def _count_grasps(report: ProbeReport, keys: Sequence[Any], groups: Any) -> None
     """Record the predictions of a batch: one grasp group per frame, finite.
 
     Whether a rotation is orthonormal enough is the detector's own contract (it validates
-    its output with the tolerance its parameterisation needs); the probe checks what any
+    its output with the tolerance its parameterization needs); the probe checks what any
     consumer needs, the type and finiteness.
     """
     from grasppanda.structures import ContractError, GraspGroup
@@ -1180,12 +1181,13 @@ def _count_grasps(report: ProbeReport, keys: Sequence[Any], groups: Any) -> None
 
 
 def _judge(report: ProbeReport, good: str, what: str, predict_frames: int = 1) -> None:
-    """Turn the recorded run into a verdict; ``good`` is the verdict of a clean run.
+    """Turn the recorded run into a result; ``good`` is the result of a clean run.
 
     ``predict_frames`` is how many frames were to be predicted: a run that trained or
     predicted less than it was asked to is not a clean one. A clean run on real frames
-    that predicted no grasp on any frame is ``runs-empty``. What judge 2 adds beyond that
-    (trends, units without a gradient, unchanged parts, scores) is reported, not judged.
+    that predicted no grasp on any frame is ``runs-empty``. What rule version 2 adds beyond
+    that (trends, units without a gradient, unchanged parts, scores) leaves the result
+    unchanged.
     """
     unstable = list(report.nonfinite)
     empty = [index + 1 for index, value in enumerate(report.real_seeds) if value == 0.0]
@@ -1268,7 +1270,7 @@ def probe(
 
     Returns:
         The :class:`ProbeReport`. It never raises for a problem of the config: a refused
-        config, a missing asset and a crash are all verdicts.
+        config, a missing asset and a crash are all results.
 
     Raises:
         ProbeRequestError: The request cannot be run: a count below one, a split the

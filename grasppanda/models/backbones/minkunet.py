@@ -30,16 +30,16 @@ name        ``layers``                  ``planes`` (decoder half)
 
 The encoder half of ``planes`` is 32, 64, 128, 256 in all of them.
 :class:`~grasppanda.models.backbones.sparse_unet.SparseUNet14` is the 14-layer member
-with the widths of the Graspness reference and keeps its own parameter names;
+with the widths of ``graspness_unofficial`` and keeps its own parameter names;
 :class:`~grasppanda.models.backbones.spunet.SpUNet` is Pointcept's network with the 34C
 sizes, whose stride-2 convolutions change the width (a checkpoint of one does not fit
 the other).
 
-Differences from the upstream code: the layers are those of
+Differences from MinkowskiEngine: the layers are those of
 :mod:`grasppanda.ops.sparse` (spconv underneath) instead of MinkowskiEngine's, the
-network is a :class:`~grasppanda.models.base.Backbone` that voxelises a
+network is a :class:`~grasppanda.models.base.Backbone` that voxelizes a
 :class:`~grasppanda.structures.PointSet` and returns one feature per input point, and
-the four stages are built in a loop. Module names are upstream's (``conv0p1s1``,
+the four stages are built in a loop. Module names are those of MinkowskiEngine (``conv0p1s1``,
 ``bn0``, ``block1.0.conv1``, ``convtr4p16s2``, ``final``) so that
 :func:`convert_minkowski_state` only has to re-lay kernels. The equivalence of the
 facade's layers with MinkowskiEngine's is tested for ``SparseUNet14``
@@ -96,7 +96,7 @@ def convert_minkowski_state(state: Mapping[str, Tensor]) -> dict[str, Tensor]:
 
 
 class _BasicBlock(nn.Module):
-    """Two 3³ convolutions with a residual connection (``BasicBlock`` upstream)."""
+    """Two 3³ convolutions with a residual connection (``BasicBlock`` in MinkowskiEngine)."""
 
     expansion = 1
 
@@ -116,7 +116,7 @@ class _BasicBlock(nn.Module):
 
 
 class _Bottleneck(nn.Module):
-    """1×1, 3³, 1×1 with four times the width at the output (``Bottleneck`` upstream)."""
+    """1×1, 3³, 1×1 with four times the width at the output (``Bottleneck`` in MinkowskiEngine)."""
 
     expansion = 4
 
@@ -158,14 +158,14 @@ class MinkUNet(Backbone):
 
     The defaults are MinkUNet34C / Res16UNet34C with the 3³ stem of the PointContrast
     and Contrastive Scene Contexts checkpoints, on a 2 cm grid. For tabletop clouds a
-    finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelise at 0.005 m).
+    finer grid is usual (GSNet, EconomicGrasp and FineGrasp voxelize at 0.005 m).
 
     Args:
         in_channels: Feature channels per point.
         out_channels: Width of the final 1×1 layer with bias. ``None`` leaves the layer
             out and returns the features of the last decoder stage
             (``planes[7]``, times four with bottleneck blocks).
-        voxel_size: Edge length of a voxel in metres. Points are quantised by
+        voxel_size: Edge length of a voxel in meters. Points are quantized by
             ``floor(xyz / voxel_size)``; points sharing a voxel share one feature.
         layers: Residual blocks of the four encoder and the four decoder stages.
         planes: Width of the eight stages (see the table in the module docstring).
@@ -173,16 +173,16 @@ class MinkUNet(Backbone):
         init_dim: Width of the full-resolution stem.
         stem_kernel: Edge of the stem kernel: 5 in MinkUNet, 3 or 5 in Res16UNet
             checkpoints (``conv1_kernel_size``).
-        bn_momentum: Momentum of every batch norm (0.1 upstream; PointContrast trains
+        bn_momentum: Momentum of every batch norm (0.1 in MinkowskiEngine; PointContrast trains
             with 0.05).
         voxel_features: How points sharing a voxel are reduced to one input feature.
-        final_bias: Bias of the final layer (upstream: yes; the distilled networks of
+        final_bias: Bias of the final layer (MinkowskiEngine: yes; the distilled networks of
             OpenScene have none).
         pretrained: Weights to start from: a name of
             ``grasppanda.models.backbones._pretrained.RELEASED`` or a file path. A
             MinkowskiEngine state dict is re-laid by :func:`convert_minkowski_state`.
         pretrained_mismatch: ``error`` refuses when a tensor of the encoder is absent
-            from the file or has another shape there; ``skip`` keeps the initialisation
+            from the file or has another shape there; ``skip`` keeps the initialization
             of such tensors (the stem, when the number of input channels differs).
     """
 
@@ -284,9 +284,9 @@ class MinkUNet(Backbone):
         )
 
     def reset_parameters(self) -> None:
-        """Convolutions as upstream (``kaiming_normal_`` with ``fan_out``): normal with
+        """Convolutions as in MinkowskiEngine (``kaiming_normal_`` with ``fan_out``): normal with
         ``std = sqrt(2 / (out_channels · kernel_volume))``; batch norm: identity. The 1×1
-        layers and the transposed convolutions keep the initialisation of their layer."""
+        layers and the transposed convolutions keep the initialization of their layer."""
         for module in self.modules():
             if isinstance(module, (sparse.SubMConv3d, sparse.SparseConv3d)):
                 out_channels, volume = module.weight.shape[0], module.weight[0, ..., 0].numel()

@@ -133,7 +133,7 @@ def test_integer_millimetres_and_float_metres_are_the_same_scene(point_inference
 
 def test_a_point_cloud_skips_the_image_steps_and_keeps_the_point_steps(point_inferencer, scene):
     cloud = point_inferencer.observe(**camera(scene)).full_points.coords.numpy()
-    holes = np.concatenate([cloud, np.full((3, 3), np.nan)])  # an organised cloud marks holes so
+    holes = np.concatenate([cloud, np.full((3, 3), np.nan)])  # an organized cloud marks holes so
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         observation = point_inferencer.observe(points=holes)
@@ -157,7 +157,7 @@ def test_an_image_method_gets_its_images_and_seeded_draws(image_inferencer, scen
     observation = image_inferencer.observe(**arguments)
     assert observation.rgb.shape == (1, 3, 180, 320) and float(observation.rgb.max()) <= 1.0
     assert observation.depth.shape == (1, 180, 320) and observation.full_points is None
-    assert np.isclose(float(observation.depth.max()), scene.depth.max() / 1000.0)  # metres
+    assert np.isclose(float(observation.depth.max()), scene.depth.max() / 1000.0)  # meters
     assert len(observation.points) == 512
     first = image_inferencer(**arguments).to_graspnet_array()
     assert np.array_equal(first, image_inferencer(**arguments).to_graspnet_array())  # same draw
@@ -189,14 +189,14 @@ def test_missing_inputs_are_named(image_inferencer, point_inferencer, scene):
     depth = {"depth": scene.depth, "depth_scale": 1000.0}
     with pytest.raises(InputError, match=r"needs the intrinsics.*--intrinsics fx,fy,cx,cy"):
         point_inferencer(**depth)
-    with pytest.raises(InputError, match=r"ImageToyDetector reads the colour image.*rgb="):
+    with pytest.raises(InputError, match=r"ImageToyDetector reads the color image.*rgb="):
         image_inferencer(**depth, intrinsics=scene.intrinsics)
     with pytest.raises(InputError) as raised:
         image_inferencer(points=np.random.default_rng(0).uniform(0.3, 0.6, size=(2000, 3)))
     message = str(raised.value)
     assert "ImageToyDetector reads depth, intrinsics, points, rgb" in message
     assert "the points input provides points" in message
-    assert "rgb: the colour image" in message and "depth: a depth image" in message
+    assert "rgb: the color image" in message and "depth: a depth image" in message
     with pytest.raises(InputError, match="exactly one input.*got none"):
         point_inferencer()
     with pytest.raises(InputError, match="exactly one input.*depth and points"):
@@ -204,9 +204,11 @@ def test_missing_inputs_are_named(image_inferencer, point_inferencer, scene):
 
 
 def test_a_depth_image_in_the_wrong_unit_is_refused_with_the_fix(point_inferencer, scene):
-    with pytest.raises(InputError, match=r"probably millimetres: pass depth_scale=1000"):
-        point_inferencer(depth=scene.depth, intrinsics=scene.intrinsics)  # default: metres
-    with pytest.raises(InputError, match="units per\\s+metre"):
+    with pytest.raises(
+        InputError, match=r"Depth in millimeters gives such values: pass depth_scale=1000"
+    ):
+        point_inferencer(depth=scene.depth, intrinsics=scene.intrinsics)  # default: meters
+    with pytest.raises(InputError, match="units per\\s+meter"):
         point_inferencer(depth=scene.depth / 1000.0, intrinsics=scene.intrinsics, depth_scale=1000)
     with pytest.raises(InputError, match="divided by 1000"):
         point_inferencer(points=np.random.default_rng(0).uniform(300, 600, size=(500, 3)))

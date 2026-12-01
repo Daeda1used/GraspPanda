@@ -1,6 +1,6 @@
 {
  "about": {
-  "what": "The loss of every iteration of every probe of judge 2 in measured_combinations.json: per cell, per loss term and for the total `loss`, every loss term and the total `loss` at every completed iteration, to 4 significant digits; null where the detector did not report the term. Written by `python -m tools.probe_grid export`; the record of a cell holds the trend computed from these values. No number here is an accuracy.",
+  "what": "The loss of every iteration of every probe of judge 2 in measured_combinations.json: per cell, per loss term and for the total `loss`, every loss term and the total `loss` at every completed iteration, to 4 significant digits; null where the detector did not report the term. Written by `python -m tools.probe_grid export`; the record of a cell holds the trend computed from these values. The values are losses, not accuracies.",
   "records": "measured_combinations.json"
  },
  "cells": [

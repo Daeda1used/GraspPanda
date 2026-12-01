@@ -48,7 +48,7 @@ CAMERAS = ("realsense", "kinect")
 
 
 def quaternion_to_matrix(w: float, x: float, y: float, z: float) -> np.ndarray:
-    """Rotation matrix of a quaternion that need not be normalised (float64)."""
+    """Rotation matrix of a quaternion that need not be normalized (float64)."""
     scale = 2.0 / (w * w + x * x + y * y + z * z)
     return np.array(
         [
@@ -225,7 +225,7 @@ class GraspNet1B(GraspSceneDataset):
             frame.rgb = read_image(directory / "rgb" / f"{key.frame:04d}.png")
             if frame.rgb.shape != (*self.image_size, 3):
                 raise ContractError(
-                    f"{key}: colour image is {frame.rgb.shape}, expected {(*self.image_size, 3)}"
+                    f"{key}: color image is {frame.rgb.shape}, expected {(*self.image_size, 3)}"
                 )
         if self.reads_ground_truth:
             frame.segmentation = read_image(directory / "label" / f"{key.frame:04d}.png")

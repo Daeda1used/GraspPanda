@@ -125,7 +125,7 @@ def as_transform(value: Sequence[Sequence[float]] | str, name: str) -> Tensor:
     if error > 1e-4 or float(torch.linalg.det(rotation)) < 0 or float(last.abs().max()) > 1e-6:
         raise ValueError(
             f"{name}: the transform is not rigid (rotation part deviates from an orthonormal "
-            f"matrix by {error:.2e}, or the last row is not [0, 0, 0, 1]). Lengths are metres."
+            f"matrix by {error:.2e}, or the last row is not [0, 0, 0, 1]). Lengths are meters."
         )
     return matrix
 
@@ -137,7 +137,7 @@ def fit_plane(
 
     Returns:
         ``(plane, inlier_fraction)`` with ``plane = [a, b, c, d]`` such that
-        ``a·x + b·y + c·z + d`` is the signed distance of a point in metres, positive on
+        ``a·x + b·y + c·z + d`` is the signed distance of a point in meters, positive on
         the side of the origin (the camera, for a cloud in the camera frame).
     """
     cloud = points.double()

@@ -1,9 +1,9 @@
 """Record reference values from the official GraspNet evaluator (the parity oracle).
 
-GraspPanda re-implements the GraspNet-1Billion evaluator (``docs/design/ARCHITECTURE.md``
-§11). This script is the other half of the parity gate: it runs the *official*
-``graspnetAPI`` and stores what it computes, stage by stage, so that
-``tests/integration/test_eval_parity.py`` can compare value for value.
+GraspPanda re-implements the GraspNet-1Billion evaluator
+(``docs/design/ARCHITECTURE.md``, "Evaluation"). This script is the other half of the
+parity gate: it runs the *official* ``graspnetAPI`` and stores what it computes, stage by
+stage, so that ``tests/integration/test_eval_parity.py`` can compare value for value.
 
 It must be executed with an interpreter that has the official packages installed
 (``graspnetAPI`` 1.2.x, ``grasp_nms``, ``open3d``), i.e. ``$GRASPPANDA_ORACLE_PYTHON``,

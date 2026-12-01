@@ -4,22 +4,31 @@ title: Trained combinations
 
 # Trained combinations
 
-A swap that [runs](measured_combinations.md) and
-[passes the training check](learns_like_reference.md) has not shown one point of AP.
-Here a few are trained to the end of their recipe and scored on the whole GraspNet-1Billion
-test split, as the [model zoo](../model_zoo.md) scores a method. It is the one check that
-measures what a swap is worth, and so the one that says what the two cheaper checks are
-worth.
+AP of method configs with one replaced component, trained with the recipe of the method config
+and evaluated on the complete test split of GraspNet-1Billion.
 
-**One training per row, seed 0.** Trained three times from one config and seed, GSNet
-moved by up to 1.12 AP and EconomicGrasp by up to 1.75: a difference below about 1 AP is
-not a finding.
+## Protocol {#protocol}
+
+- **Training**: `grasppanda train` with the recipe of the method config, GraspNet-1Billion
+  training split, RealSense, seed 0. GSNet and EconomicGrasp: 10 epochs. GraspNet-baseline:
+  18 epochs.
+- **Evaluation**: `grasppanda test` on the complete test split, RealSense, 23,040 frames.
+- **Records**: `projects/encoder_comparison/records/` and `projects/finegrasp_ablation/records/`.
+
+## Columns {#columns}
+
+- **Collision filter off**, **On**: AP (%) on test seen / test similar / test novel, without
+  and with the collision filter of the config.
+- **Parameters**: parameters of the model, in millions.
+- **Loss**: total training loss over the last epoch. Values compare within one table.
+- **Recipe**: `GSNet's` is the recipe of `gsnet_sunet14_g1b-realsense_10e`. `one-cycle` is the
+  preset `adamw-onecycle`: AdamW, weight decay 0.05, warm-up over the first 5 % of the steps,
+  cosine decay.
 
 ## Scene encoders under GSNet {#encoders}
 
-GSNet with another scene encoder and nothing else changed: the recipe, the data and the
-evaluator are GSNet's. AP on RealSense, 23,040 frames, as seen / similar / novel; *Loss* is
-the total training loss over the last epoch. `sunet14` is the encoder GSNet ships.
+`gsnet_sunet14_g1b-realsense_10e` with the scene encoder replaced. `sunet14` is the scene
+encoder of the method config.
 
 <div class="gp-figures" markdown>
 
@@ -27,20 +36,10 @@ the total training loss over the last epoch. `sunet14` is the encoder GSNet ship
 
 </div>
 
-- **SpUNet: no difference shown.** With 2.6 times the parameters it ends 0.2 to 0.7 AP below
-  the shipped encoder, inside what one seed moves.
-- **PTv3: 10.4 AP lower on seen scenes, and under-trained.** After ten epochs its training
-  loss, 0.96, is above the shipped encoder's after five, 0.85. GSNet's recipe is Adam at 1e-3
-  from the first step, without weight decay, tuned for a sparse CNN: the row measures an
-  encoder under a recipe made for another one.
-- **LitePT: 14.2 AP lower on seen scenes, and unsteady.** Its training loss rose from 1.34
-  after the second epoch to 1.66 after the fourth, and ends at 1.18.
+## Scene encoders and recipes under GSNet {#recipe}
 
-### Encoder or recipe {#recipe}
-
-The shipped encoder, PTv3 and LitePT again, under the recipe PTv3 is trained with
-elsewhere: the preset [`adamw-onecycle`](../slots/recipe.md), AdamW with weight decay, a
-warm-up, then a cosine down to almost zero (*one-cycle* below).
+The encoders of the previous table under the recipe of GSNet and under the preset
+`adamw-onecycle`.
 
 <div class="gp-figures" markdown>
 
@@ -48,20 +47,10 @@ warm-up, then a cosine down to almost zero (*one-cycle* below).
 
 </div>
 
-- **Shipped encoder: the recipe is not shown to matter.** +0.95 AP on seen and −0.59 on
-  novel scenes without the collision filter, inside what one seed moves.
-- **PTv3: the recipe was more than half of the gap.** It gains 6.8 AP on seen scenes and
-  ends 4.6 AP below the shipped encoder under the same recipe; on novel scenes the two are
-  0.25 apart. Its loss, 0.84, stays above the shipped encoder's 0.74.
-- **LitePT: steadier, and a third of the gap closed.** Its loss now falls in every epoch
-  and ends at 1.02. It gains 5.7 AP on seen scenes and ends 9.5 AP below the shipped
-  encoder under the same recipe.
+## PTv3 under EconomicGrasp {#economicgrasp}
 
-## The same swap under EconomicGrasp {#economicgrasp}
-
-EconomicGrasp with PTv3 and nothing else changed, under EconomicGrasp's recipe: Adam at 1e-3
-as GSNet's, on a cosine that ends at zero. The first row is the
-[model zoo's](../model_zoo.md).
+`economicgrasp_sunet14_g1b-realsense_10e` and
+`economicgrasp_ptv3_g1b-realsense_10e`, with the recipe of EconomicGrasp.
 
 <div class="gp-figures" markdown>
 
@@ -69,18 +58,12 @@ as GSNet's, on a cosine that ends at zero. The first row is the
 
 </div>
 
-- **PTv3: 3.8 AP lower on seen scenes.** The gap GSNet keeps under one-cycle (4.6), not the
-  one under its own recipe (10.4). Both recipes with the smaller gap anneal the rate to
-  almost zero; one run each does not say that this is why. Three trainings of the first
-  row lie within 0.50 AP on seen scenes: the gap is not their spread.
-- **Under-trained here too.** After ten epochs its loss, 3.31, is where the shipped encoder
-  was after four (3.33).
+## Sparse U-Net under GraspNet-baseline {#graspnet-baseline}
 
-## GSNet's encoder under GraspNet-baseline {#graspnet-baseline}
-
-The swap the other way: GraspNet-baseline with GSNet's sparse U-Net in place of its
-PointNet++ and nothing else changed, under GraspNet-baseline's recipe. The first row is the
-[model zoo's](../model_zoo.md).
+`graspnet-baseline_pointnet2_g1b-realsense_18e` and
+`graspnet-baseline_sunet14-fps_g1b-realsense_18e`, with the recipe of GraspNet-baseline. In the
+second config the adapter `FurthestPointSubsample` keeps 1,024 points of the sparse U-Net output
+as seeds, as PointNet++ does.
 
 <div class="gp-figures" markdown>
 
@@ -88,36 +71,17 @@ PointNet++ and nothing else changed, under GraspNet-baseline's recipe. The first
 
 </div>
 
-- **The sparse U-Net: 0.5 to 1.7 AP higher on every split.** GraspNet-baseline was trained
-  once, and training again moves two other methods by up to 1.12 and 1.75 AP: likely a
-  gain, not shown.
-- **Not what separates the two methods.** With the same encoder GSNet ends at 68.83 AP on
-  seen scenes and GraspNet-baseline at 32.41: of the 37.07 AP between them, the encoder
-  accounts for 0.65.
+## FineGrasp changes under EconomicGrasp {#finegrasp}
 
-## What the cheaper checks had said {#cheaper-checks}
+`economicgrasp_sunet14_g1b-realsense_10e` with the changes of FineGrasp, each alone and in
+combination, with the recipe of EconomicGrasp. The row `all` has the model and data of
+`finegrasp_sunet14_g1b-realsense_10e`.
 
-<div class="gp-figures" markdown>
-
-| Swap | [Measured combinations](measured_combinations.md) | [Training comparison](learns_like_reference.md) | Trained in full: seen, filter off |
-|---|---|---|---|
-| `spunet` | runs | on a par | −0.62 AP, within a seed |
-| `ptv3` | runs | on a par | −10.39 AP; −4.56 under one-cycle |
-| `litept` | runs | on a par | −14.23 AP; −9.47 under one-cycle |
-
-</div>
-
-All three passed both, and so did PTv3 under EconomicGrasp. In 250 iterations on eight
-frames PTv3 under GSNet brought the graspness loss lower than the shipped encoder did; over
-ten epochs on 25,600 frames it fell behind. The short checks sort out the combinations that
-fail or diverge. They do not rank the ones that pass.
-
-## FineGrasp's changes, one at a time {#finegrasp}
-
-FineGrasp is EconomicGrasp with three changes, each a group of config entries: graspness
-normalised per object, normals as encoder input, and a crop at four radii. Each is switched
-on alone, and all three together, under EconomicGrasp's recipe. A row *trained again*
-repeats the row above it from the same config and seed: the yardstick.
+| Change | Config entries |
+|---|---|
+| `graspness` | graspness normalized per object: `graspness.normalization: instance` |
+| `normals` | point normals as encoder input: `model.point_features`, `backbone.in_channels`, two data transforms |
+| `multi-scale` | crop at 4 radii, fused by attention: `MultiScaleGroup` as `model.grouper` |
 
 <div class="gp-figures" markdown>
 
@@ -125,28 +89,29 @@ repeats the row above it from the same config and seed: the yardstick.
 
 </div>
 
-- **No change alone shows a gain; two show a loss.** `graspness` ends +0.66 / −0.16 / +0.47
-  AP from EconomicGrasp between the means; `normals` ends below all three trainings of
-  EconomicGrasp on seen scenes, by 0.75 to 1.29 AP; `multi-scale` below all three on every
-  split, by 1.41 / 3.35 / 1.97 AP between the means.
-- **All three: no difference from EconomicGrasp is shown.** Trained twice, it ends
-  +0.83 / −0.20 / −0.13 AP from EconomicGrasp between the means. That is 1.0 to 3.3 AP below
-  the authors' checkpoint, where FineGrasp with its own recipe is 1.2 to 3.1 below: the
-  recipe does not explain the gap.
-- **The crop needs both other changes.** With per-object graspness alone it still ends below
-  all three trainings of EconomicGrasp on every split, with normals alone on similar scenes
-  only, one run each; with both it loses nothing.
-- **Trainings spread.** Those of EconomicGrasp, `multi-scale` and `all` lie up to 1.75, 1.95
-  and 1.29 AP apart.
+## Notes
 
-## Run it {#run}
+- Each row is one training with seed 0. A row *trained again* or *trained a third time*
+  repeats the row above it with the same config and seed.
+- Three trainings of GSNet with the same config and seed differ by up to 1.12 AP. Three
+  trainings of EconomicGrasp differ by up to 1.75 AP.
+- Two trainings of `multi-scale` differ by up to 1.95 AP. Two trainings of `all` differ by up
+  to 1.29 AP.
+- The `sunet14` rows under GSNet are the training `run3` of the method config
+  (`configs/gsnet/repeats/`). The model zoo lists another training of the same config.
+- The `sunet14` row under EconomicGrasp, the row `none: EconomicGrasp` and the `pointnet2` row
+  under GraspNet-baseline are the retrained rows of the [model zoo](../model_zoo.md).
+- The retrained weights are not released.
 
-Each experiment is a sweep file under
-[`projects/`](https://github.com/Daeda1used/GraspPanda/tree/main/projects), with no code
-beside it and the result records of every row:
+## Usage {#run}
+
+Each comparison is a sweep file under
+[`projects/`](https://github.com/Daeda1used/GraspPanda/tree/main/projects):
 
 ```bash
 grasppanda sweep projects/encoder_comparison/gsnet_encoders.yaml --gpus 0,1,2,3 \
+    --opts evaluation.num_workers=8
+grasppanda sweep projects/encoder_comparison/gsnet_recipe.yaml --gpus 0,1,2 \
     --opts evaluation.num_workers=8
 grasppanda sweep projects/finegrasp_ablation/changes.yaml --gpus 0,1,2,3 \
     --opts evaluation.num_workers=8

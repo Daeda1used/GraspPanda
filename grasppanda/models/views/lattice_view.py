@@ -67,7 +67,7 @@ class _LatticeStage(ViewStage):
 
     label_formats = ("dense", "compact")
     applies_seed_weights = True
-    #: ``target: score`` regresses a normalised graspness per view (a `unit` term, read
+    #: ``target: score`` regresses a normalized graspness per view (a `unit` term, read
     #: only by ranking, min-max and softmax, so a loss may train it as a logit);
     #: ``target: best_view`` classifies the best view (a `class` term).
     loss_terms: ClassVar[dict[str, str]] = {"loss": "unit"}
@@ -215,7 +215,7 @@ class _LatticeStage(ViewStage):
     @torch.no_grad()
     def soft_direction(self, logits: Tensor) -> Tensor:
         """``(M, 3)`` soft-arg-max direction: the softmax-weighted mean of the view
-        directions (of the ``top_k`` best views when set), renormalised.
+        directions (of the ``top_k`` best views when set), renormalized.
 
         Where the mean vanishes (opposite views of equal weight) the best view is used.
         """
@@ -236,7 +236,7 @@ class _LatticeStage(ViewStage):
         """Target, supervised seeds ``(M,)`` and seed weights (or ``None``).
 
         ``target: score`` gives ``(M, V)`` graspness of the prediction views, min-max
-        normalised per seed; ``target: best_view`` gives the ``(M,)`` index of the best
+        normalized per seed; ``target: best_view`` gives the ``(M,)`` index of the best
         prediction view and supervises only seeds that have a graspable view.
         """
         name = type(self).__name__
@@ -289,15 +289,15 @@ class _LatticeStage(ViewStage):
 _OPTIONS = """hemisphere: Keep only the views whose approach points away from the camera (camera
             ``z`` of the approach above 0), as RGB Matters does with 60 of 120 views.
         target: ``score`` regresses a score for every view (the view-wise graspness of
-            GSNet, min-max normalised per seed); ``best_view`` classifies which view is
+            GSNet, min-max normalized per seed); ``best_view`` classifies which view is
             the best one (softmax over the views).
         selection: Read-out in evaluation mode. ``argmax`` takes the best view;
             ``soft_argmax`` returns the softmax-weighted mean direction of the ``top_k``
             best views (all views when ``top_k`` is null), a direction between lattice
             points.
         train_selection: Choice in training mode. ``multinomial`` draws a view with
-            probability proportional to the detached, min-max normalised scores (the
-            GSNet reference); ``topk`` does the same among the ``top_k`` best views only;
+            probability proportional to the detached, min-max normalized scores (as in
+            ``graspness_unofficial``); ``topk`` does the same among the ``top_k`` best views only;
             ``argmax`` takes the best view.
         top_k: Number of best views used by ``soft_argmax`` and ``topk``.
         temperature: Softmax temperature of ``soft_argmax``. Scores regressed with
@@ -309,7 +309,7 @@ _OPTIONS = """hemisphere: Keep only the views whose approach points away from th
             the best view, so near misses are cheap. 0 switches it off.
         label_views: Size of the Fibonacci lattice the grasp labels are indexed by (300
             for GraspNet-1Billion and GraspClutter6D). Not a free choice.
-        max_friction: A labelled grasp counts towards the graspness of its view when its
+        max_friction: A labeled grasp counts towards the graspness of its view when its
             friction coefficient lies in ``(0, max_friction]``. Compact labels must have
             been encoded with the same value.
         residual: Add the hidden features of the stage to the seed features that the
@@ -335,10 +335,10 @@ class LatticeViewStage(_LatticeStage):
 
     status = "tested"
     source = (
-        "view scoring of GraspNet-1Billion (Fang et al., CVPR 2020) and GSNet (Wang et al., "
-        "ICCV 2021) on a free lattice, written for GraspPanda; hemisphere template and "
-        "angular class loss of RGB Matters (Gou et al., ICRA 2021), the loss adapted from "
-        "GouMinghao/rgb_matters@2e176728f6, MIT"
+        "GraspPanda implementation of the view scoring of GraspNet-1Billion (Fang et al., "
+        "CVPR 2020) and GSNet (Wang et al., ICCV 2021) on a free lattice; hemisphere "
+        "template and angular class loss of RGB Matters (Gou et al., ICRA 2021), the loss "
+        "adapted from GouMinghao/rgb_matters@2e176728f6, MIT"
     )
 
     @classmethod
@@ -397,7 +397,7 @@ class IcosphereViewStage(_LatticeStage):
     __doc__ = f"""Score the vertices of a subdivided icosahedron (through ``trimesh``).
 
     12, 42, 162, 642 or 2562 nearly evenly spaced views for ``subdivisions`` 0 to 4.
-    Every vertex has five or six neighbours at nearly the same distance, which a
+    Every vertex has five or six neighbors at nearly the same distance, which a
     Fibonacci lattice does not offer; the views are supervised from the 300-view labels.
 
     Args:
@@ -446,7 +446,7 @@ class IcosphereViewStage(_LatticeStage):
 
 @VIEWS.register()
 class HealpixViewStage(_LatticeStage):
-    __doc__ = f"""Score the pixel centres of a HEALPix grid (through ``healpix``).
+    __doc__ = f"""Score the pixel centers of a HEALPix grid (through ``healpix``).
 
     ``12 · nside**2`` views of exactly equal area on rings of constant latitude
     (Górski et al., ApJ 2005): 48, 192, 300, 768 for ``nside`` 2, 4, 5, 8. ``nside: 5``

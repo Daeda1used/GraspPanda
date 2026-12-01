@@ -5,7 +5,7 @@ Every swappable piece of GraspPanda is a class registered in exactly one flat
 registry that owns the slot it sits in; the owner is decided by the parent's type
 annotation (``Cfg[Backbone]``), never by searching every registry for a name.
 
-Design notes (see ``docs/design/ARCHITECTURE.md`` §6):
+Behavior (``docs/design/ARCHITECTURE.md``, "Registry and builder"):
 
 * Lookup is lazy: the first ``get`` imports every module below the registry's
   package, so adding a file is enough to register a component.

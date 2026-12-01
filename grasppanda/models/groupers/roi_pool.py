@@ -1,4 +1,4 @@
-# Copyright (c) OpenPCDet authors (OpenMMLab). The licence file names no holder; the pooling
+# Copyright (c) OpenPCDet authors (OpenMMLab). The license file names no holder; the pooling
 # kernels are signed "Written by Shaoshuai Shi".
 # Adapted for GraspPanda from https://github.com/open-mmlab/OpenPCDet @ 233f849 (Apache-2.0):
 # pcdet/models/roi_heads/pvrcnn_head.py (roi_grid_pool, get_dense_grid_points),
@@ -6,7 +6,7 @@
 # pcdet/models/backbones_3d/pfe/voxel_set_abstraction.py (raw-point source and fusion).
 # Changes: the region is the gripper-aligned box of a seed instead of a yaw-only detection
 # box; the CUDA extensions are replaced by grasppanda.ops and scatter operations of
-# PyTorch; neighbour offsets are written in the crop frame; the sparse convolutions that
+# PyTorch; neighbor offsets are written in the crop frame; the sparse convolutions that
 # follow RoI-aware pooling in Part-A2 are replaced by a linear layer per cell.
 """Region pooling of two-stage 3-D detectors, on a gripper-aligned region per seed.
 
@@ -26,8 +26,8 @@ axis, ``|y|, |z| < radius``), so their pooling operators are groupers of this sk
   seed's own feature by a linear layer.
 
 The first two group among the seeds, the third over the scene cloud; all return
-``(seed, channel)`` features. They were written for LiDAR detection: no grasp detector
-is known to use them, and nothing here says how accurate a grasp model with them is.
+``(seed, channel)`` features. They come from LiDAR detection; no published grasp
+detector uses them, and no AP is measured for a grasp model with them.
 """
 
 from __future__ import annotations
@@ -80,20 +80,20 @@ def _check_box(name: str, radius: float, hmin: float, hmax: float, grid_size: in
 class RoIGridGroup(Grouper):
     """RoI-grid pooling (PV-RCNN) on the gripper-aligned box of every seed.
 
-    ``grid_size³`` grid points are placed at the cell centres of the box. Every grid
+    ``grid_size³`` grid points are placed at the cell centers of the box. Every grid
     point gathers up to ``nsample`` seeds within ``pool_radius``; their features, with
     the offset to the grid point in the crop frame divided by ``pool_radius``, pass a
-    shared MLP and a maximum. A grid point without neighbours yields zeros. The grid
+    shared MLP and a maximum. A grid point without neighbors yields zeros. The grid
     features of a seed, in x-y-z order of the crop frame, are flattened and reduced by
     ``fc_channels``.
 
     Args:
-        radius: Half the side of the box across the approach axis, metres.
-        hmin: Near end of the box along the approach axis, metres.
-        hmax: Far end of the box along the approach axis, metres.
+        radius: Half the side of the box across the approach axis, meters.
+        hmin: Near end of the box along the approach axis, meters.
+        hmax: Far end of the box along the approach axis, meters.
         grid_size: Grid points per side.
-        pool_radius: Radius of the ball around a grid point, metres.
-        nsample: Neighbours per grid point.
+        pool_radius: Radius of the ball around a grid point, meters.
+        nsample: Neighbors per grid point.
         mlp_channels: Widths of the shared MLP at the grid points.
         fc_channels: Widths of the layers after flattening; the last is ``out_channels``.
         in_channels: Channels of the seed features; injected by the detector.
@@ -135,7 +135,7 @@ class RoIGridGroup(Grouper):
         self.fc = _shared_mlp([grid_size**3 * int(mlp_channels[-1]), *fc_channels])
 
     def grid_points(self, like: Tensor) -> Tensor:
-        """``(grid_size³, 3)`` grid points in the crop frame, metres (cell centres)."""
+        """``(grid_size³, 3)`` grid points in the crop frame, meters (cell centers)."""
         steps = (torch.arange(self.grid_size, device=like.device, dtype=like.dtype) + 0.5) / (
             self.grid_size
         )
@@ -181,12 +181,12 @@ class RoIAwareGroup(Grouper):
     and the mean position (relative to the box, in units of ``radius``) of its points; a
     cell without points is zero. Every cell passes a linear layer, and the cells, in x-y-z
     order, are flattened and reduced by ``fc_channels``. (Part-A² applies sparse
-    convolutions to the cells; a linear layer per cell stands in for them here.)
+    convolutions to the cells; a linear layer per cell stands in for them in this class.)
 
     Args:
-        radius: Half the side of the box across the approach axis, metres.
-        hmin: Near end of the box along the approach axis, metres.
-        hmax: Far end of the box along the approach axis, metres.
+        radius: Half the side of the box across the approach axis, meters.
+        hmin: Near end of the box along the approach axis, meters.
+        hmax: Far end of the box along the approach axis, meters.
         grid_size: Cells per side.
         nsample: Points of a box that are pooled (the first in index order).
         cell_channels: Width of the linear layer of a cell.
@@ -291,7 +291,7 @@ class VoxelSetAbstractionGroup(Grouper):
     scene and the seeds, which stand for the first and the last of those.
 
     Args:
-        radii: Ball radii in metres.
+        radii: Ball radii in meters.
         nsample: Scene points per ball, one entry per radius.
         mlp_channels: Widths of the shared MLP of every radius.
         scene_features: Read the features of the scene points too. Only a dense encoder

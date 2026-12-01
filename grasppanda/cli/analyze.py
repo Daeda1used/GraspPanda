@@ -1,6 +1,6 @@
-"""``grasppanda analyze``: where the AP of a result comes from, and how two results differ.
+"""``grasppanda analyze``: break down the AP of a result and compare two results.
 
-    grasppanda analyze <run directory | results directory | record.json> ... [--variant NAME]
+    grasppanda analyze <run directory | results directory | record file> ... [--variant NAME]
     grasppanda analyze --compare A B [--variant NAME] [--plot diff.png]
 
 It reads result records (``<run>/results/<variant>.json``, written by ``grasppanda
@@ -95,7 +95,7 @@ def _results_directory(path: Path) -> tuple[Path, str]:
             )
             return epochs[-1], note
         raise AnalyzeError(
-            f"{results} holds no result record; was the run scored (grasppanda test)?"
+            f"{results} holds no result record; `grasppanda test` writes the records of a run"
         )
     if any(_is_record(file) for file in path.glob("*.json")):
         return path, ""
@@ -321,9 +321,7 @@ def _count_lines(loaded: Loaded) -> list[str]:
                 f"removed {100.0 * (raw_read - read) / raw_read:.1f} % in total"
             )
         if record.postprocessing:
-            lines.append(
-                "per-step counts are not in this record (it was written before they were recorded)"
-            )
+            lines.append("per-step counts are not in this record")
     else:
         lines.append("grasp counts are not recorded by this evaluator")
     if "empty_predictions" in info:
@@ -463,7 +461,7 @@ def report(loaded: Loaded, *, scenes: int = 5, objects: int = 10) -> str:
         unit = info.get("metric_unit")
         out.append(f"  metrics         {metrics}" + (f"   ({unit})" if unit else ""))
 
-    out += ["", "Where the precision comes from"]
+    out += ["", "Precision by friction threshold"]
     heads = (
         [f"μ≤{value:g}" for value in frictions]
         if frictions
@@ -494,8 +492,8 @@ def report(loaded: Loaded, *, scenes: int = 5, objects: int = 10) -> str:
     else:
         out += [
             "",
-            "This record has no breakdown by cause and object (it predates it, or its evaluator has "
-            "none): score the run again with `grasppanda test` to get one.",
+            "This record has no breakdown by cause and object. `grasppanda test` writes one "
+            "when the evaluator provides it.",
         ]
 
     splits = _split_rows(record)
@@ -665,7 +663,7 @@ def compare(first: Loaded, second: Loaded, *, scenes: int = 10) -> tuple[str, di
         f"p = {numbers['p_sign']:.3g}",
     ]
     if len(common) < 10:
-        out.append(f"  only {len(common)} scenes: read the interval as a rough guide")
+        out.append(f"  only {len(common)} scenes; the interval is approximate")
     shown = names if scenes <= 0 else names[:scenes]
     body = [
         [

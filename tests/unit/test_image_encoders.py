@@ -209,7 +209,7 @@ def test_every_image_encoder_preset_is_a_cell_and_passes_the_config_check():
             result = compose(HGGD_CONFIG, [f"image_encoder={name}"], accept)
         assert result.accepted, (name, result.issues)
         # A preset never fetches weights under non-commercial terms unasked.
-        if "NON-COMMERCIAL" in preset.path.read_text(encoding="utf-8"):
+        if "(non-commercial)" in preset.path.read_text(encoding="utf-8"):
             assert preset.node.get("pretrained") is False, name
 
 

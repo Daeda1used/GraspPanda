@@ -33,7 +33,7 @@ def fetch(url: str | None, sha256: str, *, cache_dir: str | Path | None = None) 
     """
     if not url:  # a zoo entry of retrained weights that are not released has no url
         raise ValueError(
-            f"there is no url to fetch the weights with sha256 {sha256} from: they are not released"
+            f"there is no url to fetch the weights with sha256 {sha256} from; these weights are not released"
         )
     sha256 = sha256.lower()
     directory = Path(cache_dir) if cache_dir else cache_root() / "weights"

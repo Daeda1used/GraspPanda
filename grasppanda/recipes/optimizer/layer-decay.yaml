@@ -9,7 +9,7 @@
 #   0.75 ** L of the rate, so use a value nearer 1 for deep encoders.
 # * layer_decay_depth: 2 counts the children of the encoder's children as layers;
 #   `grasppanda.engine.optimizers.layer_names(model.backbone)` lists them. In a U-Net the
-#   decoder is registered after the encoder and therefore counts as later layers.
+#   decoder is registered after the encoder and counts as later layers.
 # * lr: the value is a starting point for batches of 4 frames of 15000 points. It replaces
 #   the method's own optimizer: Adam at 1e-3 for GraspNet-baseline, GSNet, Scale-Balanced-Grasp
 #   and EconomicGrasp, Adam at 8e-3 for FineGrasp, AdamW at 1e-2 for HGGD; compare with that.

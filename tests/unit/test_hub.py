@@ -59,7 +59,7 @@ def test_measured_results_need_evidence(write):
         load_metafile(write("demo/metafile.yaml", text))
     found = {issue.path: issue.message for issue in error.value.issues}
     assert "cannot have an unknown collision filter" in found["models.0.results.0.collision_filter"]
-    assert "it is the evidence" in found["models.0.results.0.record"]
+    assert "is required for a 'reproduced' result" in found["models.0.results.0.record"]
     assert "needs the model's weights entry" in found["models.0.results.0"]
 
 
@@ -256,7 +256,8 @@ def test_a_measured_row_needs_the_weights_of_its_kind(write):
 
 def test_fetch_refuses_an_entry_without_a_url_with_a_reason(tmp_path):
     with pytest.raises(
-        ValueError, match="no url to fetch the weights with sha256 b+ from: they are not released"
+        ValueError,
+        match="no url to fetch the weights with sha256 b+ from; these weights are not released",
     ):
         fetch(None, "b" * 64, cache_dir=tmp_path / "cache")
     assert not (tmp_path / "cache").exists()

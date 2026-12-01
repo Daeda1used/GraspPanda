@@ -8,13 +8,13 @@ voxels, exceeds a threshold.
 
 It is unrelated to the collision *check* of the benchmark evaluator, which uses
 ground-truth meshes and is part of scoring. Applying this filter changes reported
-numbers, so results are always labelled with whether it ran.
+numbers, so results are always labeled with whether it ran.
 
 The filter reads ``observation.full_points``, the cloud before the network's point
 budget was applied. Its voxel size is its own parameter and has nothing to do with the
-voxel size of a sparse backbone (``docs/design/ARCHITECTURE.md`` §8.6).
+voxel size of a sparse backbone (``docs/design/ARCHITECTURE.md``, "Ownership of constants").
 
-Two kinds of reference test script ship a filter of this kind, and they differ in more
+The test scripts of two official implementations ship a filter of this kind, and they differ in more
 than their constants. The defaults are the filter of the GraspNet-baseline test script,
 which GSNet, Scale-Balanced-Grasp, EconomicGrasp (with a 0.005 m voxel) and FineGrasp
 kept. HGGD's (its detector in mode ``graspnet``) is the same four boxes with these
@@ -26,7 +26,7 @@ options::
     depth: 0.02
     collision_threshold: 0.0  # a single point in a box is a collision
     min_points_between: 2     # and at most two points between the fingers is no grasp
-    precision: float16        # the reference rounds cloud, grasps and limits to half floats
+    precision: float16        # HGGD rounds cloud, grasps and limits to half floats
 """
 
 from __future__ import annotations
@@ -115,17 +115,17 @@ class ModelFreeCollisionFilter(PostProcessor):
 
     Args:
         voxel_size: Edge length used to down-sample the scene cloud and to express the
-            gripper volume, metres. Reference value of the Graspness test script: 0.01.
-        approach_distance: Length of the swept volume behind the palm, metres; at least
+            gripper volume, meters. Value of the GSNet test script: 0.01.
+        approach_distance: Length of the swept volume behind the palm, meters; at least
             one finger width is always used.
         collision_threshold: Occupancy ratio above which a grasp is rejected. ``0``
             rejects a grasp for a single point inside a box.
-        finger_length: Length of the finger boxes along the approach axis, metres.
+        finger_length: Length of the finger boxes along the approach axis, meters.
         cloud: Which cloud of the observation is tested: ``full_points`` (before
             sub-sampling) or ``points`` (what the network saw).
-        height: Finger thickness ``h`` used for every grasp, metres; ``None`` uses each
+        height: Finger thickness ``h`` used for every grasp, meters; ``None`` uses each
             grasp's own ``height``.
-        depth: Insertion depth ``d`` used for every grasp, metres; ``None`` uses each
+        depth: Insertion depth ``d`` used for every grasp, meters; ``None`` uses each
             grasp's own ``depth``.
         min_points_between: Also reject a grasp with at most this many scene points
             between its fingers (``|z| < h / 2``, ``d - finger_length < x < d``,
@@ -201,7 +201,7 @@ class ModelFreeCollisionFilter(PostProcessor):
         half = self.precision == "float16"
         # float64: box limits are formed in the precision of the grasps and only then
         # compared with the float64 scene. float16: limits and coordinates are half
-        # floats. Each reference detector does it its own way.
+        # floats. Each official implementation does it its own way.
         scene = scene.to(torch.float16) if half else scene.double()
         cell = grasps.height.new_tensor(self.voxel_size**3)  # a tensor: true division on CUDA
         masks = []

@@ -4,7 +4,7 @@
 # `options:` takes the optimizer's own arguments.
 #
 # Settings to tune:
-# * lr: Adam's rate; the slow average (beta3 0.9999) pays off on long runs.
+# * lr: Adam's rate; the slow average (beta3 0.9999) spans about 10 000 steps.
 # * the method's own schedule stays (it differs per method:
 #   `grasppanda compose <method config> --list schedule` shows it); set one with
 #   `--set schedule=...` when the optimizer's paper assumes warm-up or a cosine.

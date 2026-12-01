@@ -1,8 +1,8 @@
 """Two-contact antipodal force-closure test on a signed-distance grid.
 
-A grasp, expressed in the object frame, is a centre between the fingertips, a unit
+A grasp, expressed in the object frame, is a center between the fingertips, a unit
 closing axis and an opening width. Each fingertip starts half a width away from the
-centre and travels towards it; where its path first crosses the object surface is a
+center and travels towards it; where its path first crosses the object surface is a
 contact. The grasp is in force closure for a friction coefficient μ when, at both
 contacts, the line between the contacts lies inside the friction cone
 (angle to the surface normal ≤ atan μ).
@@ -18,7 +18,7 @@ scores):
 
 * The path is sampled at ``max(3, floor(width in voxels))`` evenly spaced points.
 * The first sample inside the surface band starts a candidate. A parabola through
-  the candidate and its neighbours (the two before it if it is the last sample,
+  the candidate and its neighbors (the two before it if it is the last sample,
   the two after it if it is the first) locates the zero crossing.
 * The candidate is rejected, and the search continues, if the fit is degenerate, if
   the crossing lies more than one voxel from the fit's first sample, or (except at
@@ -55,7 +55,7 @@ class Contacts:
     """The two contacts of a closed grasp, in the object frame.
 
     Attributes:
-        points: ``(2, 3)`` contact positions, metres.
+        points: ``(2, 3)`` contact positions, meters.
         normals: ``(2, 3)`` outward surface normals.
     """
 
@@ -73,7 +73,7 @@ def _zero_crossing(
     if not np.isfinite(direction).all():
         raise ValueError(
             "two consecutive samples of a finger path coincide (the grasp is too narrow "
-            "for float32 coordinates); the reference evaluator fails on such a grasp too"
+            "for float32 coordinates); the official evaluator cannot score such a grasp either"
         )
     axis = int(np.flatnonzero(direction != 0)[0])
     t_second = step[axis] / direction[axis]
@@ -123,9 +123,9 @@ def find_contacts(
 
     Args:
         grid: The object's signed-distance grid.
-        centers: ``(G, 3)`` fingertip midpoints in the object frame, metres.
+        centers: ``(G, 3)`` fingertip midpoints in the object frame, meters.
         axes: ``(G, 3)`` unit closing axes in the object frame.
-        widths: ``(G,)`` jaw openings, metres.
+        widths: ``(G,)`` jaw openings, meters.
 
     Returns:
         Per grasp the two contacts, or ``None`` when either finger finds none.

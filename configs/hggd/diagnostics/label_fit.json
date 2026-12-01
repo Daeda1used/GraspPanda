@@ -1,5 +1,5 @@
 {
-  "about": "Training loss of HGGD weights on training frames whose per-view labels were suppressed at the given distance (metres) and angle (degrees), by tools/hggd_label_fit.py: no gradient, batch-norm on its running statistics, anchors fixed. Counts are per frame: labels, (cell, angle class) entries with a label, and those that are positives of the angle loss.",
+  "about": "Training loss of HGGD weights on training frames whose per-view labels were suppressed at the given distance (meters) and angle (degrees), by tools/hggd_label_fit.py: no gradient, batch-norm on its running statistics, anchors fixed. Counts are per frame: labels, (cell, angle class) entries with a label, and those that are positives of the angle loss.",
   "config": "hggd/hggd_r34w8_g1b-realsense_15e",
   "split": "val_dev",
   "frame_step": 16,

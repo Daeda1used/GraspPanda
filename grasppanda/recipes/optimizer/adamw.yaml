@@ -1,13 +1,13 @@
 # AdamW of PyTorch with decoupled weight decay, the default of the transformer encoders.
 #
-# PTv3, Sonata and LitePT are trained with it by their authors. Of the six methods, HGGD ships
-# AdamW and the five seed-based methods ship Adam.
+# PTv3, Sonata and LitePT train with AdamW in their papers. HGGD ships AdamW, and the
+# seed-based methods ship Adam.
 #
 # Settings to tune:
 # * lr: the value is a starting point for batches of 4 frames of 15000 points. It replaces
 #   the method's own optimizer: Adam at 1e-3 for GraspNet-baseline, GSNet, Scale-Balanced-Grasp
 #   and EconomicGrasp, Adam at 8e-3 for FineGrasp, AdamW at 1e-2 for HGGD; compare with that.
-# * weight_decay: 0.05 is Pointcept's value for PTv3; it also decays biases and normalisation
+# * weight_decay: 0.05 is Pointcept's value for PTv3; it also decays biases and normalization
 #   weights unless `--set optimizer=adamw-no-decay-1d` is used.
 # * the method's own schedule stays (it differs per method:
 #   `grasppanda compose <method config> --list schedule` shows it); set one with

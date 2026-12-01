@@ -58,7 +58,7 @@ def test_demo_is_a_command_and_no_longer_planned(capsys):
     assert stop.value.code == 0
     for flag in ("--example", "--depth", "--intrinsics", "--points", "--frame", "--show"):
         assert flag in usage
-    assert "x right, y down, z forward" in usage and "millimetres" in usage
+    assert "x right, y down, z forward" in usage and "millimeters" in usage
 
 
 def test_the_example_scene_gives_grasps_a_picture_and_an_animation(setup, tmp_path, capsys):
@@ -76,7 +76,7 @@ def test_the_example_scene_gives_grasps_a_picture_and_an_animation(setup, tmp_pa
     grasps = np.load(out / "grasps.npy")
     assert grasps.ndim == 2 and grasps.shape[1] == 17 and grasps.dtype == np.float32
     assert (np.diff(grasps[:, 0]) <= 0).all()  # best first
-    assert 0.3 < grasps[:, 15].mean() < 1.0  # on the table, metres in front of the camera
+    assert 0.3 < grasps[:, 15].mean() < 1.0  # on the table, meters in front of the camera
     with Image.open(out / "grasps.png") as still:
         assert still.size == (240, 180)
         assert len(still.getcolors(maxcolors=1 << 20)) > 50  # a picture, not a blank canvas
@@ -93,7 +93,7 @@ def test_files_of_a_camera(setup, tmp_path, capsys):
     workspace = ["--workspace", "-0.25", "-0.2", "0.3", "0.25", "0.2", "0.9"]  # negatives parse
     assert main([*arguments, *workspace, "--size", "200", "150"]) == 0
     printed = capsys.readouterr().out
-    assert "320 x 180 uint16, read as millimetres" in printed  # the default for an integer image
+    assert "320 x 180 uint16, read as millimeters" in printed  # the default for an integer image
     assert "note" not in printed  # a stated workspace needs no remark
     assert (out / "grasps.png").is_file() and not (out / "grasps.gif").exists()
     assert np.load(out / "grasps.npy").shape == (32, 17)
@@ -119,7 +119,7 @@ def test_the_usual_mistakes_end_with_a_reason(setup, tmp_path, capsys):
     wrong_unit = [*base(setup), *camera_files(setup), "--depth-scale", "1", *out]
     assert main(wrong_unit) == 1
     assert (
-        "probably millimetres: pass depth_scale=1000 (--depth-scale 1000)"
+        "Depth in millimeters gives such values: pass depth_scale=1000 (--depth-scale 1000)"
         in capsys.readouterr().err
     )
     empty = [
@@ -137,9 +137,9 @@ def test_the_usual_mistakes_end_with_a_reason(setup, tmp_path, capsys):
     assert main(empty) == 1
     error = capsys.readouterr().err
     assert "the workspace is empty" in error and "The cloud spans x" in error
-    assert main([*base(setup, "image"), *camera_files(setup), *out]) == 1  # needs the colour image
+    assert main([*base(setup, "image"), *camera_files(setup), *out]) == 1  # needs the color image
     error = capsys.readouterr().err
-    assert "ImageToyDetector reads the colour image" in error and "--rgb FILE" in error
+    assert "ImageToyDetector reads the color image" in error and "--rgb FILE" in error
     assert (
         main(
             [
@@ -174,7 +174,7 @@ def test_an_image_method_and_a_point_cloud_file(setup, tmp_path, capsys):
         "ImageToyDetector on cpu, reads depth, intrinsics, points, rgb" in capsys.readouterr().out
     )
     assert np.load(out / "grasps.npy").shape == (6, 17)
-    with Image.open(out / "grasps.png") as still:  # coloured by the image that was given
+    with Image.open(out / "grasps.png") as still:  # colored by the image that was given
         colours = np.asarray(still.convert("RGB")).reshape(-1, 3)
     assert len(np.unique(colours, axis=0)) > 100
 

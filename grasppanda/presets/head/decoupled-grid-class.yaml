@@ -3,18 +3,18 @@
 #
 # It expects crop features without a depth axis (CylinderGroup, CylinderInteractionGroup,
 # MultiScaleGroup) and is supervised with the dense label grids (NearestLabelAssigner), so it
-# swaps with `swad` under GSNet. Written for this toolbox after the grasp head of FGC-GraspNet
-# (ICRA 2022); no AP is claimed for it. The classification end of the comparison with `decoupled-
-# grid-regression`.
+# replaces `swad` under GSNet. The layout follows the grasp head of FGC-GraspNet (ICRA 2022).
+# No AP is measured. Counterpart with classified depth and width:
+# `decoupled-grid-regression`.
 #
 # Settings to tune:
-# * width_bins: 16. The decoded width is a bin centre, so the resolution is 6.7 mm for a 0.1 m
+# * width_bins: 16. The decoded width is a bin center, so the resolution is 6.7 mm for a 0.1 m
 #   gripper; `decoupled-grid-bins` decodes between bins.
 # * width_loss weight: 1, a cross-entropy of order ln 16 at the start.
 # * score_target: log_friction_fixed_range with friction_range [0.1, 1.0], the range of the
 #   GraspNet-1Billion labels. Another label set has another range.
-# * width_decode_gain: 1.2 opens the gripper 20 % wider than learned, as the reference
-#   implementations of this family do; 1.0 decodes what was learned.
+# * width_decode_gain: 1.2 opens the gripper 20 % wider than predicted, as the official
+#   implementations of the seed-based methods do. 1.0 decodes the predicted width.
 # * score_kind. The decoded score is the regressed quality of the chosen cell, not comparable with
 #   the score of another head bundle.
 model:
@@ -25,7 +25,7 @@ model:
     depth_step: 0.01
     hidden_channels: 128
     depth: class                  # class | regression
-    width: class                  # nearest of width_bins; decoded: the bin centre
+    width: class                  # nearest of width_bins; decoded: the bin center
     width_bins: 16
     width_decode_gain: 1.2
     score_target: log_friction_fixed_range

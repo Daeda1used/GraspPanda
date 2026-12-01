@@ -9,11 +9,10 @@
 # * alpha: 0.75 and gamma: 2.0 weight the cells with target 0.
 # * quality_weighted: true weights a positive cell by its target; false by 1.
 # * the output becomes a logit. SWADHead decodes its score and GraspnessFPS compares its graspness
-#   with the threshold through the sigmoid; a value you read from the raw output yourself is a
-#   logit.
-# * weight: not set here. `grasppanda compose` keeps the weight of the loss it replaces; this
-#   penalty has another scale than SmoothL1, so compare the logged `loss/...` values of both runs
-#   and re-tune.
+#   with the threshold through the sigmoid; the raw output is a logit.
+# * weight: not set in this preset. `grasppanda compose` keeps the weight of the loss it
+#   replaces; this penalty has another scale than SmoothL1, so compare the logged `loss/...`
+#   values of both runs and re-tune.
 model:
   loss:
     type: Varifocal

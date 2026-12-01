@@ -149,12 +149,11 @@ def test_the_methods_named_as_dense_label_readers_are_those_with_dense_grids():
     assert list(rows) == NAMES
     assert [name for name, cells in rows.items() if "label store" in cells[-1].lower()] == dense
     loading = (REPO / "docs/advanced_guides/data_loading.md").read_text(encoding="utf-8")
-    scope = loading.split("\n\n")[1].replace("\n", " ")
-    assert scope.startswith(
-        f"**Applies to the methods that train on dense label grids: {joined(dense)}**"
-    )
-    others = [name for name in NAMES if name not in dense]
-    assert all(name in scope for name in others), scope
+    paragraphs = [" ".join(part.split()) for part in loading.split("\n\n")]
+    scope = next(text for text in paragraphs if text.startswith("The training recipes of "))
+    readers, others = scope.split(". ", 1)
+    assert [name for name in NAMES if name in readers] == dense, readers
+    assert [name for name in NAMES if name in others] == [n for n in NAMES if n not in dense]
 
 
 @pytest.mark.parametrize("method", NAMES)
@@ -277,11 +276,12 @@ def test_the_structures_the_data_contracts_page_scopes_to_the_seed_based_skeleto
     assert all(name in seed_based for name in skeleton)
     text = (REPO / "docs/advanced_guides/data_flow.md").read_text(encoding="utf-8")
     seed_names = [name for name in NAMES if name in METHODS]
-    assert f"| the seed-based skeleton: {', '.join(seed_names)} |" in text
+    assert f"| Seed-based detectors: {', '.join(seed_names)} |" in text
 
 
 def test_every_method_has_the_stage_parity_test_the_operators_page_names():
-    """Operators and backends: the parity gate covers all six methods."""
+    """Operators and backends names the stage-parity test of each method, and each method
+    has one."""
     stems = {
         "GraspNet-baseline": "baseline",
         "GSNet": "gsnet",
@@ -294,7 +294,9 @@ def test_every_method_has_the_stage_parity_test_the_operators_page_names():
     for stem in stems.values():
         assert (REPO / f"tests/integration/test_{stem}_parity.py").is_file(), stem
     text = (REPO / "docs/advanced_guides/operators.md").read_text(encoding="utf-8")
-    assert "the stage-parity tests of every ported method" in text.replace("\n    ", " ")
+    pattern = "| `tests/integration/test_<method>_parity.py` |"
+    row = next(line for line in text.splitlines() if line.startswith(pattern))
+    assert "default backend `auto`" in row, row
 
 
 def needs_spconv(name: str) -> bool:

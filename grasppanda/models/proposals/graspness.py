@@ -4,14 +4,14 @@ One linear layer predicts, per scene point, two objectness logits and a graspnes
 value. Points classified as object whose graspness exceeds a threshold are candidates;
 furthest point sampling over the candidates of each frame yields a fixed number of
 seeds. Seeds are selected from the *predictions* in training as well as in inference,
-as in the Graspness reference implementation.
+as in ``graspness_unofficial``.
 
 The stage owns the seed count and the graspness threshold
-(``docs/design/ARCHITECTURE.md`` §8.6) and its own targets and loss.
+(``docs/design/ARCHITECTURE.md``, "Ownership of constants") and its own targets and loss.
 
 Padding policy. Every frame yields exactly ``num_seeds`` seeds so that later stages can
 work on dense ``(B, M, …)`` tensors. A frame with fewer distinct candidates than
-``num_seeds`` is padded with repeats of its first seed (which is what the reference
+``num_seeds`` is padded with repeats of its first seed (which is what the official
 sampling kernel produces once all candidates are used up); a frame with no candidate
 at all is padded with its first scene point. Padding is marked ``valid = False`` and
 is never turned into a grasp by the detector.
@@ -75,17 +75,17 @@ class GraspnessFPS(Proposal):
         graspness_threshold: A candidate needs a predicted graspness above this value
             (and an objectness arg-max of "object").
         fps_skip_near_origin: Replicate the PointNet++ CUDA sampling kernel, which never
-            picks a point whose squared norm is ≤ 1e-3. Reference value: true.
+            picks a point whose squared norm is ≤ 1e-3. Official implementation: true.
         fps_tie_break: Which candidate wins when several are equally far from the seeds
-            chosen so far. ``pointnet2_cuda`` (reference) reproduces the order of that
+            chosen so far. ``pointnet2_cuda`` (official) reproduces the order of that
             kernel, ``lowest_index`` takes the first. Depth-camera clouds lie on a
             lattice, so exact ties do occur. The kernel order is reproduced exactly for
             frames with at least 512 candidates; below that the kernel runs fewer
-            threads than the batched call here assumes.
+            threads than the batched call of this class assumes.
         objectness_loss: Loss on the objectness logits of every point. ``None`` selects
-            the reference, ``CrossEntropy`` with weight 1.
-        graspness_loss: Loss on the graspness of points labelled as object. ``None``
-            selects the reference, ``SmoothL1`` with weight 10.
+            the official loss, ``CrossEntropy`` with weight 1.
+        graspness_loss: Loss on the graspness of points labeled as object. ``None``
+            selects the official loss, ``SmoothL1`` with weight 10.
         in_channels: Channels of the scene features; injected by the detector.
     """
 
@@ -108,11 +108,11 @@ class GraspnessFPS(Proposal):
     ) -> Mapping[str, Any] | str | None:
         """Graspness only is ``ScoredSeeds`` with ``select_by: graspness_only``.
 
-        This class keeps the options of the reference (an option on a ported component
-        changes the config hash of every shipped config that uses it), so the stage that
-        leaves objectness to the view stage is its scorer with the selection as options:
-        the same layer and losses, candidates by graspness alone, and plain furthest point
-        sampling without the two quirks of the reference kernel.
+        This class keeps the options of the official implementation (an option on a ported
+        component changes the config hash of every shipped config that uses it), so the
+        stage that leaves objectness to the view stage is its scorer with the selection as
+        options: the same layer and losses, candidates by graspness alone, and furthest
+        point sampling without the two sampling rules of the official kernel.
         """
         if score != "objectness":
             return None
@@ -166,7 +166,7 @@ class GraspnessFPS(Proposal):
             observation: The batch being processed.
             seed_index: ``(B, num_seeds)`` indices into the scene point set. Given, they
                 replace the selection (all are treated as valid); this replays a seed
-                set recorded elsewhere, for instance by a reference implementation.
+                set recorded elsewhere, for instance by the official implementation.
 
         Returns:
             The seeds, and the per-point scores the loss needs.
@@ -280,7 +280,7 @@ class GraspnessFPS(Proposal):
 
         Reads ``supervision.point_labels['objectness']`` (``(N,)``, non-zero = object)
         and ``['graspness']`` (``(N,)`` or ``(N, 1)``), both aligned with the scene
-        point set. Graspness is supervised on points labelled as object only. A stage
+        point set. Graspness is supervised on points labeled as object only. A stage
         that predicts graspness only has no objectness loss; it still reads the object
         labels, which select the points whose graspness is supervised.
         """

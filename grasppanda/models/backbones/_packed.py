@@ -1,6 +1,6 @@
 """Per-cloud geometric queries on packed batches.
 
-The reference operators in :mod:`grasppanda.ops` take equally sized clouds as
+The pure-PyTorch operators in :mod:`grasppanda.ops` take equally sized clouds as
 ``(B, N, 3)``. A :class:`~grasppanda.structures.PointSet` instead concatenates clouds of
 any size and marks their boundaries with batch offsets. The helpers here bridge the
 two: when all clouds have the same size the operator runs once on the whole batch,
@@ -141,7 +141,7 @@ def ball_query_packed(
     radius: float,
     nsample: int,
 ) -> Tensor:
-    """Ball query of every centre against the support points of its own cloud.
+    """Ball query of every center against the support points of its own cloud.
 
     Returns:
         ``(M, nsample)`` rows of ``support``, with the padding rule of

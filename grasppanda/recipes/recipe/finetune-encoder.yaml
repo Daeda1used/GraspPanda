@@ -1,13 +1,14 @@
 # Fine-tuning recipe for a pretrained scene encoder: layer-wise decay, warm-up and cosine, one
 # frozen epoch, EMA.
 #
-# The usual recipe of masked-pretraining papers (BEiT, MAE) put together from the parts here.
-# Seed-based methods only (HGGD has no scene encoder; compose refuses it there). It does not
-# load weights: set `runtime.load_from` or the encoder's own pretrained option.
+# The fine-tuning recipe of masked-pretraining papers (BEiT, MAE), composed of optimizer,
+# schedule and hook presets. Seed-based methods only (HGGD has no scene encoder; compose
+# refuses it there). It does not load weights: set `runtime.load_from` or the encoder's own
+# pretrained option.
 #
 # Settings to tune:
 # * layer_decay: 0.75; see `--show optimizer=layer-decay`.
-# * FreezeHook.epochs: 1 of 10, so that the new stages settle before the encoder moves.
+# * FreezeHook.epochs: 1 of 10; the new stages train one epoch before the encoder.
 # * EMAHook.decay and evaluation.weights: see `--show hooks=ema`.
 # * lr: the value is a starting point for batches of 4 frames of 15000 points. It replaces
 #   the method's own optimizer: Adam at 1e-3 for GraspNet-baseline, GSNet, Scale-Balanced-Grasp

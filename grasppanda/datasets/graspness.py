@@ -7,12 +7,12 @@ Definition (Graspness reference generator):
 2. Every point of the preprocessed scene cloud takes the value of the nearest annotated
    point of any object. There is no distance limit, so table and background points get a
    value too.
-3. The values of a frame are min-max normalised over that frame's point set.
+3. The values of a frame are min-max normalized over that frame's point set.
 
-With ``normalization: instance`` (FineGrasp's instance-normalised graspness) the values
-of step 1 are first min-max normalised within every object instance, so that the best
-point of each object reaches 1 before step 2 spreads the values and step 3 normalises
-the frame. A small object whose best point is poor by the standards of its neighbours
+With ``normalization: instance`` (FineGrasp's instance-normalized graspness) the values
+of step 1 are first min-max normalized within every object instance, so that the best
+point of each object reaches 1 before step 2 spreads the values and step 3 normalizes
+the frame. A small object whose best point is poor by the standards of its neighbors
 is then no longer pushed below the selection threshold. The parameter is part of the
 asset's identity, so the two variants are separate assets that any graspness-supervised
 method can be trained on.
@@ -24,9 +24,9 @@ values are stored **per pixel** (``NaN`` outside the generation mask), the asset
 looked up by a hash that contains the preprocessing fingerprint, and a reader refuses a
 frame whose mask differs from the one the map was generated for.
 
-The nearest-neighbour step reproduces the reference arithmetic (squared distances
+The nearest-neighbor step reproduces the reference arithmetic (squared distances
 accumulated in single precision, lowest index on ties) without its quadratic cost: a
-k-d tree answers every query whose two nearest neighbours are clearly separated, and
+k-d tree answers every query whose two nearest neighbors are clearly separated, and
 only the remaining near-ties are decided by the single-precision brute force.
 """
 
@@ -62,7 +62,7 @@ __all__ = [
 
 #: Query points whose two nearest label points differ by less than this are re-decided
 #: in single precision. The band is far wider than the rounding of float32 coordinates
-#: (a few 1e-7 m per metre of range), so outside it double and single precision agree.
+#: (a few 1e-7 m per meter of range), so outside it double and single precision agree.
 _TIE_RELATIVE = 1e-5
 _TIE_ABSOLUTE = 4e-6
 
@@ -86,8 +86,8 @@ class GraspnessConfig:
             (XML, rounded to four decimals) while training labels use ``meta``. Required
             for the native source.
         dtype: Storage type of the pixel-keyed maps.
-        normalization: ``scene`` (GSNet, EconomicGrasp) normalises the values of a frame
-            once, over its point set. ``instance`` (FineGrasp) first normalises the
+        normalization: ``scene`` (GSNet, EconomicGrasp) normalizes the values of a frame
+            once, over its point set. ``instance`` (FineGrasp) first normalizes the
             values of every object instance over that object's annotated points, see
             :func:`instance_normalised`. A parameter of the native asset; the generator
             of legacy files is unknown.
@@ -148,7 +148,7 @@ class SceneReader(Protocol):
         """Every frame of a scene for the dataset's camera."""
 
     def frame(self, key: SampleKey) -> Frame:
-        """The preprocessed frame: organised cloud and validity mask."""
+        """The preprocessed frame: organized cloud and validity mask."""
 
     def object_poses(self, key: SampleKey, source: str) -> list[tuple[int, np.ndarray]]:
         """``(object_id, pose)`` of every instance, in the order of the collision labels."""
@@ -181,7 +181,7 @@ def object_graspness(labels: StoredGraspLabels, friction_threshold: float) -> np
 
 
 def instance_normalised(values: np.ndarray) -> np.ndarray:
-    """Min-max normalise the graspness of one object instance over its annotated points.
+    """Min-max normalize the graspness of one object instance over its annotated points.
 
     ``(g - min) / (max - min)``, so the best point of every object has the value 1 and
     its worst 0. An object whose points all have the same value (in practice: no usable
@@ -259,7 +259,7 @@ def frame_graspness(
         labels: Grasp labels of the instances, in the same order.
         values: :func:`object_graspness` of each instance.
         dtype: Type of the returned map; values are computed in double precision.
-        workers: Threads for the nearest-neighbour query.
+        workers: Threads for the nearest-neighbor query.
 
     Returns:
         ``(H, W)`` array, ``NaN`` outside the frame's validity mask.
@@ -267,7 +267,7 @@ def frame_graspness(
     cloud, valid = frame.require_cloud("graspness generation")
     if len(poses) != len(labels):
         raise AssetError(
-            f"{frame.key}: {len(poses)} object poses for {len(labels)} labelled instances"
+            f"{frame.key}: {len(poses)} object poses for {len(labels)} labeled instances"
         )
     placed = [transform_points(instance.points, pose) for (_, pose), instance in zip(poses, labels)]
     pixels = np.flatnonzero(valid)
@@ -279,7 +279,7 @@ def frame_graspness(
     if not high > low:
         raise AssetError(
             f"{frame.key}: every point has graspness {low}; the per-frame min-max "
-            "normalisation is undefined"
+            "normalization is undefined"
         )
     out = np.full(valid.shape, np.nan, dtype=dtype)
     out.reshape(-1)[pixels] = (raw - low) / (high - low)
@@ -341,7 +341,7 @@ class GraspnessMaps:
         }
         if per_instance:
             # Added only for the variant: the identity, and with it the hash, of every
-            # scene-normalised asset generated before the parameter existed is unchanged.
+            # scene-normalized asset generated before the parameter existed is unchanged.
             parameters["instance_normalisation"] = (
                 "min-max over the annotated points of each object instance, 0 for a "
                 "constant instance, before the nearest-neighbour step"
@@ -449,15 +449,15 @@ class LegacyGraspness:
             raise AssetError(
                 f"legacy graspness of {key} does not align with this dataset's preprocessing: "
                 f"{file} has shape {values.shape}, but the masked cloud has {len(pixels)} points "
-                f"(preprocessing fingerprint {self.fingerprint}). Upstream files are row-aligned "
-                "to cloud[depth > 0 & workspace mask] of the pipeline that generated them. Use "
-                "that preprocessing, or generate a native asset: grasppanda prepare <dataset> "
-                "--graspness"
+                f"(preprocessing fingerprint {self.fingerprint}). Files of the official "
+                "implementation are row-aligned to cloud[depth > 0 & workspace mask] of the "
+                "pipeline that generated them. Use that preprocessing, or generate a native "
+                "asset: grasppanda prepare <dataset> --graspness"
             )
         if not np.isfinite(values).all():
             raise AssetError(
-                f"legacy graspness of {key} contains NaN or Inf ({file}); upstream normalises "
-                "without an epsilon, so a frame whose values are all equal is undefined"
+                f"legacy graspness of {key} contains NaN or Inf ({file}); the official implementation "
+                "normalizes without an epsilon, so a frame whose values are all equal is undefined"
             )
         return values.astype(np.float32)
 
@@ -485,7 +485,7 @@ def generate_graspness(
     """Generate and write the maps of one scene; the object-level part runs once.
 
     Returns:
-        The shard record (frames written, points labelled) for
+        The shard record (frames written, points labeled) for
         :meth:`GraspnessMaps.mark_complete`, which the caller invokes.
     """
     labels = dataset.scene_labels(scene)

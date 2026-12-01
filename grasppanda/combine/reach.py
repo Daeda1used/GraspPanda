@@ -58,15 +58,15 @@ REFUSAL_WORDS = {
     "not-a-combination": "requires the settings of a preset",
     "policy": "requires consent",
 }
-#: A level-1 verdict that did not run → its words.
+#: A probe result that did not run → its words.
 VERDICT_WORDS = {
     "fails": "fails",
     "runs-unstable": "unstable in two probes",
 }
 #: Why a level is undecided (``levels.UNDECIDED``) → the words a page uses for it.
 UNDECIDED_WORDS = {
-    NOT_CHECKED: "not checked by the current judge",
-    NOT_REPEATED: "unstable in one probe, not repeated",
+    NOT_CHECKED: "no loss trend in the record",
+    NOT_REPEATED: "unstable in one probe",
     CONSENT: "requires consent (remote code)",
     NOT_A_COMBINATION: "requires the settings of a preset",
     NOT_PROBED: "not probed",
@@ -86,10 +86,10 @@ LEVEL2_ORDER = ("fails", "diverging", "worse", "not comparable", "on a par")
 LEVEL2_WORDS = {"fails": "did not train"}
 #: Slots without a level-2 comparison, and why.
 LEVEL2_NONE = {
-    "post": "post-processing trains nothing: it changes predictions, not the training",
+    "post": "post-processing changes the predicted grasps and leaves the training unchanged",
     "schedule": (
-        "level 2 holds the schedule of the method as shipped fixed (a constant rate; FineGrasp: "
-        "its own warm-up), so a schedule swap is not compared"
+        "the training check runs at the schedule of the method config (a constant learning "
+        "rate; FineGrasp: the warm-up of its config)"
     ),
 }
 
@@ -223,11 +223,12 @@ class Reach:
         }
 
 
-#: Why the grid has no cell for an option (``options.Option.reason``) → the words of a page.
+#: Why the grid has no cell for an option: the start of ``options.Option.reason``
+#: (``options.ADAPTER_REASON``, ``options.WRAPPER_REASON``) → the words of a page.
 NO_CELL_WORDS = {
     "an encoder adapter": "an adapter: compose inserts it where the next stage requires it; "
     "its records are those of the combinations that contain it",
-    "a wrapper around the method's encoder (point painting)": "point painting: a wrapper "
+    "a wrapper around the encoder of the method (point painting)": "point painting: a wrapper "
     "that a config sets by hand; no probe record",
 }
 
@@ -392,7 +393,7 @@ class Level2:
     @property
     def fraction(self) -> str:
         """``on a par 5/5``; ``4/5 on a par · 1 diverging`` when not all are, so the words
-        say what the colour says; ``HGGD: worse`` for an option of one method;
+        say what the color says; ``HGGD: worse`` for an option of one method;
         ``not compared``; ``—`` for a slot without level 2."""
         if self.none:
             return "—"

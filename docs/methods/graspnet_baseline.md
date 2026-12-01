@@ -503,7 +503,7 @@ grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_1
     | <code class="gp-nowrap">ema</code> | ✓ | on a par |
     | <code class="gp-nowrap">freeze-encoder</code> | ✓ | on a par |
     | <code class="gp-nowrap">grad-clip</code> | ✓ | on a par |
-    | <code class="gp-nowrap">swa</code> | not verified: the probe is shorter than the epoch at which averaging starts | — |
+    | <code class="gp-nowrap">swa</code> | no result: the probe ends before the epoch at which averaging starts | — |
 
     </div>
 

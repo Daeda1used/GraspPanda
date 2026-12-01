@@ -131,59 +131,51 @@ KINDS: dict[str, tuple[str, str | None, str]] = {
 }
 #: Groups of the grid without a level-2 check, each with the reason.
 LEFT_OUT: dict[str, str] = {
-    "post": (
-        "post-processing trains nothing, so a training run says nothing about it; its "
-        "check is to compare the grasps in and out of the chain (and the evaluator) on 20 "
-        "frames of a trained method, which is not part of this page yet"
-    ),
-    "stage-set, cross": (
-        "several slots replaced at once: no single stage of the reference to compare with"
-    ),
+    "post": "post-processing changes the predicted grasps and leaves the training unchanged",
+    "stage-set, cross": "the cells replace more than one component of the method config",
 }
 
 #: The outcomes of a cell, in order of precedence, and what each one means.
 OUTCOMES: dict[str, str] = {
     "fails": (
-        "the run did not finish: an exception, a crash, a timeout, or no real frame read. "
-        "A run that died of GPU memory is not recorded (it says nothing about the config) "
-        "and is run again"
+        "the run ended before its last iteration: an exception, a crash, a timeout, or no "
+        "real frame read. A run that ends for lack of GPU memory is not recorded and is run "
+        "again"
     ),
-    "no reference": (
-        "the method as shipped has no finished run under the same settings: nothing to compare with"
-    ),
+    "no reference": "the method config has no completed run with the same settings",
     "diverging": (
-        "a loss term is rising over the last half of the run (see `rising`), a loss or a "
-        f"weight became non-finite, or no grasp was predicted on any of the "
-        f"{SETTINGS['predict_frames']} frames while the reference predicts some"
+        "a loss term rises over the last half of the run (`rising`), a loss or a weight "
+        "becomes non-finite, or no grasp is predicted on any of the "
+        f"{SETTINGS['predict_frames']} frames while the reference predicts grasps"
     ),
     "worse": (
-        "not diverging, and a comparable loss term ends above the tolerance of the method "
-        f"times the reference's (mean of the last {WINDOW} iterations), or a part of the "
-        "model that holds trainable parameters received no gradient in any iteration"
+        f"not diverging, and the mean of a comparable loss term over the last {WINDOW} "
+        "iterations exceeds the tolerance of the method times the mean of the reference, or "
+        "a part of the model that holds trainable parameters receives no gradient in any "
+        "iteration"
     ),
     "not comparable": (
-        "not diverging, nothing worse, but the cell changes the definition of every term "
-        "the reference has: there is no term to compare"
+        "not diverging and not worse, and the cell changes the definition of every loss "
+        "term of the reference"
     ),
     "on a par": (
-        "every comparable loss term ends within the tolerance of the method, at least one "
-        "term is comparable, nothing rises, every value is finite and a frame has a grasp. "
-        "A term far below the reference's is reported (`lower`), not judged"
+        "the ratio of every comparable loss term is within the tolerance of the method, at "
+        "least one term is comparable, no term rises, every value is finite and a frame has "
+        "a grasp. A term below 1/tolerance of the reference is listed as `lower` and does "
+        "not change the outcome"
     ),
 }
 #: How a term is measured, as the page and the summary state it.
 MEASURES: dict[str, str] = {
     "mean": (
         f"the mean of a loss term over the last {WINDOW} of the {ITERATIONS} iterations "
-        "(reported, finite values; the total `loss` is not judged, it sums terms whose "
-        "definitions may differ)"
+        "(reported, finite values). The total `loss` is not compared"
     ),
     "ratio": "the cell's mean divided by the reference's mean of the same term",
     "rise": (
         "over the last half of the run (iterations 126 to 250), the mean of its second "
         "half divided by the mean of its first half, minus 1 (the middle iteration of an "
-        "odd count in neither half): +0.30 means the term ended 30 % higher than it was "
-        "half-way"
+        "odd count in neither half). A rise of +0.30 is a second half 30 % above the first"
     ),
     "tolerance": (
         f"per method: {TOLERANCE:g}, or the first multiple of {STEP:g} above the largest "
@@ -197,7 +189,10 @@ MEASURES: dict[str, str] = {
         f"multiple of {STEP:g} above the largest difference between the rises of one term "
         "under two seeds of the reference, when that is larger"
     ),
-    "lower": "a comparable term below 1/tolerance of the reference's: reported, not judged",
+    "lower": (
+        "a comparable term below 1/tolerance of the reference's, listed without effect on "
+        "the outcome"
+    ),
 }
 #: Which terms are not comparable, and why (applied by :func:`not_comparable`).
 NOT_COMPARABLE: dict[str, str] = {
@@ -223,18 +218,11 @@ NOT_COMPARABLE: dict[str, str] = {
 #: How the tolerance and the rising threshold follow from the references; the numbers are
 #: in the summary's ``noise``.
 CALIBRATION = (
-    "A cell and its reference are two runs, so a ratio away from 1 means something only "
-    "beyond what two runs of the very same config show. Every reference was therefore "
-    "trained twice, under seed 0 and seed 1 (*The noise floor*). Under the five seed-based "
-    "methods, a term that has settled (it rose or fell by less than 10 % over the last half) "
-    "agrees within 7 % between the seeds; a term still falling steeply at the end differs "
-    "more (EconomicGrasp's graspness by 1.32x), and HGGD at its peak rate differs by up to "
-    "1.55x (angle, offsets). One tolerance for all would be blind under the stable methods "
-    f"or trigger-happy under HGGD, so each method gets its own: {TOLERANCE:g} (the plan's "
-    "value, more than three times the spread of a settled term) unless its references "
-    f"spread more, then the first multiple of {STEP:g} above their largest ratio. The rising "
-    "threshold follows the same rule from the rises. The spread comes from one pair of runs "
-    "per method: a third seed would firm it up"
+    "Every reference runs twice, under seed 0 and seed 1 (`noise`). The tolerance of a "
+    f"method is {TOLERANCE:g}, or the first multiple of {STEP:g} above the largest ratio of a "
+    "loss term between its two reference runs, when that is larger. The rising threshold of "
+    f"a method is {RISING_ABOVE:g}, or the first multiple of {STEP:g} above the largest "
+    "difference of the rise of a term between its two reference runs, when that is larger"
 )
 
 STAGES_WITH_TERMS = ("proposal", "view", "head")
@@ -399,7 +387,7 @@ def compare(
 
     ``not_comparable`` maps a loss term to the reason its definition differs between the
     two (:func:`not_comparable`). Returns ``outcome`` (a key of :data:`OUTCOMES`),
-    ``reasons`` (what decided it), ``notes`` (what is reported, not judged) and ``terms``:
+    ``reasons`` (what decided it), ``notes`` (facts that do not decide the outcome) and ``terms``:
     per loss term the cell's and the reference's mean over the last window, their rises,
     and either the ``ratio`` or why it is ``not_comparable``.
     """
@@ -1093,11 +1081,11 @@ def export(args: argparse.Namespace) -> int:
     summary = {
         "about": {
             "what": (
-                "Level 2 of the measured grid (tools/learn_check.py): every cell trained for "
-                f"{ITERATIONS} iterations under the settings below and compared with the method "
-                "as shipped under the same settings. One run per cell; a statement about "
-                "training dynamics on 8 frames of one scene, not an accuracy measurement. "
-                "See docs/advanced_guides/learns_like_reference.md."
+                "Training checks of the measured grid (tools/learn_check.py): every cell "
+                f"trained for {ITERATIONS} iterations under `settings` and compared with the "
+                "method config trained under the same settings. One run per cell, on 8 frames "
+                "of one scene. No number in this file is an accuracy. Page: "
+                "docs/advanced_guides/learns_like_reference.md."
             ),
             "settings": SETTINGS,
             "tolerance": TOLERANCE,
@@ -1130,7 +1118,7 @@ def export(args: argparse.Namespace) -> int:
                 f"and for the total `loss`, the mean of every {BLOCK} iterations of the "
                 f"{ITERATIONS} (reported, finite values; null for none), four significant "
                 "digits. Every iteration is in the run's file under "
-                "$GRASPPANDA_CACHE/verification/L2/. No number here is an accuracy."
+                "$GRASPPANDA_CACHE/verification/L2/. The values are losses, not accuracies."
             ),
             "block": BLOCK,
             "records": target.name,
@@ -1151,17 +1139,18 @@ def export(args: argparse.Namespace) -> int:
 FIELDS: dict[str, str] = {
     "id, kind, method": "the cell of the grid (tools/probe_grid.py), its kind (KINDS) and method",
     "option": "the slot=choice pairs of its compose request",
-    "level1": "its level-1 verdict (20 iterations)",
+    "level1": "its probe result (20 iterations)",
     "outcome, reasons": "the outcome (about.outcomes) and what decided it",
-    "notes": "what is reported, not judged: lower terms, a level-2 run that is runs-unstable "
-    "for another reason than a non-finite value, no grasp as for the reference",
+    "notes": "facts listed without effect on the outcome: lower terms, a training check "
+    "that is runs-unstable for another reason than a non-finite value, no grasp as for the "
+    "reference",
     "terms": "per loss term: [cell's mean, reference's mean, ratio] over the last window, or "
     "the reason it is not comparable (about.not_comparable)",
     "rise": "per loss term: its rise over the last half of the run (about.measures)",
     "grasps_per_frame, score_median": "grasps predicted on each of the predicted frames, and "
     "the median score of each (null for a frame without a grasp)",
     "constant_scores": "true when every predicted grasp of a frame has the same score, on "
-    "every frame with a grasp: the score head ignores its input",
+    "every frame with a grasp",
     "no_gradient, unchanged, checked": "units without a gradient, parts whose weights did not "
     "change, and [units, parts] checked (grasppanda.combine.probe.JUDGE_FIELDS)",
     "schedule, rate": "how the probe set the learning rate: `constant` at `rate` (the recipe's "
@@ -1323,26 +1312,69 @@ class Compared(NamedTuple):
 
 #: Why a cell of the summary is not counted, beyond the reasons of
 #: :mod:`grasppanda.combine.reach` (``LEVEL2_NONE``, ``LEVEL2_EXCLUDED``).
-JOINT = "a loss preset is read from its cells of one term"
+JOINT = "a loss preset is counted from its cells of one term"
 #: Why a cell whose preset writes out the method's own component
 #: (``grasppanda.combine.grid.SHIPPED_EQUIVALENTS``) is not counted.
-OWN = "it is the method as shipped, not a swap"
-NOT_READ = "level 2 does not compare it (no option of the grid)"
+OWN = "the option states the component of the method config"
+NOT_READ = "no option of the grid"
 #: The groups of :func:`compared_options` that are not counted, in the order of the page,
 #: each with its short title.
 NOT_COUNTED_TITLES = {
     "schedule-slot": "Schedules",
     "schedule": "On a schedule of its own",
-    "runs": "Did not run at level 1",
+    "runs": "Probe did not complete",
     "joint": "Several loss terms at once",
-    "own": "The method's own component",
-    "other": "Not read",
+    "own": "Component of the method config",
+    "other": "No option of the grid",
 }
-#: The groups of the grid without a level-2 check (:data:`LEFT_OUT`) → their titles.
+#: The groups of the grid without a training check (:data:`LEFT_OUT`) → their titles and
+#: the reason on the page.
 LEFT_OUT_TITLES = {
     "post": "Post-processing",
     "stage-set, cross": "Sets of stages, and requests that replace several slots",
 }
+LEFT_OUT_WORDS = {
+    "post": "the options change the predicted grasps and leave the training unchanged",
+    "stage-set, cross": "the cells replace more than one component of the method config",
+}
+#: The outcomes of a cell as the page names and defines them, in order of precedence; the
+#: record values are the keys of :data:`OUTCOMES`.
+PAGE_OUTCOMES: dict[str, tuple[str, str]] = {
+    "fails": ("did not train", "the run ended before its last iteration (record value `fails`)"),
+    "no reference": (
+        "no reference",
+        "the method config has no completed run with the same settings",
+    ),
+    "diverging": (
+        "diverging",
+        "a loss term rises above the rising threshold, a loss or a weight becomes non-finite, "
+        "or no frame has a grasp while the reference predicts grasps",
+    ),
+    "worse": (
+        "worse",
+        "the ratio of a comparable loss term exceeds the tolerance, or a part with trainable "
+        "parameters receives no gradient",
+    ),
+    "not comparable": (
+        "not comparable",
+        "the option redefines every loss term of the reference",
+    ),
+    "on a par": (
+        "on a par",
+        "the ratio of every comparable loss term is within the tolerance, at least one term "
+        "is comparable, no term rises, every value is finite and a frame has a grasp",
+    ),
+}
+#: Terms a cell does not compare, as the page lists them (:data:`NOT_COMPARABLE`).
+PAGE_NOT_COMPARABLE = (
+    "the term that a loss preset replaces",
+    "every head term under a head bundle",
+    "every view and head term under an assigner",
+    "every term of a proposal or view stage whose class computes its targets or its loss "
+    "with other code than the stage of the reference",
+    "a term that only one of the two runs reports",
+    "a term whose mean is not positive",
+)
 
 
 def compared_options(
@@ -1458,8 +1490,8 @@ def _answer(
     return _table(["Kind", *methods], rows)
 
 
-#: The tooltip of a kind under a method whose every cell is listed under *Not on this page*.
-NOT_COUNTED_TIP = "every cell of this kind is listed under Not on this page"
+#: The tooltip of a kind under a method whose every cell is listed under *Cells not counted*.
+NOT_COUNTED_TIP = "every cell of this kind is listed under Cells not counted"
 
 
 def _kind_section(
@@ -1470,13 +1502,13 @@ def _kind_section(
     options: list[Compared],
     left: int,
 ) -> list[str]:
-    """One kind: a sentence that counts, and every option it compares in a fold."""
+    """One kind: a line that counts, and every option it compares in a fold."""
     members = [line for line in cells_ if line["kind"] == kind]
     numbers = (about.get("kinds") or {}).get(kind, {})
     selected = numbers.get("selected", 0)
     lines = [f"### {title} {{#{_anchor(title)}}}", ""]
     if not members:
-        return [*lines, f"Not run yet ({selected} cells selected).", ""]
+        return [*lines, f"Records: 0 of {selected} cells.", ""]
     methods = _ordered({method for option in options for method in option.lines})
     rows, reasons, par = [], [], 0
     for option in options:
@@ -1498,20 +1530,19 @@ def _kind_section(
         rows.append([key, *cells])  # plain text wraps at its hyphens in a narrow column
         if why:
             reasons.append(f"- `{key}`: " + "; ".join(why))
-    pending = selected - len(members)
-    counted = f"{len(members)} of {selected} selected cells run" + (
-        f"; {pending} not yet." if pending > 0 else "."
-    )
-    if left:
-        counted += f" {left} not counted ([why](#not-on-this-page))."
     noun = "option" if len(rows) == 1 else "options"
+    counted = [
+        f"**{len(rows)} {noun}**",
+        f"on a par under every method compared: {par}",
+        f"records: {len(members)} of {selected} cells",
+    ]
+    if left:
+        counted.append(f"[not counted](#not-on-this-page): {left}")
     return [
         *lines,
-        f"**{len(rows)} {noun} compared** "
-        + _chips().chip(f"{par} on a par under every method compared", "ok" if par else "muted")
-        + f" · {counted}",
+        " · ".join(counted),
         "",
-        f'??? note "{title}: one row per option"',
+        f'??? note "{title}: {len(rows)} {noun}"',
         "",
         "    <div data-search-exclude markdown>",
         "",
@@ -1519,7 +1550,7 @@ def _kind_section(
         "",
         *[
             f"    {item}".rstrip()
-            for item in (["Not on a par, and why:", "", *reasons] if reasons else [])
+            for item in (["Outcomes other than on a par:", "", *reasons] if reasons else [])
         ],
         *([""] if reasons else []),
         "    </div>",
@@ -1537,26 +1568,26 @@ def _not_counted_label(line: Mapping[str, Any]) -> str:
 def _not_counted_section(
     about: Mapping[str, Any], left: Mapping[str, list[tuple[Mapping[str, Any], str]]]
 ) -> list[str]:
-    """What the page leaves out: the groups of the grid without level 2, and the cells of
-    the summary :func:`grasppanda.combine.reach.level2` does not count, each with why; the
-    cells one row per option in a fold."""
+    """What the page does not count: the groups of the grid without a training check, and
+    the cells of the summary :func:`grasppanda.combine.reach.level2` does not count, each
+    with the reason; the cells one row per option in a fold."""
     from grasppanda.combine.reach import LEVEL2_EXCLUDED, LEVEL2_NONE
 
     words = {
         "schedule-slot": LEVEL2_NONE["schedule"],
         "schedule": LEVEL2_EXCLUDED["schedule"] + " (a schedule-free optimizer, a recipe "
         "preset with a scheduler)",
-        "runs": LEVEL2_EXCLUDED["runs"] + "; it stays named on every page",
+        "runs": "the table below gives the probe result of each cell",
         "joint": JOINT,
         "own": OWN,
         "other": NOT_READ,
     }
     lines = [
-        "## Not on this page {#not-on-this-page}",
+        "## Cells not counted {#not-on-this-page}",
         "",
         *[
-            f"- **{LEFT_OUT_TITLES.get(group, group)}**: {reason}."
-            for group, reason in about["left_out"].items()
+            f"- **{LEFT_OUT_TITLES.get(group, group)}**: {LEFT_OUT_WORDS.get(group, '')}."
+            for group in about["left_out"]
         ],
         *[
             f"- **{NOT_COUNTED_TITLES[group]}** ({len(found)} "
@@ -1576,20 +1607,15 @@ def _not_counted_section(
             rows.append([f"`{option}`", ", ".join(_ordered(methods)), why])
     if rows:
         lines += [
-            '??? note "The cells not counted, option by option"',
+            '??? note "Cells not counted, by option"',
             "",
             "    <div data-search-exclude markdown>",
             "",
-            *[f"    {row}" for row in _table(["Option", "Under", "Why"], rows)],
+            *[f"    {row}" for row in _table(["Option", "Methods", "Reason"], rows)],
             "",
             "    </div>",
             "",
         ]
-    lines += [
-        "Accuracy of any kind is on the [model zoo](../model_zoo.md). The noise floor above is "
-        "the only repeat: every cell is one run.",
-        "",
-    ]
     return lines
 
 
@@ -1604,27 +1630,75 @@ def page(summary: Mapping[str, Any], path: Path | None = None) -> str:
     chips = _chips()
     shown, left = compared_options(summary, path)
     left_by_kind = Counter(line["kind"] for found in left.values() for line, _ in found)
+    iterations, half = settings["iterations"], settings["iterations"] // 2
+    step = about.get("step", STEP)
     lines = [
         "<!-- Generated by tools/learn_check.py from learns_like_reference.json.",
         "     Do not edit by hand: run (python -m tools.learn_check), export, regenerate. -->",
         "",
         "# Training comparison",
         "",
-        "An option that runs ([Measured combinations](measured_combinations.md)) may still train "
-        "badly. "
-        f"Here each swap that ran trains {settings['iterations']} iterations beside the method "
-        "as shipped (the *reference* below, not the authors' code), and the losses are "
-        f"compared term by term. Other pages call this check *{chips.LEVEL2_NAME}*.",
+        "Training check results of every component option whose probe completed: the loss "
+        "terms of the composed config against those of the method config. Levels and "
+        "outcomes: [Component combinations](../evidence/index.md).",
         "",
         '--8<-- "docs/includes/caveat_probe.md"',
         "",
-        f"**One run per cell, {settings['iterations']} iterations on {settings['frames']} "
-        "frames of one scene.** An outcome is about training dynamics, **not an accuracy "
-        "measurement**: a cell on a par may still detect worse grasps, and one that is worse "
-        "here may catch up over a full schedule. [Trained combinations](trained_swaps.md) "
-        "has swaps trained in full, two of them on a par here and 10 and 14 AP lower there.",
+        "## Protocol {#protocol}",
         "",
-        "## The answer, kind by method {#the-answer}",
+        f"Each cell is one training check: {iterations} training iterations on "
+        f"{settings['frames']} RealSense frames of one GraspNet-1Billion scene, beside the "
+        "method config trained with the same settings.",
+        "",
+        "- **Cell**: one option under one method, the composed config of [Measured "
+        "combinations](measured_combinations.md). One run per cell.",
+        f"- **Training**: {iterations} iterations, seed {settings['seed']}, split "
+        f"`{settings['split']}`; prediction on {settings['predict_frames']} frames.",
+        "- **Learning rate**: constant at the peak rate of the recipe (`--schedule "
+        f"{settings['schedule']}`).",
+        *[
+            f"- **{method}**: the method config and its cells run under `--schedule {schedule}`."
+            for method, (schedule, _) in METHOD_SCHEDULES.items()
+        ],
+        "- **Reference**: the method config, trained with the same settings under seed 0 and "
+        "seed 1.",
+        f"- **Ratio**: per loss term, the mean of the last {settings['window']} iterations of "
+        "the cell divided by that of the reference with seed 0. The total `loss` is not "
+        "compared.",
+        f"- **Rise**: over iterations {half + 1} to {iterations}, the mean of the second half "
+        "divided by the mean of the first half, minus 1.",
+        "- **Tolerance**: per method, "
+        f"{about.get('tolerance', TOLERANCE):g}, or the first multiple of {step:g} above the "
+        "largest ratio between the two reference runs ([Reference runs](#the-noise-floor)).",
+        f"- **Rising threshold**: per method, {about.get('rising_above', RISING_ABOVE):g}, or "
+        f"the first multiple of {step:g} above the largest difference of rise between the two "
+        "reference runs. A term rises when its rise exceeds the threshold and exceeds the rise "
+        "of the reference by more than the threshold.",
+        "",
+        "## Outcomes {#outcomes}",
+        "",
+        "The outcome of a cell is the first that applies, in the order of the table.",
+        "",
+        *_table(
+            ["Outcome", "Definition"],
+            [[f"`{name}`", text] for name, text in PAGE_OUTCOMES.values()],
+        ),
+        "",
+        "Terms that a cell does not compare:",
+        "",
+        *[f"- {text}" for text in PAGE_NOT_COMPARABLE],
+        "",
+        "A comparable term below 1/tolerance of the reference is listed as `lower` in the "
+        "tooltip of its chip and does not change the outcome.",
+        "",
+        "## Results by kind {#the-answer}",
+        "",
+        "Options of the kind under the method, counted by outcome: "
+        + " ".join(chips.chip(words, tone) for _, tone, words in COUNTED)
+        + f" {chips.chip('diverging or did not train', 'no')} "
+        f"{chips.chip('not comparable', 'muted')}. `—`: the method has no such kind. "
+        "`not counted`: every cell of the kind under the method is in [Cells not counted]"
+        "(#not-on-this-page).",
         "",
         '<div class="gp-matrix" markdown>',
         "",
@@ -1632,66 +1706,11 @@ def page(summary: Mapping[str, Any], path: Path | None = None) -> str:
         "",
         "</div>",
         "",
-        "A cell counts the options of a kind under that method: "
-        + " ".join(chips.chip(words, tone) for _, tone, words in COUNTED)
-        + f" {chips.chip('diverging or did not train', 'no')} "
-        f"{chips.chip('not comparable', 'muted')}. — : the method has no such kind. Every "
-        "option is [below](#option-by-option); what is not counted is "
-        "[at the end](#not-on-this-page).",
-        "",
-        "## How a cell is judged {#how-a-cell-is-judged}",
-        "",
-        f"- **The same settings for a cell and its reference**: {chips.measured_on(2)}.",
-        "- **Per loss term**, the mean of the last "
-        f"{settings['window']} iterations of the cell is divided by the reference's.",
-        "- **On a par**: every comparable term ends within the method's tolerance, nothing rises, "
-        "every value is finite and a frame has a grasp. **Worse**: a term ends above the "
-        "tolerance, or a part got no gradient. **Diverging**: a term rises at the end, a value "
-        "became non-finite, or no grasp was predicted.",
-        "- **A term the option redefines is not compared** (a loss preset, a head bundle, an "
-        "assigner, a stage with its own loss code); the cell is judged on the other terms.",
-        "- **Counted only where the comparison holds**: a swap that did not run at level 1, and a "
-        "cell trained on a schedule other than its reference's, are not counted; "
-        "[Not on this page](#not-on-this-page) names them.",
-        f"- **The tolerance of a method** is {about.get('tolerance', TOLERANCE):g} unless its two "
-        "reference runs (seed 0 and 1) "
-        "differ by more; then it is the next step of "
-        f"{about.get('step', STEP):g} above that spread.",
-        *[
-            f"- **{method}** runs under `--schedule {schedule}`, its reference and its cells "
-            f"alike: {why}."
-            for method, (schedule, why) in METHOD_SCHEDULES.items()
-        ],
-        "",
-        '??? note "Thresholds, measures and outcomes in full"',
-        "",
-        *_indent(
-            [
-                *[f"- **{name}**: {text}." for name, text in about["measures"].items()],
-                "",
-                "Outcomes, in order of precedence:",
-                "",
-                *_table(
-                    ["Outcome", "Meaning"], [[f"`{k}`", v] for k, v in about["outcomes"].items()]
-                ),
-                "",
-                "A term is **not comparable** when the cell changes its definition; the cell is "
-                "judged on the others:",
-                "",
-                *[f"- {name}: {text}." for name, text in about["not_comparable"].items()],
-                "",
-                f"**The tolerance and the rising threshold of a method.** {about['calibration']}.",
-                "",
-                *_calibration_table(about),
-            ]
-        ),
-        "",
-        "## Option by option {#option-by-option}",
+        "## Results by option {#option-by-option}",
         "",
         "One chip per option and method: ✓ on a par, *worse*, *diverging*, *did not train*, "
-        "*n/c* not comparable. Hover a chip for the ratios to the reference; the list under a "
-        "table says why a cell is not on a par. A loss preset put in several terms shows the "
-        "worst of them.",
+        "*n/c* not comparable. The tooltip of a chip holds the ratio of every term to the "
+        "reference. A loss preset in several terms shows the outcome of its worst term.",
         "",
     ]
     for kind in PAGE_KINDS:
@@ -1701,28 +1720,28 @@ def page(summary: Mapping[str, Any], path: Path | None = None) -> str:
     lines += _noise_section(about, references_)
     lines += _not_counted_section(about, left)
     lines += [
-        "## The records {#the-records}",
+        "## Records {#the-records}",
         "",
         "- [learns_like_reference.json](learns_like_reference.json): every cell with its "
         "outcome, its reasons, the ratio of every term and its two commands.",
         "- [learns_like_reference/losses_per_iteration.json]"
-        "(learns_like_reference/losses_per_iteration.json): the losses of every run, the mean "
-        f"of every {BLOCK} iterations.",
+        "(learns_like_reference/losses_per_iteration.json): the losses of every run, as the "
+        f"mean of every {BLOCK} iterations.",
         "",
-        '??? note "Run it again"',
+        '??? note "Commands"',
         "",
         "    ```bash",
         "    python -m tools.learn_check references --seeds 0 1 --scale-statistic-sha <SHA-256>",
         "    python -m tools.learn_check run --kind encoder --scale-statistic-sha <SHA-256>",
-        "    python -m tools.learn_check status    # selected, run and pending cells; time left",
+        "    python -m tools.learn_check status    # selected, recorded and pending cells",
         "    python -m tools.learn_check export    # compare -> learns_like_reference.json",
         "    python -m tools.learn_check page      # this page",
         "    ```",
         "",
-        "    The runs are those of `tools/probe_grid.py` (`--iters "
-        f"{settings['iterations']} --predict-frames {settings['predict_frames']}`), one run "
-        "directory per kind, so an interrupted run continues where it stopped. The SHA-256 is "
-        "that of the imported width histogram of Scale-Balanced-Grasp.",
+        "    `<SHA-256>` is the SHA-256 of the imported width histogram of Scale-Balanced-Grasp. "
+        "The runs use `tools/probe_grid.py` with `--iters "
+        f"{settings['iterations']} --predict-frames {settings['predict_frames']}` and one run "
+        "directory per kind; a run continues from its directory.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 
@@ -1748,9 +1767,9 @@ def _calibration_table(about: Mapping[str, Any]) -> list[str]:
         rows.append(
             [
                 method,
-                f"{max(ratios):.3f}" if ratios else "not measured",
+                f"{max(ratios):.3f}" if ratios else "—",
                 f"**{values['tolerance']:g}**",
-                f"{max(rises):.3f}" if rises else "not measured",
+                f"{max(rises):.3f}" if rises else "—",
                 f"**{values['rising_above']:g}**",
             ]
         )
@@ -1767,11 +1786,11 @@ def _calibration_table(about: Mapping[str, Any]) -> list[str]:
 
 
 def _noise_section(about: Mapping[str, Any], references_: list[Mapping[str, Any]]) -> list[str]:
-    """The references, and the noise floor: each reference trained under two seeds."""
+    """The references under two seeds, and the tolerance and threshold they set."""
     noise = about.get("noise") or {}
-    lines = ["## The noise floor: the references twice {#the-noise-floor}", ""]
+    lines = ["## Reference runs {#the-noise-floor}", ""]
     if not noise:
-        return [*lines, "The references have not been run under a second seed yet.", ""]
+        return [*lines, "The records hold one reference run per method.", ""]
     rows = []
     for method in _ordered(noise):
         for seed, terms in noise[method].items():
@@ -1799,31 +1818,33 @@ def _noise_section(about: Mapping[str, Any], references_: list[Mapping[str, Any]
         largest = math.exp(max(ratios))
         typical = math.exp(math.sqrt(sum(r * r for r in ratios) / len(ratios)))
         spread = (
-            f" Over {len(ratios)} terms (the total left out), the largest ratio away from 1 is "
-            f"{largest:.2f}x and the root mean square {typical:.3f}x."
+            f" Over {len(ratios)} loss terms (the total `loss` excluded), the largest ratio "
+            f"between the two seeds is {largest:.2f}x and the root mean square {typical:.3f}x."
         )
     lines += [
-        "Each reference trained under seed 0 and again under seed 1, nothing else changed: the "
-        "spread two runs of one config show, which sets each method's tolerance." + spread,
+        "The method configs trained under seed 0 and seed 1 with the settings of the "
+        "protocol." + spread,
         "",
-        '??? note "The references, and every term under both seeds"',
+        *_calibration_table(about),
+        "",
+        '??? note "Reference runs and their loss terms"',
         "",
         *_indent(
             [
                 *_references_table(references_),
                 "",
-                "*ratio* is seed 1 over seed 0 (mean of the last window); *rise* is each run's "
-                "rise over the last half.",
+                "*Ratio*: seed 1 over seed 0, mean of the last window. *Rise*: the rise of each "
+                "run over the last half.",
                 "",
                 *_table(
                     [
                         "Method",
-                        "Again with",
+                        "Second run",
                         "Term",
                         "Seed 0",
-                        "Other seed",
+                        "Seed 1",
                         "Ratio",
-                        "Rise (seed 0 / other)",
+                        "Rise (seed 0 / seed 1)",
                     ],
                     rows,
                 ),
@@ -1837,13 +1858,13 @@ def _noise_section(about: Mapping[str, Any], references_: list[Mapping[str, Any]
 def _references_table(references_: list[Mapping[str, Any]]) -> list[str]:
     """The references of seed 0: their terms, grasps and scores."""
     if not references_:
-        return ["No reference has been run yet."]
+        return ["The records hold no reference run."]
     rows = []
     for line in references_:
         if "@" in line["id"]:
             continue
         if line.get("failure"):
-            rows.append([line["method"], "—", "—", "—", line["failure"]])
+            rows.append([line["method"], "—", "—", line["failure"]])
             continue
         terms = ", ".join(
             f"{name.removeprefix('loss/')} {_fmt(value, 3)}"
@@ -1853,25 +1874,12 @@ def _references_table(references_: list[Mapping[str, Any]]) -> list[str]:
         medians = ", ".join(_fmt(value, 3) for value in line.get("score_median") or [])
         if line.get("constant_scores"):
             medians += " (every score the same)"
-        rows.append(
-            [
-                line["method"],
-                terms,
-                _grasps(line),
-                medians or "—",
-                f"{line.get('seconds') or 0:.0f} s",
-            ]
-        )
+        rows.append([line["method"], terms, _grasps(line), medians or "—"])
     order = _ordered(row[0] for row in rows)
     rows.sort(key=lambda row: order.index(row[0]))
-    return [
-        *_table(
-            ["Reference", "Loss terms (mean of the last window)", "Grasps", "Median score", "Run"],
-            rows,
-        ),
-        "",
-        "*Run* is the wall time of the probe, to an order of magnitude.",
-    ]
+    return _table(
+        ["Reference", "Loss terms (mean of the last window)", "Grasps", "Median score"], rows
+    )
 
 
 def expected() -> str:
@@ -1895,58 +1903,90 @@ def write_page(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(
+        description="Run the training check of the component options against the method "
+        "configs and write the Training comparison page."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
     def level1_options(sub: argparse.ArgumentParser) -> None:
         sub.add_argument(
             "--level1",
-            help="measured file the cells are selected from (default: the committed one)",
+            help="file of probe results to select the cells from (default: "
+            "docs/advanced_guides/measured_combinations.json)",
         )
         sub.add_argument(
-            "--level1-run", help="select from a probe_grid run directory instead (e.g. verify-L1-a)"
+            "--level1-run",
+            help="run directory of tools.probe_grid to select the cells from, in place of --level1",
         )
 
     def probe_options(sub: argparse.ArgumentParser) -> None:
         sub.add_argument("--jobs", type=int, default=1, help="probes at a time (default 1)")
-        sub.add_argument("--timeout", type=float, default=TIMEOUT, help="seconds per probe")
+        sub.add_argument(
+            "--timeout",
+            type=float,
+            default=TIMEOUT,
+            help="seconds per probe (default %(default).0f)",
+        )
         sub.add_argument(
             "--scale-statistic-sha",
             help="SHA-256 of the imported width histogram of Scale-Balanced-Grasp",
         )
-        sub.add_argument("--allow-dirty", action="store_true", help="as for probe_grid run")
+        sub.add_argument(
+            "--allow-dirty",
+            action="store_true",
+            help="run from a working tree with uncommitted changes, as `probe_grid run "
+            "--allow-dirty`",
+        )
         sub.add_argument(
             "--commit",
-            help="commit of the code that runs, from an exported copy of the repository "
-            "(as for probe_grid run): the probes then run from that copy while the "
-            "checkout changes",
+            help="commit of the code when the probes run from an exported copy of the "
+            "repository, as `probe_grid run --commit`",
         )
         sub.add_argument("--methods", nargs="+", help="only these methods")
 
-    sub = commands.add_parser("references", help="run the references (seed 0, other seeds)")
-    sub.add_argument("--seeds", type=int, nargs="+", default=[SETTINGS["seed"]])
+    sub = commands.add_parser(
+        "references", help="train the method configs as references, one run per seed"
+    )
+    sub.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=[SETTINGS["seed"]],
+        help=f"seeds of the reference runs (default {SETTINGS['seed']})",
+    )
     probe_options(sub)
     sub.set_defaults(handler=references)
 
     sub = commands.add_parser("run", help="run (or resume) the cells of one or more kinds")
-    sub.add_argument("--kind", nargs="+", required=True, choices=tuple(KINDS))
+    sub.add_argument(
+        "--kind", nargs="+", required=True, choices=tuple(KINDS), help="kinds of cells to run"
+    )
     sub.add_argument("--only", nargs="+", help="glob patterns of cell ids")
     sub.add_argument(
         "--retry-failed",
         action="store_true",
-        help="probe again the selected cells whose run failed for a reason of the machine "
-        "(a crash or timeout without a report, a GPU launch failure)",
+        help="run again the selected cells whose run ended without a report (a crash, a "
+        "timeout or a GPU launch failure)",
     )
     level1_options(sub)
     probe_options(sub)
     sub.set_defaults(handler=run)
 
-    sub = commands.add_parser("status", help="selected, recorded and pending cells per kind")
+    sub = commands.add_parser(
+        "status", help="print the selected, recorded and pending cells per kind"
+    )
     level1_options(sub)
     sub.set_defaults(handler=status)
 
-    sub = commands.add_parser("export", help="compare and write the summary")
-    sub.add_argument("--to", default=str(SUMMARY), help="summary to write")
+    sub = commands.add_parser(
+        "export", help="compare the cells with the references and write the summary"
+    )
+    sub.add_argument(
+        "--to",
+        default=str(SUMMARY),
+        help="summary file to write (default: docs/advanced_guides/learns_like_reference.json)",
+    )
     sub.add_argument(
         "--seeds", type=int, nargs="+", default=[0, 1], help="reference seeds (default 0 1)"
     )

@@ -1,11 +1,11 @@
 """Grid sampling as the Pointcept data pipeline does it.
 
 The sparse encoders ported from Pointcept (OA-CNNs, the SpUNet layout) do not see
-points: the official data pipeline quantises every cloud to a grid first, keeps one
+points: the official data pipeline quantizes every cloud to a grid first, keeps one
 point per occupied cell and hands the network integer cell coordinates that start at
 zero in every cloud. Where a cloud starts therefore decides which cells merge when the
 network halves the grid, and a backbone that wants to reproduce the official numbers
-has to quantise the same way. This module is that step, for backbones whose contract is
+has to quantize the same way. This module is that step, for backbones whose contract is
 "points in, one feature per point out".
 
 Private to the backbones until a second user outside this package appears.
@@ -45,7 +45,7 @@ class GridCells:
 
 
 def grid_cells(points: PointSet, grid_size: float, *, user: str) -> GridCells:
-    """Quantise every cloud of a batch on its own grid.
+    """Quantize every cloud of a batch on its own grid.
 
     A point belongs to cell ``floor(xyz / grid_size)``, evaluated in double precision as
     the NumPy code of the official pipeline does (in float32 a point on a cell boundary
