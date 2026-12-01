@@ -10,7 +10,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 | [EdgeGraspNet, 64 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 |
 | [EdgeGraspNet, 32 approach points](edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
 | [EquiGIGA, released weights](equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 |
-| [EquiGIGA, retrained, packed](equigiga/) | arXiv 2025 | retrained | — | — | pending |
+| [EquiGIGA, retrained, packed](equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 |
 | [EquiGIGA, retrained, pile](equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
 | [EquiIGD, released weights](equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
 | [EquiIGD, retrained](equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |

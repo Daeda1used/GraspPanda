@@ -29,8 +29,8 @@ for each of seeds 0-4.
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| packed | Grasp success rate (%) | 94.5 | pending |
-| packed | Declutter rate (%) | 91.4 | pending |
+| packed | Grasp success rate (%) | 94.5 | 94.0 |
+| packed | Declutter rate (%) | 91.4 | 92.2 |
 
 **EquiGIGA, retrained, pile**
 
@@ -56,7 +56,7 @@ bash run.sh all                   # env, code, data, train, evaluation of the re
 | `env` | Creates the conda environment `repro-equivg` as a clone of `repro-clutter-removal` ([`../giga/run.sh env`](../giga/)) and installs escnn 1.0.11, einops 0.8.1, urchin 0.0.29, POT 0.9.4 and fpsample 0.3.3. | — |
 | `code` | Clones the repository at `08b2e77` into `$GRASPPANDA_REPRO/equigiga/code` and applies [`code.patch`](code.patch). Downloads GIGA's `data.zip` (object models) with `gdown` and verifies its SHA-256. | — |
 | `data` | Checks the training data folders in `$GIGA_DATA` and exits with status 1 if one is missing. [`../giga-data/run.sh generate`](../giga-data/) creates them. | — |
-| `train` | Runs the training command of the official README, `train_equigiga.py --dataset <processed> --dataset_raw <raw> --num-workers $NW --epochs 12 --batch-size 128` for packed and pile. Saves the checkpoints to `weights/trained/equi_giga_<scene>/`. | 18.7 h (pile, `NW=8`) |
+| `train` | Runs the training command of the official README, `train_equigiga.py --dataset <processed> --dataset_raw <raw> --num-workers $NW --epochs 12 --batch-size 128` for packed and pile. Saves the checkpoints to `weights/trained/equi_giga_<scene>/`. | 18.7 h (pile, `NW=8`), 20.2 h (packed, `NW=4`) |
 | `eval` | Runs the validation command of the official README, `sim_grasp_multiple.py --num-view 1 --sideview --add-noise dex --force --best --num-rounds 100 --type equi_giga` on the checkpoint selected by `CKPT`, one process per scene type and seed. Writes `out/equi_giga_summary.json`, with the suffix `_last` or `_official` for these values of `CKPT`. | 19 min (released weights, `JOBS=3`) |
 
 Outputs are written to `$GRASPPANDA_REPRO/equigiga/`. A finished training is skipped when the
@@ -115,7 +115,7 @@ scripts: [`reproductions/README.md`](../../README.md#environment-variables).
   placed objects that are removed. Both are averaged over the seeds.
 - Population standard deviation over the 5 seeds, as grasp success rate / declutter rate. Released
   weights: measured 1.0 / 1.8 on packed and 2.8 / 2.7 on pile, reported 1.3 / 1.2 and 2.2 / 3.9.
-  Retrained weights: 2.4 / 2.5 on pile.
+  Retrained weights: 1.5 / 2.8 on packed and 2.4 / 2.5 on pile.
 - The released weights and the code at the pinned commit implement the model of arXiv v4.
 - The simulator of the repository renders 848 × 480 images with fx = fy = 426.7. The simulator of
   GIGA renders 640 × 480 images with fx = fy = 540.

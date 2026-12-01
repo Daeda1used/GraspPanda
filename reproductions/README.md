@@ -127,7 +127,7 @@ Reported values have the decimals of their source, and measured values the decim
 | [EdgeGraspNet, 64 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 92.0 | 92.0 |
 | [EdgeGraspNet, 32 approach points](clutter_removal/edgegrasp/) | ICRA 2023 | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
 | [EquiGIGA, released weights](clutter_removal/equigiga/) | arXiv 2025 | released | Grasp success rate on packed scenes (%) | 94.5 | 86.7 |
-| [EquiGIGA, retrained, packed](clutter_removal/equigiga/) | arXiv 2025 | retrained | — | — | pending |
+| [EquiGIGA, retrained, packed](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on packed scenes (%) | 94.5 | 94.0 |
 | [EquiGIGA, retrained, pile](clutter_removal/equigiga/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.1 | 72.0 |
 | [EquiIGD, released weights](clutter_removal/equiigd/) | arXiv 2025 | released | Grasp success rate on pile scenes (%) | 79.5 | 75.0 |
 | [EquiIGD, retrained](clutter_removal/equiigd/) | arXiv 2025 | retrained | Grasp success rate on pile scenes (%) | 79.5 | 68.0 |
