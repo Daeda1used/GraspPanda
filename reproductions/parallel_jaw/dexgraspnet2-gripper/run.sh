@@ -27,8 +27,8 @@
 #   GraspNet-1Billion (https://graspnet.net/datasets.html) in $GRASPPANDA_DATA/graspnet1b for
 #   score: scenes/ (annotations of scenes 100-189), models/ and dex_models/.
 #
-# Time (one RTX 3090): inference 3 h 39 min for test seen (240 batches of 32 views). Each split
-#   has 240 batches.
+# Time (one RTX 3090): inference 1 h 40 min to 3 h 40 min per test split (240 batches of 32
+#   views).
 #
 # Options:
 #   GRASPPANDA_GRASPNET1B_ROOT  GraspNet-1Billion root      default: $GRASPPANDA_DATA/graspnet1b

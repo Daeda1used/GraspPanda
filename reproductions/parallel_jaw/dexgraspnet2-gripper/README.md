@@ -15,9 +15,9 @@ is in [`dexterous/dexgraspnet2`](../../dexterous/dexgraspnet2).
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| test seen | AP (%) | 77.4 | pending |
-| test similar | AP (%) | 72.5 | pending |
-| test novel | AP (%) | 39.1 | pending |
+| test seen | AP (%) | 77.4 | 77.36 |
+| test similar | AP (%) | 72.5 | 72.49 |
+| test novel | AP (%) | 39.1 | 39.05 |
 
 <!-- results:end -->
 
@@ -36,7 +36,7 @@ bash run.sh authors-scene seen 100   # graspnetAPI evaluation of one scene
 |---|---|---|
 | `setup` | Runs the `setup` stage of [`dexterous/dexgraspnet2`](../../dexterous/dexgraspnet2): conda environment `repro-dexgn2`, clone at `26ecd76`, data folder with links into the dataset. | — |
 | `weights` | Copies `OURS_gripper` from the dataset and verifies its SHA-256. | seconds |
-| `infer` | Runs `src/eval/eval_gripper.py --split test_<split> --eval 0`. | 3 h 39 min for test seen |
+| `infer` | Runs `src/eval/eval_gripper.py --split test_<split> --eval 0`. | 1 h 40 min to 3 h 40 min per test split |
 | `score` | Runs `python -m tools.compare_with_official --split test_<split>`. CPU only. | — |
 | `authors-scene` | Optional, not part of `all`. Runs the graspnetAPI evaluation of `eval_gripper.py` on one scene. | — |
 

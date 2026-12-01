@@ -29,10 +29,10 @@ for each of seeds 0-4.
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| packed | Grasp success rate (%) | 98.0 | pending |
-| packed | Declutter rate (%) | 92.0 | pending |
-| pile | Grasp success rate (%) | 79.5 | pending |
-| pile | Declutter rate (%) | 77.0 | pending |
+| packed | Grasp success rate (%) | 98.0 | 88.4 |
+| packed | Declutter rate (%) | 92.0 | 93.7 |
+| pile | Grasp success rate (%) | 79.5 | 68.0 |
+| pile | Declutter rate (%) | 77.0 | 66.4 |
 
 <!-- results:end -->
 
@@ -54,7 +54,7 @@ The script calls [`../equigiga/run.sh`](../equigiga/) with `EQUI_MODEL=equi_igd`
 | `env` | Creates the conda environment `repro-equivg` as a clone of `repro-clutter-removal` ([`../giga/run.sh env`](../giga/)) and installs escnn 1.0.11, einops 0.8.1, urchin 0.0.29, POT 0.9.4 and fpsample 0.3.3. | — |
 | `code` | Clones the repository at `08b2e77` into `$GRASPPANDA_REPRO/equigiga/code` and applies [`../equigiga/code.patch`](../equigiga/code.patch). Downloads GIGA's `data.zip` (object models) with `gdown` and verifies its SHA-256. | — |
 | `data` | Checks the training data folders in `$GIGA_DATA` and exits with status 1 if one is missing. [`../giga-data/run.sh generate`](../giga-data/) creates them. | — |
-| `train` | Runs the training command of the official README, `train_equiigd.py --dataset <processed> --dataset_raw <raw> --num-workers $NW --epochs 12 --batch-size 128` for packed and pile. Saves the checkpoints to `weights/trained/equi_igd_<scene>/`. | 16.1 h (pile), 2.7 h per epoch (packed) |
+| `train` | Runs the training command of the official README, `train_equiigd.py --dataset <processed> --dataset_raw <raw> --num-workers $NW --epochs 12 --batch-size 128` for packed and pile. Saves the checkpoints to `weights/trained/equi_igd_<scene>/`. | 16.1 h (pile), 32.8 h (packed) |
 | `eval` | Runs the validation command of the official README, `sim_grasp_multiple.py --num-view 1 --sideview --add-noise dex --force --best --num-rounds 100 --type equi_igd` on the checkpoint selected by `CKPT`, one process per scene type and seed. Writes `out/equi_igd_summary.json`, with the suffix `_last` or `_official` for these values of `CKPT`. | 22 min (released pile weights, `JOBS=2`) |
 
 Outputs are written to `$GRASPPANDA_REPRO/equiigd/`. A finished training is skipped when the script
@@ -112,8 +112,9 @@ scripts: [`reproductions/README.md`](../../README.md#environment-variables).
 - The repository contains released EquiIGD weights for pile scenes only,
   `checkpoints/full_equiigd_pile_dex_randview.pt`. They are evaluated with the fixed side view of
   the validation command.
-- Population standard deviation over the 5 seeds, as grasp success rate / declutter rate: measured
-  1.4 / 3.2 on pile, reported 0.6 / 1.5 on packed and 1.3 / 1.1 on pile.
+- Population standard deviation over the 5 seeds, as grasp success rate / declutter rate. Released
+  weights: measured 1.4 / 3.2 on pile. Retrained weights: measured 1.9 / 0.8 on packed and 1.6 / 2.5
+  on pile. Reported: 0.6 / 1.5 on packed and 1.3 / 1.1 on pile.
 - After a run with other values of `EPOCHS` or `BS`, delete
   `weights/trained/equi_igd_<scene>` to train again.
 - The `eval` stage reuses finished seeds. It exits if a results folder holds results of another

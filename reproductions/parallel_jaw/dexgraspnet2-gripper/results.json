@@ -21,22 +21,27 @@
       "weights_source": "https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0",
       "benchmark": "GraspNet-1Billion test split, RealSense views, rendered depth as input",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
-      "status": "pending",
+      "status": "measured",
       "status_note": null,
-      "measured_on": null,
+      "measured_on": "2026-12-01",
       "reported_source": "Table 2 of the paper, row 'Ours (render) #*', RealSense",
-      "headline": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, rendered depth",
+        "higher_is_better": true,
+        "reported": 77.4,
+        "measured": 77.36
+      },
       "results": [
-        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 77.4, "measured": null},
-        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 72.5, "measured": null},
-        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 39.1, "measured": null}
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 77.4, "measured": 77.36},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 72.5, "measured": 72.49},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 39.1, "measured": 39.05}
       ]
     }
   ],
   "compute": {
     "gpu": "RTX 3090",
     "peak_gpu_memory_gb": null,
-    "time": "inference 3 h 39 min for test seen"
+    "time": "inference 1 h 40 min to 3 h 40 min per test split, scoring 4 to 6 min per test split with 8 processes"
   },
   "deviations": [
     "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`). The official implementation calls graspnetAPI in `eval_gripper.py`.",

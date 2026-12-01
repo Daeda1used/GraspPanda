@@ -228,6 +228,11 @@ for i in $IDS; do
   if [ -d "$s" ]; then
     mkdir -p "$o"
     for f in "$s"/*; do [ -e "$o/${f##*/}" ] || ln -s "$f" "$o/"; done
+    # The other entries of the scene folder (object_id_list.txt, rs_wrt_kn.npy, kinect/): the
+    # gripper evaluation of graspnetAPI reads scenes/scene_XXXX/object_id_list.txt.
+    for f in "$SRC/scenes/scene_$i"/*; do
+      [ "${f##*/}" = realsense ] || [ -e "$DATA/scenes/scene_$i/${f##*/}" ] || ln -s "$f" "$DATA/scenes/scene_$i/"
+    done
     have+=("$i")
   else
     missing=$((missing + 1))

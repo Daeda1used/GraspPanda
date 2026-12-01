@@ -16,8 +16,8 @@
 #   $GRASPPANDA_DATA/giga) with data_<scene>_train_raw (including occ/) and
 #   data_<scene>_train_processed_dex_noise, 105.7 GB. ../giga-data/run.sh generates them.
 # Time: evaluation of the released pile weights 22 min (5 seeds, JOBS=2) on one RTX 3090.
-#   Training 1.3 h per pile epoch and 2.7 h per packed epoch, 16.1 h for the 12 epochs of the
-#   pile model.
+#   Training 1.3 h per pile epoch and 2.7 h per packed epoch: 16.1 h for the 12 epochs of the
+#   pile model, 32.8 h for the packed model.
 # GPU memory: 9.4 GB for training at batch size 128, 1.8 GB per evaluation job.
 #
 # Options: NW, JOBS, SCENES, CKPT, GIGA_DATA, EPOCHS, BS, MICRO, OCC_CACHE and SAVE_AT of
