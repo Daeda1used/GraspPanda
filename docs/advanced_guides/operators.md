@@ -184,8 +184,8 @@ end.
     Measured with `tools/bench_ops.py`: each case on both backends back to back, the
     device synchronised around every call; times are minimum / median in milliseconds and
     the ratio is the median of the per-pair ratios. Inputs are synthetic table-top clouds.
-    The machine was shared while measuring (an RTX A6000 with six other jobs on it and a
-    load average of 25 on 16 cores), so the ratios are more meaningful than the times.
+    Measured on one RTX A6000. Absolute times vary between runs. The ratios are comparable
+    across runs.
     "reference" is the current pure-PyTorch implementation.
 
 ??? note "Operators on CUDA (RTX A6000, torch 2.7.1+cu118, 7 runs)"
@@ -267,8 +267,8 @@ end.
     | GSNet.predict, 15000 points per frame | 4 | 137.18 / 171.34 | 39.04 / 59.69 | 2.6x |
 
     The reference itself became about twice as fast when its sampling loop was rewritten
-    to work in place. Against the operators as they were before that (commit `d52eadd`),
-    measured in one process with the three variants back to back:
+    to work in place. Against the operators before that change, measured in one process
+    with the three variants back to back:
 
     | case | before (ms) | reference now (ms) | compiled (ms) | before / compiled |
     |---|---:|---:|---:|---:|

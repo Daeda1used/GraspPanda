@@ -28,23 +28,23 @@ record says which schedule it ran.
 
 Two cells that compose to the same config (the same config hash) are one experiment: it
 is probed once and both cells record it, naming the command that ran. At most ``--jobs``
-probes run at a time. A probe that ran out of GPU memory says nothing about its config
-on a shared machine: it is run again alone, ``--retries`` times with a pause, and if
+probes run at a time. A probe that ran out of GPU memory when the GPU is under load says
+nothing about its config: it is run again alone, ``--retries`` times with a pause, and if
 memory is still short the cell is **not recorded**; the run then ends with status 1 and
 a later ``run`` picks the cell up.
 
 The export is the compact file the documentation page is generated from
 (``python -m tools.make_combination_docs``): one line per cell with its verdict, its two
 commands, the messages of a refusal or a failure and the numbers that do not depend on
-machine load, plus timings and memory labelled as measured on a shared machine. A cell
+machine load, plus the timings and memory of the probe (``timing``). A cell
 that shares the probe of another one names it instead of repeating its numbers, and the
 composed config is named as a file of the working directory, not by its place in the
 cache of the machine that ran the grid.
 
 The export merges: cells this run recorded replace or join those of the file as it is.
 Every record carries the date, the commit and the environment of the probe that measured
-it, and the file lists those runs; a record that reuses an earlier probe of the same
-config keeps the run of that probe. A record of judge 2 (``judge: 2``) also carries the
+it, and the file lists those runs as ``run-1``, ``run-2``, ...; a record that reuses an
+earlier probe of the same config keeps the run of that probe. A record of judge 2 (``judge: 2``) also carries the
 trend of every loss term, the units without a gradient, the unchanged parts, the score
 quantiles and the learning-rate decay (:data:`FIELDS`); the loss of every iteration goes
 into a side file, ``measured_combinations/losses_per_iteration.json``, merged the same
@@ -225,7 +225,7 @@ def compose_cell(cell: Cell, name: str) -> dict[str, Any]:
         messages = list(report["problems"])
         messages += [f"{issue['path']}: {issue['message']}" for issue in report["issues"]]
         record.update(verdict="refused", refusal=messages, refused_by="compose")
-        kinds = report.get("refusal_kinds")  # parallel to `refusal` (compose from 2026-10-15)
+        kinds = report.get("refusal_kinds")  # parallel to `refusal`
         if kinds and len(kinds) == len(messages):
             record["refusal_kinds"] = list(kinds)
     else:
@@ -354,8 +354,8 @@ def _conclusive(record: dict[str, Any]) -> bool:
     """Whether an earlier probe is a statement about its config and can stand for a new
     one: it read real frames (or failed before reading any) and ended with a report. A
     probe that ran out of GPU memory, or whose GPU reported a launch failure, is a
-    statement about the machine at that moment (the GPU is shared), so it never stands for
-    a new one."""
+    statement about the load of the GPU at that moment, so it never stands for a new
+    one."""
     probe = record.get("probe") or {}
     if not probe or probe.get("verdict") == "wired" or probe.get("fallback"):
         return False
@@ -500,7 +500,7 @@ def run(args: argparse.Namespace) -> int:
     if starved:
         print(
             f"{len(starved)} probe(s) ran out of GPU memory {max(args.retries, 1)} time(s) alone "
-            "and were not recorded: the device is shared. Run the same command again."
+            "and were not recorded. Run the same command again when the GPU has free memory."
         )
         return 1
     return 0
@@ -622,7 +622,7 @@ def _measured(environment: dict[str, Any], date: str | None = None) -> dict[str,
     commit = environment.get("commit") or (environment.get("git") or {}).get("commit") or ""
     short = commit[:7] + ("+dirty" if commit.endswith("+dirty") else "")
     return {
-        "date": date or environment.get("started", _now())[:10],
+        "measured_on": date or environment.get("started", _now())[:10],
         "commit": short or None,
         "torch": environment["torch"],
         "python": environment["python"],
@@ -721,15 +721,14 @@ FIELDS: dict[str, str] = {
     "losses_per_iteration": f"not in this file: the side file measured_combinations/{SERIES_NAME} "
     "holds, for every cell of judge 2 with a probe of its own, "
     + JUDGE_FIELDS["losses_per_iteration"],
-    "shared_machine": "seconds per iteration, peak GPU memory (MiB) and wall time of the "
-    "probe (s): numbers that depend on the load of the machine",
+    "timing": "seconds per iteration, peak GPU memory (MiB) and wall time of the probe (s)",
     "postprocessing": "for post cells: the steps of the variant `post`, and per predicted "
     "frame the number of grasps predicted and left after every step. The grasps are those "
     "of a detector trained for the iterations of the probe",
     "notes": "what the probe changed or noticed, in its own words: for example a batch "
     "smaller than the recipe's because the split has fewer frames",
-    "run": "the run that measured the cell (about.runs): date, commit and environment. A "
-    "record is bound to that commit: it is replaced when its config changes, not when the "
+    "run": "the id of the run that measured the cell (about.runs): date, environment and, "
+    "where recorded, commit. A record is replaced when its config changes, not when the "
     "code of a component does",
 }
 
@@ -873,7 +872,7 @@ def compact(record: dict[str, Any]) -> dict[str, Any]:
                 "mean": round(sum(series) / len(series), 3),
                 "zero_iterations": sum(value == 0.0 for value in series),
             }
-    if judged or "no_gradient" in probe:  # the first judge had the check from 2026-10-13 on
+    if judged or "no_gradient" in probe:  # some probes of the first judge had the check
         out["no_gradient"] = probe.get("no_gradient") or []
     if judged:
         out["unchanged"] = probe.get("unchanged") or []
@@ -883,27 +882,27 @@ def compact(record: dict[str, Any]) -> dict[str, Any]:
         if probe.get("learning_rate"):
             out["learning_rate"] = probe["learning_rate"]
             out["lr_factor"] = probe.get("lr_factor")
-    # Machine-dependent numbers, kept apart and labelled as such.
-    shared = {
+    # Load-dependent numbers, kept apart.
+    timing = {
         "seconds_per_iteration": probe.get("seconds_per_iteration"),
         "peak_gpu_mib": probe.get("peak_gpu_mib"),
         "seconds": probe.get("seconds"),
     }
     if post:  # seconds of the whole chain on the first predicted frame
-        shared["post_seconds"] = sum(post["seconds"][0])
-    shared = {key: value for key, value in shared.items() if value is not None}
-    if shared:
-        out["shared_machine"] = {
+        timing["post_seconds"] = sum(post["seconds"][0])
+    timing = {key: value for key, value in timing.items() if value is not None}
+    if timing:
+        out["timing"] = {
             key: round(value, 3 if key in ("seconds_per_iteration", "post_seconds") else 1)
-            for key, value in shared.items()
+            for key, value in timing.items()
         }
     return out
 
 
 #: Which judge a record was judged by, as the measured file says it (``about.judges``).
 JUDGES = (
-    "A record with `judge: 2` was judged by judge 2 (grasppanda.combine.probe, from "
-    "2026-10-15): `runs-empty` is a verdict, a dead top-level part makes a run "
+    "A record with `judge: 2` was judged by judge 2 (grasppanda.combine.probe): "
+    "`runs-empty` is a verdict, a dead top-level part makes a run "
     "`runs-unstable`, and the record holds the trend and flags of every loss term, the units "
     "without a gradient, the unchanged parts, the score quantiles and the learning-rate decay; "
     "the loss of every iteration is in the side file. A record without `judge` was judged by "
@@ -982,8 +981,40 @@ def _follow(cell: dict[str, Any], owner: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _run_id(measured: dict[str, Any]) -> str:
-    return f"{measured['date']}@{measured.get('commit') or 'unknown'}"
+def _listed_run(measured: dict[str, Any]) -> dict[str, Any]:
+    """A run as the measured file lists it. Records written with the key ``date`` are read
+    as ``measured_on``."""
+    return {("measured_on" if key == "date" else key): value for key, value in measured.items()}
+
+
+def _run_key(measured: dict[str, Any]) -> str:
+    """Orders runs by date, then by commit."""
+    run = _listed_run(measured)
+    return f"{run['measured_on']}@{run.get('commit') or ''}"
+
+
+def _run_number(name: str) -> int:
+    found = re.fullmatch(r"run-(\d+)", name)
+    return int(found[1]) if found else 0
+
+
+def run_id(runs: dict[str, Any], measured: dict[str, Any]) -> str:
+    """The id of the run ``measured`` in ``runs`` (``run-1``, ``run-2``, ...): the id of the
+    listed run with the same content, else the next number, under which the run is added."""
+    run = _listed_run(measured)
+    for name, listed in runs.items():
+        if listed == run:
+            return name
+    name = f"run-{max(map(_run_number, runs), default=0) + 1}"
+    runs[name] = run
+    return name
+
+
+def number_runs(runs: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Runs by :func:`_run_key` as ``run-1``, ``run-2``, ... in the order of their keys, and
+    the id each key was given."""
+    names = {key: f"run-{index}" for index, key in enumerate(sorted(runs), 1)}
+    return {names[key]: _listed_run(runs[key]) for key in sorted(runs)}, names
 
 
 def merge(
@@ -1020,8 +1051,7 @@ def merge(
         if cell_id in records:
             record = records[cell_id]
             when = record.get("measured") or _measured(environment, record["finished"][:10])
-            runs[_run_id(when)] = when
-            merged.append({**compact(record), "run": _run_id(when)})
+            merged.append({**compact(record), "run": run_id(runs, when)})
         elif cell_id in kept:
             merged.append(kept[cell_id])
     # A kept cell that shares the probe of a cell this run probed again shares the new
@@ -1044,7 +1074,7 @@ def merge(
             "verdicts": VERDICTS,
             "fields": FIELDS,
             "probe": probe,
-            "runs": {key: runs[key] for key in sorted(runs) if key in used},
+            "runs": {key: runs[key] for key in sorted(runs, key=_run_number) if key in used},
             "one_run": (
                 "A cell is one run, and training on a GPU is not repeatable here. The config "
                 "hash and the parameter count repeat exactly and the losses of the first "
@@ -1059,10 +1089,10 @@ def merge(
                 "in the probe command): the native histogram is a statistic of a whole training "
                 "split, and a probe reads eight frames."
             ),
-            "shared_machine": (
-                "`shared_machine` holds seconds per iteration, peak GPU memory and wall time. "
-                "They were measured while other jobs used the same GPU and CPUs, with as many "
-                "probes at a time as the run says: an order of magnitude, not a benchmark."
+            "timing": (
+                "`timing` holds seconds per iteration, peak GPU memory and wall time of a "
+                "probe. A run probes as many configs at a time on one GPU as its "
+                "`probes_at_a_time` says. The values are an order of magnitude."
             ),
             "judges": JUDGES,
             "schedules": SCHEDULES,

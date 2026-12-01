@@ -3762,7 +3762,6 @@
   "code": {
     "commit": "0cad7399d976b48b23f0386b0add3c74c200f6c7",
     "dirty": false,
-    "history": "This record replaces one of 2026-10-13, measured at a commit before the published history, which held AP 71.56 / 62.80 / 27.42 (seen / similar / novel).",
     "version": "0.0.0+unknown"
   },
   "config_hash": "10653c49fa55529fc96d24b51e618c46bcc1c9c335b5585979de9780230d389d",

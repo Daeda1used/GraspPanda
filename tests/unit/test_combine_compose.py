@@ -250,7 +250,7 @@ def test_a_refused_combination_quotes_the_rules_and_writes_nothing(
     assert all(f"[{kind}]" in out for kind in kinds)  # the report says why, kind by kind
 
 
-#: Refusals compose lifts with an adapter or an option (W4.2, W4.4, W4.6): the request,
+#: Refusals compose lifts with an adapter or an option: the request,
 #: what compose says it did, and what `--no-adapter` (or a config written without it)
 #: is refused with.
 LIFTED = [
@@ -313,12 +313,12 @@ def test_compose_lifts_what_an_adapter_or_an_option_lifts_and_says_so(base, sets
 @pytest.mark.parametrize(
     ("base", "sets"),
     [
-        (BASELINE, ["grouper=ball"]),  # W4.2, an axis adapter
-        (GSNET, ["assigner=scale-balanced"]),  # W4.3, seed weights in the view and the head
-        (SBG, ["view=lattice-view"]),  # W4.4, the decode option
-        (BASELINE, ["proposal=graspness-fps"]),  # W4.6, graspness only
-        (ECONOMIC, ["head=swad"]),  # W4.5, dense labels on a compact recipe
-        (GSNET, ["head=economic"]),  # W4.5, compact labels on a dense recipe
+        (BASELINE, ["grouper=ball"]),  # an axis adapter
+        (GSNET, ["assigner=scale-balanced"]),  # seed weights in the view and the head
+        (SBG, ["view=lattice-view"]),  # the decode option
+        (BASELINE, ["proposal=graspness-fps"]),  # graspness only
+        (ECONOMIC, ["head=swad"]),  # dense labels on a compact recipe
+        (GSNET, ["head=economic"]),  # compact labels on a dense recipe
     ],
 )
 def test_a_lifted_composition_is_wired_at_the_sizes_of_its_config(base, sets, tmp_path):
@@ -339,7 +339,7 @@ def test_a_lifted_composition_is_wired_at_the_sizes_of_its_config(base, sets, tm
 
 
 def test_the_refusal_kinds_and_the_warnings_are_in_the_report(capsys, monkeypatch):
-    """W4.1 and W4.7: the JSON report carries the kind of every reason, parallel to
+    """The JSON report carries the kind of every reason, parallel to
     `refusal`, and the warnings of an accepted stage set."""
     assert main(["compose", ECONOMIC, "--set", "assigner=NearestLabelAssigner", "--json"]) == 1
     report = json.loads(capsys.readouterr().out)
@@ -509,7 +509,7 @@ def test_the_encoder_is_given_the_width_a_grouper_fixes():
     ],
 )
 def test_the_data_recipe_follows_the_label_set_of_the_head(base, sets, labels, assigner):
-    """W4.5: a head bundle of the other label set brings its labels: the dataset section is
+    """A head bundle of the other label set brings its labels: the dataset section is
     rewritten after a shipped recipe that serves them, the assigner after a shipped config
     whose assigner returns them, and the report says both."""
     result = compose(base, sets)

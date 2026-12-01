@@ -43,7 +43,7 @@ def test_defaults_are_volt_b_and_volt_s_has_the_released_size():
     small = Volt(embed_dim=384, num_heads=6, qk_norm=True, up_mlp_dim=128)
     assert small.state_dict()["blocks.11.attn.q_norm.weight"].shape == (64,)
     # Every tensor of the released Volt-S ScanNet checkpoint has a place in this model
-    # (212 tensors, checked on the file on 2026-10-13); this is the size they add up to.
+    # (212 tensors); this is the size they add up to.
     assert sum(p.numel() for p in small.parameters()) == 23_683_584
     assert Volt(out_channels=512).out_channels == 512
 

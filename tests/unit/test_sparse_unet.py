@@ -19,7 +19,7 @@ REFERENCE_PARAMETERS = 14_646_816
 
 @pytest.fixture(autouse=True)
 def single_thread():
-    """Tiny inputs gain nothing from intra-op threads and lose a lot on a busy machine."""
+    """Tiny inputs gain nothing from intra-op threads and lose a lot under load."""
     threads = torch.get_num_threads()
     torch.set_num_threads(1)
     yield

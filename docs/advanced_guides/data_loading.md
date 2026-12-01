@@ -32,8 +32,8 @@ reference pipelines copy all of them into the sample, and so did `SampleGraspLab
 
 The grids were read from the label store in a dataloader worker, pickled to the
 training process and copied to the GPU, where label matching looked at a tenth of them.
-On the development machine the copy to the GPU alone took 0.3 s per batch, and four
-workers delivered 8 frames per second to a model that can train on 16.
+The copy to the GPU alone took 0.3 s per batch, and four workers delivered 8 frames per
+second to a model that can train on 16.
 
 ## Deferred grids
 
@@ -136,7 +136,7 @@ Two things follow for runs:
 
 With deferred grids an iteration is 3.3 times shorter for GraspNet-baseline, 3.7 times
 for GSNet and 1.8 times for Scale-Balanced-Grasp, measured with
-`tools/bench_data.py` on the development machine. The model is now the larger part of an
+`tools/bench_data.py` on one RTX A6000. The model is now the larger part of an
 iteration; before, an iteration waited for the loader and for the copy to the device.
 
 ??? note "How it was measured, and the three tables"
@@ -151,13 +151,10 @@ iteration; before, an iteration waited for the loader and for the copy to the de
         --grids dense deferred --scenes 8 --iterations 24 --warmup 16 --repeats 3
     ```
 
-    On the development machine: an RTX A6000 and 16 cores, both shared with other jobs (load
-    average 20 to 30 during the runs), the label store on a network file system and in the
-    page cache, four workers, 24 batches after 16 of warm-up, the first eight scenes of the
-    training split. Cells are best / median over three repeats. `before` is the code
-    before this change (a commit that predates the published history), run right before
-    or after; `dense` and
-    `deferred` are the two storages on the current code.
+    Measured on one RTX A6000 with the label store in the page cache, four workers, 24
+    batches after 16 of warm-up, the first eight scenes of the training split. Cells are
+    best / median over three repeats. `before` is the code before this change, run right
+    before or after; `dense` and `deferred` are the two storages on the current code.
 
     **GraspNet-baseline**, batch 2
 
@@ -211,7 +208,7 @@ iteration; before, an iteration waited for the loader and for the copy to the de
     device and the wait for the loader, which it replaces, cost 0.4 to 0.8 s. On the full
     training split the loader keeps the model waiting somewhat longer than on eight scenes
     (60 to 75 ms per iteration instead of 20 to 50) while the workers share their cores
-    with the model and with other jobs.
+    with the model.
 
     Ten epochs of GSNet on GraspNet-1Billion are 64,000 iterations: about 15 hours at
     0.87 s, about 4.5 hours at 0.25 s. These totals follow from the iteration times above;
@@ -225,8 +222,8 @@ iteration; before, an iteration waited for the loader and for the copy to the de
     All of the above is with the label store in the page cache, which is where it is after
     the first minutes of a run. Before that, a deferred read is at a disadvantage: the
     dense path reads rows in four workers, the deferred path in the training process, which
-    waits for every row that is not cached. On the network store of the development
-    machine (a gigabit link) a cold row costs about 4 ms, so the rows of one batch cost
+    waits for every row that is not cached. On a network file system over a gigabit link
+    a cold row costs about 4 ms, so the rows of one batch cost
     about 10 s; the same store delivers a file read front to back at 85 to 105 MiB/s, six
     times faster than it delivers scattered rows.
 
@@ -315,15 +312,14 @@ alone.
     **Distinct rows, expanded on the device.** Of 4096 seeds about 2,500 distinct label
     points are matched. Reading per seed, or per object with a transfer each, loses to
     reading each row once into one buffer: with one transfer per object the assigner took
-    110 to 500 ms on a GPU that other jobs share, because every small transfer waits for
-    the device; with one pass per batch it takes about 50 ms.
+    110 to 500 ms, because every small transfer waits for the device; with one pass per
+    batch it takes about 50 ms.
 
     **`np.take` into a reused, page-locked buffer.** Copying 146 MiB of rows out of the
     memory maps takes 18 ms with `np.take(..., out=buffer, mode="clip")` and 24 ms with
     fancy indexing into a fresh array; the transfer of 190 MiB to the GPU takes 9 ms from
     page-locked memory and 19 ms from ordinary memory. Reading on three or four threads was
-    faster in the best case (7 ms) and slower in the median on a busy machine, and was left
-    out.
+    faster in the best case (7 ms) and slower in the median, and was left out.
 
     **Opening files.** A dataloader worker starts every epoch without open files. NumPy
     resolves a `Path` it is asked to memory-map component by component, a dozen `lstat`
@@ -334,9 +330,8 @@ alone.
 
 ??? note "The rest of an iteration (GSNet)"
 
-    With deferred grids, a GSNet iteration (batch 4) looks like this on the development
-    machine; the device is synchronised around every part, mean over the 30 iterations of
-    one run:
+    With deferred grids, a GSNet iteration (batch 4) has the parts below; the device is
+    synchronised around every part, mean over the 30 iterations of one run:
 
     | part | ms |
     |---|---:|

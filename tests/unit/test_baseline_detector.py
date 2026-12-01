@@ -41,7 +41,7 @@ VIEW_COUNT, ANGLES, DEPTHS, SEEDS, POINTS, CHANNELS = 10, 3, 2, 12, 48, 16
 
 @pytest.fixture(autouse=True)
 def single_thread() -> Iterator[None]:
-    """Tiny inputs gain nothing from intra-op threads and lose a lot on a busy machine."""
+    """Tiny inputs gain nothing from intra-op threads and lose a lot under load."""
     threads = torch.get_num_threads()
     torch.set_num_threads(1)
     yield

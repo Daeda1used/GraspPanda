@@ -7,7 +7,7 @@ fixture holds, for one view: the arrays the converter saved, every ``random.samp
 made, the order in which its compiled NMS visited the grasps, and the grasp sets between
 its steps. The tests replay the choices through :func:`frame_view_grasps` and compare.
 
-Tolerances, with what was observed on the development machine in brackets:
+Tolerances, with the observed value in brackets:
 
 * grasps after filtering, before sub-sampling: **exact**, value for value and in order
   (single-precision poses, widths, scores; 4871 to 23837 grasps per view);

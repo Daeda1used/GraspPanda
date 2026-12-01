@@ -118,7 +118,7 @@ def test_a_listing_says_what_fits_what_does_not_and_why():
     view = option_lists.listing("GSNet", "view")[0]
     assert view.entries[0].shipped and view.entries[0].option.name == "template-view"
     assert view.shipped == "TemplateViewStage"
-    # Since compose lifts the score owner (W4), every view stage fits GSNet; under
+    # Compose lifts the score owner, so every view stage fits GSNet; under
     # EconomicGrasp the dense-label view stage stays a structural refusal.
     assert not view.group("does not fit")
     compact = option_lists.listing("EconomicGrasp", "view")[0]
@@ -227,7 +227,7 @@ def test_compose_lists_the_options_of_a_method(capsys):
     assert "preset" in capsys.readouterr().out
 
 
-# ----------------------------------------------------------- the explorer (W6.3)
+# ------------------------------------------------------------------ the explorer
 
 
 def test_the_explorer_lanes_list_exactly_the_options_compose_lists():
@@ -265,7 +265,7 @@ def test_the_explorer_lanes_list_exactly_the_options_compose_lists():
     assert offered == {f"{name}|{slot}": names for (name, slot), names in lanes.items()}
 
 
-# ------------------------------------------------------------------- the pages (W6.2)
+# -------------------------------------------------------------------------- the pages
 
 
 def test_the_method_pages_are_current_and_linked():
@@ -448,7 +448,7 @@ def test_the_summary_of_the_slots_counts_what_composes_what_is_refused_and_what_
         assert outside.count("| refused (") == refused_rows, method
     hggd = (REPO / "docs" / "methods" / "hggd.md").read_text(encoding="utf-8")
     assert "| 37 · 1 needs consent | 0 |" in hggd
-    # the examples of the review: swaps only, a refusal in the denominator
+    # swaps only, a refusal in the denominator
     baseline = (REPO / "docs" / "methods" / "graspnet_baseline.md").read_text(encoding="utf-8")
     assert "| [Seed proposal](#proposal) | `SubsampledSeeds` | 22 | 2 | 21/23 |" in baseline
     assert "| [Head bundle](#head) | `operation` | 8 | 2 | 7/9 |" in baseline
@@ -507,7 +507,7 @@ def test_a_level_the_method_as_shipped_misses_too_is_undecided_under_it():
         ("Scale-Balanced-Grasp", "predicts"),
         ("FineGrasp", "predicts"),
     }
-    # the rows of the review: no grasp (or one score) under the method as shipped either
+    # no grasp (or one score) under the method as shipped either
     finegrasp = (REPO / "docs" / "methods" / "finegrasp.md").read_text(encoding="utf-8")
     row = next(line for line in finegrasp.splitlines() if ">dgcnn-static</code> |" in line)
     assert row.rstrip(" |").endswith("| predicts ? (as shipped)")
@@ -613,13 +613,13 @@ def test_the_methods_overview_and_the_chooser_are_computed():
     assert plain == ["GraspNet-baseline", "Scale-Balanced-Grasp", "HGGD"]
     assert colour == ["HGGD"] and "HGGD reads a colour image registered to the depth" in first
     # no claim about a CPU without a record of one: every five-minute run had a GPU
-    machines = [
-        data["machines"][demo["machine"]]
+    hardware = [
+        data["hardware"][demo["hardware"]]
         for entry in data["methods"].values()
         for run in entry["runs"]
         for demo in run["demo"]
     ]
-    assert all(machine.get("gpu") for machine in machines)
+    assert all(entry.get("gpu") for entry in hardware)
     assert "no run was timed on a CPU" in chooser and chooser.count("CPU") == 1
 
 

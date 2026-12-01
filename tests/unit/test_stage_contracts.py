@@ -99,7 +99,7 @@ def test_an_axis_mismatch_lists_the_components_that_would_fit():
     assert "DepthCylinderGroup" in message.split("Groupers that emit")[1]
     fitting = message.split("Head bundles that expect ('seed', 'channel'): ")[1]
     assert "SWADHead" in fitting and "EconomicHead" in fitting and "OperationHead" not in fitting
-    # The adapter that bridges the two, by preset; compose inserts it (W4.2).
+    # The adapter that bridges the two, by preset; compose inserts it.
     assert message.kind == "fixed-by-compose"
     assert "wrap the grouper in the axis adapter DepthEmbedGroup (preset `depth-embed`)" in message
     wrapped = {"type": "DepthEmbedGroup", "grouper": {"type": "CylinderGroup"}}
@@ -150,7 +150,7 @@ def _pairs():
 
 
 def test_every_rule_states_the_kind_of_what_it_refuses():
-    """W4.1: a refusal says whether it is a genuine incompatibility (structural), a lift
+    """A refusal says whether it is a genuine incompatibility (structural), a lift
     not written yet (not-implemented), something compose inserts or sets
     (fixed-by-compose), a config that does not state its components fully
     (not-a-combination) or a policy. Every rule declares one, and every message carries
@@ -234,7 +234,7 @@ def test_a_view_stage_names_the_assigner_options_it_depends_on():
 
 def test_every_shipped_stage_applies_seed_weights():
     """The scale-balanced weights reach every loss of every shipped view stage and head
-    bundle (W4.3), so ScaleBalancedAssigner combines with any of them."""
+    bundle, so ScaleBalancedAssigner combines with any of them."""
     for registry in (VIEWS, HEADS):
         for name in registry.names():
             if registry.get(name).__module__.startswith("grasppanda."):
@@ -248,7 +248,7 @@ def test_every_shipped_stage_applies_seed_weights():
 
 def test_a_seed_weight_a_stage_does_not_apply_is_a_warning_not_a_refusal():
     """A stage that cannot apply a weight per seed trains unweighted next to an assigner
-    that returns one. That changes what the model is, not whether it runs (W4.7): the
+    that returns one. That changes what the model is, not whether it runs: the
     contracts accept it and say so as a warning."""
 
     class Unweighted(VIEWS.get("TemplateViewStage")):  # a stage of a project, never registered
@@ -281,7 +281,7 @@ def test_a_seed_score_has_exactly_one_owner():
     assert "proposal that does not (" in message and "SubsampledSeeds" in message
     assert PROPOSALS.get("GraspnessFPS").seed_scores == ("graspness", "objectness")
     assert PROPOSALS.get("SubsampledSeeds").seed_scores == ()
-    # The way out compose takes (W4.6): the proposal predicts graspness only.
+    # The way out compose takes: the proposal predicts graspness only.
     assert message.kind == "fixed-by-compose"
     assert (
         "Let ObjectnessViewStage own it and GraspnessFPS leave it: `type: ScoredSeeds` with "
@@ -308,7 +308,7 @@ def test_a_score_the_decoder_reads_must_be_predicted_by_some_stage():
     )
     assert "neither SubsampledSeeds nor TemplateViewStage predicts it" in message
     assert "GraspnessFPS" in message and "ObjectnessViewStage" in message
-    # The decode option that does not read it (W4.4), which compose sets.
+    # The decode option that does not read it, which compose sets.
     assert message.kind == "fixed-by-compose"
     assert "Set `score_decode: score_x_tolerance`, the decode option of the head" in message
     assert stage_contract_problems(**stages, head={"type": "OperationHead"}) == []

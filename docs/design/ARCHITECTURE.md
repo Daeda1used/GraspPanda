@@ -3,7 +3,6 @@
 | | |
 |---|---|
 | Status | **Design record (v1.0), written before the implementation.** It keeps the decisions and the reasons for them. Where the code, the guides or the evidence pages differ from it, they are authoritative. |
-| Date | 2026-10-12 |
 | Scope | Design for v1: single-view 6-DoF parallel-jaw grasp detection in cluttered scenes. |
 | Evidence | Every claim about an upstream repository was read from source at the pinned commit listed in Appendix A. No model was trained, no checkpoint was loaded and no AP was measured while writing this document. AP numbers quoted here are author-reported unless marked otherwise. |
 
@@ -87,7 +86,7 @@ Each rule exists because the previous GraspPanda (v0.62) or an upstream codebase
 <details markdown="1">
 <summary>§3 in full</summary>
 
-Verified against source on 2026-10-12: PaddleSeg `release/2.10`, MMEngine `main`, Detectron2 `main`, Pointcept `main`.
+Verified against source: PaddleSeg `release/2.10`, MMEngine `main`, Detectron2 `main`, Pointcept `main`.
 
 | Framework | Borrow | Avoid (with evidence) |
 |---|---|---|
@@ -612,7 +611,7 @@ A pure-PyTorch cylinder query over 1024 seeds × 20,000 points is on the order o
 
 Sparse backbones are written against a thin facade (`SubMConv3d`, `SparseConv3d`, `SparseInverseConv3d`, batch norm, activation, tensor construction, `features_at(inverse_map)`).
 
-| Backend | Role | Facts (checked on PyPI 2026-10-12) |
+| Backend | Role | Facts |
 |---|---|---|
 | spconv 2.3.8 | Default. | Wheels for cu118 / cu121 / cu124 / cu126 and CPU, CPython 3.9–3.13, Linux x86-64; released 2024-12-15; no cu128 or newer wheel. |
 | WarpConvNet | Optional, later. | 1.8.2 on PyPI (2026-08-10), by the author of MinkowskiEngine. `LICENSE.md` is Apache-2.0 while the PyPI classifier says "Other/Proprietary". PyPI has a source distribution only; binary wheels exist for cu124–cu130, none for cu118. |
@@ -981,7 +980,7 @@ The reference implementations were read at these commits; they are never copied 
 | graspnet/graspnetAPI | see §11.1 |
 | Contact-GraspNet (PyTorch port) | `fa2d966` |
 | FineGrasp | — |
-| PaddleSeg `release/2.10`, MMEngine `main`, Detectron2 `main`, Pointcept `main` | fetched 2026-10-12 |
+| PaddleSeg `release/2.10`, MMEngine `main`, Detectron2 `main`, Pointcept `main` | branch head |
 
 ### A.2 Upstream behaviours a reproduction must replicate or consciously change
 

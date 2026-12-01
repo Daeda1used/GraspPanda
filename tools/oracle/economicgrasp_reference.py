@@ -21,7 +21,7 @@ modules read-only; run it with ``-B`` and from a scratch directory, on a pristin
         --scenes 100-104 --frame-step 64 --out /scratch/economicgrasp_reference
 
 All 90 test scenes (``--scenes 100-189 --frame-step 1``) are 23 040 frames; the sample
-above ran at 1.7 s per frame on a busy development machine, which makes about 11 hours.
+above ran at 1.7 s per frame, which makes about 11 hours.
 
 Point sampling is made reproducible: ``numpy.random.seed(scene * 1000 + frame)`` is
 called before each frame is loaded. ``--save-inputs`` additionally stores the sampled

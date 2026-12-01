@@ -192,81 +192,18 @@ def test_the_rows_of_one_kind_of_a_model_are_one_per_variant_from_one_run():
                 assert records[0]["code"]["commit"] == records[1]["code"]["commit"], where
 
 
-#: Records measured before the first published commit and not scored again since, by the
-#: published commit that first held them. Their own commit cannot be checked out, and each
-#: record says so.
-BEFORE_PUBLICATION: dict[str, list[str]] = {}
-#: Records of scoring a checkpoint again at a published commit, which replaced a record
-#: measured before the first published commit.
-SCORED_AGAIN = [
-    "economicgrasp/records/economicgrasp_sunet14_g1b-kinect_10e_author-ckpt_test",
-    "economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test",
-    "economicgrasp/records/economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e_author-ckpt_test",
-    "finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test",
-    "gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test",
-    "gsnet/records/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e_reproduced_test",
-]
+#: What a record states about the code that produced it (``tools/record_result.py``).
+CODE_FIELDS = {"commit", "dirty", "version"}
 
 
-def annotated(key: str) -> dict[str, str]:
-    """Record file below ``configs`` → what its ``code`` says under ``key``."""
-    found = {}
-    for path in sorted((REPO / "configs").glob("*/*/*.json")):
+def test_the_code_of_a_record_is_a_commit_a_clean_flag_and_a_version():
+    """``code`` of every committed record below ``configs`` holds the full commit hash, the
+    state of the working tree and the package version, and no other field."""
+    records = sorted((REPO / "configs").glob("*/*/*.json"))
+    assert records
+    for path in records:
         code = json.loads(path.read_text(encoding="utf-8")).get("code")
-        if isinstance(code, dict) and key in code:
-            found[path.relative_to(REPO / "configs").as_posix()] = code[key]
-    return found
-
-
-def test_a_record_of_an_unpublished_commit_says_so_and_names_where_it_was_published():
-    """A record may cite a commit that is not part of the published history only with a
-    note that says so and names the first published commit that holds the record; the
-    method's README and metafile name that commit as well."""
-    noted = annotated("note")
-    expected = {
-        f"{stem}_{variant}.json": first
-        for first, stems in BEFORE_PUBLICATION.items()
-        for stem in stems
-        for variant in ("raw", "cd")
-    }
-    assert set(noted) == set(expected)
-    for name, first in expected.items():
-        assert noted[name] == (
-            "This commit predates the published history and is not part of it. The first "
-            f"published commit that holds this record is {first}."
-        ), name
-        folder = REPO / "configs" / name.split("/")[0]
-        for page in ("README.md", "metafile.yaml"):
-            assert first in (folder / page).read_text(encoding="utf-8"), (name, page)
-
-
-def test_a_record_that_replaced_one_of_an_unpublished_commit_keeps_what_that_one_held():
-    """Scored again at a published commit, a record replaces the earlier one and says in one
-    line when that one was measured and what it held; the pages name the commit of the
-    record, and the numbers of the earlier one are within 0.1 of those the pages print."""
-    histories = annotated("history")
-    assert set(histories) == {
-        f"{stem}_{variant}.json" for stem in SCORED_AGAIN for variant in ("raw", "cd")
-    }
-    for name, history in histories.items():
-        record = json.loads((REPO / "configs" / name).read_text(encoding="utf-8"))
-        assert "note" not in record["code"] and record["code"]["dirty"] is False, name
-        told = re.fullmatch(
-            r"This record replaces one of 2026-10-1[23], measured at a commit before the "
-            r"published history, which held (.+)\.",
-            history,
-        )
-        assert told, name
-        earlier = [float(number) for number in re.findall(r"\d+\.\d\d", told.group(1))]
-        now = [
-            value for metric in record_result.headline(record).values() for value in metric.values()
-        ]
-        assert len(earlier) == len(now) and all(abs(a - b) <= 0.1 for a, b in zip(earlier, now)), (
-            name
-        )
-        folder = REPO / "configs" / name.split("/")[0]
-        for page in ("README.md", "metafile.yaml"):
-            assert record["code"]["commit"][:7] in (folder / page).read_text(encoding="utf-8"), (
-                name,
-                page,
-            )
+        if code is None:
+            continue
+        assert set(code) == CODE_FIELDS, path.name
+        assert re.fullmatch(r"[0-9a-f]{40}", code["commit"]) and code["dirty"] is False, path.name

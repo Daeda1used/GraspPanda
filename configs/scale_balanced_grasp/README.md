@@ -58,7 +58,7 @@ paper's rows were produced.
 
 **The training.** `grasppanda train scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e`
 at commit `f2ab5ee`, nothing overridden: 18 epochs, batch size 2, seed 0, 24.1 hours on one
-RTX 3090 shared with other jobs. The checkpoint of epoch 18 (SHA-256 `572ce817b173…`) was
+RTX 3090. The checkpoint of epoch 18 (SHA-256 `572ce817b173…`) was
 scored at commit `7f22915`. One run, one seed: GSNet, trained three times from one config
 and seed, moved by up to 1.12 AP, so the half point to the checkpoint is not a finding.
 
@@ -147,7 +147,7 @@ grasppanda train scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18
 
 Training follows the reference recipe: Adam, one-cycle learning rate with peak 1e-3 over
 18 epochs, batch 2, batch-norm momentum 0.5 halved every 2 epochs. The native width
-statistic reads 3200 training frames; on an RTX 3090 shared with other jobs the step took
+statistic reads 3200 training frames; on an RTX 3090 the step took
 19 minutes. Both evaluation
 variants are always reported: `raw` (the reference's shipped test command turns its
 collision filter off) and `cd`.

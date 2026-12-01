@@ -22,8 +22,8 @@ models:
     weights: &realsense_weights
       # Trained here from scratch: `grasppanda train scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e`
       # at commit f2ab5ee, the recipe of that config unchanged (18 epochs, batch size 2,
-      # Adam with a one-cycle learning rate peaking at 1e-3, seed 0, one RTX 3090 shared
-      # with other jobs, 24.1 hours), on the 25,600 RealSense frames of the training scenes;
+      # Adam with a one-cycle learning rate peaking at 1e-3, seed 0, one RTX 3090,
+      # 24.1 hours), on the 25,600 RealSense frames of the training scenes;
       # the file is the checkpoint of epoch 18 (19,142,104 bytes). One training run with one seed.
       url: null
       sha256: 572ce817b1736b9bb995f769634a1581fe9449928098fe15064400b4076f6356
@@ -34,8 +34,7 @@ models:
       # The authors' checkpoint from the folder below, where it is
       # `log_full_model/checkpoint.tar`; saved as checkpoint-rs.tar and converted with
       # `convert` (the command of README.md).
-      # The digest is that of the copy the parity tests ran on (dated 2023-01-05) and of a
-      # download from the folder on 2026-11-29 (19,107,817 bytes).
+      # The digest is that of the downloaded file (19,107,817 bytes, dated 2023-01-05).
       url: https://drive.google.com/drive/folders/1Y2o0uAbhS6-yZhPkKMAAnL0tCpbiJfk0?usp=share_link
       sha256: ebf63c146a7dfd8ced4543b9b9e5b9506cff320bb4b8157cab0c78b3e6ce5aef
       license: as the upstream repository (MIT file; derived from non-commercial code)

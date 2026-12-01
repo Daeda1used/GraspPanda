@@ -334,10 +334,11 @@ def test_a_record_is_a_run_with_its_commands_and_a_verdict_of_the_vocabulary(mea
     else:
         assert about["verdicts"] == VERDICTS and "judges" in about
     assert about["probe"] == {"iterations": 20, "frames": 8}
-    assert "shared" in about["shared_machine"]
+    assert "`timing`" in about["timing"] and "timing" in about["fields"]
     assert about["runs"] and {record["run"] for record in measured["cells"]} == set(about["runs"])
     for name, run in about["runs"].items():
-        assert re.fullmatch(r"\d{4}-\d\d-\d\d", run["date"]) and name.startswith(run["date"])
+        assert re.fullmatch(r"run-\d+", name)
+        assert re.fullmatch(r"\d{4}-\d\d-\d\d", run["measured_on"])
         assert run["torch"] and run["gpu"] and run["probes_at_a_time"] <= 2
     for cell in cells():
         record = by_id.get(cell.id)
@@ -403,7 +404,7 @@ def test_a_record_is_a_run_with_its_commands_and_a_verdict_of_the_vocabulary(mea
 
 
 def test_a_probe_that_ran_out_of_gpu_memory_never_stands_for_its_config():
-    """The GPU is shared: an out-of-memory failure says something about the machine at that
+    """An out-of-memory failure says something about the free memory of the GPU at that
     moment, so the runner probes the config again instead of repeating the old report."""
     grid = tool("probe_grid")
 
@@ -432,8 +433,9 @@ def test_a_probe_that_ran_out_of_gpu_memory_never_stands_for_its_config():
 
 
 def test_a_probe_that_runs_out_of_memory_is_not_recorded(tmp_path, monkeypatch, capsys):
-    """On a shared GPU "out of memory" says nothing about a config: the runner probes the
-    config again alone and, if memory stays short, leaves the cell without a record."""
+    """A probe that runs out of memory when the GPU is under load says nothing about its
+    config: the runner probes the config again alone and, if memory stays short, leaves the
+    cell without a record."""
     runner = tool("probe_grid")
     monkeypatch.setenv("GRASPPANDA_CACHE", str(tmp_path))
     monkeypatch.setattr(runner.time, "sleep", lambda seconds: None)
@@ -466,7 +468,7 @@ def test_a_probe_that_runs_out_of_memory_is_not_recorded(tmp_path, monkeypatch, 
     assert record["probe"]["notes"] == ["probed alone after running out of GPU memory"]
     # Every record names the run that measured it; the commit is the one that was given.
     assert record["measured"]["commit"] == "abcdef0" and record["measured"]["probes_at_a_time"] == 2
-    assert re.fullmatch(r"\d{4}-\d\d-\d\d", record["measured"]["date"])
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d", record["measured"]["measured_on"])
     # Any other failure is a verdict about the config and is recorded as it is.
     broken = {
         "verdict": "fails",
@@ -606,19 +608,26 @@ def test_a_run_merges_into_the_file_and_names_itself():
 
     one = runner.merge(None, {first: record(first, "2026-01-01")}, environment)
     assert [cell["id"] for cell in one["cells"]] == [first]
-    assert (
-        one["cells"][0]["run"] == "2026-01-01@abcdef0" and first not in one["about"]["not_probed"]
-    )
+    assert one["cells"][0]["run"] == "run-1" and first not in one["about"]["not_probed"]
+    assert one["about"]["runs"]["run-1"]["measured_on"] == "2026-01-01"
+    assert one["about"]["runs"]["run-1"]["commit"] == "abcdef0"
     later = {**environment, "commit": "1234567890"}
     two = runner.merge(one, {second: record(second, "2026-02-02")}, later)
-    assert [cell["run"] for cell in two["cells"]] == ["2026-01-01@abcdef0", "2026-02-02@1234567"]
-    assert set(two["about"]["runs"]) == {"2026-01-01@abcdef0", "2026-02-02@1234567"}
+    assert [cell["run"] for cell in two["cells"]] == ["run-1", "run-2"]
+    assert set(two["about"]["runs"]) == {"run-1", "run-2"}
     # A cell probed again replaces its record; a run nothing refers to any more is dropped.
     again = runner.merge(two, {first: record(first, "2026-03-03")}, later)
-    assert set(again["about"]["runs"]) == {"2026-02-02@1234567", "2026-03-03@1234567"}
+    assert set(again["about"]["runs"]) == {"run-2", "run-3"}  # a number is given once
+    assert again["about"]["runs"]["run-3"]["measured_on"] == "2026-03-03"
+    # Two records of one run share its id.
+    both = runner.merge(
+        None, {first: record(first, "2026-03-03"), second: record(second, "2026-03-03")}, later
+    )
+    assert [cell["run"] for cell in both["cells"]] == ["run-1", "run-1"]
     assert json.loads(runner.dump(again)) == again
     # A record that carries the run that measured it keeps it, whatever the directory's
-    # last run was: a probe reused for the same config is not dated again.
+    # last run was: a probe reused for the same config is not dated again. A record written
+    # with the key `date` is listed with `measured_on`.
     earlier = {"date": "2025-12-12", "commit": "0123456", "torch": "0", "python": "3"}
     earlier |= {"gpu": "none", "probes_at_a_time": 2, "scale_statistic_sha256": None}
     reused = runner.merge(
@@ -629,9 +638,10 @@ def test_a_run_merges_into_the_file_and_names_itself():
         },
         later,
     )
-    assert [cell["run"] for cell in reused["cells"]] == ["2025-12-12@0123456", "2026-03-03@1234567"]
-    assert reused["about"]["runs"]["2025-12-12@0123456"] == earlier
-    assert "grasppanda" not in reused["about"]["runs"]["2026-03-03@1234567"]
+    assert [cell["run"] for cell in reused["cells"]] == ["run-1", "run-2"]
+    listed = {("measured_on" if key == "date" else key): value for key, value in earlier.items()}
+    assert reused["about"]["runs"]["run-1"] == listed
+    assert "grasppanda" not in reused["about"]["runs"]["run-2"]
     assert "not repeatable" in reused["about"]["one_run"]
     with pytest.raises(SystemExit, match="one file, one probe"):
         runner.merge(two, {first: record(first, "2026-03-03")}, {**later, "iters": 5})
@@ -761,7 +771,7 @@ def test_a_record_of_judge_two_carries_its_fields_and_old_records_stay_readable(
         "config_hash": "0" * 16,
         "compose": "grasppanda compose ...",
         "probed_as": owner,
-        "run": "2026-10-13@0000000",
+        "run": "run-9",
     }
     old_owner = {**old, "id": owner, "group": "reference", "method": "GSNet"}
     earlier = runner.merge(None, {owner: old_owner}, environment)
@@ -877,10 +887,11 @@ def test_the_page_states_what_it_measures_and_what_it_does_not(measured):
     page = PAGE.read_text(encoding="utf-8")
     assert page.startswith("<!-- Generated by tools/make_combination_docs.py")
     assert "\n# Does it run?\n" in page
-    # The caveat once, what was measured on, and the machine of the runs.
+    # The caveat once, what was measured on, and the environment of every run.
     assert page.count(generator.CAVEAT_SNIPPET) == 1
     assert chips.measured_on(1) in page
-    assert "shared with other jobs" in page
+    for sentence in generator._runs(measured["about"], measured["cells"]):
+        assert sentence in page
     # Fractions with their tails, never the class words of the slot index.
     for name in CLASS_WORDS:
         assert f"**{name}**" not in page, name

@@ -78,9 +78,9 @@ did not change: their config hashes are the ones the hand-written files had.
 
 </details>
 
-<details markdown="1"><summary>The training check (2026-10-12)</summary>
+<details markdown="1"><summary>The training check</summary>
 
-Run on one RTX A6000 shared with other jobs, PyTorch 2.7.1 + cu118, spconv 2.3.8. Each config
+Run on one RTX A6000, PyTorch 2.7.1 + cu118, spconv 2.3.8. Each config
 was trained on the `sample` split (8 frames of training scene 0, with their real grasp,
 graspness, compact and tolerance labels), for 5 epochs, then predicted on 20 frames of
 `val_dev` and scored by the GraspNet-1Billion evaluator:

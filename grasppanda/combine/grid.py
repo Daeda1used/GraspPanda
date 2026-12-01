@@ -109,7 +109,7 @@ KNOWN_FAILURES: dict[str, tuple[str, str]] = {
         "SWAHook.start_epoch is 7, but the run has 5 epochs",
     ),
     "recipe/HGGD/optimizer/soap": (
-        "not verified: one CUDA illegal memory access on a shared GPU",
+        "not verified: the probe ended with a CUDA illegal memory access",
         "an illegal memory access was encountered",
     ),
     "recipe/FineGrasp/augment/dropout": (

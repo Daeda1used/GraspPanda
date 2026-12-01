@@ -1,9 +1,8 @@
 """Levels of a measured cell and classes of an option (``grasppanda.combine.levels``).
 
-The records of judge 2 below are real: probes of 2026-10-15 on the frames of the split
-``sample`` (``$GRASPPANDA_CACHE/probe_grid/w03-check`` and ``w1a-dry``), exported with
-``tools/probe_grid.compact`` and trimmed to the fields a level is decided from. They are
-not in the committed records; they are the examples the definitions were written against.
+The records of judge 2 below are probes on the frames of the split ``sample``, exported
+with ``tools/probe_grid.compact`` and trimmed to the fields a level is decided from. They
+are not in the committed records.
 """
 
 from __future__ import annotations

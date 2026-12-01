@@ -67,7 +67,7 @@ on seen 0.13 AP outside the zoo's 1 AP gate, like the checkpoint.
 
 **The training.** `grasppanda train economicgrasp/economicgrasp_sunet14_g1b-realsense_10e`
 at commit `f2ab5ee`, nothing overridden: 10 epochs, batch size 4, seed 0, 17.0 hours on one
-RTX 3090 shared with other jobs. The checkpoint of epoch 10 (SHA-256 `22f17fd571a2…`) was
+RTX 3090. The checkpoint of epoch 10 (SHA-256 `22f17fd571a2…`) was
 scored at commit `7f22915`.
 
 **Trained three times.** The same config and seed were trained twice more on an RTX 3090,
@@ -87,8 +87,6 @@ lies inside their range on every split. The training loss over the last epoch is
 all three. Other seeds were not trained.
 
 **The gap to the published table.** Both checkpoints were scored at commit `0cad739`.
-Their records replace those of 2026-10-12 (Kinect) and 2026-10-13 (RealSense), measured
-before the published history, and repeat every number of them.
 
 The `reported` numbers are those of the upstream README. Neither it nor the paper says
 whether a collision filter was applied; the shipped test command leaves it off, and the

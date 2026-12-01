@@ -1031,17 +1031,17 @@ def counts_section(records: list[dict[str, Any]]) -> list[str]:
 
 
 def _runs(about: dict[str, Any], records: list[dict[str, Any]]) -> list[str]:
-    """One sentence per run that measured cells of the file."""
-    sentences = []
-    counts = Counter(record["run"] for record in records)
-    for name, run in about["runs"].items():
-        commit = f" at commit `{run['commit']}`" if run.get("commit") else ""
-        sentences.append(
-            f"{counts[name]} cells on {run['date']} with GraspPanda{commit}, PyTorch "
-            f"{run['torch']}, Python {run['python']}, on one {run['gpu']} shared with other "
-            f"jobs, {run['probes_at_a_time']} probes at a time."
-        )
-    return sentences
+    """One sentence per environment (GPU model, PyTorch, Python) that measured cells of the
+    file, with the number of its cells."""
+    counts: Counter[tuple[str, str, str]] = Counter()
+    for record in records:
+        run = about["runs"][record["run"]]
+        gpu = re.sub(r"^NVIDIA (GeForce )?", "", run["gpu"])
+        counts[gpu, run["torch"], run["python"]] += 1
+    return [
+        f"{count} cells on one {gpu} with PyTorch {torch} and Python {python}."
+        for (gpu, torch, python), count in counts.most_common()
+    ]
 
 
 def judges_text(records: list[dict[str, Any]]) -> list[str]:
@@ -1116,7 +1116,7 @@ def what_was_run(about: dict[str, Any], cells_: list[dict[str, Any]]) -> list[st
         f"of another cell (the same config hash) shares its probe; {shared} of the "
         f"{len(cells_)} cells do. A cell that composes to its method's shipped config is the "
         "method's own component and is not counted as a swap.",
-        "- **When and where**: " + " ".join(_runs(about, cells_)),
+        "- **Environment**: " + " ".join(_runs(about, cells_)),
         "",
         *judges_text(cells_),
         "",

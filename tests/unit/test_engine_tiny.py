@@ -284,7 +284,7 @@ def run_training(config: Config, *hooks: Hook) -> TrainState:
 
 @pytest.fixture(autouse=True, scope="module")
 def single_thread() -> Iterator[None]:
-    """Tiny tensors gain nothing from threads and lose a lot on a busy machine.
+    """Tiny tensors gain nothing from threads and lose a lot under load.
 
     Module-scoped so that it is in force before module-scoped fixtures that train.
     """

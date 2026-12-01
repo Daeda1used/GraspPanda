@@ -17,5 +17,5 @@ GraspNet-baseline, Scale-Balanced-Grasp and HGGD need no extra install. HGGD rea
 
 - *Extra*: `spconv` is installed as the extra that matches your PyTorch: `spconv-cu118`, `spconv-cu121`, `spconv-cu124`, `spconv-cu126`, `spconv-cpu`.
 - *Licence*: hover for the full text; each method page states it in full.
-- *Demo* is the whole `grasppanda demo … --example` command, measured on one NVIDIA GeForce RTX 3090 shared with other jobs; no run was timed on a CPU.
+- *Demo* is the whole `grasppanda demo … --example` command, measured on one RTX 3090; no run was timed on a CPU.
 - Every checkpoint was trained on GraspNet-1Billion, whose data and labels are under CC BY-NC-SA 4.0.

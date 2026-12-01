@@ -67,8 +67,7 @@ needs no derived asset.
     HGGD reads the whole image, as in training: no ground truth shapes its input.
 
 Each transfer config scores the RealSense D435 frames of the `test` split: 235 scenes ×
-13 views = 3,055 frames. A run took 8 to 12 minutes per method on the development machine
-(one GPU, shared with other jobs). The result records say
+13 views = 3,055 frames. A run took 8 to 12 minutes per method on one GPU. The result records say
 `protocol: graspclutter6d-sv-v1`, the camera, the variant and `gt_assisted`.
 
 ## 2. Try a subset or another camera

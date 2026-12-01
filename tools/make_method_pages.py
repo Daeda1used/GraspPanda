@@ -13,7 +13,7 @@
   The facts come from the metafile (``configs/<method>/metafile.yaml``: weights, licence,
   ``convert``, the whole-split rows), from the config (the pipeline and the
   post-processing) and from ``docs/methods/five_minutes.json`` (the measured runs);
-  what was printed, the machine, the dates and the checksums are folded;
+  what was printed, the hardware and the checksums are folded;
 * *Numbers*: at most four whole-split rows of the shipped config, with their provenance;
 * *The options of every slot*: one summary table (per slot: what the config check accepts,
   what it refuses, and how many of the options tried as a swap ran under this method,
@@ -1200,10 +1200,9 @@ def python_snippet(config: str, weights: str, facts: dict[str, Any]) -> list[str
     ]
 
 
-def _when(measured: dict[str, Any], machines: dict[str, Any]) -> str:
-    return (
-        f"{measured['date']}, commit `{measured['commit']}`, {machines[measured['machine']]['gpu']}"
-    )
+def _when(measured: dict[str, Any], hardware: dict[str, Any]) -> str:
+    """The hardware of a measurement: ``one RTX 3090``."""
+    return hardware[measured["hardware"]]["gpu"]
 
 
 def _counts(demo: dict[str, Any]) -> str:
@@ -1298,7 +1297,7 @@ def _demo_step(
     get: Weights,
     facts: dict[str, Any],
     runs: list[dict[str, Any]],
-    machines: dict[str, Any],
+    hardware: dict[str, Any],
     model: ModelEntry,
 ) -> list[str]:
     file = get.converted_name
@@ -1311,7 +1310,7 @@ def _demo_step(
         *_shell(_wrapped(demo_command(config, file), ("--weights",))),
         "`--example` is a synthetic table-top scene shipped with GraspPanda: no dataset, no "
         f"download. **{first['wall_s']:.1f} s** for the whole command, {_kept(first)} grasps "
-        f"kept ({machines[first['machine']]['gpu']}).",
+        f"kept ({_when(first, hardware)}).",
         "",
     ]
     details = [
@@ -1333,17 +1332,19 @@ def _demo_step(
         who = _weights_label(method, weights)
         text = (
             f"Measured with {who}: **{first['wall_s']:.1f} s** for the whole command; "
-            f"{_cloud(first)}; {_counts(first)} ({_when(first, machines)})."
+            f"{_cloud(first)}; {_counts(first)} ({_when(first, hardware)})."
         )
+        previous = first
         for later in again:
             same = later["predicted"] == first["predicted"] and later["after"] == first["after"]
             where = (
-                f"At commit `{later['commit']}` on {machines[later['machine']]['gpu']}"
-                if later["machine"] != first["machine"]
-                else f"Run again at commit `{later['commit']}`"
+                f"On {_when(later, hardware)}"
+                if later["hardware"] != previous["hardware"]
+                else "In a repeated run on the same hardware"
             )
+            previous = later
             text += (
-                f" {where} ({later['date']}): "
+                f" {where}: "
                 + ("the same counts" if same else _counts(later))
                 + f", {later['wall_s']:.1f} s."
             )
@@ -1352,7 +1353,7 @@ def _demo_step(
         for entry in run["python"]:
             details += [
                 f"From Python (step 3): {entry['grasps']} grasps, {entry['wall_s']:.1f} s for the "
-                f"script ({_when(entry, machines)}).",
+                f"script ({_when(entry, hardware)}).",
                 "",
             ]
     return [*lines, *_fold("What it prints and writes, and every measured run", details)]
@@ -1364,7 +1365,7 @@ def _anywhere_step(
     get: Weights,
     facts: dict[str, Any],
     runs: list[dict[str, Any]],
-    machines: dict[str, Any],
+    hardware: dict[str, Any],
 ) -> list[str]:
     """Step 3: the same from Python, in the browser and on a camera image, as content tabs."""
     file = get.converted_name
@@ -1443,10 +1444,10 @@ def _elsewhere(
     method: str,
     model: ModelEntry,
     runs: list[dict[str, Any]],
-    machines: dict[str, Any],
+    hardware: dict[str, Any],
     variant: str,
 ) -> str:
-    """The test repeated on other machines or library versions (the measurements of a run
+    """The test repeated on other hardware or library versions (the measurements of a run
     after its first): one sentence each, saying whether the number is the same."""
     sentences = []
     for run in runs:
@@ -1461,8 +1462,7 @@ def _elsewhere(
                 verdict = f"{shown} AP from the first measurement"
             which = f", with {label}" if len(runs) > 1 else ""
             sentence = (
-                f"On {machines[other['machine']]['gpu']} ({other['date']}, "
-                f"`{other['commit']}`){which}: AP {other['AP']['raw']:.2f} and "
+                f"On {_when(other, hardware)}{which}: AP {other['AP']['raw']:.2f} and "
                 f"{other['AP'][variant]:.2f}, {verdict}."
             )
             sentences.append(sentence + (f" {other['note']}" if other.get("note") else ""))
@@ -1478,7 +1478,7 @@ def _test_step(
     facts: dict[str, Any],
     model: ModelEntry,
     runs: list[dict[str, Any]],
-    machines: dict[str, Any],
+    hardware: dict[str, Any],
 ) -> list[str]:
     first = runs[0]["test"][0]
     command = subset_command(config, get.converted_name, first)
@@ -1510,7 +1510,7 @@ def _test_step(
                     f"{subset:.2f}",
                     whole_text,
                     gap,
-                    f"{test['wall_s']:g} s, `{test['commit']}`" if name == "raw" else "",
+                    f"{test['wall_s']:g} s" if name == "raw" else "",
                 ]
             )
     lead = runs[0]["test"][0]["AP"]
@@ -1545,16 +1545,11 @@ def _test_step(
             "whole split, so the subset tells you quickly whether your installation gives "
             "what the records say; it is not a benchmark number. "
         )
-    when = sorted(
-        {
-            f"{run['test'][0]['date']} on {machines[run['test'][0]['machine']]['gpu']}"
-            for run in runs
-        }
-    )
-    text += f"Measured on {'; '.join(when)}."
-    elsewhere = _elsewhere(method, model, runs, machines, variant)
-    used_machines = [m["machine"] for run in runs for m in (*run["demo"], *run["test"])]
-    details = [machines[name]["details"] for name in dict.fromkeys(used_machines)]
+    where = sorted({_when(run["test"][0], hardware) for run in runs})
+    text += f"Measured on {'; '.join(where)}."
+    elsewhere = _elsewhere(method, model, runs, hardware, variant)
+    ran_on = [m["hardware"] for run in runs for m in (*run["demo"], *run["test"])]
+    details = [hardware[name]["details"] for name in dict.fromkeys(ran_on)]
     body = [
         "It prints AP, AP0.8 and AP0.4 for every variant of the config, `raw` (the "
         f"predictions as they are) and `{variant}` (with the collision filter), and writes a "
@@ -1570,7 +1565,7 @@ def _test_step(
                     f"AP, {first['frames']} frames of {first['split']}",
                     "AP, whole seen split",
                     "Difference",
-                    "Wall time, commit",
+                    "Wall time",
                 ],
                 rows,
             )
@@ -1579,7 +1574,9 @@ def _test_step(
         text,
         *(["", elsewhere] if elsewhere else []),
         "",
-        f"{'The machines' if len(details) > 1 else 'The machine'}: {'; '.join(details)}.",
+        "Hardware and software:",
+        "",
+        *(f"- {detail}" for detail in details),
     ]
     return [
         "### 4. A first number on the benchmark {#run-test}",
@@ -1604,7 +1601,7 @@ def run_section(method: str, data: dict[str, Any] | None = None) -> list[str]:
     _, model = zoo_entry(method)
     get = downloadable(model)
     facts = pipeline_facts(config)
-    machines = data["machines"]
+    hardware = data["hardware"]
     runs = entry["runs"]
     return [
         f"## Run {method} in five minutes {{#{RUN_ANCHOR}}}",
@@ -1612,9 +1609,9 @@ def run_section(method: str, data: dict[str, Any] | None = None) -> list[str]:
         f"Four steps from {upstream_words(method)['checkpoint']} to grasps. {TESTED}",
         "",
         *_weights_step(method, model, get),
-        *_demo_step(method, config, get, facts, runs, machines, model),
-        *_anywhere_step(method, config, get, facts, runs, machines),
-        *_test_step(method, config, get, facts, model, runs, machines),
+        *_demo_step(method, config, get, facts, runs, hardware, model),
+        *_anywhere_step(method, config, get, facts, runs, hardware),
+        *_test_step(method, config, get, facts, model, runs, hardware),
     ]
 
 
@@ -1859,7 +1856,7 @@ def chooser() -> str:
     dc = chips()
     data = five_minutes()
     rows: list[list[str]] = []
-    machines: list[str] = []
+    hardware: list[str] = []
     extras: list[str] = []
     datasets: set[str] = set()
     plain: list[str] = []  # the methods that need no extra install
@@ -1870,8 +1867,8 @@ def chooser() -> str:
         extras += [extra for extra in needs if extra not in extras]
         plain += [] if needs else [info.name]
         demo = data["methods"][info.name]["runs"][0]["demo"][0]
-        machine = data["machines"][demo["machine"]]["gpu"]
-        machines += [machine] if machine not in machines else []
+        gpu = data["hardware"][demo["hardware"]]["gpu"]
+        hardware += [gpu] if gpu not in hardware else []
         datasets |= {
             facts["train"][0] for facts in config_facts(info.folder) if facts["name"] == info.config
         }
@@ -1905,7 +1902,7 @@ def chooser() -> str:
     notes.append("*Licence*: hover for the full text; each method page states it in full.")
     notes.append(
         f"*Demo* is the whole `grasppanda demo … --example` command, measured on "
-        f"{' or '.join(machines)}; no run was timed on a CPU."
+        f"{' or '.join(hardware)}; no run was timed on a CPU."
     )
     if datasets == {"GraspNet1B"}:
         notes.append(

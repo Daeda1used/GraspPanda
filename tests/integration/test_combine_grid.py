@@ -189,7 +189,7 @@ def test_the_runner_records_a_cell_with_its_commands_and_resumes(graspnet1b_root
         assert runner.main(arguments) == 0
         assert (runner.directory(name) / "results.jsonl").read_text(encoding="utf-8") == before
         compact = runner.compact(reference)
-        assert compact["verdict"] == reference["verdict"] and "shared_machine" in compact
+        assert compact["verdict"] == reference["verdict"] and "timing" in compact
         assert compact["judge"] == 2 and set(compact["trend"]) == set(compact["losses"])
         assert compact["schedule"] == "constant" and compact["rate"] == 0.001
         assert json.dumps(compact)  # plain data

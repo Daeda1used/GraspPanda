@@ -43,7 +43,6 @@
   var tip = null;
   /* The slot row of Compare on a narrow screen: the slot it was scrolled to, and where. */
   var navShown = { key: "", left: 0 };
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   // -------------------------------------------------------------------------- icons
 
@@ -150,13 +149,6 @@
   function percent(value) {
     var rounded = Math.round(value * 100);
     return (rounded < 0 ? "−" : rounded > 0 ? "+" : "") + Math.abs(rounded) + "%";
-  }
-
-  /* "2026-10-15@0ddca31" -> "15 Oct 2026". */
-  function day(run) {
-    var found = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(run || ""));
-    if (!found) return String(run || "");
-    return Number(found[3]) + " " + MONTHS[Number(found[2]) - 1] + " " + found[1];
   }
 
   /* A page of the documentation. The site uses directory addresses, which a browser does
@@ -1703,7 +1695,7 @@
       cell.verdict === "refused" ? null : ["Measured on", [capital(data.measured_on)]],
       ["Method", [h("code", { text: result.method.config })]],
     ];
-    return fold("record", "Record", [keyValues(rows), foot], day(cell.run));
+    return fold("record", "Record", [keyValues(rows), foot], String(cell.run || ""));
   }
 
   /* The badge at the top of the answer. A record decides it; without one, the contract
@@ -1844,7 +1836,7 @@
     var liveOn = Boolean(liveBase && result.sets.length);
     var checked = result.contract;
     var meta = cell
-      ? "Record of " + day(cell.run)
+      ? "Recorded"
       : liveOn
         ? "Checked by this installation"
         : checked

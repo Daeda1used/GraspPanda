@@ -238,7 +238,7 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-    The checksums are those of the files as downloaded on 2026-10-13. All but Volt were trained
+    The checksums are those of the downloaded files. All but Volt were trained
     on single objects scaled to the unit sphere: on a metric scene they are an initialisation of
     the transformer, not a feature extractor. With other encoder sizes nothing is written, and
     the tool names the option to change.

@@ -220,8 +220,8 @@ NOT_COMPARABLE: dict[str, str] = {
     "presence": "a term only one of the two runs reports",
     "sign": "a term whose mean is not positive (a weighted loss can go below zero)",
 }
-#: Why the tolerance and the rising threshold are what they are. Written when they were
-#: calibrated from the references (W3.0); the numbers are in the summary's ``noise``.
+#: How the tolerance and the rising threshold follow from the references; the numbers are
+#: in the summary's ``noise``.
 CALIBRATION = (
     "A cell and its reference are two runs, so a ratio away from 1 means something only "
     "beyond what two runs of the very same config show. Every reference was therefore "
@@ -885,7 +885,7 @@ def _shared(record: Mapping[str, Any]) -> dict[str, Any]:
     line["config_hash"] = (record.get("config_hash") or "")[:16] or None
     measured = record.get("measured") or {}
     if measured:
-        line["run"] = _runner()._run_id(measured)
+        line["run"] = _runner()._run_key(measured)  # numbered by `export`
     line["seconds"] = probe.get("seconds")
     return line
 
@@ -991,7 +991,7 @@ def export(args: argparse.Namespace) -> int:
             continue
         reference_lines.append(_reference_line(record, ident))
         if record.get("measured"):
-            runs[runner._run_id(record["measured"])] = record["measured"]
+            runs[runner._run_key(record["measured"])] = record["measured"]
         losses = (record.get("probe") or {}).get("losses_per_iteration") or {}
         series.append({"id": ident, "losses": {n: blocks(v) for n, v in losses.items()}})
         _write_cache("reference", ident, {"reference": record})
@@ -1007,7 +1007,7 @@ def export(args: argparse.Namespace) -> int:
             line = _reference_line(other, f"{ident}@seed{seed}")
             reference_lines.append(line)
             if other.get("measured"):
-                runs[runner._run_id(other["measured"])] = other["measured"]
+                runs[runner._run_key(other["measured"])] = other["measured"]
             other_losses = (other.get("probe") or {}).get("losses_per_iteration") or {}
             series.append(
                 {
@@ -1070,7 +1070,7 @@ def export(args: argparse.Namespace) -> int:
             line = _cell_line(record, kind, level1_by_id.get(record["id"], {}), judged)
             cells_out.append(line)
             if record.get("measured"):
-                runs[runner._run_id(record["measured"])] = record["measured"]
+                runs[runner._run_key(record["measured"])] = record["measured"]
             losses = (record.get("probe") or {}).get("losses_per_iteration") or {}
             if losses and not record.get("probed_as"):
                 series.append(
@@ -1086,6 +1086,10 @@ def export(args: argparse.Namespace) -> int:
                     "reference": reference_id(method),
                 },
             )
+    runs, names = runner.number_runs(runs)
+    for line in (*reference_lines, *cells_out):
+        if "run" in line:
+            line["run"] = names[line["run"]]
     summary = {
         "about": {
             "what": (
@@ -1109,7 +1113,7 @@ def export(args: argparse.Namespace) -> int:
             "kinds": selected,
             "left_out": LEFT_OUT,
             "level1": _level1_name(args),
-            "runs": {key: runs[key] for key in sorted(runs)},
+            "runs": runs,
         },
         "references": reference_lines,
         "cells": cells_out,
@@ -1164,7 +1168,7 @@ FIELDS: dict[str, str] = {
     "peak, scaled to the batch), or `recipe` for a cell whose request sets the schedule",
     "probe, compose, config_hash, run": "the commands, the config hash (with the seed for a "
     "seeded run) and the run that measured it (about.runs)",
-    "seconds": "wall time of the probe, measured on a shared machine",
+    "seconds": "wall time of the probe in seconds; about.runs names the GPU of the run",
 }
 
 
@@ -1865,7 +1869,7 @@ def _references_table(references_: list[Mapping[str, Any]]) -> list[str]:
             rows,
         ),
         "",
-        "*Run* is the wall time of the probe on a shared machine: an order of magnitude.",
+        "*Run* is the wall time of the probe, to an order of magnitude.",
     ]
 
 

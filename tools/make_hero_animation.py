@@ -335,10 +335,13 @@ def encode(frames: list[Path], fps: int, ffmpeg: str | None) -> None:
     images[-round(1.2 * fps)].save(POSTER, quality=88, method=6)  # the finale, before the fade
     print(f"wrote {POSTER.relative_to(REPO)}")
     if ffmpeg:
+        # The stream is written without the encoder's settings, the container without tags.
         command = [
             ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i",
             str(frames[0].parent / "%04d.png"), "-vf", "format=yuv420p", "-c:v", "libx264",
-            "-crf", "20", "-preset", "slow", "-movflags", "+faststart", str(MP4),
+            "-crf", "20", "-preset", "slow", "-bsf:v", "filter_units=remove_types=6",
+            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact",
+            "-movflags", "+faststart", str(MP4),
         ]  # fmt: skip
         subprocess.run(command, check=True)
         print(f"wrote {MP4.relative_to(REPO)} ({MP4.stat().st_size / 1e6:.2f} MB)")
@@ -375,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--work", type=Path, default=REPO / "work_dirs" / "hero_animation")
     commands.choices["predict"].add_argument("--gpu", default="0")
     commands.choices["predict"].add_argument(
-        "--sweeps", type=Path, default=Path(os.environ.get("GP_RUNS", ".")) / "sweeps",
+        "--sweeps", type=Path, default=Path("sweeps"),
         help="the directory the sweeps ran in (their records name work_dirs/... below it)",
     )  # fmt: skip
     commands.choices["render"].add_argument("--root", type=Path, default=None)

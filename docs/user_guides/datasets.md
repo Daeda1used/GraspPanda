@@ -16,7 +16,7 @@ cameras) and room for the asset store.
 
 ```bash
 export GRASPPANDA_GRASPNET1B_ROOT=/data/graspnet1b      # the unpacked download
-export GRASPPANDA_CACHE=/data/grasppanda_cache          # where derived assets go
+export GRASPPANDA_CACHE=/data/cache/grasppanda          # derived assets
 ```
 
 ??? note "Where a dataset is looked for, and the expected tree"
@@ -243,8 +243,8 @@ Testing a GraspNet-1Billion model on it is the subject of
 
 ??? note "Derived assets and their cost"
 
-    Built on three training scenes (5, 9 and 13; 11 object models, 49 instances) on the
-    development machine while it was heavily loaded, so the times are upper bounds:
+    Built on three training scenes (5, 9 and 13; 11 object models, 49 instances). The times
+    are upper bounds.
 
     | Asset | Command (add `--scenes 5,9,13` for the three scenes) | Three scenes | Whole `train` split, extrapolated |
     |---|---|---|---|

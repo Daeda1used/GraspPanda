@@ -241,7 +241,7 @@ The first command writes a checked config; the second lists every option of the 
 
     </div>
 
-    The checksums are those of the files as downloaded on 2026-10-13; the full digests are in
+    The checksums are those of the downloaded files; the full digests are in
     `tests/integration/test_backbone_released_weights.py`, which checks them before it loads a
     file.
 

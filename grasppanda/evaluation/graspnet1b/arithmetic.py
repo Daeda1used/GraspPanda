@@ -4,9 +4,9 @@ Why not ``np.dot`` / ``@``: the evaluator makes thousands of threshold decisions
 frame (is a point between the fingers, is a contact inside the friction cone), and a
 BLAS library is free to evaluate ``a·b`` in any order, with or without fused
 multiply-add. Two NumPy builds therefore disagree in the last bit, and occasionally a
-last bit decides a threshold. Measured on the development machine: the BLAS of
-NumPy 2.5 fuses, the BLAS of the reference environment (NumPy 1.24) does not, and
-about a third of all 3-vector products differ in the last bit.
+last bit decides a threshold. The BLAS of NumPy 2.5 fuses, the BLAS of the reference
+environment (NumPy 1.24) does not, and about a third of all 3-vector products differ in
+the last bit.
 
 Every product here is spelled out as element-wise IEEE operations,
 ``((a0*b0 + a1*b1) + a2*b2)``, which is what the reference environment computes and is

@@ -22,8 +22,8 @@ models:
     weights: &realsense_weights
       # Trained here from scratch: `grasppanda train graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e`
       # at commit f2ab5ee, the recipe of that config unchanged (18 epochs, batch size 2,
-      # Adam at 1e-3 divided by ten after epochs 8, 12 and 16, seed 0, one RTX 3090 shared
-      # with other jobs, 18.8 hours), on the 25,600 RealSense frames of the training scenes;
+      # Adam at 1e-3 divided by ten after epochs 8, 12 and 16, seed 0, one RTX 3090,
+      # 18.8 hours), on the 25,600 RealSense frames of the training scenes;
       # the file is the checkpoint of epoch 18 (12,497,787 bytes). One training run with one seed.
       url: null
       sha256: 5a2434279c1a530e86cd43739c0892eab0ca8511d124a1316363d8ea260c3c0e
@@ -32,8 +32,7 @@ models:
       note: "Not published yet: trained on GraspNet-1Billion (CC BY-NC-SA 4.0); whether and where these weights are published has not been decided."
     author_weights: &realsense_author_weights
       # The authors' checkpoint-rs.tar, converted with `convert` (the command of README.md).
-      # The digest is that of the copy the parity tests ran on (dated 2020-12-22) and of
-      # a download of the link on 2026-11-29 (12,468,415 bytes).
+      # The digest is that of the downloaded file (12,468,415 bytes, dated 2020-12-22).
       url: https://drive.google.com/file/d/1hd0G8LN6tRpi4742XOTEisbTXNZ-1jmk/view?usp=sharing
       sha256: 60680087c61cba2b6791614fef1519071e294f6dcaf99b3f581bb95f7c51a868
       license: GraspNet-Baseline Software License Agreement (non-commercial research use only)

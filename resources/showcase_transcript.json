@@ -1,6 +1,5 @@
 {
- "grasppanda": "0.1.0.dev10+g1c096678e",
- "commit": "638bdc8",
+ "grasppanda": "0.1.0.dev10",
  "commands": {
   "compose": {
    "command": "grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --set backbone=point-transformer-v1 --set grouper=cylinder-invres -o finegrasp_ptv1_invres.yaml",

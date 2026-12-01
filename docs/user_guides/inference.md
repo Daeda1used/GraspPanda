@@ -295,7 +295,7 @@ tab is disabled, since a run needs your weights on your computer.
 
 ??? note "How long a run takes"
 
-    On the development machine (one RTX A6000, shared), the first run after the server
+    On one RTX A6000, the first run after the server
     started took 7.9 s for GSNet on the example scene, most of it building the model,
     loading 176 MB of weights and the first CUDA calls; switching to HGGD took 2.3 s, and
     GraspNet-baseline on the example scene uploaded as `depth.png` with the workspace box

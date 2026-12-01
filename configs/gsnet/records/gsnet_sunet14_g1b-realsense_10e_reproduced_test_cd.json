@@ -3762,7 +3762,6 @@
   "code": {
     "commit": "0cad7399d976b48b23f0386b0add3c74c200f6c7",
     "dirty": false,
-    "history": "This record replaces one of 2026-10-13, measured at a commit before the published history, which held AP 71.23 / 62.29 / 26.42 (seen / similar / novel).",
     "version": "0.0.0+unknown"
   },
   "config_hash": "a63957e4db9b65b555bf7268d519b99b6944eca9ff0d136231fc636f60818aed",
@@ -5438,6 +5437,6 @@
     "kind": "model",
     "path": "$GRASPPANDA_WEIGHTS/trained/gsnet_sunet14_g1b-realsense_10e_seed0.pth",
     "sha256": "829ad72d130d7bb8f5bcc28b61c5f9f32675530383b0c5be8ad6f6cb7a0d75d7",
-    "version": "0.1.0.dev10+g1c096678e"
+    "version": "0.1.0.dev10"
   }
 }

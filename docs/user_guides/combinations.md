@@ -458,7 +458,7 @@ wired in, in every verdict.
     The default grid of OA-CNNs is 2 cm, for rooms; its preset (`--set backbone=oacnns`)
     sets 5 mm. A combination that fails for a reason the contracts could have known is a bug
     of the contract rules: please report it. A probe that ends with `CUDA out of memory` is
-    `fails` too, with a note: on a shared machine that says something about the device at
+    `fails` too, with a note: that says something about the free memory of the device at
     that moment, not about the combination.
 
 ## 5. Train it

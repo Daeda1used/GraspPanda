@@ -444,7 +444,7 @@ def test_export_compares_the_recorded_runs_and_the_page_renders_them(tmp_path, m
     learn = checker()
     runner = tool("probe_grid")
     monkeypatch.setenv("GRASPPANDA_CACHE", str(tmp_path / "cache"))
-    measured = {"date": "2026-10-15", "commit": "abcdef0"}
+    measured = {"measured_on": "2026-10-15", "commit": "abcdef0"}
 
     def write(run: str, *records: dict) -> None:
         folder = runner.directory(run)
@@ -505,7 +505,8 @@ def test_export_compares_the_recorded_runs_and_the_page_renders_them(tmp_path, m
         "reference/GSNet",
         "reference/GSNet@seed1",
     ]
-    assert summary["about"]["runs"] == {"2026-10-15@abcdef0": measured}
+    assert summary["about"]["runs"] == {"run-1": measured}
+    assert {line["run"] for line in (*summary["references"], *summary["cells"])} == {"run-1"}
     side = json.loads(learn.side_file(target).read_text())
     assert {entry["id"] for entry in side["cells"]} == {
         "reference/GSNet",

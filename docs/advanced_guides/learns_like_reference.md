@@ -611,7 +611,7 @@ Each reference trained under seed 0 and again under seed 1, nothing else changed
     | FineGrasp | objectness 0.0899, graspness 0.0472, view 0.733, angle 0.937, depth 0.436, score 0.812, width 0.315 | 1024, 1024, 1024, 1024 | -3.37, -2.23, -3.24, -3.21 | 669 s |
     | HGGD | heatmap 1.21, angle 0.785, offsets 0.273, anchor 0.666, anchor_offset 0.216 | 480, 480, 480, 470 | 0.252, 0.253, 0.252, 0.254 | 283 s |
 
-    *Run* is the wall time of the probe on a shared machine: an order of magnitude.
+    *Run* is the wall time of the probe, to an order of magnitude.
 
     *ratio* is seed 1 over seed 0 (mean of the last window); *rise* is each run's rise over the last half.
 

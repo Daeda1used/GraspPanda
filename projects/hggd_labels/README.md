@@ -135,7 +135,7 @@ was published in September 2025.
 | `dataset_realsense.7z` | 1,208,634,206 | `c311dde51510d448041af06e92a82ae6f5cade873287a95fbd23bd7d1d5c90ae` | `03c9e9a1d2b36f49ee1ed96308c70b31b4ff838a6b659ea39f8dd8a7606901c9` |
 | `dataset_kinect.7z` | 1,293,546,275 | `8f82b44367c14f9e6a7a4d011745ba5842dd537008861a3fd8ca3876c0614772` | `568c57e0dcb721cd195700f5dfa9e2e5fd9abca5e9e1e28e431510e685ce8743` |
 
-Sizes and SHA-256 are those of a download on 2026-11-29, every member extracted; the
+Sizes and SHA-256 are those of the downloaded archives, every member extracted; the
 folder states no checksum. The digest is what names a release in a config: the SHA-256
 over the SHA-256 of every label file, scene by scene and frame by frame
 (`grasppanda.datasets.view_grasps.released_tree_digest`).

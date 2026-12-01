@@ -97,7 +97,7 @@ def test_a_weight_preset_builds_and_runs_with_the_stated_tensors_left_out(preset
     assert out.feats.shape == (2000, model.out_channels) and torch.isfinite(out.feats).all()
 
 
-#: (file name, format, tensors of the encoder, SHA-256 of the file as downloaded on 2026-10-13)
+#: (file name, format, tensors of the encoder, SHA-256 of the downloaded file)
 CASES = [
     (
         "pointnext-s_s3dis-area5_ckpt_best.pth",

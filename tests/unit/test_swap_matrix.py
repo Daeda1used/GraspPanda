@@ -73,7 +73,7 @@ WIDTH = 12
 
 @pytest.fixture(autouse=True)
 def single_thread() -> Iterator[None]:
-    """Tiny inputs gain nothing from intra-op threads and lose a lot on a busy machine."""
+    """Tiny inputs gain nothing from intra-op threads and lose a lot under load."""
     threads = torch.get_num_threads()
     torch.set_num_threads(1)
     yield
@@ -403,7 +403,7 @@ STAGES: dict[str, dict[str, dict[str, Any]]] = {
             "num_seeds": SEEDS,
             "sampler": {"type": "ScoreWeightedFPS"},
         },
-        # Graspness only: objectness is left to a view stage that owns it (W4.6).
+        # Graspness only: objectness is left to a view stage that owns it.
         "ScoredSeeds+graspness_only": {
             "type": "ScoredSeeds",
             "num_seeds": SEEDS,
@@ -986,16 +986,15 @@ def kinds(node: dict[str, Any]) -> list[str]:
 
 # ------------------------------------------------------- what an adapter or an option lifts
 #
-# The refusals below were limits of the toolbox, not of the methods (dev audit of
-# 2026-10-14). `grasppanda compose` now inserts the adapter or sets the option, and says so
-# (tests/unit/test_combine_compose.py); here each lifted stage set is built, trained one
-# step and run to predictions, and what remains refused says why.
+# `grasppanda compose` inserts the adapter or sets the option for the stage sets below
+# (tests/unit/test_combine_compose.py). Each lifted stage set is built, trained one step
+# and run to predictions; a stage set that stays refused states its reason.
 
 
 @pytest.mark.parametrize("detector", ["GSNet", "GraspNetBaseline"])
 @pytest.mark.parametrize("grouper", list(STAGES["grouper"]))
 def test_an_axis_mismatch_runs_in_its_axis_adapter_or_says_why(grouper, detector):
-    """W4.2: a crop with another axis layout than the head reads is repeated over the depth
+    """A crop with another axis layout than the head reads is repeated over the depth
     bins (DepthEmbedGroup) or pooled over them (DepthPoolGroup)."""
     from grasppanda.models.detectors.seed_based import axis_adapters
 
@@ -1029,7 +1028,7 @@ def _losses(model: SeedGraspDetector, matched: Any, out: Any) -> dict[str, float
 
 @pytest.mark.parametrize("head", ["SWADHead", "DecoupledGridHead", "OperationHead", "EconomicHead"])
 def test_every_head_applies_the_weight_of_a_seed_as_a_weighted_mean(head):
-    """W4.3: a weight per seed weights every loss of the head bundle: uniform weights give
+    """A weight per seed weights every loss of the head bundle: uniform weights give
     the unweighted losses, other weights other losses."""
     import dataclasses
 
@@ -1057,7 +1056,7 @@ def test_every_head_applies_the_weight_of_a_seed_as_a_weighted_mean(head):
 
 @pytest.mark.parametrize("head", ["SWADHead", "DecoupledGridHead"])
 def test_the_scale_balanced_assigner_trains_the_flat_heads(head):
-    """W4.3/W4.7: Scale-Balanced-Grasp's weights under GSNet's view stage and a flat head,
+    """Scale-Balanced-Grasp's weights under GSNet's view stage and a flat head,
     through the depth pooling adapter: no refusal, no warning, and the model runs."""
     node = method("ScaleBalancedGrasp", encoder("PointNet2"), view="TemplateViewStage", head=head)
     node["grouper"] = {"type": "DepthPoolGroup", "grouper": node["grouper"]}
@@ -1071,7 +1070,7 @@ def test_the_scale_balanced_assigner_trains_the_flat_heads(head):
 
 
 def test_a_head_that_reads_a_score_nobody_predicts_decodes_without_it():
-    """W4.4: Scale-Balanced-Grasp's decoder multiplies the seeds' objectness in; under a
+    """Scale-Balanced-Grasp's decoder multiplies the seeds' objectness in; under a
     view stage that predicts none the head decodes as GraspNet-baseline does."""
     node = method(
         "ScaleBalancedGrasp",
@@ -1088,7 +1087,7 @@ def test_a_head_that_reads_a_score_nobody_predicts_decodes_without_it():
 
 @pytest.mark.parametrize("detector", ["GSNet", "GraspNetBaseline", "ScaleBalancedGrasp"])
 def test_a_graspness_proposal_leaves_objectness_to_the_view_stage_that_owns_it(detector):
-    """W4.6: the scoring proposal predicts graspness only next to ObjectnessViewStage; the
+    """The scoring proposal predicts graspness only next to ObjectnessViewStage; the
     view stage owns objectness, and Scale-Balanced-Grasp's decoder reads it from there."""
     with_both = method(
         detector,

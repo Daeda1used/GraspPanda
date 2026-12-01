@@ -41,7 +41,7 @@ grasppanda demo graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e 
     --weights baseline_realsense.pth --example --collision-filter
 ```
 
-`--example` is a synthetic table-top scene shipped with GraspPanda: no dataset, no download. **10.2 s** for the whole command, 286 grasps kept (one NVIDIA GeForce RTX 3090 shared with other jobs).
+`--example` is a synthetic table-top scene shipped with GraspPanda: no dataset, no download. **10.2 s** for the whole command, 286 grasps kept (one RTX 3090).
 
 ??? note "What it prints and writes, and every measured run"
 
@@ -51,9 +51,9 @@ grasppanda demo graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e 
     - `grasps.png` and `grasps.gif`: the cloud with the 30 best grasps, still and swinging around the scene;
     - `example/`: the scene as files (`depth.png`, `rgb.png`, `mask.png`, `intrinsics.txt`).
 
-    Measured with the authors' checkpoint, converted: **10.2 s** for the whole command; 20,000 points to the model, sampled from 316,254 in the workspace; 880 grasps predicted, 286 left after ModelFreeCollisionFilter (2026-11-11, commit `7f22915`, one NVIDIA GeForce RTX 3090 shared with other jobs). At commit `ea6268b` on one NVIDIA RTX A6000 shared with other jobs, with TF32 convolutions (2026-10-15): 880 grasps predicted, 285 left after ModelFreeCollisionFilter, 10.5 s.
+    Measured with the authors' checkpoint, converted: **10.2 s** for the whole command; 20,000 points to the model, sampled from 316,254 in the workspace; 880 grasps predicted, 286 left after ModelFreeCollisionFilter (one RTX 3090). On one RTX A6000 with TF32 convolutions: 880 grasps predicted, 285 left after ModelFreeCollisionFilter, 10.5 s.
 
-    From Python (step 3): 286 grasps, 6.3 s for the script (2026-11-11, commit `7f22915`, one NVIDIA GeForce RTX 3090 shared with other jobs).
+    From Python (step 3): 286 grasps, 6.3 s for the script (one RTX 3090).
 
 
 ### 3. From Python, a browser or your camera {#run-anywhere}
@@ -118,18 +118,22 @@ Measured with the authors' checkpoint, converted: AP 32.51 without the collision
 
     <div class="gp-matrix" markdown>
 
-    | Weights, provenance | Collision filter | AP, 120 frames of test_seen | AP, whole seen split | Difference | Wall time, commit |
+    | Weights, provenance | Collision filter | AP, 120 frames of test_seen | AP, whole seen split | Difference | Wall time |
     |---|---|---|---|---|---|
-    | the authors' checkpoint, converted, `author-ckpt` | off | 32.51 | 32.63 ([record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_raw.json)) | −0.12 | 66 s, `7f22915` |
+    | the authors' checkpoint, converted, `author-ckpt` | off | 32.51 | 32.63 ([record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_raw.json)) | −0.12 | 66 s |
     |  | on | 48.65 | 47.90 ([record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_cd.json)) | +0.75 |  |
 
     </div>
 
-    Provenance: `author-ckpt`, the authors' checkpoint, evaluated by GraspPanda. Inputs: the workspace is cropped around the ground-truth segmentation (`gt_assisted: workspace`), as in the reference. On these 120 frames the AP is within 0.75 AP of the whole split, so the subset tells you quickly whether your installation gives what the records say; it is not a benchmark number. Measured on 2026-11-11 on one NVIDIA GeForce RTX 3090 shared with other jobs.
+    Provenance: `author-ckpt`, the authors' checkpoint, evaluated by GraspPanda. Inputs: the workspace is cropped around the ground-truth segmentation (`gt_assisted: workspace`), as in the reference. On these 120 frames the AP is within 0.75 AP of the whole split, so the subset tells you quickly whether your installation gives what the records say; it is not a benchmark number. Measured on one RTX 3090.
 
-    **The same test elsewhere.** On that RTX 3090 with PyTorch 2.14.1 and CUDA 12.6 (2026-11-11, `7f22915`): AP 32.51 and 48.65, the same to two decimals. On one NVIDIA RTX A6000 shared with other jobs, with TF32 convolutions (2026-10-15, `ea6268b`): AP 32.60 and 48.67, +0.09 and +0.02 AP from the first measurement.
+    **The same test elsewhere.** On one RTX 3090 with PyTorch 2.14.1 and CUDA 12.6: AP 32.51 and 48.65, the same to two decimals. On one RTX A6000 with TF32 convolutions: AP 32.60 and 48.67, +0.09 and +0.02 AP from the first measurement.
 
-    The machines: one NVIDIA GeForce RTX 3090 (24 GB) of six, shared with training jobs, an AMD Ryzen Threadripper PRO 3975WX; Python 3.12, PyTorch 2.7.1 with CUDA 11.8, spconv 2.3.8; convolutions in float32 (`runtime.tf32: false`, the default); one NVIDIA RTX A6000 (48 GB) shared with other jobs, an AMD EPYC 7262 with OMP_NUM_THREADS=3; Python 3.12, PyTorch 2.7.1 with CUDA 11.8, spconv 2.3.8; convolutions rounded to TF32, PyTorch's default, before `runtime.tf32` existed; the same RTX 3090 with Python 3.11, PyTorch 2.14.1 with CUDA 12.6, spconv 2.3.8; convolutions in float32.
+    Hardware and software:
+
+    - one RTX 3090 (24 GB); Python 3.12, PyTorch 2.7.1 with CUDA 11.8, spconv 2.3.8; `runtime.tf32: false`
+    - one RTX A6000 (48 GB); Python 3.12, PyTorch 2.7.1 with CUDA 11.8, spconv 2.3.8; TF32 convolutions
+    - one RTX 3090 (24 GB); Python 3.11, PyTorch 2.14.1 with CUDA 12.6, spconv 2.3.8; `runtime.tf32: false`
 
 ## Numbers
 
@@ -590,7 +594,7 @@ Every option that fits GraspNet-baseline, except `target-mask`, was composed und
     | <code class="gp-nowrap">schedulefree-adamw</code> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped">not compared</span> | learns ✗: score rose 19 %; angle flat |
     | <code class="gp-nowrap">schedulefree-radam</code> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped">not compared</span> | learns ✗: score flat; angle flat |
     | <code class="gp-nowrap">schedulefree-sgd</code> | <span class="gp-chip gp-chip--warn" title="not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe)">3/6</span> | <span class="gp-chip gp-chip--muted" title="not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped; not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1">not compared</span> | ✓ |
-    | <code class="gp-nowrap">soap</code> | <span class="gp-chip gp-chip--warn" title="not HGGD (not verified: one CUDA illegal memory access on a shared GPU)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> | learns ✗: score flat; angle flat |
+    | <code class="gp-nowrap">soap</code> | <span class="gp-chip gp-chip--warn" title="not HGGD (not verified: the probe ended with a CUDA illegal memory access)">5/6</span> | <span class="gp-chip gp-chip--warn" title="worse under FineGrasp">4/5 on a par · 1 worse</span><br><small>worse under FineGrasp</small> | learns ✗: score flat; angle flat |
     | <code class="gp-nowrap">stableadamw</code> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under GraspNet-baseline, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under GraspNet-baseline, FineGrasp</small> | ✓ |
     | <code class="gp-nowrap">timm-adan</code> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--no" title="worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp">2/6 on a par · 1 diverging · 3 worse</span> | ✓ |
     | <code class="gp-nowrap">timm-adopt</code> | <span class="gp-chip gp-chip--ok">6/6</span> | <span class="gp-chip gp-chip--warn" title="worse under EconomicGrasp, FineGrasp">4/6 on a par · 2 worse</span><br><small>worse under EconomicGrasp, FineGrasp</small> | ✓ |
@@ -608,7 +612,7 @@ Every option that fits GraspNet-baseline, except `target-mask`, was composed und
     - `schedulefree-radam`, trains like shipped: not compared under GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp, FineGrasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped.
     - `schedulefree-sgd`, runs: not GSNet, EconomicGrasp, FineGrasp (unstable twice in the short probe).
     - `schedulefree-sgd`, trains like shipped: not compared under GraspNet-baseline, Scale-Balanced-Grasp, HGGD: it trained on a schedule of its own, not on that of the method as shipped; not compared under GSNet, EconomicGrasp, FineGrasp: the swap did not run at level 1.
-    - `soap`, runs: not HGGD (not verified: one CUDA illegal memory access on a shared GPU).
+    - `soap`, runs: not HGGD (not verified: the probe ended with a CUDA illegal memory access).
     - `timm-adan`, trains like shipped: worse under GSNet, EconomicGrasp, HGGD; diverging under FineGrasp.
     - `timm-lion`, trains like shipped: worse under GraspNet-baseline, GSNet, EconomicGrasp, FineGrasp, HGGD; diverging under Scale-Balanced-Grasp.
     - `timm-madgrad`, trains like shipped: diverging under GraspNet-baseline; worse under Scale-Balanced-Grasp, FineGrasp.

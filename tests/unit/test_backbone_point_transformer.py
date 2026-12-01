@@ -36,7 +36,7 @@ def test_v1_defaults_are_seg26_with_the_pointcept_tensor_shapes():
     assert state["up.4.linear1.0.weight"].shape == (512, 1024)  # coarsest: feature + cloud mean
     assert state["up.0.linear2.0.weight"].shape == (32, 64)
     # PointTransformer-Seg26 of Pointcept @ 1342eda without its `cls` head has this many
-    # parameters, in tensors of the same shapes (counted on that class, 2026-10-13).
+    # parameters, in tensors of the same shapes (counted on that class).
     assert sum(p.numel() for p in model.parameters()) == 4_852_596
     seg50 = PointTransformerV1(blocks=[1, 2, 3, 5, 2])
     assert [len(blocks) for blocks in seg50.enc] == [1, 2, 3, 5, 2]
@@ -66,7 +66,7 @@ def test_v2_defaults_are_the_scannet_model_and_grid_sizes_are_metres():
     assert state["dec_stages.0.up.proj_skip.0.weight"].shape == (48, 48)
     assert not any("linear_p_multiplier" in key for key in state)  # PT-v2m2: bias only
     # PT-v2m2 of Pointcept @ 1342eda with `num_classes=0` and these grid sizes: the same
-    # keys, shapes and count (compared with that class, 2026-10-13).
+    # keys, shapes and count (compared with that class).
     assert sum(p.numel() for p in model.parameters()) == 11_320_376
     assert [stage.down.grid_size for stage in model.enc_stages] == [0.06, 0.15, 0.375, 0.9375]
     assert PointTransformerV2(out_channels=512).out_channels == 512

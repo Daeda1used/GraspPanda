@@ -39,7 +39,7 @@ by object and through the post-processing chain. `--plot` draws it (Pillow only)
       extent          a SUBSET of split 'test_seen': 120 of its 7,680 frames (4 of 256 frames per scene, 30 of 30 scenes). Not a benchmark number.
       inputs          ground-truth-assisted: workspace
       post-processing ModelFreeCollisionFilter
-      provenance      weights sha256 f24ba97fcf30 · code de7d468efc · seed 0 · 2026-10-12T16:31:51+00:00
+      provenance      weights sha256 f24ba97fcf30 · code <commit> · seed 0 · <created>
       metrics         AP 0.4867 · AP0.4 0.4178 · AP0.8 0.5764   (fraction in [0, 1]; multiply by 100 for the figures papers print)
 
     Where the precision comes from

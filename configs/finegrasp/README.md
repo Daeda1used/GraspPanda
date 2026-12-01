@@ -65,7 +65,7 @@ whole-split evidence for that reconstruction.
 
 **The training.** At commit `7f22915` with the four-GPU command of *Train and test*: four
 processes of four frames, the gradients of two batches per step (32 frames, as
-published); 10 epochs, seed 0, 5.1 hours on four shared RTX 3090. The checkpoint of epoch 10 (SHA-256 `e8b99d4390d9…`) was scored at the same commit.
+published); 10 epochs, seed 0, 5.1 hours on four RTX 3090. The checkpoint of epoch 10 (SHA-256 `e8b99d4390d9…`) was scored at the same commit.
 
 **The gap.** The authors' weights reach the paper through the same test path, so it comes
 from the training. A recorded batch gives the reference's losses and gradients, and

@@ -66,7 +66,7 @@ and 60° HGGD ends 7 to 10 AP lower on seen
 **The training.** `grasppanda train hggd/hggd_r34w8_g1b-realsense_15e` at commit `7f22915`
 with the two label options the config now sets, the same config hash: 15 epochs, batches
 of 4 with two per optimizer step, seed 0, float32, about 19 hours in two parts on one
-RTX 3090 shared with other jobs. Kinect: the same at commit `5eaaaa6`, 11.6 hours. The
+RTX 3090. Kinect: the same at commit `5eaaaa6`, 11.6 hours. The
 checkpoints of epoch 15 (SHA-256 `71b91709aaed…` and `62e8841991d5…`) were scored at those
 commits. One run, one seed each.
 

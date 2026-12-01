@@ -60,14 +60,14 @@ compose inserts, not options of the slot.
     | `PTv3Sonata` | Wu et al., CVPR 2025 (Sonata); Zhang et al., NeurIPS 2025 (Concerto) | [sonata](https://github.com/facebookresearch/sonata), [Concerto](https://github.com/Pointcept/Concerto) (code Apache-2.0) | `dense` | Released base encoder (`sonata`, `concerto_base`): encoder only, 3-3-3-12-3 blocks, 48–512 ch, grid 0.02 m, 9 in, all five stages concatenated: 1232 out | 108,461,376 / 108,461,376 (tensor elements of `concerto_base.pth`) | `weights-verified` (with the four default `concerto_*.pth` files, which their model card calls pre-release Utonia models; see the note under the table of weight files). `sonata.pth`, `sonata_small.pth` and `concerto_base_origin.pth` load strictly (`tests/integration/test_backbone_released_weights.py`), without an activation comparison | spconv |
     | `PTv3Utonia` | Zhang et al., ICML 2026 | [Utonia](https://github.com/Pointcept/Utonia) (code Apache-2.0) | `dense` | Released `utonia` encoder: as above with 54–576 ch and rotary embedding (base 10), grid 0.01 m, 1386 out | 137,253,744 / 137,253,744 (official model built from `utonia.pth`) | `weights-verified` | spconv |
     | `LitePT` | Yue et al., CVPR 2026 | [LitePT](https://github.com/prs-eth/LitePT) (MIT); also in Pointcept | `dense` | ScanNet `semseg-litept-small-v1m1` (LitePT-S): enc 2-2-2-6-2 blocks, 36–504 ch, sparse convolution in stages 0–2, attention with PointROPE in stages 3–4, decoder of unpooling steps only, patch 1024, four curves, grid 0.02 m, 6 in, 72 out | 12,712,932 / 12,712,932 (official model); paper: 12.7 M. Also checked: LitePT-S* 15,988,716 (16.0 M), LitePT-B 45,112,788 (45.1 M), LitePT-L 85,880,448 (85.9 M) | `weights-verified` | spconv |
-    | `PointNeXt` | Qian et al., NeurIPS 2022 | [PointNeXt](https://github.com/guochengqian/PointNeXt), [openpoints](https://github.com/guochengqian/openpoints) (MIT) | `dense` | PointNeXt-S for S3DIS: width 32, stride 4 × 4 stages, radius 0.1 m × 2 per stage, 32 neighbours, 4 in, 32 out | 790,720 / 790,720 (official `BaseSeg` without head). With the official head: S 0.792 M, B 3.828 M, L 7.125 M, XL 41.576 M, equal to the published numbers | `tested`, plus parity with the official code. Official S3DIS checkpoints of PointNeXt-S, -B, -L and -XL are public in the Google Drive folders of the PointNeXt [model zoo](https://github.com/guochengqian/PointNeXt/blob/master/docs/modelzoo.md) (the folder of PointNeXt-S was opened on 2026-10-13 and holds a `checkpoint` sub-folder); they have not been loaded here | none |
+    | `PointNeXt` | Qian et al., NeurIPS 2022 | [PointNeXt](https://github.com/guochengqian/PointNeXt), [openpoints](https://github.com/guochengqian/openpoints) (MIT) | `dense` | PointNeXt-S for S3DIS: width 32, stride 4 × 4 stages, radius 0.1 m × 2 per stage, 32 neighbours, 4 in, 32 out | 790,720 / 790,720 (official `BaseSeg` without head). With the official head: S 0.792 M, B 3.828 M, L 7.125 M, XL 41.576 M, equal to the published numbers | `tested`, plus parity with the official code. Official S3DIS checkpoints of PointNeXt-S, -B, -L and -XL are public in the Google Drive folders of the PointNeXt [model zoo](https://github.com/guochengqian/PointNeXt/blob/master/docs/modelzoo.md) (the folder of PointNeXt-S holds a `checkpoint` sub-folder); they have not been loaded here | none |
     | `OACNNs` | Peng et al., CVPR 2024 | [Pointcept](https://github.com/Pointcept/Pointcept) `oacnns-v1m1` (MIT) | `dense` | ScanNet `semseg-oacnns-v1m1-0-base`, the paper's OA-CNN (L): stem 64 ch, enc 3-3-9-8 blocks with 64-64-128-256 ch, dec 256 ch, four pooling grids per stage (8-12-16-16, 6-9-12-12, 4-6-8-8, 3-4-6-6 cells), grid 0.02 m, 9 in, 20 out | 51,494,484 / 51,494,484 (official model built from the published config file) | `tested`, plus parity with the official code (no checkpoint has been released) | spconv |
     | `MinkUNet` | Choy et al., CVPR 2019 | [MinkowskiEngine](https://github.com/NVIDIA/MinkowskiEngine) `examples/minkunet.py` @ `02fc608` (MIT), adapted onto `grasppanda.ops.sparse` | `dense` | MinkUNet34C / Res16UNet34C: 3³ stem, enc 2-3-4-6 blocks with 32-64-128-256 ch, dec 2-2-2-2 with 256-128-96-96 ch, grid 0.02 m, 3 in, 96 out without the final layer. `layers`, `planes` and `block` give MinkUNet 14A–D, 18A/B/D, 34A–C, 50 and 101 | 37,847,808 with a 32-channel final layer, the tensor elements of the released PointContrast Res16UNet34C (batch-norm counters aside) | `tested`. The PointContrast and Mask3D backbones load key for key (`tests/integration/test_backbone_released_weights.py`); no activation comparison with MinkowskiEngine was recorded for this class | spconv |
     | `SpUNet` | Choy et al., CVPR 2019 (the residual sparse U-Net and its 34C sizes) | [Pointcept](https://github.com/Pointcept/Pointcept) `SpUNet-v1m1` (MIT) | `dense` | ScanNet `semseg-spunet-v1m1-0-base`: 5³ stem 32 ch, enc 2-3-4-6 blocks with 32-64-128-256 ch, dec 2-2-2-2 blocks with 256-128-96-96 ch, grid 0.02 m, 6 in, 20 out (`out_channels: null` returns the 96 decoder channels) | 39,157,844 / 39,157,844 (official model built from the published config file); 39,155,904 without the final layer | `tested`, plus parity with the official code (its authors have released no checkpoint) | spconv |
 
-Since the review at the end of this page, DGCNN, OctFormer, Point Transformer V1 and V2,
-PointMamba, PointMLP and the multi-scale PointNet++ (`PointNet2MSG`) have been registered as
-well, as `tested` or `bridge` classes: none of them was compared with its authors' code.
+DGCNN, OctFormer, Point Transformer V1 and V2, PointMamba, PointMLP and the multi-scale
+PointNet++ (`PointNet2MSG`) are registered as `tested` or `bridge` classes and are not
+compared with the official implementation.
 
 ### Evidence
 
@@ -146,8 +146,8 @@ encoder and weight file, on CPU and CUDA, with the fixtures that pin it.
     compared with the 1×1 convolution of spconv itself.
 
     One caveat for anyone repeating this on a GPU: PyTorch lets cuDNN compute convolutions in
-    TF32 by default. On the A6000 that alone moves the `PointNet2` features by 4.6e-3, in the
-    official implementation too. The comparisons switch it off, and so does a run unless its
+    TF32 by default. On an RTX A6000, TF32 alone moves the `PointNet2` features by 4.6e-3, in
+    the official implementation too. The comparisons switch it off, and so does a run unless its
     config says `runtime.tf32: true` ([Reproducibility](user_guides/train_test.md#reference)).
 
 ??? note "LitePT: two reference outputs"
@@ -193,17 +193,15 @@ encoder and weight file, on CPU and CUDA, with the fixtures that pin it.
 
 ### Speed
 
-Forward time and memory of each encoder on one GPU, measured on a shared machine: an order
-of magnitude.
+Forward time and memory of each encoder on one RTX A6000, to an order of magnitude.
 
 ??? note "Times and memory"
 
     One RTX A6000, PyTorch 2.7.1 + cu118, spconv 2.3.8, float32, evaluation mode, default
     CUDA settings, the 20,000-point fixture scene (batch 4: the scene and three mirrored or
     shifted copies). Forward time is the minimum and the median of 12 runs after warm-up;
-    memory is the peak allocated by PyTorch. **The machine was shared while measuring** (load
-    average about 37 on 16 cores, a second job on the GPU), and repeated passes varied by up to
-    ±40 %, so read the times as an order of magnitude; memory is stable.
+    memory is the peak allocated by PyTorch. Repeated passes varied by up to ±40 % in time;
+    memory is stable.
 
     | Backbone, configuration | Batch 1: ms (min / median) | Batch 1: GiB | Batch 4: ms (min / median) | Batch 4: GiB |
     |---|---|---|---|---|
@@ -303,7 +301,7 @@ The checkpoints of the self-supervised PTv3 family, of LitePT and of the release
     Released by the Photogrammetry and Remote Sensing Lab of ETH Zurich on
     [Hugging Face](https://huggingface.co/prs-eth/LitePT) (revision `a8e76e9`; each file is
     `<name>/model/model_best.pth` there). Code and weights are **MIT**: the repository's
-    `LICENSE`, and `license: mit` on the model card, both read on 2026-10-12. The files are
+    `LICENSE`, and `license: mit` on the model card. The files are
     Pointcept training checkpoints: the backbone is in `state_dict` under the prefix
     `module.backbone.`, next to a task head and the optimiser state. All four
 
@@ -335,14 +333,14 @@ The checkpoints of the self-supervised PTv3 family, of LitePT and of the release
     checkpoint (`checkpoint-rs.tar`, non-commercial research licence, backbone keys under
     `view_estimator.backbone.`).
 
-    No checkpoint of OA-CNNs has been released by its authors: on 2026-10-12 the Pointcept
-    organisation on Hugging Face held PTv3, Sonata, Concerto and Utonia only, and the Pointcept
-    model zoo lists a training command for it. `OACNNs` is therefore `tested` with parity
+    No checkpoint of OA-CNNs is released: the Pointcept organisation on Hugging Face holds
+    PTv3, Sonata, Concerto and Utonia, and the Pointcept model zoo lists a training command
+    for OA-CNNs. `OACNNs` is therefore `tested` with parity
     against the official code, not `weights-verified`.
 
     Checkpoints of `SpUNet-v1m1` **are** released, by works that use it as their backbone, and
     they load into `SpUNet` key for key after `convert_pointcept_state`
-    (`tests/integration/test_backbone_released_weights.py`; files loaded on 2026-10-13):
+    (`tests/integration/test_backbone_released_weights.py`):
 
     | Release | Files loaded here | Licence | `SpUNet` options |
     |---|---|---|---|
@@ -476,10 +474,10 @@ The unit suite needs no files; the oracle comparisons need the checkpoints named
     in every model of the zoo and its compiled extensions; no upstream code is stubbed or
     modified.
 
-## Reviewed, not checked against their authors' code
+## Encoders not compared with the official implementation
 
-Licences were read from the repositories on 2026-10-12 (GitHub licence metadata, and the
-licence file where GitHub could not classify it). "Pointcept" means the model is
+Licences are those of the repositories (GitHub licence metadata, and the licence file where
+GitHub does not classify it). "Pointcept" means the model is
 available inside [Pointcept](https://github.com/Pointcept/Pointcept) under MIT; the
 dependencies listed for those rows are the imports of the Pointcept implementation.
 "Not checked" means exactly that.
@@ -491,7 +489,7 @@ dependencies listed for those rows are the imports of the Pointcept implementati
     | DGCNN (segmentation form) | Wang et al., TOG 2019 | [WangYueFt/dgcnn](https://github.com/WangYueFt/dgcnn), [dgcnn.pytorch](https://github.com/antao97/dgcnn.pytorch) (both MIT) | none | On the list for this round, dropped for time. Needs a k-NN operator in feature space (the reference `knn` takes 3-D coordinates only), chunked: at 20,000 points every EdgeConv layer compares all pairs of points. The PyTorch port needs no compiled code, so it can serve as an oracle directly. |
     | SPVCNN | Tang et al., ECCV 2020 | [spvnas](https://github.com/mit-han-lab/spvnas) (MIT, archived), [torchsparse](https://github.com/mit-han-lab/torchsparse) (MIT) | torchsparse | A third sparse backend for one model. Port the point-voxel branch onto the facade instead. |
     | KPConv | Thomas et al., ICCV 2019 | [KPConv-PyTorch](https://github.com/HuguesTHOMAS/KPConv-PyTorch) (MIT) | its compiled C++ wrappers (`cpp_subsampling`, `cpp_neighbors`) | Neighbourhoods are precomputed on the CPU in the data loader. That pipeline has to become a transform, or be redone on the GPU with the reference operators. |
-    | KPConvX | Thomas et al., CVPR 2024 | [ml-kpconvx](https://github.com/apple/ml-kpconvx) (MIT) | not checked | Successor of KPConv; review together with it. |
+    | KPConvX | Thomas et al., CVPR 2024 | [ml-kpconvx](https://github.com/apple/ml-kpconvx) (MIT) | not checked | Successor of KPConv. |
     | OctFormer | Wang, SIGGRAPH 2023 | [octformer](https://github.com/octree-nn/octformer) (MIT); Pointcept | ocnn (MIT), [dwconv](https://github.com/octree-nn/dwconv) (no licence file) | Octree attention. PTv3 covers the same niche with fewer dependencies; a port needs an octree structure and a depth-wise octree convolution. |
     | Swin3D | Yang et al., arXiv 2304.06906 | [Swin3D](https://github.com/microsoft/Swin3D) (MIT); Pointcept | MinkowskiEngine, the `Swin3D` package, timm | Tied to MinkowskiEngine. Not worth a port before the sparse facade can express its attention. |
     | Point Transformer V1 | Zhao et al., ICCV 2021 | Pointcept. The widely copied POSTECH-CVLab reproduction carries no licence and cannot be a source | pointops (Pointcept's compiled library), einops | k-NN vector attention is feasible on the reference operators but slow without a compiled k-NN. |

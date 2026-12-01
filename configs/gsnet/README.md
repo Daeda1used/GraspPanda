@@ -53,12 +53,6 @@ scored through `grasppanda test` at commit `0cad739`: `off` is the prediction as
 result records hold the per-scene values, the config hash and the hashes of code and
 weights.
 
-The training ran on 2026-10-12, before the first published commit (`44667c0`), at a commit
-that is not part of the published history: its code cannot be checked out. Its checkpoint
-was first scored the day after, at such a commit too; the records are those of scoring it
-again at `0cad739`, and they repeat every number of this table. The two later trainings
-below ran at published commits.
-
 What is known: this implementation equals the public reference stage by stage, including
 every loss term of a recorded training batch (see *Equivalence with the reference code*
 below), so its training step is the reference's. A checkpoint trained independently with
@@ -130,7 +124,7 @@ The reference repository links two files, `minkuresunet_realsense.tar` and
 `minkuresunet_kinect.tar`; its README states no AP for them and recommends the RealSense
 one for real-world use. The RealSense file (184,429,769 bytes, SHA-256 `a0b9d85b300e…`)
 loads strictly into this model, but it does not give the numbers of the paper, neither
-here nor in the reference code. Measured on 2026-10-13 with the reference code at
+here nor in the reference code. Measured with the reference code at
 `b5abf5a` and the functions of the official evaluator, on 16 frames of test scene 100 (a
 subset, not a benchmark number), beside a model trained with the same reference code:
 

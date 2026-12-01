@@ -679,7 +679,6 @@ def data() -> dict[str, Any]:
                 "listed": len(listed_sets),
                 "recorded": len(listed_sets & set(by_id)),
             },
-            "runs": sorted({run["date"] for run in about.get("runs", {}).values()}),
         },
         "scale_statistic": about.get("scale_statistic", ""),
         "families": dict(chips.FAMILY_NAMES),

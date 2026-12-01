@@ -51,7 +51,7 @@ every split**.
 
 **The training.** `grasppanda train graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e`
 at commit `f2ab5ee`, nothing overridden: 18 epochs, batch size 2, seed 0, 18.8 hours on one
-RTX 3090 shared with other jobs. The checkpoint of epoch 18 (SHA-256 `5a2434279c1a…`) was
+RTX 3090. The checkpoint of epoch 18 (SHA-256 `5a2434279c1a…`) was
 scored at commit `7f22915`. It is −0.87 / −1.30 / −0.23 AP from the authors' checkpoint
 without the filter and −1.09 / −0.80 / −0.23 with it. Whether that is the spread between
 trainings was not measured: one run, one seed (GSNet's three trainings with one seed span
