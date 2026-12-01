@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "icgnet",
+  "family": "clutter_removal",
+  "method": "ICGNet",
+  "paper": {
+    "title": "ICGNet: A Unified Approach for Instance-Centric Grasping",
+    "venue": "ICRA 2024",
+    "url": "https://arxiv.org/abs/2401.09939"
+  },
+  "code": {
+    "repository": "https://github.com/renezurbruegg/icg_benchmark",
+    "commit": "b0f0bcc9e3ae3b10dc24e5ca3fae81f50bb46ec8",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "ICGNet",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1RzdhOBX5GV42qbvmjuL31Nf1N90gT-ra",
+      "benchmark": "EdgeGrasp clutter-removal protocol of the official `icg_benchmark` repository with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 4 runs (seeds 1-4)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table II of the paper",
+      "headline": {
+        "label": "Grasp success rate on packed scenes (%)",
+        "higher_is_better": true,
+        "reported": 97.7,
+        "measured": 98.4
+      },
+      "results": [
+        {
+          "setting": "packed",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.7,
+          "measured": 98.4
+        },
+        {
+          "setting": "packed",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.5,
+          "measured": 98.3
+        },
+        {
+          "setting": "pile",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.0,
+          "measured": 90.4
+        },
+        {
+          "setting": "pile",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 94.1,
+          "measured": 93.0
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.5,
+    "time": "37 min for the evaluation with `JOBS=2`"
+  },
+  "deviations": [
+    "The `data` stage writes `config_local.yaml`, a copy of the released `config.yaml` with the path of the checkpoint replaced, and the `eval` stage passes it with `--config`.",
+    "OpenBLAS from conda-forge (icg_net README: system package `libopenblas-dev`).",
+    "MinkowskiEngine is built for the architectures in `TORCH_CUDA_ARCH_LIST`."
+  ],
+  "notes": [
+    "Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of placed objects that are removed. Both are averaged over the runs.",
+    "Model code: `renezurbruegg/icg_net` at commit 22bc2e1a8704e28aa0ed923736af3f3c0ebf4435, with the MinkowskiEngine fork `renezurbruegg/MinkowskiEngine` at commit aa5758bc73677219c2197bc84853bb787b72bba4.",
+    "Population standard deviation over the 4 runs, as grasp success rate / declutter rate: measured 0.5 / 0.7 on packed and 1.4 / 1.4 on pile, reported 0.9 / 0.3 and 2.6 / 1.4.",
+    "Defaults of `scripts/test_icgnet.py`: grasp threshold 0.4, full gripper width, 6 orientations, collision checks on, one random view per attempt with r in [2, 2.5] x 0.3 m and theta in [pi/4, pi/3], point noise sigma = 0.0008, at most 3 skips per round.",
+    "The `LICENSE` files of `icg_benchmark` and `icg_net` contain the MIT license text. Their READMEs name the BSD-2 license. `code.license` records the `LICENSE` file."
+  ]
+}

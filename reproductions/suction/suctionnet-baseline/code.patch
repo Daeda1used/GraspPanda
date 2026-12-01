@@ -1,0 +1,71 @@
+diff --git a/neural_network/ConvNet/backbone/resnet.py b/neural_network/ConvNet/backbone/resnet.py
+index 3c8a7ce..ac4ac27 100644
+--- a/neural_network/ConvNet/backbone/resnet.py
++++ b/neural_network/ConvNet/backbone/resnet.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ 
+ 
+ __all__ = ['ResNet', 'resnet18', 'resnet34', 'resnet50', 'resnet101',
+diff --git a/neural_network/ConvNet/backbone/resnetRGBD.py b/neural_network/ConvNet/backbone/resnetRGBD.py
+index 30ae353..5f667f1 100644
+--- a/neural_network/ConvNet/backbone/resnetRGBD.py
++++ b/neural_network/ConvNet/backbone/resnetRGBD.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ 
+ 
+ __all__ = ['ResNetRGBD', 'resnet18', 'resnet34', 'resnet50', 'resnet101',
+diff --git a/neural_network/DeepLabV3Plus/network/backbone/mobilenetv2.py b/neural_network/DeepLabV3Plus/network/backbone/mobilenetv2.py
+index 46fa16a..3cb75ed 100644
+--- a/neural_network/DeepLabV3Plus/network/backbone/mobilenetv2.py
++++ b/neural_network/DeepLabV3Plus/network/backbone/mobilenetv2.py
+@@ -1,5 +1,5 @@
+ from torch import nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ import torch.nn.functional as F
+ 
+ __all__ = ['MobileNetV2', 'mobilenet_v2']
+diff --git a/neural_network/DeepLabV3Plus/network/backbone/resnet.py b/neural_network/DeepLabV3Plus/network/backbone/resnet.py
+index 3c8a7ce..ac4ac27 100644
+--- a/neural_network/DeepLabV3Plus/network/backbone/resnet.py
++++ b/neural_network/DeepLabV3Plus/network/backbone/resnet.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ 
+ 
+ __all__ = ['ResNet', 'resnet18', 'resnet34', 'resnet50', 'resnet101',
+diff --git a/neural_network/DeepLabV3Plus/network/backbone/resnetDepth.py b/neural_network/DeepLabV3Plus/network/backbone/resnetDepth.py
+index f74c230..a283e43 100644
+--- a/neural_network/DeepLabV3Plus/network/backbone/resnetDepth.py
++++ b/neural_network/DeepLabV3Plus/network/backbone/resnetDepth.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ 
+ 
+ __all__ = ['ResNetDepth', 'resnet18', 'resnet34', 'resnet50', 'resnet101',
+diff --git a/neural_network/DeepLabV3Plus/network/backbone/resnetRGBD.py b/neural_network/DeepLabV3Plus/network/backbone/resnetRGBD.py
+index 30ae353..5f667f1 100644
+--- a/neural_network/DeepLabV3Plus/network/backbone/resnetRGBD.py
++++ b/neural_network/DeepLabV3Plus/network/backbone/resnetRGBD.py
+@@ -1,6 +1,6 @@
+ import torch
+ import torch.nn as nn
+-from torchvision.models.utils import load_state_dict_from_url
++from torch.hub import load_state_dict_from_url  # torchvision>=0.14 dropped models.utils
+ 
+ 
+ __all__ = ['ResNetRGBD', 'resnet18', 'resnet34', 'resnet50', 'resnet101',

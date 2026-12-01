@@ -1,0 +1,120 @@
+diff --git a/dataset/graspnet_dataset.py b/dataset/graspnet_dataset.py
+index 2e27cf6..e733b7c 100644
+--- a/dataset/graspnet_dataset.py
++++ b/dataset/graspnet_dataset.py
+@@ -9,7 +9,7 @@ import scipy.io as scio
+ from PIL import Image
+ 
+ import torch
+-from torch._six import container_abcs
++import collections.abc as container_abcs
+ from torch.utils.data import Dataset
+ from tqdm import tqdm
+ 
+@@ -239,6 +239,7 @@ class GraspNetDataset(Dataset):
+         ret_dict['grasp_points_list'] = grasp_points_list
+         ret_dict['grasp_offsets_list'] = grasp_offsets_list
+         ret_dict['grasp_labels_list'] = grasp_scores_list
++        ret_dict['raw_cloud_list'] = [cloud_masked]  # for the collision filter in test.py, so the main loop does not read the frame again
+ 
+         return ret_dict
+ 
+diff --git a/knn/src/cuda/vision.h b/knn/src/cuda/vision.h
+index 970267f..483c4ea 100644
+--- a/knn/src/cuda/vision.h
++++ b/knn/src/cuda/vision.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ #include <torch/extension.h>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>
+ 
+ void knn_device(float* ref_dev, int ref_width,
+     float* query_dev, int query_width,
+diff --git a/knn/src/knn.h b/knn/src/knn.h
+index 33367fd..d7de9c6 100644
+--- a/knn/src/knn.h
++++ b/knn/src/knn.h
+@@ -3,8 +3,8 @@
+ 
+ #ifdef WITH_CUDA
+ #include "cuda/vision.h"
+-#include <THC/THC.h>
+-extern THCState *state;
++#include <ATen/cuda/CUDAContext.h>
++#include <c10/cuda/CUDACachingAllocator.h>
+ #endif
+ 
+ 
+@@ -30,7 +30,7 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+   if (ref.type().is_cuda()) {
+ #ifdef WITH_CUDA
+     // TODO raise error if not compiled with CUDA
+-    float *dist_dev = (float*)THCudaMalloc(state, ref_nb * query_nb * sizeof(float));
++    float *dist_dev = (float*)c10::cuda::CUDACachingAllocator::raw_alloc(ref_nb * query_nb * sizeof(float));
+ 
+     for (int b = 0; b < batch; b++)
+     {
+@@ -39,12 +39,12 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+       knn_device(ref_dev + b * dim * ref_nb, ref_nb, query_dev + b * dim * query_nb, query_nb, dim, k,
+       dist_dev, idx_dev + b * k * query_nb, c10::cuda::getCurrentCUDAStream());
+     }
+-    THCudaFree(state, dist_dev);
++    c10::cuda::CUDACachingAllocator::raw_delete(dist_dev);
+     cudaError_t err = cudaGetLastError();
+     if (err != cudaSuccess)
+     {
+         printf("error in knn: %s\n", cudaGetErrorString(err));
+-        THError("aborting");
++        AT_ERROR("aborting");
+     }
+     return 1;
+ #else
+diff --git a/test.py b/test.py
+index 3a5ad80..808120d 100644
+--- a/test.py
++++ b/test.py
+@@ -20,6 +20,7 @@ from models.FGC_graspnet import FGC_graspnet
+ from models.loss import pred_decode
+ from graspnet_dataset import GraspNetDataset, collate_fn, load_grasp_labels
+ from collision_detector import ModelFreeCollisionDetector
++from label_generation import match_grasp_view_and_label
+ 
+ parser = argparse.ArgumentParser()
+ parser.add_argument('--dataset_root', default='./grasp_data', help='Dataset root')
+@@ -31,6 +32,8 @@ parser.add_argument('--batch_size', type=int, default=2, help='Batch Size during
+ parser.add_argument('--collision_thresh', type=float, default=0.01, help='Collision Threshold in collision detection [default: 0.01]')
+ parser.add_argument('--voxel_size', type=float, default=0.01, help='Voxel Size to process point clouds before collision detection [default: 0.01]')
+ parser.add_argument('--num_workers', type=int, default=64, help='Number of workers used in evaluation [default: 30]')
++parser.add_argument('--dump_dir', default='', help='Also save the post-NMS/CD grasps in the graspnetAPI layout [added for the standard AP]')
++parser.add_argument('--hpm_match_view', action='store_true', help='[added] slice the HPM labels at the predicted view, the call FGC_graspnet.forward has commented out in eval')
+ cfgs = parser.parse_args()
+ 
+ 
+@@ -91,6 +94,8 @@ def evaluate():
+         # Forward pass
+         with torch.no_grad():
+             end_points = net(batch_data)
++            if cfgs.hpm_match_view:
++                _, _, _, end_points = match_grasp_view_and_label(end_points)
+             grasp_preds, score_labels = pred_decode(end_points)
+ 
+         for i in range(cfgs.batch_size):
+@@ -105,12 +110,16 @@ def evaluate():
+ 
+             # collision detection and nms
+             if cfgs.collision_thresh > 0:
+-                cloud, _ = TEST_DATASET.get_data(data_idx, return_raw_cloud=True)
++                cloud = batch_data['raw_cloud_list'][i][0].cpu().numpy()  # = TEST_DATASET.get_data(data_idx, return_raw_cloud=True)[0], computed in the loader worker
+                 mfcdetector = ModelFreeCollisionDetector(cloud, voxel_size=cfgs.voxel_size)
+                 collision_mask = mfcdetector.detect(gg, approach_dist=0.05, collision_thresh=cfgs.collision_thresh)
+                 gg = gg[~collision_mask]
+                 score_labels_ = score_labels_[~collision_mask]
+                 preds_ = np.array(gg.grasp_group_array)
++            if cfgs.dump_dir:
++                save_dir = os.path.join(cfgs.dump_dir, TEST_DATASET.scenename[data_idx], cfgs.camera)
++                os.makedirs(save_dir, exist_ok=True)
++                np.save(os.path.join(save_dir, str(TEST_DATASET.frameid[data_idx]).zfill(4) + '.npy'), gg.grasp_group_array.astype(np.float32))
+ 
+ 
+             #set_trace()

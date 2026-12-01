@@ -1,0 +1,294 @@
+{
+  "schema": 1,
+  "id": "d3roma",
+  "family": "depth_restoration",
+  "method": "D3RoMa",
+  "paper": {
+    "title": "D3RoMa: Disparity Diffusion-based Depth Sensing for Material-Agnostic Robotic Manipulation",
+    "venue": "CoRL 2024",
+    "url": "https://arxiv.org/abs/2409.14365"
+  },
+  "code": {
+    "repository": "https://github.com/songlin/d3roma",
+    "commit": "e120688851c929dafbd57e39595b892e3f3d1650",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "D3RoMa, Left+Right+Raw, HISS",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/songlinwei/d3roma/resolve/main/ldm_sf-mixed.ep199.tar.gz",
+      "benchmark": "HISS test set, 195 frames",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 11 of the paper (Appendix H)",
+      "headline": {
+        "label": "HISS, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.0378,
+        "measured": 0.08305128831986566
+      },
+      "results": [
+        {
+          "setting": "HISS",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0378,
+          "measured": 0.08305128831986566
+        },
+        {
+          "setting": "HISS",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0067,
+          "measured": 0.03883385518565774
+        },
+        {
+          "setting": "HISS",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0084,
+          "measured": 0.04262109470971841
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.86,
+          "measured": 83.2264501280084
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.22,
+          "measured": 93.74721479893012
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.76,
+          "measured": 97.48417747078014
+        }
+      ]
+    },
+    {
+      "name": "D3RoMa, RGB+Raw, HISS",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/songlinwei/d3roma/resolve/main/ldm_sf-mixed.raw%2Brgb.ep56.tar.gz",
+      "benchmark": "HISS test set, 195 frames",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 11 of the paper (Appendix H)",
+      "headline": {
+        "label": "HISS, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.0378,
+        "measured": 0.09092458616942167
+      },
+      "results": [
+        {
+          "setting": "HISS",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0378,
+          "measured": 0.09092458616942167
+        },
+        {
+          "setting": "HISS",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0067,
+          "measured": 0.03841610947706211
+        },
+        {
+          "setting": "HISS",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0084,
+          "measured": 0.044985706689070634
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.86,
+          "measured": 80.929095412564
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.22,
+          "measured": 91.81672303726617
+        },
+        {
+          "setting": "HISS",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.76,
+          "measured": 97.38998481770977
+        }
+      ]
+    },
+    {
+      "name": "D3RoMa, RGB+Raw, STD",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/songlinwei/d3roma/resolve/main/ldm_sf-mixed.raw%2Brgb.ep56.tar.gz",
+      "benchmark": "STD-CatKnown and STD-CatNovel",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 2 of the paper, D3RoMa conditioned on RGB+Raw without guidance",
+      "headline": {
+        "label": "STD-CatKnown, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.0109,
+        "measured": 0.016974225556684864
+      },
+      "results": [
+        {
+          "setting": "STD-CatKnown",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0109,
+          "measured": 0.016974225556684864
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0051,
+          "measured": 0.016652253983480234
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0036,
+          "measured": 0.01221384544674721
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.41,
+          "measured": 96.54564381257835
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.46,
+          "measured": 99.56739796701757
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.94,
+          "measured": 99.94806414625856
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.039,
+          "measured": 0.018205043632951046
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0177,
+          "measured": 0.022111449291826124
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0104,
+          "measured": 0.013172084669375585
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 91.19,
+          "measured": 93.72079325369135
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.17,
+          "measured": 98.05343292626476
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.51,
+          "measured": 99.92565161093177
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 8.2,
+    "time": "16 min (HISS, Left+Right+Raw), 10 min (HISS, RGB+Raw), 10.4 h (STD-CatKnown), 2.1 h (STD-CatNovel)"
+  },
+  "deviations": [
+    "Released weights trained on mixed datasets: SceneFlow, DREDS and HISS for Left+Right+Raw (`ldm_sf-mixed.ep199`), and DREDS, HISS and ClearPose for RGB+Raw (`ldm_sf-mixed.raw+rgb.ep56`). Table 2 of the paper reports a model trained on DREDS, whose weights are not released.",
+    "Guidance off, the default of the configurations (`guide_source=None`, `flow_guidance_weights=[0.0]`).",
+    "Evaluation at 320x180 with 10 DDPM steps and without scale-and-shift alignment of the prediction, as in the configurations shipped with the released weights (`eval_ldm_mixed`, `eval_ldm_mixed_rgb+raw`). The per-benchmark configurations of the repository (`eval_dreds_reprod`, `eval_his_sim`) use 224x126, 128 sampling steps and alignment to the ground-truth disparity (`safe_ssi`).",
+    "Batch size 2 for the Left+Right+Raw run on HISS and for the STD runs (configurations: 4). The RGB+Raw run on HISS uses batch size 4.",
+    "`seed=42` and `PYTHONHASHSEED=0`.",
+    "`code.patch`: `ActiveStereoDataset` takes its length and its index wrap from the RGB image list. The official implementation takes both from the IR image list, which is empty for STD. The patch does not change the HISS runs.",
+    "diffusers 0.30.3, transformers 4.44.2 and accelerate 0.34.2 (repository README: not pinned). `h5py` 3.11.0 is added to the environment.",
+    "HISS test set as released: 4 scenes, 205 frames (paper: 300 images of 5 scenes)."
+  ],
+  "notes": [
+    "The HISS loader skips paths that contain `bed`, `glass` or `mirror`. 195 of the 205 frames are evaluated.",
+    "STD has no IR stereo pair. Only the RGB+Raw checkpoint runs on STD.",
+    "Metrics are averaged over the frames of a batch and then over batches, and the sampling noise is drawn per batch. The results depend on the batch size.",
+    "The data loader shuffles and sampling is stochastic. `seed=42` fixes both.",
+    "With diffusers 0.30.3, `evaluate.py` stops with `StopIteration` for some values of `PYTHONHASHSEED`. The script sets `PYTHONHASHSEED=0`.",
+    "The STD runs set `task.plot_denoised_images=false` and `task.plot_error_map=false`. `evaluate.py` writes one error-map PNG per batch in every run: 11,250 files for STD-CatKnown and 2,250 for STD-CatNovel.",
+    "Peak GPU memory: 8.2 GiB at batch size 4 (RGB+Raw on HISS), 7.2 GiB at batch size 2 (other runs).",
+    "The weights of the models of Tables 1 (DREDS-CatKnown), 3 (SynTODD), 4 (ClearPose) and 5 (SceneFlow) of the paper are not released.",
+    "The repository has no license file at the pinned commit. Its README licenses the work and the dataset under CC BY-NC 4.0, which excludes commercial use."
+  ]
+}

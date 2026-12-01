@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "targo",
+  "family": "clutter_removal",
+  "method": "TARGO-Net",
+  "paper": {
+    "title": "TARGO and TARGO-Net: Benchmarking Target-Driven Object Grasping Under Occlusions",
+    "venue": "IJCV 2026",
+    "url": "https://arxiv.org/abs/2407.06168"
+  },
+  "code": {
+    "repository": "https://github.com/targo-benchmark/targo",
+    "commit": "52374aad6c0296e5f538ab78215a3372982d3ec0",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "TARGO-Net",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/randing2000/TARGO-Net",
+      "benchmark": "TARGO synthetic test set (`test_set_gaussian_0.005`) with 9,000 PyBullet scenes, 1,000 per occlusion bin of width 0.1 in [0, 0.9), and one grasp at the target per scene",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Table III of the paper, TARGO-Net trained on the full data",
+      "headline": {
+        "label": "Target grasp success rate, average of the three occlusion ranges (%)",
+        "higher_is_better": true,
+        "reported": 81.68,
+        "measured": 81.41
+      },
+      "results": [
+        {
+          "setting": "occlusion [0, 0.3)",
+          "metric": "target grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 83.93,
+          "measured": 83.37
+        },
+        {
+          "setting": "occlusion [0.3, 0.6)",
+          "metric": "target grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.04,
+          "measured": 80.77
+        },
+        {
+          "setting": "occlusion [0.6, 0.9)",
+          "metric": "target grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 80.07,
+          "measured": 80.1
+        },
+        {
+          "setting": "average of the three ranges",
+          "metric": "target grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.68,
+          "measured": 81.41
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.1,
+    "time": "6.3 h for the 9,000 scenes"
+  },
+  "deviations": [
+    "Fixed package versions for the unpinned `requirements.txt`, listed in `run.sh`, among them timm 0.9.16 and setuptools 69.5.1.",
+    "`opencv-python-headless` (`requirements.txt`: `opencv-python`).",
+    "Object models from the Google Drive copy of GIGA's `data.zip` (TARGO README: UT Box copy).",
+    "`OMP_NUM_THREADS=1` (launcher default: 12)."
+  ],
+  "notes": [
+    "One grasp is executed per scene. It succeeds if the target object is lifted.",
+    "The three occlusion ranges are computed from the per-bin counts in `sr_rate.txt` of the evaluation script, three bins of width 0.1 per range. Each range holds 3,000 scenes.",
+    "The evaluator writes its per-scene inputs to `processed_scene_targo/` in the test set folder (2.5 GB) on the first run and reuses them on later runs.",
+    "Checkpoints and test set are downloaded at fixed Hugging Face revisions: `randing2000/TARGO-Net` at 7367e757ed518b096b901f184885287f3bd8243e and `randing2000/TARGO` at 45ae479029f1a533b2f60bd7d2fbca6bb58d087c."
+  ]
+}

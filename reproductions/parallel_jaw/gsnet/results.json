@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "gsnet",
+  "family": "parallel_jaw",
+  "method": "GSNet",
+  "paper": {
+    "title": "Graspness Discovery in Clutters for Fast and Accurate Grasp Detection",
+    "venue": "ICCV 2021",
+    "url": "https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html"
+  },
+  "code": {
+    "repository": "https://github.com/graspnet/graspness_unofficial",
+    "commit": "b5abf5aaaf3a797514f89161d8ccc8dfc2ec0eca",
+    "license": "LicenseRef-graspnet-baseline-noncommercial",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "GSNet, retrained, RealSense",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "pending",
+      "status_note": null,
+      "measured_on": null,
+      "reported_source": "Table 2 of the paper, row \"Ours\" (RealSense, without the collision filter)",
+      "headline": null,
+      "results": [
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.70, "measured": null},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 53.75, "measured": null},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 23.98, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": null
+  },
+  "deviations": [
+    "Implementation: graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation.",
+    "PyTorch 1.13.1 with CUDA 11.7 and MinkowskiEngine 0.5.4 (repository: PyTorch 1.8).",
+    "`knn` operator on the CUDA caching allocator of PyTorch and an empty `utils/__init__.py` (`code.patch`). The repository uses the THC API, which PyTorch 1.11 removed.",
+    "`--split` option of `test.py` (`code.patch`). `test.py` of the repository runs test seen only.",
+    "DataLoader with 4 workers, set with `GSNET_NUM_WORKERS=4` (repository: 0).",
+    "Evaluation with the GraspPanda evaluator (repository: graspnetAPI in `test.py --eval`). The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "License: the repository is distributed under the GraspNet-baseline Software License Agreement of Shanghai Jiao Tong University, which permits academic and non-profit research use only. The license has no SPDX identifier.",
+    "The `labels` stage writes about 110 GB to `graspness/` and about 12 GB to `grasp_label_simplified/` in the GraspNet-1Billion folder."
+  ]
+}

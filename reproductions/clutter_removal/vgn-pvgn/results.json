@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "vgn-pvgn",
+  "family": "clutter_removal",
+  "method": "VGN",
+  "paper": {
+    "title": "Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter",
+    "venue": "CoRL 2020",
+    "url": "https://arxiv.org/abs/2101.01132"
+  },
+  "code": {
+    "repository": "https://github.com/ethz-asl/vgn",
+    "commit": "d7af0622433f52ae88ebe81533f12b46b33e951a",
+    "license": "BSD-3-Clause",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "VGN, VGN protocol",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1MysYHve3ooWiLq12b58Nm8FWiFBMH-bJ",
+      "benchmark": "VGN clutter-removal protocol with packed and pile scenes of 5 objects in PyBullet, a TSDF fused from 6 views on a circle, no depth noise, a random grasp among those above the quality threshold and 200 rounds",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 1 of the paper, rows with epsilon = 0.90, the default threshold of the official implementation",
+      "headline": {
+        "label": "Success rate on packed scenes (%)",
+        "higher_is_better": true,
+        "reported": 87.6,
+        "measured": 88.1
+      },
+      "results": [
+        {
+          "setting": "packed",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 87.6,
+          "measured": 88.1
+        },
+        {
+          "setting": "packed",
+          "metric": "percent cleared",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 80.4,
+          "measured": 83.4
+        },
+        {
+          "setting": "pile",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 62.3,
+          "measured": 62.5
+        },
+        {
+          "setting": "pile",
+          "metric": "percent cleared",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 46.4,
+          "measured": 45.1
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.8,
+    "time": "34 min for the evaluation (packed then pile)"
+  },
+  "deviations": [
+    "One run of 200 rounds per scene type with seed 42, the default of `scripts/sim_grasp.py`.",
+    "`code.patch` makes `from vgn import vis` optional in `src/vgn/detection.py` and `src/vgn/experiments/clutter_removal.py`. `vis` requires ROS and is used only with `--rviz`."
+  ],
+  "notes": [
+    "Success rate and percent cleared are computed by `vgn.experiments.clutter_removal.Data` of the official implementation. Percent cleared is pooled over the rounds with at least one grasp, 195 of 200 packed rounds and 198 of 200 pile rounds.",
+    "`--seed 42` fixes the scene generation. The executed grasp is drawn with the unseeded global NumPy generator, and results vary between runs.",
+    "Binomial standard error of the success rate: 1.3 points on packed (649 grasps) and 1.9 points on pile (685 grasps).",
+    "The scene generator places up to 5 objects per round. The 200 packed rounds contain 696 objects and the 200 pile rounds 958.",
+    "The `eval` stage deletes the per-grasp TSDF files and keeps `rounds.csv` and `grasps.csv`."
+  ]
+}

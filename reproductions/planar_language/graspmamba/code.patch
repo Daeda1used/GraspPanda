@@ -1,0 +1,81 @@
+diff --git a/evaluate_test.py b/evaluate_test.py
+index fccbe9b..81e12ac 100644
+--- a/evaluate_test.py
++++ b/evaluate_test.py
+@@ -69,8 +69,8 @@ def validate(net, device, val_data, iou_threshold, plot=False):
+             
+             s = evaluation.calculate_iou_match(q_out,
+                                                ang_out,
+-                                               val_data.dataset.get_gtbb(didx, rot, zoom_factor),
+-                                               no_grasps=5,
++                                               getattr(val_data.dataset, "dataset", val_data.dataset).get_gtbb(didx, rot, zoom_factor),
++                                               no_grasps=int(os.environ.get("GRASPMAMBA_EVAL_TOPK", "5")),
+                                                grasp_width=w_out,
+                                                threshold=iou_threshold
+                                                )
+@@ -115,6 +115,10 @@ def run():
+                       seen=args.seen,
+                       add_file_path=args.add_file_path)
+     
++    if os.environ.get("GRASPMAMBA_EVAL_HELDOUT") == "1":
++        # only the 10 % that train_network.py held out (indices[int(0.9 * len):], no shuffle)
++        dataset = torch.utils.data.Subset(dataset, list(range(int(np.floor(0.9 * dataset.length)), dataset.length)))
++        dataset.length = len(dataset)
+     val_data = torch.utils.data.DataLoader(
+         dataset,
+         batch_size=1,
+@@ -128,12 +132,9 @@ def run():
+     logging.info('Loading Network...')
+     input_channels = args.use_depth + 3 * args.use_rgb
+     network = get_network(args.network)
+-    net = network(
+-        input_channels=input_channels,
+-        dropout=False,
+-        prob=0,
+-        channel_size=32
+-    )
++    # Grasp_Mamba.__init__ takes only input_size (as train_network.py builds it); the call above
++    # (input_channels / dropout / prob / channel_size) raises TypeError
++    net = network(input_size=args.input_size)
+     net.load_state_dict(torch.load(args.model_path))
+     net = net.to(device)
+     # Add this line to display the number of parameters
+diff --git a/train_network.py b/train_network.py
+index 1f3c615..d964f99 100644
+--- a/train_network.py
++++ b/train_network.py
+@@ -174,6 +174,9 @@ def train(epoch, net, device, train_data, optimizer, batches_per_epoch, args, vi
+     net.train()
+ 
+     batch_idx = 0
++    # gradient accumulation: GRASPMAMBA_ACCUM_STEPS micro-batches per optimizer step (1 = official behaviour);
++    # batch_idx counts micro-batches, the warm-up counts optimizer steps
++    accum = int(os.environ.get("GRASPMAMBA_ACCUM_STEPS", "1"))
+     # Use batches per epoch to make training on different sized datasets (cornell/jacquard) more equivalent.
+     while batch_idx <= batches_per_epoch:
+         for x, y, _, _, _, prompt, query in train_data:
+@@ -196,8 +199,11 @@ def train(epoch, net, device, train_data, optimizer, batches_per_epoch, args, vi
+                     results['losses'][ln] = 0
+                 results['losses'][ln] += l.item()
+ 
+-            optimizer.zero_grad()
+-            loss.backward()
++            if (batch_idx - 1) % accum == 0:
++                optimizer.zero_grad()
++            (loss / accum).backward()
++            if batch_idx % accum != 0:
++                continue
+ 
+             # Gradient clipping
+             torch.nn.utils.clip_grad_norm_(net.parameters(), max_norm=1.0)
+@@ -205,8 +211,8 @@ def train(epoch, net, device, train_data, optimizer, batches_per_epoch, args, vi
+             optimizer.step()
+ 
+             # Learning rate warmup
+-            if epoch == 0 and batch_idx <= 500:  # Adjust 500 based on your dataset size
+-                lr_scale = min(1., float(batch_idx) / 500)
++            if epoch == 0 and batch_idx // accum <= 500:  # Adjust 500 based on your dataset size
++                lr_scale = min(1., float(batch_idx // accum) / 500)
+                 for pg in optimizer.param_groups:
+                     pg['lr'] = lr_scale * args.lr  # 0.0001 is your base lr
+             # Display the images

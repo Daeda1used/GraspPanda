@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "economicgrasp",
+  "family": "parallel_jaw",
+  "method": "EconomicGrasp",
+  "paper": {
+    "title": "An Economic Framework for 6-DoF Grasp Detection",
+    "venue": "ECCV 2024",
+    "url": "https://arxiv.org/abs/2407.08366"
+  },
+  "code": {
+    "repository": "https://github.com/iSEE-Laboratory/EconomicGrasp",
+    "commit": "7361bb6ae578a28a3ca8418564712bbdc22112eb",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "EconomicGrasp, RealSense",
+      "weights": "released",
+      "weights_source": "https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "README of the official implementation, results table (RealSense)",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter off",
+        "higher_is_better": true,
+        "reported": 68.21,
+        "measured": 69.23
+      },
+      "results": [
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 68.21, "measured": 69.23},
+        {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 80.46},
+        {"setting": "test seen, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 64.73},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 61.19, "measured": 61.47},
+        {"setting": "test similar, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 73.99},
+        {"setting": "test similar, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 54.24},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 25.48, "measured": 25.18},
+        {"setting": "test novel, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 31.08},
+        {"setting": "test novel, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 13.69}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.6,
+    "time": "infer 3.1 h for the three splits, score 3 to 4 min per split (CPU, 8 workers)"
+  },
+  "deviations": [
+    "MinkowskiEngine 0.5.4 built from `libs/MinkowskiEngine` of the repository with the CUDA 12 step of its README. The README installs a clone of NVIDIA/MinkowskiEngine.",
+    "graspnetAPI from the fork SeungBack/graspnetAPI at `d71df90`, which the conda environment `repro-cgnet` provides. `test.py` writes the predictions with this package. The README installs graspnet/graspnetAPI.",
+    "Evaluation with the GraspPanda evaluator. `code.patch` adds `EG_SKIP_EVAL`, which skips the graspnetAPI evaluation at the end of `test.py`. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "License: MIT. `libs/pointnet2` of the repository contains the cylinder-query operator of GraspNet-baseline (`_ext_src/src/cylinder_query_gpu.cu`), whose license permits non-commercial research use only.",
+    "`EG_SKIP_EVAL= bash run.sh infer seen` also runs the graspnetAPI evaluation of `test.py` (about 1.4 h on the CPU). With the graspnetAPI fork of the environment, the evaluation prints AP, AP0.8 and AP0.4, saves `out/dump/ap_realsense_seen.npy` and exits with an `IndexError` at line 113 of `test.py`."
+  ]
+}

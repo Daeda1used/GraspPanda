@@ -1,0 +1,126 @@
+diff --git a/dataset/TROFilteredDatasetTestV2.py b/dataset/TROFilteredDatasetTestV2.py
+index df9afc6..44cd241 100644
+--- a/dataset/TROFilteredDatasetTestV2.py
++++ b/dataset/TROFilteredDatasetTestV2.py
+@@ -37,7 +37,7 @@ class TROFilteredIterDataset(Dataset):
+         self.data_root = f"{data_root}/{hand_type}"
+         self.test_metas = [file.split('.')[0] for file in os.listdir(self.data_root)]
+         self.align_meta = torch.load(align_meta_path, map_location="cpu", weights_only=False)
+-        self.object_pc_root = f"/mnt/fx/TRO-1B-Dataset/object_pc"
++        self.object_pc_root = os.environ.get("TRO_OBJECT_PC_ROOT", f"{os.path.dirname(data_root.rstrip('/'))}/object_pc")  # GraspPanda: was a fixed absolute path
+         self.hand_type = hand_type
+         self.hand_model = create_hand_model(hand_type, device="cpu")
+         self.robot_id = hand_list.index(hand_type)
+diff --git a/validation/convert_before_eval.py b/validation/convert_before_eval.py
+index e795ec9..c2a7abe 100644
+--- a/validation/convert_before_eval.py
++++ b/validation/convert_before_eval.py
+@@ -94,7 +94,7 @@ def process_one_setting(args):
+         sim_data_root = f"{exp_root}/sim/step_{step}"
+         os.makedirs(sim_data_root, exist_ok=True)
+ 
+-        object_urdf_root = "/mnt/fx/TRO-1B-Dataset/object_urdf"
++        object_urdf_root = os.environ["TRO_OBJECT_URDF_ROOT"]  # GraspPanda: was a fixed absolute path
+ 
+         hand_sim_data_root = f"{sim_data_root}/{save_robot_name}"
+         os.makedirs(hand_sim_data_root, exist_ok=True)
+@@ -199,12 +199,12 @@ def process_one_setting(args):
+ 
+ 
+ if __name__ == '__main__':
+-    val_data_root = "/mnt/fx/TRO-1B-Dataset/TRO-val-dataset"
+-    exp_root = "/mnt/fx/tro_exp/train_0.2B_multi_hand_v6_noise"
++    val_data_root = os.environ["TRO_VAL_ROOT"]  # GraspPanda: paths, steps and hands from the environment (README: "set ... in convert_before_eval.py")
++    exp_root = os.environ["TRO_EXP_ROOT"]
+     val_save_root = f"{exp_root}/val"
+ 
+-    steps = ["820000"]
+-    robot_names = ["xhand", "allegro_hand", "barrett_hand", "leaphand", "shadow_hand", "dclaw_gripper", "schunk_hand", "ability_hand"]
++    steps = os.environ.get("TRO_STEPS", "820000").split()
++    robot_names = os.environ.get("TRO_HANDS", "xhand allegro_hand barrett_hand leaphand shadow_hand dclaw_gripper schunk_hand ability_hand").split()
+     target_vertex_count = 8192
+ 
+     tasks = []
+@@ -212,7 +212,7 @@ if __name__ == '__main__':
+         for robot_name in robot_names:
+             tasks.append((step, robot_name, val_data_root, val_save_root, exp_root, target_vertex_count))
+ 
+-    with ProcessPoolExecutor(max_workers=8) as executor:
++    with ProcessPoolExecutor(max_workers=int(os.environ.get("TRO_WORKERS", "8"))) as executor:
+         futures = [executor.submit(process_one_setting, task) for task in tasks]
+ 
+         for future in as_completed(futures):
+diff --git a/validation/val_lift.py b/validation/val_lift.py
+index ac59b2f..8dbb0b9 100644
+--- a/validation/val_lift.py
++++ b/validation/val_lift.py
+@@ -29,7 +29,7 @@ def validate_isaac(
+ 
+     args = [
+         'python', '-u',
+-        os.path.join(ROOT_DIR, 'validation/isaac_main.py'),
++        os.path.join(ROOT_DIR, 'validation/isaac_main.py'),  # README: validation/validation/isaac_main.py (ROOT_DIR is validation/)
+         '--robot_name', robot_name,
+         '--bsz_target_object_names',
+     ] + bsz_target_object_names + [
+@@ -43,7 +43,7 @@ def validate_isaac(
+     
+ 
+     env = os.environ.copy()
+-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
++    env["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]  # GraspPanda: the caller's CUDA_VISIBLE_DEVICES (was str(gpu_id))
+     env["JAX_PLATFORM_NAME"] = "cpu"
+ 
+     ret = subprocess.run(args, capture_output=True, text=True, env=env)
+@@ -66,7 +66,7 @@ def validate_isaac(
+ def process_one_setting(args):
+     robot_name, step, gpu_id = args
+ 
+-    sim_data_root = f"/mnt/fx/tro_exp/train_0.2B_multi_hand_v6_noise/sim/{step}/{robot_name}"
++    sim_data_root = f"{os.environ['TRO_EXP_ROOT']}/sim/{step}/{robot_name}"  # GraspPanda: was a fixed absolute path
+     sr_dict = {}
+     success_dict = {}
+     bsz = 50
+@@ -124,16 +124,15 @@ def process_one_setting(args):
+ 
+ if __name__ == "__main__":
+ 
+-    robot_names = ["allegro_hand", "barrett_hand", "shadow_hand", "leaphand", "xhand", "dclaw_gripper", "schunk_hand", "ability_hand"]
+-    steps = ["step_820000"]
++    robot_names = os.environ.get("TRO_HANDS", "allegro_hand barrett_hand shadow_hand leaphand xhand dclaw_gripper schunk_hand ability_hand").split()
++    steps = ["step_" + s for s in os.environ.get("TRO_STEPS", "820000").split()]
+     tasks = []
+     gpu_id = 0
+     for step in steps:
+         for robot_name in robot_names:
+-            tasks.append((robot_name, step, gpu_id))
+-            gpu_id += 1
++            tasks.append((robot_name, step, 0))   # GraspPanda: one GPU, the caller's CUDA_VISIBLE_DEVICES
+ 
+-    with ProcessPoolExecutor(max_workers=8) as executor:
++    with ProcessPoolExecutor(max_workers=int(os.environ.get("TRO_WORKERS", "8"))) as executor:
+         futures = [executor.submit(process_one_setting, task) for task in tasks]
+ 
+         for future in as_completed(futures):
+diff --git a/validation/validation/isaac_validator_lift.py b/validation/validation/isaac_validator_lift.py
+index 4810332..5810583 100644
+--- a/validation/validation/isaac_validator_lift.py
++++ b/validation/validation/isaac_validator_lift.py
+@@ -136,7 +136,7 @@ class IsaacValidator:
+         self.sim_params.physx.max_gpu_contact_pairs = 8 * 1024 * 1024
+         self.sim_params.physx.rest_offset = 0.0
+ 
+-        self.sim = self.gym.create_sim(self.gpu, self.gpu, gymapi.SIM_PHYSX, self.sim_params)
++        self.sim = self.gym.create_sim(self.gpu, self.gpu if use_gui else int(os.environ.get("ISAACGYM_GRAPHICS_DEVICE", "-1")), gymapi.SIM_PHYSX, self.sim_params)
+         self._rigid_body_states = self.gym.acquire_rigid_body_state_tensor(self.sim)
+         self._actor_root_states = self.gym.acquire_actor_root_state_tensor(self.sim)
+         self._dof_states = self.gym.acquire_dof_state_tensor(self.sim)
+@@ -563,7 +563,7 @@ class IsaacValidator:
+             self.gym.destroy_sim(self.sim)
+             self.sim = None
+ 
+-        self.sim = self.gym.create_sim(self.gpu, self.gpu, gymapi.SIM_PHYSX, self.sim_params)
++        self.sim = self.gym.create_sim(self.gpu, self.gpu if self.has_viewer else int(os.environ.get("ISAACGYM_GRAPHICS_DEVICE", "-1")), gymapi.SIM_PHYSX, self.sim_params)
+         self._rigid_body_states = self.gym.acquire_rigid_body_state_tensor(self.sim)
+         self._actor_root_states = self.gym.acquire_actor_root_state_tensor(self.sim)
+         self._dof_states = self.gym.acquire_dof_state_tensor(self.sim)

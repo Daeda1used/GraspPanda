@@ -1,0 +1,51 @@
+diff --git a/test_full.py b/test_full.py
+index 7b2273f..77fa481 100644
+--- a/test_full.py
++++ b/test_full.py
+@@ -119,6 +119,14 @@ def test(model, test_loader, metrics, device, visualizer):
+ 
+             visualizer.labels += [f'{obj_type}_{obj_idx}']
+ 
++            # GP: keep the generated grasps and the test-frame meshes (metres) for the later Isaac Gym success test
++            if os.environ.get('EGF_SAVE_DIR'):
++                os.makedirs(os.environ['EGF_SAVE_DIR'], exist_ok=True)
++                np.savez_compressed(os.path.join(os.environ['EGF_SAVE_DIR'], f'{obj_type}_{obj_idx:03d}.npz'),
++                    grasps_pred=np.stack([t.cpu().numpy() for t in Ts_grasp_rots_pred]), grasps_target=np.stack([t.cpu().numpy() for t in Ts_grasp_rots_target]),
++                    vertices=np.stack([np.asarray(m.vertices) for m in mesh_list_rots]),
++                    triangles=np.asarray(mesh_list_rots[0].triangles))
++
+     return results
+ 
+ 
+diff --git a/test_partial.py b/test_partial.py
+index f52651d..204c66b 100644
+--- a/test_partial.py
++++ b/test_partial.py
+@@ -82,6 +82,7 @@ def test(args, model, test_loader, metrics, device, visualizer):
+             # Setup input
+             Ts_grasp_rots_target = torch.Tensor(Ts_grasp_rots_target).to(device)
+ 
++            save = {'grasps_pred': [], 'grasps_target': [], 'vertices': [], 'pcs': []}   # GP: per (rotation, viewpoint)
+             for k, (partial_pc_views, Ts_grasp_views_target, mesh_list_views) in enumerate(zip(partial_pc_rots, Ts_grasp_rots_target, mesh_list_rots)):
+                 # Setup input
+                 partial_pc_views = torch.Tensor(partial_pc_views).to(device)
+@@ -124,8 +125,19 @@ def test(args, model, test_loader, metrics, device, visualizer):
+                     visualizer.add_pc(partial_pc.cpu().numpy().T, row=k+1, col=l+1)
+                     visualizer.add_grippers(Ts_grasp_pred[idxs], color='grey', row=k+1, col=l+1)
+ 
++                    save['grasps_pred'] += [Ts_grasp_pred.cpu().numpy()]; save['grasps_target'] += [Ts_grasp_target.cpu().numpy()]
++                    save['vertices'] += [np.asarray(mesh.vertices)]; save['pcs'] += [partial_pc.cpu().numpy().T]
++
+             visualizer.labels += [f'{obj_type}_{obj_idx}']
+ 
++            # GP: keep the generated grasps, the input partial clouds and the test-frame meshes (metres), entries in
++            # (rotation, viewpoint) order, for the Isaac Gym success test and for other methods on the same inputs
++            if os.environ.get('EGF_SAVE_DIR'):
++                os.makedirs(os.environ['EGF_SAVE_DIR'], exist_ok=True)
++                np.savez_compressed(os.path.join(os.environ['EGF_SAVE_DIR'], f'{obj_type}_{obj_idx:03d}.npz'),
++                    **{k_: np.stack(v_) for k_, v_ in save.items()}, triangles=np.asarray(mesh_list_rots[0][0].triangles),
++                    num_rots=num_rots, num_views=num_views)
++
+     return results
+ 
+ 

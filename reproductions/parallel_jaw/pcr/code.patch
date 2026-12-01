@@ -1,0 +1,110 @@
+diff --git a/dataset/mink_dataset.py b/dataset/mink_dataset.py
+index c1f5e13..267b4e5 100644
+--- a/dataset/mink_dataset.py
++++ b/dataset/mink_dataset.py
+@@ -5,8 +5,8 @@ import scipy.io as scio
+ from PIL import Image
+ 
+ import torch
+-from torch._six import container_abcs
+-# import collections.abc as container_abcs
++# from torch._six import container_abcs  # patch: torch._six.container_abcs is gone after torch 1.8
++import collections.abc as container_abcs
+ from torch.utils.data import Dataset
+ import MinkowskiEngine as ME
+ from tqdm import tqdm
+diff --git a/evaluate.py b/evaluate.py
+index 5e519de..9319c1f 100644
+--- a/evaluate.py
++++ b/evaluate.py
+@@ -190,10 +190,17 @@ class GraspNetEvalComplete(GraspNetEval):
+         else:
+             return scene_accuracy, grasp_list_list, score_list_list, collision_list_list
+ 
+-ge = GraspNetEvalComplete(root="/data/graspnet", camera="realsense", split='test')
+-path = "logs/dump_csjo"
+-
+-res, ap = ge.eval_seen(path, proc=32)
++import argparse  # patch: the dataset root, dump folder, camera and process count were hard-coded
++_p = argparse.ArgumentParser()
++_p.add_argument('--dataset_root', default="/data/graspnet")
++_p.add_argument('--dump_dir', default="logs/dump_csjo")
++_p.add_argument('--camera', default="realsense")
++_p.add_argument('--proc', type=int, default=32)
++_a = _p.parse_args()
++ge = GraspNetEvalComplete(root=_a.dataset_root, camera=_a.camera, split='test')
++path = _a.dump_dir
++
++res, ap = ge.eval_seen(path, proc=_a.proc)
+ print("seen")
+ print("AP",np.mean(res))
+ print(res.shape)
+@@ -202,7 +209,7 @@ res = np.mean(res,axis=1)
+ print("AP0.4",res[1])
+ print("AP0.8",res[3])
+ 
+-res, ap = ge.eval_similar(path, proc=32)
++res, ap = ge.eval_similar(path, proc=_a.proc)
+ print("similar")
+ print("AP",np.mean(res))
+ print(res.shape)
+@@ -211,7 +218,7 @@ res = np.mean(res,axis=1)
+ print("AP0.4",res[1])
+ print("AP0.8",res[3])
+ 
+-res, ap = ge.eval_novel(path, proc=32)
++res, ap = ge.eval_novel(path, proc=_a.proc)
+ print("novel")
+ print(res.shape)
+ #delete scene 187 for wrong camera pose
+diff --git a/knn/src/cuda/vision.h b/knn/src/cuda/vision.h
+index 970267f..c212a47 100644
+--- a/knn/src/cuda/vision.h
++++ b/knn/src/cuda/vision.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ #include <torch/extension.h>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>  // patch: THC was removed in torch 1.11
+ 
+ void knn_device(float* ref_dev, int ref_width,
+     float* query_dev, int query_width,
+diff --git a/knn/src/knn.h b/knn/src/knn.h
+index 33367fd..7963094 100644
+--- a/knn/src/knn.h
++++ b/knn/src/knn.h
+@@ -3,8 +3,8 @@
+ 
+ #ifdef WITH_CUDA
+ #include "cuda/vision.h"
+-#include <THC/THC.h>
+-extern THCState *state;
++#include <c10/cuda/CUDACachingAllocator.h>  // patch: THC was removed in torch 1.11
++#include <c10/cuda/CUDAStream.h>
+ #endif
+ 
+ 
+@@ -30,7 +30,7 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+   if (ref.type().is_cuda()) {
+ #ifdef WITH_CUDA
+     // TODO raise error if not compiled with CUDA
+-    float *dist_dev = (float*)THCudaMalloc(state, ref_nb * query_nb * sizeof(float));
++    float *dist_dev = (float*)c10::cuda::CUDACachingAllocator::raw_alloc(ref_nb * query_nb * sizeof(float));
+ 
+     for (int b = 0; b < batch; b++)
+     {
+@@ -39,12 +39,12 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+       knn_device(ref_dev + b * dim * ref_nb, ref_nb, query_dev + b * dim * query_nb, query_nb, dim, k,
+       dist_dev, idx_dev + b * k * query_nb, c10::cuda::getCurrentCUDAStream());
+     }
+-    THCudaFree(state, dist_dev);
++    c10::cuda::CUDACachingAllocator::raw_delete(dist_dev);
+     cudaError_t err = cudaGetLastError();
+     if (err != cudaSuccess)
+     {
+         printf("error in knn: %s\n", cudaGetErrorString(err));
+-        THError("aborting");
++        AT_ERROR("aborting");
+     }
+     return 1;
+ #else

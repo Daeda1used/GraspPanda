@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "graspmolmo",
+  "family": "planar_language",
+  "method": "GraspMolmo",
+  "paper": {
+    "title": "GraspMolmo: Generalizable Task-Oriented Grasping via Large-Scale Synthetic Data Generation",
+    "venue": "CoRL 2025",
+    "url": "https://arxiv.org/abs/2505.13441"
+  },
+  "code": {
+    "repository": "https://github.com/abhaybd/GraspMolmo",
+    "commit": "73990b5c5121ac5ab5fd402453bfeeefd270d153",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GraspMolmo",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/allenai/GraspMolmo (revision 9aa184d698ffc41382524875f0c585e7499c62f5)",
+      "benchmark": "PRISM-Test (33,456 rows, 969 scenes, 5880 views)",
+      "evaluator": "written from the rule stated in https://github.com/abhaybd/GraspMolmo/issues/4",
+      "status": "pending",
+      "status_note": null,
+      "measured_on": null,
+      "reported_source": "Table 1 of the paper",
+      "headline": null,
+      "results": [
+        {
+          "setting": "PRISM-Test",
+          "metric": "top-1 accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 62.5,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 15.2,
+    "time": "about 56 h for all rows (6.0 s per row)"
+  },
+  "deviations": [
+    "PRISM-Test is scored by prism_test_eval.py with the rule stated in issue #4 of the repository: the predicted point selects the candidate grasp of the view with the nearest grasp_point_px, and a row is correct if that candidate is the obs_id of the row. The repository contains no PRISM-Test evaluation script.",
+    "Candidates are matched by the grasp_point_px of the dataset (released pred_grasp(): projection of the candidate grasps through the point cloud).",
+    "An output without a parsable point counts as incorrect. Distance ties go to the lowest candidate index.",
+    "The weights are loaded in bfloat16 on one GPU and generation runs under torch.autocast(bfloat16), as in the Molmo model card (released class: float32 with device_map='auto').",
+    "prism_test_eval.py adds a batch dimension to the processor outputs with .unsqueeze(0), as in the allenai/GraspMolmo model card."
+  ],
+  "notes": [
+    "Rows are scored in a fixed random order, set by SEED in prism_test_eval.py. The value over all rows does not depend on the order.",
+    "The eval stage skips rows that are already scored and can be stopped and restarted. PRISM_MAX_ROWS=<n> scores the next n rows.",
+    "The env stage installs tensorflow, which transformers requires to load the Molmo processor."
+  ]
+}

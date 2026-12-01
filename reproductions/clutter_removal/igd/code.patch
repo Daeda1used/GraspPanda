@@ -1,0 +1,37 @@
+diff --git a/scripts/sim_grasp_multiple.py b/scripts/sim_grasp_multiple.py
+index b73e7bf..ca7df88 100644
+--- a/scripts/sim_grasp_multiple.py
++++ b/scripts/sim_grasp_multiple.py
+@@ -11,7 +11,7 @@ from igd.experiments import clutter_removal
+ from igd.utils.misc import set_random_seed
+ # import sys
+ # sys.path
+-import rospy
++# import rospy  # (patch) ROS only needed for --type gpd; imported in that branch
+ import os
+ # os.environ['CUDA_LAUNCH_BLOCKING']='1'
+ # os.environ['OMP_NUM_THREADS']='24'
+@@ -45,6 +45,7 @@ def main(args):
+                             out_th=0.1,
+                             visualize=args.vis)
+     elif args.type == 'gpd':
++        import rospy
+         from igd.baselines import GPD
+ 
+         rospy.init_node("sim_grasp")
+diff --git a/src/igd/detection.py b/src/igd/detection.py
+index 630af62..ffcbcec 100644
+--- a/src/igd/detection.py
++++ b/src/igd/detection.py
+@@ -14,7 +14,10 @@ import matplotlib.pyplot as plt
+ from copy import deepcopy
+ from igd.utils import visual
+ from igd.utils.implicit import as_mesh
+-from igd import vis
++try:  # (patch) igd.vis needs ROS (rviz); only used with rviz=True
++    from igd import vis
++except ImportError:
++    vis = None
+ 
+ VIS = False
+ LOW_TH = 0.0

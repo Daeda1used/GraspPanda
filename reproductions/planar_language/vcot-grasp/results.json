@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "vcot-grasp",
+  "family": "planar_language",
+  "method": "VCoT-Grasp",
+  "paper": {
+    "title": "VCoT-Grasp: Grasp Foundation Models with Visual Chain-of-Thought Reasoning for Language-driven Grasp Generation",
+    "venue": "IROS 2026",
+    "url": "https://arxiv.org/abs/2510.05827"
+  },
+  "code": {
+    "repository": "https://github.com/zhanghr2001/VCoT-Grasp",
+    "commit": "8fea4b3887f3d582970dd68ce0cb252b5bb7e2d8",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "VCoT-Grasp, LM head, pretrained token",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/zhanghr2001/VCoT-Grasp/tree/lm_pretrain (revision c0b3e57ae4304031a5d08bbf3427d8cbf0d8b404)",
+      "benchmark": "VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Tables III and IV of the paper",
+      "headline": {
+        "label": "Avg., harmonic mean of seen and unseen (%)",
+        "higher_is_better": true,
+        "reported": 69.16,
+        "measured": 69.59
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 83.6,
+          "measured": 83.63
+        },
+        {
+          "setting": "test unseen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 58.98,
+          "measured": 59.58
+        },
+        {
+          "setting": "seen and unseen",
+          "metric": "Avg. (harmonic mean)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 69.16,
+          "measured": 69.59
+        }
+      ]
+    },
+    {
+      "name": "VCoT-Grasp, MLP head",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/zhanghr2001/VCoT-Grasp/tree/main (revision 6a84502b4a332104a3f06ec1e713601cb13ff3be)",
+      "benchmark": "VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Tables III and IV of the paper",
+      "headline": {
+        "label": "Avg., harmonic mean of seen and unseen (%)",
+        "higher_is_better": true,
+        "reported": 61.03,
+        "measured": 61.15
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 73.37,
+          "measured": 73.43
+        },
+        {
+          "setting": "test unseen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 52.25,
+          "measured": 52.39
+        },
+        {
+          "setting": "seen and unseen",
+          "metric": "Avg. (harmonic mean)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 61.03,
+          "measured": 61.15
+        }
+      ]
+    },
+    {
+      "name": "VCoT-Grasp, diffusion head",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/zhanghr2001/VCoT-Grasp/tree/diffusion (revision e3800e15305d5c9ce334458c1a6f529aeec36e16)",
+      "benchmark": "VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Tables III and IV of the paper",
+      "headline": {
+        "label": "Avg., harmonic mean of seen and unseen (%)",
+        "higher_is_better": true,
+        "reported": 48.07,
+        "measured": 47.69
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 57.5,
+          "measured": 58.17
+        },
+        {
+          "setting": "test unseen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 41.29,
+          "measured": 40.42
+        },
+        {
+          "setting": "seen and unseen",
+          "metric": "Avg. (harmonic mean)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 48.07,
+          "measured": 47.69
+        }
+      ]
+    },
+    {
+      "name": "VCoT-Grasp, LM head, new token",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "VCoT-GraspSet, test seen (3000 samples) and test unseen (1487 samples)",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires the weights of the LM head with a new token, which are not released.",
+      "measured_on": null,
+      "reported_source": "Tables III and IV of the paper",
+      "headline": null,
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 82.89,
+          "measured": null
+        },
+        {
+          "setting": "test unseen",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 58.8,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 7.4,
+    "time": "42 min (MLP head); 87 min (LM and diffusion heads together)"
+  },
+  "deviations": [],
+  "notes": [
+    "Avg. is the harmonic mean of seen and unseen.",
+    "eval_cli.py counts an invalid prediction as a failure.",
+    "The diffusion head samples noise without a seed. Its results vary between runs.",
+    "The code loads google/paligemma2-3b-mix-224 by name. The weights stage downloads revision 8e40ab4, and the eval stage exits with status 3 if the main revision on the Hub differs."
+  ]
+}

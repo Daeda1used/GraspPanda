@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "id": "equigraspflow",
+  "family": "grasp_generation",
+  "method": "EquiGraspFlow",
+  "paper": {
+    "title": "EquiGraspFlow: SE(3)-Equivariant 6-DoF Grasp Pose Generative Flows",
+    "venue": "CoRL 2024",
+    "url": "https://proceedings.mlr.press/v270/lim25a.html"
+  },
+  "code": {
+    "repository": "https://github.com/bdlim99/EquiGraspFlow",
+    "commit": "514035e2bd713b5393c74c7b2615e46cb4b94a8d",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "EquiGraspFlow, full point clouds",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/drive/folders/1H-MXRVcTekdEfzXU_suSw7Afi-7o8I39",
+      "benchmark": "ACRONYM Laptop, Mug, Bowl and Pencil test split, full point clouds, 3 rotations per object (Table 1 of the paper)",
+      "evaluator": "from: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields (success rate), `test_full.py` of the official implementation (EMD)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 1 of the paper, SO(3)-aug rows",
+      "headline": {
+        "label": "Laptop, EMD",
+        "higher_is_better": false,
+        "reported": 0.3417,
+        "measured": 0.3422
+      },
+      "results": [
+        {
+          "setting": "Laptop",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.9,
+          "measured": 80.71
+        },
+        {
+          "setting": "Mug",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.26,
+          "measured": 91.77
+        },
+        {
+          "setting": "Bowl",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 100.0,
+          "measured": 95.73
+        },
+        {
+          "setting": "Pencil",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.71,
+          "measured": 79.33
+        },
+        {
+          "setting": "Laptop",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.3417,
+          "measured": 0.3422
+        },
+        {
+          "setting": "Mug",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.4828,
+          "measured": 0.5
+        },
+        {
+          "setting": "Bowl",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.3126,
+          "measured": 0.3146
+        },
+        {
+          "setting": "Pencil",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.2872,
+          "measured": 0.2876
+        }
+      ]
+    },
+    {
+      "name": "EquiGraspFlow, partial point clouds",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/drive/folders/1H-MXRVcTekdEfzXU_suSw7Afi-7o8I39",
+      "benchmark": "ACRONYM Laptop, Mug, Bowl and Pencil test split, partial point clouds from 3 viewpoints, 3 rotations per object (App. C.2, Table 5 of the paper)",
+      "evaluator": "from: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields (success rate), `test_partial.py` of the official implementation (EMD)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 5 of the paper, SO(3)-aug rows",
+      "headline": {
+        "label": "Laptop, EMD",
+        "higher_is_better": false,
+        "reported": 0.3032,
+        "measured": 0.3028
+      },
+      "results": [
+        {
+          "setting": "Laptop",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.11,
+          "measured": 74.17
+        },
+        {
+          "setting": "Mug",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 84.1,
+          "measured": 85.07
+        },
+        {
+          "setting": "Bowl",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.87,
+          "measured": 93.81
+        },
+        {
+          "setting": "Pencil",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.53,
+          "measured": 81.69
+        },
+        {
+          "setting": "Laptop",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.3032,
+          "measured": 0.3028
+        },
+        {
+          "setting": "Mug",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.4086,
+          "measured": 0.4081
+        },
+        {
+          "setting": "Bowl",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.2675,
+          "measured": 0.2682
+        },
+        {
+          "setting": "Pencil",
+          "metric": "EMD",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.2648,
+          "measured": 0.2634
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "emd 16 min (full) and 41 min (partial), isaac 6.6 h with 6 parallel shards (full, 39.2 h summed) and 7.2 h with 8 parallel shards (partial, 57.4 h summed)"
+  },
+  "deviations": [
+    "Success test: Isaac Gym evaluator of SE(3)-DiffusionFields. A free-floating Franka hand closes, squeezes, holds and lifts, and a grasp succeeds if the object origin stays within 0.3 m of the hand. Paper, App. B.3: the gripper is also shaken after grasping.",
+    "Object mass: density 1000 kg/m\u00b3 times the volume of the V-HACD hulls at resolution 200000.",
+    "Rotations: the test rotation is applied to the mesh, the object actor stays at identity, and V-HACD decomposes each rotated mesh separately. SE(3)-DiffusionFields rotates the actor.",
+    "Each pair of object and rotation runs in its own process.",
+    "Python 3.8 and numpy below 1.24 (repository: Python 3.10, numpy 1.26). Isaac Gym Preview 4 supports Python up to 3.8.",
+    "Partial point clouds: success is measured on the first 100 generated grasps per input (paper, Table 5: 25).",
+    "Partial point clouds are rendered by the OpenGL visualizer of open3d on a virtual X display with the Mesa CPU renderer (llvmpipe).",
+    "Each call of `get_partial_point_clouds` runs in a forked child process."
+  ],
+  "notes": [
+    "A success rate is the mean over the rotations and viewpoints of an object, then over the objects of a category.",
+    "Both released models were trained with SO(3) augmentation, as stated in their config files.",
+    "`test_full.py` samples the full point clouds with `sample_points_uniformly` of open3d without a seed. Results vary between runs.",
+    "`run.sh` returns the numpy random state from each forked child, so the partial point clouds are those of the seeded `test_partial.py`. The measured partial values come from other random draws of these point clouds.",
+    "6-DoF GraspNet is evaluated on the same inputs with the `isaac` stage through `EGF_ISAAC_OUT`."
+  ]
+}

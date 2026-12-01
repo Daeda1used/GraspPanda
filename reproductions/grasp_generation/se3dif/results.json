@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "se3dif",
+  "family": "grasp_generation",
+  "method": "SE(3)-DiffusionFields",
+  "paper": {
+    "title": "SE(3)-DiffusionFields: Learning smooth cost functions for joint grasp and motion optimization through diffusion",
+    "venue": "ICRA 2023",
+    "url": "https://arxiv.org/abs/2209.03855"
+  },
+  "code": {
+    "repository": "https://github.com/robotgradient/grasp_diffusion",
+    "commit": "59b633c5bdfec1c9c5505ea0f4f8d963beeed252",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "SE(3)-DiffusionFields, mugs",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/camusean/grasp_diffusion",
+      "benchmark": "ACRONYM mugs, 200 generated grasps per mug, grasp success in Isaac Gym and EMD to the ACRONYM grasps (Sec. IV-A and App. III-A of the paper)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-12-01",
+      "reported_source": "Fig. 12 of the paper in arXiv v4 (Fig. 11 in the arXiv HTML version), App. III-D, medians of PoiNt-SE(3)-DiF read from the figure",
+      "headline": {
+        "label": "ACRONYM mugs, success rate, median over mugs",
+        "higher_is_better": true,
+        "reported": 0.84,
+        "measured": 0.93
+      },
+      "results": [
+        {
+          "setting": "ACRONYM mugs",
+          "metric": "success rate, median over mugs",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.84,
+          "measured": 0.93
+        },
+        {
+          "setting": "ACRONYM mugs",
+          "metric": "EMD, median over mugs",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.35,
+          "measured": 0.3754
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.6,
+    "time": "infer 1.6 h with 2 processes, isaac 7.8 h with 4 parallel shards (30.5 h summed)"
+  },
+  "deviations": [
+    "Meshes: built from ShapeNetSem with the mesh recipe of the repository (`manifold -s`, then `simplify -m -r 0.02`). The same mesh provides the input point cloud and the simulated object. Repository: preprocessed meshes from a download link.",
+    "A mesh for which `manifold -s` or `simplify` fails, or whose extent leaves the range 0.8 to 1.25 of the input extent, is built without `-s` and listed in `fallback_no_sharp.txt`.",
+    "Objects: all 101 ACRONYM Mug grasp files, 51 meshes at several scales (paper: 90 mugs).",
+    "EMD: computed on the 200 generated grasps per mug (paper: N = 1000).",
+    "Seeds: numpy and torch are seeded with the mug index (repository: unseeded).",
+    "Isaac Gym Preview 4 with the viewer off (paper: Preview 3).",
+    "Python 3.8 and torch 2.0.1. Repository: Python 3.7 in `environment.yml`, torchvision 0.14.1 in `requirements.txt`."
+  ],
+  "notes": [
+    "The conda environment `repro-grasp-generation` is shared with CGDF, EquiGraspFlow and GraspLDM.",
+    "GraspLDM scores its grasps with the `isaac-npz` stage. EquiGraspFlow and 6-DoF GraspNet use the same evaluator through the `isaac` stage of EquiGraspFlow."
+  ]
+}

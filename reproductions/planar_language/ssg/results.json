@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ssg",
+  "family": "planar_language",
+  "method": "SSG",
+  "paper": {
+    "title": "Instance-wise Grasp Synthesis for Robotic Grasping",
+    "venue": "ICRA 2023",
+    "url": "https://arxiv.org/abs/2302.07824"
+  },
+  "code": {
+    "repository": "https://github.com/HilbertXu/CROG",
+    "commit": "1eeee85de1fe6bffdc66c9ed9a622028ea04578e",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "SSG + CLIP",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "OCID-VLG test set, multiple split",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires SSG weights and the CLIP stage of SSG + CLIP, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table 2 of the CROG paper (arXiv 2311.05779), row SSG + CLIP",
+      "headline": null,
+      "results": [
+        {
+          "setting": "test",
+          "metric": "IoU",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 33.6,
+          "measured": null
+        },
+        {
+          "setting": "test",
+          "metric": "J@1",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 33.5,
+          "measured": null
+        },
+        {
+          "setting": "test",
+          "metric": "J@Any",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 34.7,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": null,
+    "peak_gpu_memory_gb": null,
+    "time": null
+  },
+  "deviations": [],
+  "notes": [
+    "The SSG code is train_ssg.py in the CROG repository. The repository of the SSG paper (https://github.com/HilbertXu/Instance-wise-grasp-synthesis) refers to the CROG repository for the code (issue #2).",
+    "The repository contains one SSG config, config/OCID-Grasp/ssg_r50.yaml: ResNet-50 on OCID-Grasp, 5000 epochs at batch size 32 on two GPUs. It loads the ImageNet backbone file exp/pretrain_resnet/backbone_res50.pth, which is not released.",
+    "The SSG paper evaluates on OCID-Grasp with a ResNet-101 backbone (Table II of the paper)."
+  ]
+}

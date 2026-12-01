@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "giga",
+  "family": "clutter_removal",
+  "method": "GIGA",
+  "paper": {
+    "title": "Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations",
+    "venue": "RSS 2021",
+    "url": "https://arxiv.org/abs/2104.01542"
+  },
+  "code": {
+    "repository": "https://github.com/UT-Austin-RPL/GIGA",
+    "commit": "c7a98b481d6f1b12f4b262e206659bc53348984f",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GIGA",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/13vlsR9797qW097bYXhJ8lN8b7Eb_UdgD",
+      "benchmark": "GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table I of the paper",
+      "headline": {
+        "label": "Grasp success rate on packed scenes (%)",
+        "higher_is_better": true,
+        "reported": 83.5,
+        "measured": 84.6
+      },
+      "results": [
+        {
+          "setting": "packed",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 83.5,
+          "measured": 84.6
+        },
+        {
+          "setting": "packed",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 84.3,
+          "measured": 85.2
+        },
+        {
+          "setting": "pile",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 69.3,
+          "measured": 71.6
+        },
+        {
+          "setting": "pile",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 49.8,
+          "measured": 51.4
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.9,
+    "time": "24 min for the evaluation with `JOBS=3`"
+  },
+  "deviations": [
+    "PyTorch 1.13.1 with CUDA 11.7 (`requirements.txt`: 1.7.0).",
+    "Weights and object models from the `data.zip` on Google Drive that GIGA issue #2 links (https://github.com/UT-Austin-RPL/GIGA/issues/2). The README at the pinned commit links a copy on UT Box.",
+    "One process per scene type and seed, each with `--seeds <seed>`. The command of the GIGA README runs all seeds in one process."
+  ],
+  "notes": [
+    "Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of placed objects that are removed. Both are averaged over the seeds.",
+    "Population standard deviation over the 5 seeds, as grasp success rate / declutter rate: measured 1.0 / 0.8 on packed and 3.2 / 3.5 on pile, reported 2.4 / 2.2 and 3.3 / 3.9.",
+    "The scene generator places up to 5 objects per round. The 500 packed rounds contain 1,701 objects and the 500 pile rounds 2,406.",
+    "The `eval` stage deletes the per-grasp TSDF and mesh files of each job and keeps `rounds.csv` and `grasps.csv`."
+  ]
+}

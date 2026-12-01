@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "graspnet-baseline",
+  "family": "parallel_jaw",
+  "method": "GraspNet-baseline",
+  "paper": {
+    "title": "GraspNet-1Billion: A Large-Scale Benchmark for General Object Grasping",
+    "venue": "CVPR 2020",
+    "url": "https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html"
+  },
+  "code": {
+    "repository": "https://github.com/graspnet/graspnet-baseline",
+    "commit": "fb2f089a9515d2a5e433b28b53827c1c914437f2",
+    "license": "LicenseRef-graspnet-baseline-noncommercial",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "GraspNet-baseline, RealSense",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1hd0G8LN6tRpi4742XOTEisbTXNZ-1jmk/view?usp=sharing",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "README of the official implementation, RealSense table, row \"In repo\" (collision filter, threshold 0.01)",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 47.47,
+        "measured": 47.84
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 47.47, "measured": 47.84},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 55.90, "measured": 56.32},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 41.33, "measured": 41.66},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 42.27, "measured": 42.76},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 51.01, "measured": 51.67},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 35.40, "measured": 35.79},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 16.61, "measured": 16.94},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 20.84, "measured": 21.23},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 8.30, "measured": 8.66}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.71,
+    "time": "infer 4.5 h, score 3 to 4 min per split (CPU, 4 workers)"
+  },
+  "deviations": [
+    "PyTorch 1.13.1 with CUDA 11.7 (repository: PyTorch 1.6).",
+    "`knn` operator on the CUDA caching allocator of PyTorch (`code.patch`). The repository uses the THC API, which PyTorch 1.11 removed.",
+    "`collections.abc` for `torch._six.container_abcs` (`code.patch`). PyTorch 1.13 removed `torch._six`.",
+    "Evaluation with the GraspPanda evaluator. `code.patch` adds `GP_SKIP_EVAL`, which skips the graspnetAPI evaluation at the end of `test.py`. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "License: the official implementation is distributed under the GraspNet-baseline Software License Agreement of Shanghai Jiao Tong University, which permits academic and non-profit research use only. The license has no SPDX identifier.",
+    "The README of the official implementation lists a second RealSense row, \"In paper\", with 27.56 / 26.11 / 10.55 AP on test seen / test similar / test novel."
+  ]
+}

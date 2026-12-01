@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "cgdf",
+  "family": "grasp_generation",
+  "method": "CGDF",
+  "paper": {
+    "title": "Constrained 6-DoF Grasp Generation on Complex Shapes for Improved Dual-Arm Manipulation",
+    "venue": "IROS 2024",
+    "url": "https://arxiv.org/abs/2404.04643"
+  },
+  "code": {
+    "repository": "https://github.com/constrained-grasp-diffusion/constrained-grasp-diffusion",
+    "commit": "57d0a3c60d95cf271c538c4cec49350e2fbbc48d",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "CGDF, DA2",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1JFQCGPex_36fslssHaKDhsTF2vsy51rZ",
+      "benchmark": "DA2 dual-arm grasps on ShapeNetSem objects, force closure, grasp success with two free-floating Franka hands in Isaac Gym and target grasps (Table I of the paper)",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the evaluation code, the DA2 test split and the constraint sets, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table I of the paper",
+      "headline": null,
+      "results": [
+        {
+          "setting": "unconstrained",
+          "metric": "force closure",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 43.51,
+          "measured": null
+        },
+        {
+          "setting": "unconstrained",
+          "metric": "grasp success rate",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 60.3,
+          "measured": null
+        },
+        {
+          "setting": "unconstrained",
+          "metric": "target grasps",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 100,
+          "measured": null
+        },
+        {
+          "setting": "part-constrained",
+          "metric": "force closure",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 44.8,
+          "measured": null
+        },
+        {
+          "setting": "part-constrained",
+          "metric": "grasp success rate",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 60.88,
+          "measured": null
+        },
+        {
+          "setting": "part-constrained",
+          "metric": "target grasps",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 91.86,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.1,
+    "time": "demo 2.4 min for two meshes"
+  },
+  "deviations": [
+    "The script runs the unconstrained demo on the two demo meshes of the repository (paper: evaluation on DA2).",
+    "numpy and torch are seeded with 0 (repository: unseeded).",
+    "The grasps below the energy threshold are saved to `.npz` files (repository: an `.obj` visualization).",
+    "torch 2.0.1+cu117 from the shared conda environment. Repository: torch 2.0.1 with CUDA 11.8 wheels in `build_env.sh`."
+  ],
+  "notes": []
+}

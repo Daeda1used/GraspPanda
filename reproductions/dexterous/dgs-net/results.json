@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "dgs-net",
+  "family": "dexterous",
+  "method": "DGS-Net",
+  "paper": {
+    "title": "DGS-Net: Learning Dexterous Grasps from Single-View Point Clouds via a Multi-Object Scene Dataset",
+    "venue": "T-ASE 2026",
+    "url": "https://arxiv.org/abs/2603.15410"
+  },
+  "code": {
+    "repository": "https://github.com/4taotao8/DGS-Net",
+    "commit": "14b497ca7b28fd39d2100e986f3c3531d88099d2",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "DGS-Net",
+      "weights": "released",
+      "weights_source": "https://github.com/4taotao8/DGS-Net/blob/14b497ca7b28fd39d2100e986f3c3531d88099d2/checkpoints/dgs_net_best.pth",
+      "benchmark": "closed-loop grasping in simulated clutter, 240 test scenes of 10 objects",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the closed-loop evaluation script and the 240 test scenes of the paper, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table IV of the paper (arXiv v2)",
+      "headline": null,
+      "results": [
+        {"setting": "10 objects per scene", "metric": "SR", "unit": "%", "higher_is_better": true, "reported": 79.80, "measured": null},
+        {"setting": "10 objects per scene", "metric": "CR", "unit": "%", "higher_is_better": true, "reported": 87.24, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.7,
+    "time": "6 min for the README example and the 256 views of validation scene 200"
+  },
+  "deviations": [
+    "torch 2.1.0+cu121 and spconv-cu120 (README: torch 2.0.1+cu117 and spconv-cu117 2.3.6).",
+    "timm 1.0.15 (requirements.txt: 0.9.12)."
+  ],
+  "notes": [
+    "The benchmark of Table IV has 240 test scenes of 10 objects, generated with the simulator of the paper. Each trial takes one random view on a hemisphere of radius 1 m and executes the top-scored grasp with its pre-grasp and final joint values. A grasp succeeds if the object is lifted by at least 10 cm.",
+    "SR is the grasp success rate and CR the scene clearance rate. An object is removed after a successful grasp or after 3 failures.",
+    "The repository at 14b497c contains inference, training and the PyBullet data-generation simulator (simulation_data/). The closed-loop evaluation script and the list of test scenes are not released.",
+    "arXiv v1 reports this experiment as Table III, with different values for 10 objects.",
+    "Reference output of the infer stage: 126 grasps after NMS on the README example, and 232.99 grasps per view on average over the 256 views of validation scene 200 (1.16 s per view, model loading included)."
+  ]
+}

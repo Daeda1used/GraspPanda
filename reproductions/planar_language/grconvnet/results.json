@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "grconvnet",
+  "family": "planar_language",
+  "method": "GR-ConvNet",
+  "paper": {
+    "title": "Antipodal Robotic Grasping using Generative Residual Convolutional Neural Network",
+    "venue": "IROS 2020",
+    "url": "https://arxiv.org/abs/1909.04810"
+  },
+  "code": {
+    "repository": "https://github.com/skumra/robotic-grasping",
+    "commit": "183c6f68c44c1c7ff0f07707e2db6fcfd6840d2d",
+    "license": "BSD-3-Clause",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GR-ConvNet, Cornell",
+      "weights": "released",
+      "weights_source": "https://github.com/skumra/robotic-grasping/tree/183c6f68c44c1c7ff0f07707e2db6fcfd6840d2d/trained-models",
+      "benchmark": "Cornell, last 10% of the 885 images (89 images)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table III of the paper (RGB-D, image-wise)",
+      "headline": {
+        "label": "Cornell, image-wise split, grasp accuracy (%), 32-channel checkpoint",
+        "higher_is_better": true,
+        "reported": 97.7,
+        "measured": 86.52
+      },
+      "results": [
+        {
+          "setting": "image-wise split, 32-channel checkpoint",
+          "metric": "grasp accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.7,
+          "measured": 86.52
+        },
+        {
+          "setting": "image-wise split, 16-channel checkpoint",
+          "metric": "grasp accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.7,
+          "measured": 86.52
+        },
+        {
+          "setting": "sequential split, 32-channel checkpoint",
+          "metric": "grasp accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 97.75
+        },
+        {
+          "setting": "sequential split, 16-channel checkpoint",
+          "metric": "grasp accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 96.63
+        }
+      ]
+    },
+    {
+      "name": "GR-ConvNet, Jacquard",
+      "weights": "released",
+      "weights_source": "https://github.com/skumra/robotic-grasping/tree/183c6f68c44c1c7ff0f07707e2db6fcfd6840d2d/trained-models",
+      "benchmark": "Jacquard",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires the full Jacquard dataset, which is distributed on request (https://jacquard.liris.cnrs.fr/).",
+      "measured_on": null,
+      "reported_source": "Table IV of the paper (RGB-D)",
+      "headline": null,
+      "results": [
+        {
+          "setting": "Jacquard",
+          "metric": "grasp accuracy",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 94.6,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.8,
+    "time": "about 10 s per evaluation; 11 min of depth conversion on the CPU"
+  },
+  "deviations": [
+    "Each checkpoint is evaluated once on one split of 89 images (paper: image-wise accuracy cross-validated over three seeds)."
+  ],
+  "notes": [
+    "A top-1 grasp is correct if its IoU with a ground-truth rectangle exceeds 0.25 and the angle difference is below 30 degrees.",
+    "The image-wise split is the last 10% of the images after the shuffle of --ds-shuffle (seed 123). The sequential split is the last 10% in file order, the split of the evaluation command in the README of the repository.",
+    "Under the seed-123 shuffle, 80 of the 89 images of the sequential split are in the training part.",
+    "The reported image-wise value is listed against both checkpoints.",
+    "The evaluated checkpoints are epoch_30_iou_0.97 (16 channels) and epoch_19_iou_0.98 (32 channels), the last checkpoint of each released folder. The accuracies in the file names are validation accuracies of train_network.py under random rotation and zoom.",
+    "The data stage downloads the original Cornell tarballs from the Internet Archive."
+  ]
+}

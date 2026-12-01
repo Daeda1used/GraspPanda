@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "id": "cleargrasp",
+  "family": "depth_restoration",
+  "method": "ClearGrasp",
+  "paper": {
+    "title": "ClearGrasp: 3D Shape Estimation of Transparent Objects for Manipulation",
+    "venue": "ICRA 2020",
+    "url": "https://arxiv.org/abs/1910.02550"
+  },
+  "code": {
+    "repository": "https://github.com/Shreeyak/cleargrasp",
+    "commit": "0688647e49380139e440bacbe8562132bb2afbd7",
+    "license": "Apache-2.0",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "ClearGrasp",
+      "weights": "released",
+      "weights_source": "https://storage.googleapis.com/cleargrasp/cleargrasp-checkpoints.zip",
+      "benchmark": "ClearGrasp test and validation sets, real and synthetic images",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table I of the paper",
+      "headline": {
+        "label": "real-known, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.039,
+        "measured": 0.039
+      },
+      "results": [
+        {
+          "setting": "real-known",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.039,
+          "measured": 0.039
+        },
+        {
+          "setting": "real-known",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.053,
+          "measured": 0.051
+        },
+        {
+          "setting": "real-known",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.029,
+          "measured": 0.029
+        },
+        {
+          "setting": "real-known",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 70.23,
+          "measured": 72.86
+        },
+        {
+          "setting": "real-known",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 86.98,
+          "measured": 86.99
+        },
+        {
+          "setting": "real-known",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.25,
+          "measured": 95.62
+        },
+        {
+          "setting": "real-novel",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.028,
+          "measured": 0.035
+        },
+        {
+          "setting": "real-novel",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.04,
+          "measured": 0.046
+        },
+        {
+          "setting": "real-novel",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.022,
+          "measured": 0.026
+        },
+        {
+          "setting": "real-novel",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 79.18,
+          "measured": 76.74
+        },
+        {
+          "setting": "real-novel",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.46,
+          "measured": 90.82
+        },
+        {
+          "setting": "real-novel",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.19,
+          "measured": 97.3
+        },
+        {
+          "setting": "syn-known",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.044,
+          "measured": 0.04
+        },
+        {
+          "setting": "syn-known",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.047,
+          "measured": 0.053
+        },
+        {
+          "setting": "syn-known",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.033,
+          "measured": 0.03
+        },
+        {
+          "setting": "syn-known",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 71.23,
+          "measured": 70.79
+        },
+        {
+          "setting": "syn-known",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.6,
+          "measured": 89.78
+        },
+        {
+          "setting": "syn-known",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.24,
+          "measured": 96.93
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.04,
+          "measured": 0.041
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.071,
+          "measured": 0.067
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.035,
+          "measured": 0.035
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 42.95,
+          "measured": 46.8
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 80.04,
+          "measured": 82.61
+        },
+        {
+          "setting": "syn-novel",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.1,
+          "measured": 97.75
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.3,
+    "time": "1.9 h (eval stage, four splits)"
+  },
+  "deviations": [
+    "Python 3.8, PyTorch 1.13.1 with CUDA 11.7, numpy 1.23.5 and Open3D 0.17. The repository README lists Python 3.6, PyTorch 1.3 and CUDA 9.0.",
+    "`depth2depth` is linked against conda-forge hdf5 2.2.0, with the Makefile variables passed on the `make` command line. The repository README installs the system HDF5 (`libhdf5-dev`) and edits the Makefile.",
+    "On the sample files of the repository, the `depth2depth` output differs from `expected-output-depth.png` by at most 1.25 mm (mean 0.09 mm).",
+    "`CG_SKIP_VIS=1` in the `eval` stage. With this variable set, `code.patch` skips `store_depth_completion_outputs()`, which writes the per-image output depth, mask, normals, outlines and point-cloud visualizations. The metrics are computed before this call."
+  ],
+  "notes": [
+    "Splits of Table I of the paper: real-known is `real-val/d435` with 173 images of the 5 training objects, real-novel is `real-test/d415` and `real-test/d435` with 90 + 23 images of 5 novel objects, syn-known is `synthetic-val` with 532 images, syn-novel is `synthetic-test` with 408 images of 4 novel objects.",
+    "Metrics are computed over transparent-object pixels at 256x144 with the released `config.yaml.sample`. `depth2depth` runs at the same resolution with inertia weight 1000, smoothness weight 0.001, tangent weight 1 and no output filter. The script changes only the paths and the file lists.",
+    "The released configuration uses one set of intrinsics for all images: fx = fy = 185, cx = 128, cy = 72 at 256x144.",
+    "`eval_depth_completion.py` divides the metric sums by the number of listed images, including images for which depth completion fails. No image failed in the recorded run.",
+    "The per-image metrics are in `exp-000/computed_errors.csv` of each split. Its columns `Delta 1.25`, `Delta 1.25^2` and `Delta 1.25^3` contain δ1.05, δ1.10 and δ1.25.",
+    "The eval stage takes 12 min for real-known, 9 min for real-novel and 45 min each for syn-known and syn-novel. `depth2depth` runs on the CPU.",
+    "The weights of ClearGrasp retrained on TransCG (TransCG paper, arXiv 2202.08471, Table II) are not released."
+  ]
+}

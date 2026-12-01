@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "fgc-graspnet",
+  "family": "parallel_jaw",
+  "method": "FGC-GraspNet",
+  "paper": {
+    "title": "Hybrid Physical Metric For 6-DoF Grasp Pose Detection",
+    "venue": "ICRA 2022",
+    "url": "https://arxiv.org/abs/2206.11141"
+  },
+  "code": {
+    "repository": "https://github.com/luyh20/FGC-GraspNet",
+    "commit": "dedc17ced937b00d81d9dde7c34a1a4de982c0c9",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "FGC-GraspNet, RealSense, HPM",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1Y-CWHr_eZDoZm3XJocrUJq1SA5tfrONX/view?usp=sharing",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), hybrid physical metric (HPM) of `test.py`, collision filter on",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Results table of the paper, RealSense, HPM",
+      "headline": {
+        "label": "test seen HPM mAP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 49.68,
+        "measured": 47.74
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "HPM mAP", "unit": "%", "higher_is_better": true, "reported": 49.68, "measured": 47.74},
+        {"setting": "test seen, collision filter on", "metric": "HPM AP0.3", "unit": "%", "higher_is_better": true, "reported": 53.06, "measured": 50.08},
+        {"setting": "test seen, collision filter on", "metric": "HPM AP0.7", "unit": "%", "higher_is_better": true, "reported": 33.73, "measured": 31.71},
+        {"setting": "test similar, collision filter on", "metric": "HPM mAP", "unit": "%", "higher_is_better": true, "reported": 40.09, "measured": 39.93},
+        {"setting": "test similar, collision filter on", "metric": "HPM AP0.3", "unit": "%", "higher_is_better": true, "reported": 38.40, "measured": 38.17},
+        {"setting": "test similar, collision filter on", "metric": "HPM AP0.7", "unit": "%", "higher_is_better": true, "reported": 23.31, "measured": 23.22},
+        {"setting": "test novel, collision filter on", "metric": "HPM mAP", "unit": "%", "higher_is_better": true, "reported": 26.01, "measured": 26.01},
+        {"setting": "test novel, collision filter on", "metric": "HPM AP0.3", "unit": "%", "higher_is_better": true, "reported": 17.37, "measured": 17.30},
+        {"setting": "test novel, collision filter on", "metric": "HPM AP0.7", "unit": "%", "higher_is_better": true, "reported": 5.03, "measured": 5.04}
+      ]
+    },
+    {
+      "name": "FGC-GraspNet, RealSense, AP",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1Y-CWHr_eZDoZm3XJocrUJq1SA5tfrONX/view?usp=sharing",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": null,
+        "measured": 56.33
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 56.33},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 68.46},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 45.58},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 50.69},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 62.62},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 39.36},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 21.60},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 27.01},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 10.00}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.08,
+    "time": "test.py about 5 h per run with two runs, evaluation about 9 min per run on the CPU"
+  },
+  "deviations": [
+    "HPM values from `test.py --hpm_match_view`, an option added by `code.patch`. The option calls `match_grasp_view_and_label` before `pred_decode` and leaves the predictions unchanged.",
+    "Batch size 1 (`test.sh`: 3).",
+    "Python 3.8, PyTorch 1.13.1, Open3D 0.17 and NumPy 1.23 (repository README: Python 3.6.13, PyTorch 1.8.1, Open3D 0.8). `code.patch` replaces `torch._six.container_abcs` with `collections.abc` and ports the `knn` operator from the THC API to the CUDA caching allocator of PyTorch.",
+    "The collision filter reads the workspace point cloud that the DataLoader worker returns. The official implementation reads the frame a second time in the main loop."
+  ],
+  "notes": [
+    "The AP entry is evaluated with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`).",
+    "Without `--hpm_match_view`, `pred_decode` keeps four HPM labels per grasp. With the option, each grasp has one label.",
+    "Both entries use the grasps that `test.py` keeps after NMS (3 cm, 30°) and the collision filter (voxel size 0.01, approach distance 0.05, threshold 0.01).",
+    "`code.patch` adds the option `--dump_dir` to `test.py`, which saves the grasps of each frame as a float32 array of shape (G, 17).",
+    "`test.py` sets no seed.",
+    "The repository has no license file. Its `pointnet2` operators carry the MIT notice of votenet.",
+    "`peak_gpu_memory_gb` is the peak memory allocated by PyTorch in GiB."
+  ]
+}

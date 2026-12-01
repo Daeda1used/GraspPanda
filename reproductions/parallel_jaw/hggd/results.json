@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "hggd",
+  "family": "parallel_jaw",
+  "method": "HGGD",
+  "paper": {
+    "title": "Efficient Heatmap-Guided 6-Dof Grasp Detection in Cluttered Scenes",
+    "venue": "RA-L 2023",
+    "url": "https://arxiv.org/abs/2403.18546"
+  },
+  "code": {
+    "repository": "https://github.com/THU-VCLab/HGGD",
+    "commit": "69580ffefc70247e982f08f3d80d619561919b5e",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "HGGD, RealSense",
+      "weights": "released",
+      "weights_source": "https://cloud.tsinghua.edu.cn/d/e3edfc2c8b114513b7eb/",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table II of the paper (arXiv 2403.18546), RealSense, equal to the row \"In repo\" in the README of the official implementation",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 64.45,
+        "measured": 63.77
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 64.45, "measured": 63.77},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 72.12},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 60.40},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 53.59, "measured": 52.97},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 63.41},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 45.25},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 24.59, "measured": 24.24},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 30.05},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.19}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.36,
+    "time": "infer 4.2 h, score 3 min per split (CPU, 4 workers)"
+  },
+  "deviations": [
+    "Scenes 100-189 in one run (`test_graspnet.sh`: scenes 100-129). The other arguments of `test_graspnet.sh` are unchanged, except `--description` and the added `--logdir`, which name the log.",
+    "Evaluation with the GraspPanda evaluator. `code.patch` adds `HGGD_SKIP_EVAL`, which skips the customgraspnetAPI evaluation at the end of `test_graspnet.py`. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "`test_graspnet.py` applies its collision filter and NMS before it writes the predictions.",
+    "`infer` reads the preprocessed labels of the official implementation: `dataset_realsense.7z`, 1,208,634,206 bytes, SHA-256 `c311dde51510d448041af06e92a82ae6f5cade873287a95fbd23bd7d1d5c90ae`.",
+    "The README of the official implementation lists a second RealSense row, \"In paper\", with 59.36 / 51.20 / 22.17 AP on test seen / test similar / test novel."
+  ]
+}

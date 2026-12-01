@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "granet",
+  "family": "parallel_jaw",
+  "method": "GraNet",
+  "paper": {
+    "title": "GraNet: A Multi-Level Graph Network for 6-DoF Grasp Pose Generation in Cluttered Scenes",
+    "venue": "IROS 2023",
+    "url": "https://arxiv.org/abs/2312.03345"
+  },
+  "code": {
+    "repository": "https://github.com/wang-h-w/GraNet",
+    "commit": "d9992e16defd648bd33f4b971926ec1fc8ae3e69",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "GraNet, RealSense",
+      "weights": "released",
+      "weights_source": "https://1drv.ms/u/s!An9egoqCQNjfkitDc51eUs_iFENG?e=yu2NvH (GraNet-unsort.zip, logs/granet_realsense/checkpoint.tar)",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table I of the paper, RealSense",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 43.33,
+        "measured": 43.15
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 43.33, "measured": 43.15},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 52.56, "measured": 52.33},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 34.03, "measured": 33.88},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 39.98, "measured": 39.90},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 48.66, "measured": 48.47},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 32.00, "measured": 31.92},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 14.90, "measured": 14.84},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 18.66, "measured": 18.60},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 7.76, "measured": 6.66}
+      ]
+    },
+    {
+      "name": "GraNet, Kinect",
+      "weights": "released",
+      "weights_source": "https://1drv.ms/u/s!An9egoqCQNjfkitDc51eUs_iFENG?e=yu2NvH (GraNet-unsort.zip, logs/granet_kinect/checkpoint.tar)",
+      "benchmark": "GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table I of the paper, Kinect",
+      "headline": {
+        "label": "test seen AP (%), Kinect, collision filter on",
+        "higher_is_better": true,
+        "reported": 41.48,
+        "measured": 41.35
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 41.48, "measured": 41.35},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 49.84, "measured": 49.52},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 33.86, "measured": 33.73},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 35.29, "measured": 35.08},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 43.15, "measured": 42.87},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 26.89, "measured": 26.69},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 11.57, "measured": 11.43},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 14.31, "measured": 14.18},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 5.24, "measured": 5.24}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.45,
+    "time": "inference about 8 h per camera, evaluation about 10 min per split on the CPU"
+  },
+  "deviations": [
+    "Python 3.9, PyTorch 2.1.2 and DGL 1.1.3 (repository README: Python 3.7, PyTorch 1.7.1, DGL 0.7.2). `code.patch` renames `DGLHeteroGraph` to `DGLGraph`, replaces `torch._six.container_abcs` with `collections.abc` and ports the `knn` operator from the THC API to the CUDA caching allocator of PyTorch.",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`). The official implementation calls graspnetAPI at the end of `test_granet.py`. `code.patch` adds the variable `GRANET_SKIP_EVAL`, which skips that call."
+  ],
+  "notes": [
+    "The released weights require the code of `GraNet-unsort.zip`, the archive that the repository README links.",
+    "The collision filter runs with threshold 0.01, the default of `test_granet.py`. `command_test.sh` passes no threshold.",
+    "`code.patch` applies to the code of the archive. The clone of the repository is not executed.",
+    "For each camera, `logs/granet_<camera>/checkpoint.tar` is identical to `checkpoints/checkpoint9.tar` of the archive, the weights of epoch 10. The `weights` stage verifies both files.",
+    "The repository and the code of the archive each carry an MIT `LICENSE`. The README of the archive is a copy of the graspnet-baseline README and keeps its statement that the code is free for non-commercial use.",
+    "`dataset/graspnet_dataset_objectness.py` derives from the dataset code of graspnet-baseline, which is licensed for non-commercial research use. The header of `code.patch` carries this notice and the MIT notice of the archive.",
+    "`peak_gpu_memory_gb` is the peak that `nvidia-smi` reports during RealSense inference."
+  ]
+}

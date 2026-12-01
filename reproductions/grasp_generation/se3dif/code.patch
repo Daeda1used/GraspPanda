@@ -1,0 +1,19 @@
+diff --git a/se3dif/utils/directory_utils.py b/se3dif/utils/directory_utils.py
+index f036141..27f17f5 100644
+--- a/se3dif/utils/directory_utils.py
++++ b/se3dif/utils/directory_utils.py
+@@ -6,12 +6,12 @@ base_dir = os.path.abspath(os.path.dirname(__file__)+'../../../')
+ ## Set root directory
+ root_directory = os.path.abspath(os.path.join(base_dir, '..'))
+ ## Set data directory
+-data_directory = os.path.abspath(os.path.join(root_directory, 'data'))
++data_directory = os.environ.get('SE3DIF_DATA', os.path.abspath(os.path.join(root_directory, 'data')))  # GP: data root from env
+ # Set directory for meshes regarding the simulation environment:
+ mesh_dir = os.path.join(base_dir, 'isaac_evaluation', 'grasp_sim', 'meshes')
+ 
+ def get_pretrained_models_src():
+-    directory = osp.join(data_directory,'models')
++    directory = os.environ.get('SE3DIF_MODELS', osp.join(data_directory,'models'))  # GP: weights dir from env
+     makedirs(directory)
+     return directory
+ 

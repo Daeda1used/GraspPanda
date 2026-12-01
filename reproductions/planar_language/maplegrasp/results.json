@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "maplegrasp",
+  "family": "planar_language",
+  "method": "MapleGrasp",
+  "paper": {
+    "title": "MapleGrasp: Mask-guided Feature Pooling for Language-driven Efficient Robotic Grasping",
+    "venue": "WACV 2026",
+    "url": "https://arxiv.org/abs/2506.06535"
+  },
+  "code": {
+    "repository": "https://github.com/vineet2104/MapleGrasp",
+    "commit": "c1b1f48e7ff24caaf39daa127d47d9469b93c7a1",
+    "license": "none found",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "MapleGrasp",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "OCID-VLG test set, multiple split",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires config/OCID-VLG/maplegrasp_multiple_r50.yaml and MapleGrasp weights, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table 2 of the paper",
+      "headline": null,
+      "results": [
+        {
+          "setting": "test",
+          "metric": "top-1 grasp accuracy (J@1)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 88.15,
+          "measured": null
+        },
+        {
+          "setting": "test",
+          "metric": "top-5 grasp accuracy (J@5)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.98,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": null,
+    "peak_gpu_memory_gb": null,
+    "time": null
+  },
+  "deviations": [],
+  "notes": [
+    "At c1b1f48 the repository contains the CROG configs and no MapleGrasp config.",
+    "train_maplegrasp.py reads its stage-1 and stage-2 switches from the config.",
+    "The paper trains for 32 epochs, about 8 h on one RTX 4090.",
+    "The README of the repository states the MIT license."
+  ]
+}

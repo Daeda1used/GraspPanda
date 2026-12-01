@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "cdm",
+  "family": "depth_restoration",
+  "method": "CDM",
+  "paper": {
+    "title": "Manipulation as in Simulation: Enabling Accurate Geometry Perception in Robots",
+    "venue": "ICLR 2026",
+    "url": "https://arxiv.org/abs/2509.02530"
+  },
+  "code": {
+    "repository": "https://github.com/ByteDance-Seed/manip-as-in-sim-suite",
+    "commit": "757b2ea26bcf7992c92ac80485d82b905e961850",
+    "license": "Apache-2.0",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "CDM-D435",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/depth-anything/camera-depth-model-d435/resolve/main/cdm_d435.ckpt",
+      "benchmark": "HAMMER, zero-shot, holed input",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the HAMMER evaluation code of the paper, which is not released.",
+      "measured_on": null,
+      "reported_source": "Table 1 of the paper, Holed input",
+      "headline": null,
+      "results": [
+        {
+          "setting": "HAMMER D435",
+          "metric": "L1",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0258,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER D435",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0404,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER D435",
+          "metric": "AbsRel",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0312,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER D435",
+          "metric": "δ0.5",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.9842,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER D435",
+          "metric": "δ1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.9951,
+          "measured": null
+        }
+      ]
+    },
+    {
+      "name": "CDM-L515",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/depth-anything/camera-depth-model-l515/resolve/main/cdm_l515.ckpt",
+      "benchmark": "HAMMER, zero-shot, holed input",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the HAMMER evaluation code of the paper, which is not released.",
+      "measured_on": null,
+      "reported_source": "Table 1 of the paper, Holed input",
+      "headline": null,
+      "results": [
+        {
+          "setting": "HAMMER L515",
+          "metric": "L1",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0156,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER L515",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.0297,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER L515",
+          "metric": "AbsRel",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.0229,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER L515",
+          "metric": "δ0.5",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.9754,
+          "measured": null
+        },
+        {
+          "setting": "HAMMER L515",
+          "metric": "δ1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.9919,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 5.7,
+    "time": "78-83 min per checkpoint for the eval stage on HAMMER test scenes 12 to 14"
+  },
+  "deviations": [
+    "Evaluation with `eval_hammer.py` of this repository. The official implementation contains inference code only (`cdm/infer.py`)."
+  ],
+  "notes": [
+    "The output of `eval_hammer.py` is not recorded as a measured value.",
+    "`eval_hammer.py` calls the model as `cdm/infer.py` does: holed input, depth above 25 m set to 0, input size 518, ViT-L.",
+    "Each checkpoint is evaluated on the depth of the three HAMMER sensors (`d435`, `l515`, `tof`). The three depths of a frame run as one batch.",
+    "Frames: sequences with objects. The default `SCENES` selects the HAMMER test scenes 12 to 14 with 9 sequences and 1,414 frames at 1088x832.",
+    "Mask: ground truth > 0 and prediction > 0 over the whole image, without a depth range. Each metric is the mean of its per-image values.",
+    "L1, RMSE, AbsRel and δ0.5 follow the definitions of PromptDA (arXiv 2412.14015, Table 6). δ0.5 and δ1 are the shares of pixels with max(d/d*, d*/d) below 1.25^0.5 and 1.25.",
+    "δ0.5 and δ1 are fractions between 0 and 1, as in Table 1 of the paper.",
+    "The raw sensor depth is evaluated with the same metrics over ground truth > 0 and raw depth > 0.",
+    "xformers is not installed in the conda environment. The DINOv2 layers use standard attention."
+  ]
+}

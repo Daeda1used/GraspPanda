@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "dexgraspnet2",
+  "family": "dexterous",
+  "method": "DexGraspNet 2.0",
+  "paper": {
+    "title": "DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes",
+    "venue": "CoRL 2024",
+    "url": "https://arxiv.org/abs/2410.23004"
+  },
+  "code": {
+    "repository": "https://github.com/PKU-EPIC/DexGraspNet2",
+    "commit": "26ecd76121e3c8218ad53db9840cf34f6b81b076",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "DexGraspNet 2.0, GraspNet-1Billion objects",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0",
+      "benchmark": "DexGraspNet 2.0 benchmark, GraspNet-1Billion objects, Dense, Random and Loose test scenes, Isaac Gym lift test of the top-scored grasp per view",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-12-01",
+      "reported_source": "Table 1 of the paper",
+      "headline": {"label": "GraspNet-1Billion objects, Dense, success rate (%)", "higher_is_better": true, "reported": 90.6, "measured": 87.7},
+      "results": [
+        {"setting": "GraspNet-1Billion objects, Dense", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 90.6, "measured": 87.7},
+        {"setting": "GraspNet-1Billion objects, Random", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 83.7, "measured": 77.2},
+        {"setting": "GraspNet-1Billion objects, Loose", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 73.2, "measured": 65.1}
+      ]
+    },
+    {
+      "name": "DexGraspNet 2.0, ShapeNet objects",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0",
+      "benchmark": "DexGraspNet 2.0 benchmark, ShapeNet objects, ACRONYM Dense, Random and Loose test scenes, Isaac Gym lift test of the top-scored grasp per view",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires the surface_points_1000.npy files of the ACRONYM objects, which the DexGraspNet 2.0 dataset does not include.",
+      "measured_on": null,
+      "reported_source": "Table 1 of the paper",
+      "headline": null,
+      "results": [
+        {"setting": "ShapeNet objects, Dense", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 81.0, "measured": null},
+        {"setting": "ShapeNet objects, Random", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 85.4, "measured": null},
+        {"setting": "ShapeNet objects, Loose", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 74.2, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "prediction 4.6 min per scene on average (3.0 to 6.5 min), Isaac Gym test about 50 s per scene with two evaluator processes"
+  },
+  "deviations": [
+    "Headless Isaac Gym simulation without a graphics device (released: the index of the compute device). code.patch changes src/utils/simulator/isaacgym_simulator.py.",
+    "pytorch3d 0.7.4 (README: 0.7.5).",
+    "MinkowskiEngine 0.5.4 built with CUDA 11.8 against torch 2.0.1+cu117 (README: CUDA 11.7).",
+    "numpy 1.23.5 (README: 1.23.0).",
+    "diffusers 0.27.2 (README: default branch of the diffusers repository).",
+    "TorchSDF at 3f3f83d and torchprimitivesdf at c65aae4 (README: default branches).",
+    "The README step 'compute edges' (src/preprocess/compute_edges.py --dataset graspnet) is not run for the GraspNet-1Billion test scenes. The network input is computed from the realsense/edge_gt maps of the released scenes (256 per scene).",
+    "The predict stage calls src/eval/predict_dexterous.py once per scene (--scene_num 1) on the GPU in CUDA_VISIBLE_DEVICES, with the other arguments of predict_dexterous_all.py. That launcher gives each process 6 (Dense) or 12 (Random, Loose) scenes, by default two processes on each of eight GPUs. predict_dexterous.py seeds once per process, and the random draws differ from those of the launcher.",
+    "The Dense, Random and Loose success rates average over 90, 177 and 172 scenes (paper, App. C.4, Table 10: 90, 180 and 180). 11 test scenes have no network input.",
+    "The ACRONYM test scenes of the dataset contain 89 of the 90 Random scenes of the paper."
+  ],
+  "notes": [
+    "11 of the 450 GraspNet-1Billion test scenes have no network input: 8 Loose scenes (0235, 0240, 0246, 0309, 0346, 0347, 0362, 0364) and 3 Random scenes (9540, 9745, 9760). Their object masks (realsense/label_gt) are empty in some views, and src/preprocess/compute_network_input.py stops at the first such view with 'ValueError: zero-size array to reduction operation minimum which has no identity'. predict_dexterous.py skips these scenes, and print_dexterous_results.py averages over the scenes with results.",
+    "The evaluation of ShapeNet objects reads data/acronym/meshes/pc/<object>/surface_points_1000.npy for its collision check. acronym.tar.gz contains the object meshes under acronym/meshes/models and no such file (issue #9 of PKU-EPIC/DexGraspNet2).",
+    "scene_random_42 of the ACRONYM test scenes is not part of the dataset (issue #12 of PKU-EPIC/DexGraspNet2).",
+    "The repository has no license file. Its README states: 'This work and the dataset are licensed under CC BY-NC 4.0.'"
+  ]
+}

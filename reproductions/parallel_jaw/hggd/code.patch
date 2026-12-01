@@ -1,0 +1,11 @@
+diff --git a/test_graspnet.py b/test_graspnet.py
+index aaac38b..cb01c8f 100644
+--- a/test_graspnet.py
++++ b/test_graspnet.py
+@@ -395,4 +395,5 @@ if __name__ == '__main__':
+     logging.getLogger('').addHandler(console)
+ 
+     inference()
+-    evaluate()
++    if not os.environ.get('HGGD_SKIP_EVAL'):  # GraspPanda: scored by GraspPanda's evaluator instead (run.sh score)
++        evaluate()

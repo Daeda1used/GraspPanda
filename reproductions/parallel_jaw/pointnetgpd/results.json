@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "pointnetgpd",
+  "family": "parallel_jaw",
+  "method": "PointNetGPD (GraspNet-1Billion authors' revision)",
+  "paper": {
+    "title": "PointNetGPD: Detecting Grasp Configurations from Point Sets",
+    "venue": "ICRA 2019",
+    "url": "https://arxiv.org/abs/1809.06267"
+  },
+  "code": {
+    "repository": "https://github.com/graspnet/PointNetGPD_revised",
+    "commit": "d9d47f6315b44b8c3f87d42f43f798b51526006c",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "PointNetGPD, RealSense",
+      "weights": "released",
+      "weights_source": "https://github.com/graspnet/PointNetGPD_revised/blob/d9d47f6315b44b8c3f87d42f43f798b51526006c/assets/learned_models/main_lr_5.model",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (model-free filter of `inference.py`)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 25.96,
+        "measured": 6.38
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 25.96, "measured": 6.38},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 33.01, "measured": 8.68},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 15.37, "measured": 2.10},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 22.68, "measured": 8.40},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 29.15, "measured": 11.98},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 10.76, "measured": 1.68},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 9.23, "measured": 2.88},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 9.89, "measured": 3.56},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 2.74, "measured": 0.65}
+      ]
+    },
+    {
+      "name": "PointNetGPD, Kinect",
+      "weights": "released",
+      "weights_source": "https://github.com/graspnet/PointNetGPD_revised/blob/d9d47f6315b44b8c3f87d42f43f798b51526006c/assets/learned_models/main_lr_5.model",
+      "benchmark": "GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (model-free filter of `inference.py`)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.",
+      "headline": {
+        "label": "test seen AP (%), Kinect, collision filter on",
+        "higher_is_better": true,
+        "reported": 27.59,
+        "measured": 7.93
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.59, "measured": 7.93},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 34.21, "measured": 10.31},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 17.83, "measured": 3.79},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 24.38, "measured": 9.15},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 30.84, "measured": 12.70},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 12.83, "measured": 2.74},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 10.66, "measured": 3.14},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 11.24, "measured": 3.82},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 3.21, "measured": 1.14}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "inference with 5 processes 6.7 h for RealSense and about 9 h for Kinect, filter and evaluation about 15 min on the CPU"
+  },
+  "deviations": [
+    "`code.patch` turns the dataset root, the camera, the dump folder, the model, the GPU and the scene range of `inference.py` into arguments with the original values as defaults. It adds frame shards and skips frames that exist.",
+    "The network runs under `no_grad` in chunks of 32 crops. The grasps are saved as float32 arrays of shape (G, 17).",
+    "`code.patch` removes the unused import `from model.dataset import *`, which requires python-pcl.",
+    "Grasps whose rotation columns deviate from unit length by more than 1e-5 are removed before the evaluation: 3.1e-4 of the RealSense grasps and 4.8e-5 of the Kinect grasps. graspnetAPI 1.2.11 and the GraspPanda evaluator reject such grasps.",
+    "PyTorch 1.13.1, NumPy 1.23.5 and Open3D 0.17.0 (repository: versions not pinned).",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "The code is graspnet/PointNetGPD_revised, the revision of PointNetGPD by the GraspNet-1Billion authors.",
+    "`main_lr_5.model` is the classifier that `inference.py` loads. The repository contains nine trained classifiers.",
+    "`inference.py` samples 2,000 grasp candidates per frame in Darboux frames.",
+    "The collision filter is the model-free filter of `inference.py` with voxel size 0.005, approach distance 0.03 and threshold 0.01.",
+    "`inference.py` writes the width 0.08 m for every grasp. The grasp score is `softmax[:, 1]` of the three-class output of the classifier.",
+    "Point sampling in `inference.py` is unseeded. Results vary between runs.",
+    "The repository has no license file. The original PointNetGPD repository (lianghongzhuo/PointNetGPD) is under the MIT license.",
+    "GPU memory: about 0.8 GB per inference process, of which PyTorch allocates 0.21 GiB with chunks of 32 crops."
+  ]
+}

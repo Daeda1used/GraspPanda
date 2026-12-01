@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "id": "swindrnet",
+  "family": "depth_restoration",
+  "method": "SwinDRNet",
+  "paper": {
+    "title": "Domain Randomization-Enhanced Depth Simulation and Restoration for Perceiving and Grasping Specular and Transparent Objects",
+    "venue": "ECCV 2022",
+    "url": "https://arxiv.org/abs/2208.03792"
+  },
+  "code": {
+    "repository": "https://github.com/PKU-EPIC/DREDS",
+    "commit": "1b0ac3091dbf0af91a48ce28d000fb4e2fe31350",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "SwinDRNet",
+      "weights": "released",
+      "weights_source": "https://mirrors.pku.edu.cn/dl-release/DREDS_ECCV2022/checkpoint/SwinDRNet/models/model.pth",
+      "benchmark": "STD-CatKnown, STD-CatNovel, DREDS-CatKnown test split and DREDS-CatNovel, all objects",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 2 of the paper",
+      "headline": {
+        "label": "STD-CatKnown, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.015,
+        "measured": 0.01499971654266119
+      },
+      "results": [
+        {
+          "setting": "STD-CatKnown",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.015,
+          "measured": 0.01499971654266119
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.013,
+          "measured": 0.012797944247722626
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.008,
+          "measured": 0.008464515209197998
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.66,
+          "measured": 96.66008949279785
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.03,
+          "measured": 99.03237223625183
+        },
+        {
+          "setting": "STD-CatKnown",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.92,
+          "measured": 99.91673827171326
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.025,
+          "measured": 0.024452103301882744
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.033,
+          "measured": 0.03280404955148697
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.017,
+          "measured": 0.01731717772781849
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.55,
+          "measured": 81.5550684928894
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 93.1,
+          "measured": 93.10534000396729
+        },
+        {
+          "setting": "STD-CatNovel",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.84,
+          "measured": 99.84469413757324
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.01,
+          "measured": 0.009685800410807133
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.008,
+          "measured": 0.007816425524652004
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.005,
+          "measured": 0.005154137499630451
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.04,
+          "measured": 98.04199934005737
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.62,
+          "measured": 99.6167540550232
+        },
+        {
+          "setting": "DREDS-CatKnown test",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.98,
+          "measured": 99.9815285205841
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.022,
+          "measured": 0.021527232602238655
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.034,
+          "measured": 0.03357577696442604
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.013,
+          "measured": 0.01278019230812788
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.9,
+          "measured": 81.8942129611969
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.18,
+          "measured": 92.18083024024963
+        },
+        {
+          "setting": "DREDS-CatNovel",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.39,
+          "measured": 98.38956594467163
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.8,
+    "time": "2.1 h for the eval stage on the four test sets at batch size 2"
+  },
+  "deviations": [
+    "Batch size 2 (`inference.py` default: 64).",
+    "`--train_data_path` set to the test path. The trainer builds a training loader, which the evaluation does not read.",
+    "PyTorch 1.13.1 with CUDA 11.7 (repository requirements: PyTorch 1.7.1).",
+    "`code.patch`: `inference.py` keeps a `CUDA_VISIBLE_DEVICES` value that is already set. The official implementation sets it to `0`.",
+    "`code.patch`: `trainer.py` loads the checkpoint with `map_location=\"cpu\"`. The official implementation loads it onto the GPU."
+  ],
+  "notes": [
+    "The DREDS-CatKnown test archive contains 19,318 frames (paper and repository README: 19,380).",
+    "The loader drops the last incomplete batch. Batch size 2 evaluates every frame. Batch size 64 omits 20 frames of STD-CatNovel, 36 of STD-CatKnown and 54 of the DREDS-CatKnown test split.",
+    "The values are those of the `instance` block of `result.txt`: metrics over object pixels at 126x224, averaged per frame. At batch size 2 they do not depend on the frame order.",
+    "`inference.py` prints the δ values as fractions. The recorded values are in percent, as in the paper.",
+    "`inference.py` restores the AdamW optimizer state (about 1.2 GB) on the GPU together with the weights (about 0.6 GB).",
+    "The peak GPU memory of 2.8 GiB is measured at batch size 2 with the PyTorch allocator limited to 2.5 GiB per process. `run.sh` sets no limit.",
+    "The repository contains no ClearGrasp loader or evaluation script for Table 4 of the paper (ClearGrasp real-known and real-novel).",
+    "The repository has no license file at the pinned commit. Its README licenses the work and the dataset under CC BY-NC 4.0, which excludes commercial use."
+  ]
+}

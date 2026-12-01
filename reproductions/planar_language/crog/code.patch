@@ -1,0 +1,63 @@
+diff --git a/engine/crog_engine.py b/engine/crog_engine.py
+index 1062621..9b94798 100644
+--- a/engine/crog_engine.py
++++ b/engine/crog_engine.py
+@@ -37,6 +37,8 @@ def train_with_grasp(train_loader, model, optimizer, scheduler, scaler, epoch, a
+     model.train()
+     time.sleep(2)
+     end = time.time()
++    # gradient accumulation: CROG_ACCUM_STEPS micro-batches per optimizer step (1 = official behaviour)
++    accum = int(os.environ.get("CROG_ACCUM_STEPS", "1"))
+ 
+     # size_list = [320, 352, 384, 416, 448, 480, 512]
+     # idx = np.random.choice(len(size_list))
+@@ -76,12 +78,14 @@ def train_with_grasp(train_loader, model, optimizer, scheduler, scaler, epoch, a
+         ins_mask_target = target[0]
+ 
+         # backward
+-        optimizer.zero_grad()
+-        scaler.scale(loss).backward()
+-        if args.max_norm:
+-            torch.nn.utils.clip_grad_norm_(model.parameters(), args.max_norm)
+-        scaler.step(optimizer)
+-        scaler.update()
++        if i % accum == 0:
++            optimizer.zero_grad()
++        scaler.scale(loss / accum).backward()
++        if (i + 1) % accum == 0 or i + 1 == len(train_loader):
++            if args.max_norm:
++                torch.nn.utils.clip_grad_norm_(model.parameters(), args.max_norm)
++            scaler.step(optimizer)
++            scaler.update()
+ 
+         # metric
+         iou, pr5 = trainMetricGPU(ins_mask_pred, ins_mask_target, 0.35, 0.5)
+@@ -400,6 +404,8 @@ def inference_with_grasp(test_loader, model, args):
+     num_correct_grasps = [0, 0]
+     num_total_grasps = [0, 0]
+     
++    # analysis only: CROG_DUMP=<file> pickles every sample's top-5 predicted grasps and its GT grasps (default off)
++    dump = [] if os.environ.get("CROG_DUMP") else None
+     tbar = tqdm(test_loader, desc='Inference:', ncols=100)
+     for cnt, data in enumerate(tbar):
+         
+@@ -516,6 +522,9 @@ def inference_with_grasp(test_loader, model, args):
+             iou = np.sum(inter) / (np.sum(union) + 1e-6)
+             iou_list.append(iou)
+             
++            if dump is not None:
++                g5, _ = detect_grasps(grasp_qua_mask_pred, grasp_sin_mask_pred, grasp_cos_mask_pred, grasp_wid_mask_pred, 5)
++                dump.append({"pred5": np.array(g5, copy=True), "gt": np.array(grasp_target, copy=True), "iou": float(iou)})  # copy: calculate_jacquard_index edits the GT in place
+             # Calculate grasp configurations
+             for i in range(len(num_grasps)):
+                 num_g = num_grasps[i]
+@@ -535,6 +544,9 @@ def inference_with_grasp(test_loader, model, args):
+     J_index = [0, 0]
+     for i in range(len(num_grasps)):
+         J_index[i] = num_correct_grasps[i]/num_total_grasps[i]
++    if dump is not None:
++        import pickle
++        pickle.dump(dump, open(os.environ["CROG_DUMP"], "wb"))
+             
+     iou_list = np.stack(iou_list)
+     iou_list = torch.from_numpy(iou_list).to(image.device)

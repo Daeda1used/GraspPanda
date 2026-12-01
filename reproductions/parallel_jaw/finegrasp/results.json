@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "finegrasp",
+  "family": "parallel_jaw",
+  "method": "FineGrasp",
+  "paper": {
+    "title": "FineGrasp: Towards Robust Grasping for Delicate Objects",
+    "venue": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2507.05978"
+  },
+  "code": {
+    "repository": "https://github.com/HorizonRobotics/robo_orchard_lab",
+    "commit": "221ec0e1030b1fa0a57a3d92c22e8603f4419c93",
+    "license": "Apache-2.0",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "FineGrasp, RealSense",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/HorizonRobotics/FineGrasp/blob/main/finegrasp_pipeline/model.safetensors",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames)",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "unavailable",
+      "status_note": "Requires the per-frame normal maps read by the dataset loader of the official implementation, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table I of the paper (arXiv 2507.05978), rows \"FineGrasp\" and \"FineGrasp + CD\"",
+      "headline": null,
+      "results": [
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 71.67, "measured": null},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.83, "measured": null},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.40, "measured": null},
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 73.71, "measured": null},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 64.56, "measured": null},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 28.14, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": null,
+    "peak_gpu_memory_gb": null,
+    "time": null
+  },
+  "deviations": [],
+  "notes": [
+    "The dataset loader of the official implementation (`robo_orchard_lab/dataset/graspnet1b/ecograsp1b_dataset.py`) reads one normal map per frame from `normal/<frame>.npy`.",
+    "The released weights are `finegrasp_pipeline/model.safetensors` of the model repository https://huggingface.co/HorizonRobotics/FineGrasp, SHA-256 `30c1f335567dcd726c11fb60249da65e26cc92c2f82928a4e4123ac235b38f79`.",
+    "The library method FineGrasp runs the released weights with normal maps from the estimator of the paper (equation 5). The model zoo lists its results.",
+    "License: Apache-2.0. The FineGrasp metafile of the library (`configs/finegrasp/metafile.yaml`) records that the FineGrasp sources derive from EconomicGrasp and GraspNet-baseline. The license of GraspNet-baseline permits non-commercial research use only."
+  ]
+}

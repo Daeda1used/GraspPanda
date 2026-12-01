@@ -1,0 +1,75 @@
+diff --git a/dataset/graspnet_dataset.py b/dataset/graspnet_dataset.py
+index 713d994..2034d7f 100644
+--- a/dataset/graspnet_dataset.py
++++ b/dataset/graspnet_dataset.py
+@@ -9,7 +9,7 @@ import scipy.io as scio
+ from PIL import Image
+ 
+ import torch
+-from torch._six import container_abcs
++import collections.abc as container_abcs  # patch: torch._six was removed in torch 1.13
+ from torch.utils.data import Dataset
+ from tqdm import tqdm
+ 
+diff --git a/knn/src/cuda/vision.h b/knn/src/cuda/vision.h
+index 970267f..c212a47 100644
+--- a/knn/src/cuda/vision.h
++++ b/knn/src/cuda/vision.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ #include <torch/extension.h>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>  // patch: THC was removed in torch 1.11
+ 
+ void knn_device(float* ref_dev, int ref_width,
+     float* query_dev, int query_width,
+diff --git a/knn/src/knn.h b/knn/src/knn.h
+index 33367fd..7963094 100755
+--- a/knn/src/knn.h
++++ b/knn/src/knn.h
+@@ -3,8 +3,8 @@
+ 
+ #ifdef WITH_CUDA
+ #include "cuda/vision.h"
+-#include <THC/THC.h>
+-extern THCState *state;
++#include <c10/cuda/CUDACachingAllocator.h>  // patch: THC was removed in torch 1.11
++#include <c10/cuda/CUDAStream.h>
+ #endif
+ 
+ 
+@@ -30,7 +30,7 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+   if (ref.type().is_cuda()) {
+ #ifdef WITH_CUDA
+     // TODO raise error if not compiled with CUDA
+-    float *dist_dev = (float*)THCudaMalloc(state, ref_nb * query_nb * sizeof(float));
++    float *dist_dev = (float*)c10::cuda::CUDACachingAllocator::raw_alloc(ref_nb * query_nb * sizeof(float));
+ 
+     for (int b = 0; b < batch; b++)
+     {
+@@ -39,12 +39,12 @@ int knn(at::Tensor& ref, at::Tensor& query, at::Tensor& idx)
+       knn_device(ref_dev + b * dim * ref_nb, ref_nb, query_dev + b * dim * query_nb, query_nb, dim, k,
+       dist_dev, idx_dev + b * k * query_nb, c10::cuda::getCurrentCUDAStream());
+     }
+-    THCudaFree(state, dist_dev);
++    c10::cuda::CUDACachingAllocator::raw_delete(dist_dev);
+     cudaError_t err = cudaGetLastError();
+     if (err != cudaSuccess)
+     {
+         printf("error in knn: %s\n", cudaGetErrorString(err));
+-        THError("aborting");
++        AT_ERROR("aborting");
+     }
+     return 1;
+ #else
+diff --git a/test.py b/test.py
+index 37ff6dd..0e9c796 100644
+--- a/test.py
++++ b/test.py
+@@ -115,4 +115,5 @@ def evaluate():
+ 
+ if __name__=='__main__':
+     inference()
+-    evaluate()
++    if not os.environ.get('GP_SKIP_EVAL'):  # GraspPanda: scored by GraspPanda's evaluator instead (run.sh score)
++        evaluate()

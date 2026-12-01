@@ -1,0 +1,78 @@
+diff --git a/eval.py b/eval.py
+index 809901b..2981fdc 100644
+--- a/eval.py
++++ b/eval.py
+@@ -103,10 +103,12 @@ def main(args, i=0):
+ 
+     elif args.dataset_name == "grasp_anything":
+         
+-        train_dataset = GraspAnythingDataset(root=args.root, include_mask=True, 
++        train_dataset = GraspAnythingDataset(root=args.root, include_mask=True, crop_size=1024,  # fix: was the 224 default (GT is in 1024 px, issue #7)
++                                             
+                                              random_rotate=False, random_zoom=False,
+                                              start=0.0, end=0.9, seen=True)
+-        test_dataset = GraspAnythingDataset(root=args.root, include_mask=True, 
++        test_dataset = GraspAnythingDataset(root=args.root, include_mask=True, crop_size=1024,  # fix: was the 224 default (GT is in 1024 px, issue #7)
++                                             
+                                             random_rotate=False, random_zoom=False,
+                                             start=0.9, end=1.0, seen=False)
+ 
+@@ -164,6 +166,9 @@ def main(args, i=0):
+         
+         for idx, data in enumerate(test_loader):
+             images, masks, grasps, didx, rot, zoom_factor = data
++            # the loader returns 1-element tensors; GraspRectangles.rotate needs scalars (np.dot fails on a
++            # (2,2,1) rotation matrix otherwise), so the released script stops at the first sample
++            didx, rot, zoom_factor = didx.item(), rot.item(), zoom_factor.item()
+             images = images.to(args.device)    
+             masks = masks.to(args.device)
+             grasps = [g.to(args.device) for g in grasps]
+diff --git a/train.py b/train.py
+index 7ee40ad..2e61345 100644
+--- a/train.py
++++ b/train.py
+@@ -173,10 +173,12 @@ def main(args):
+                                        start=0.9, end=1.0, seen=False, train=False)
+     
+     elif args.dataset_name == "grasp_anything":
+-        train_dataset = GraspAnythingDataset(root=args.root, include_mask=True, 
++        train_dataset = GraspAnythingDataset(root=args.root, include_mask=True, crop_size=1024,  # fix: was the 224 default (GT is in 1024 px, issue #7)
++                                             
+                                              random_rotate=False, random_zoom=False,
+                                              start=0.0, end=0.9, seen=args.seen, train=True)
+-        test_dataset = GraspAnythingDataset(root=args.root, include_mask=True, 
++        test_dataset = GraspAnythingDataset(root=args.root, include_mask=True, crop_size=1024,  # fix: was the 224 default (GT is in 1024 px, issue #7)
++                                             
+                                             random_rotate=False, random_zoom=False,
+                                             start=0.9, end=1.0, seen=False, train=False)
+             
+@@ -214,6 +216,8 @@ def main(args):
+     for epoch in range(start_epoch, args.epochs):
+         
+         t_progress = TrainProgress(train_loader, epoch)
++        # gradient accumulation: GRASPSAM_ACCUM_STEPS micro-batches per optimizer step (1 = official behaviour)
++        accum = int(os.environ.get("GRASPSAM_ACCUM_STEPS", "1"))
+         for i, data in enumerate(train_loader):
+             images, masks, grasps, _, _, _ = data
+         
+@@ -225,15 +229,17 @@ def main(args):
+             targets["masks"] = masks
+             targets["grasps"] = grasps          
+             
+-            optimizer.zero_grad()
++            if i % accum == 0:
++                optimizer.zero_grad()
+             
+             grasp_pred, mask_pred = model.total_forward(imgs=images, targets=targets)
+ 
+             lossd = model.compute_loss(grasp_pred, mask_pred, targets, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0)
+             loss = lossd["loss"]
+-            loss.backward()
++            (loss / accum).backward()
+ 
+-            optimizer.step()
++            if (i + 1) % accum == 0 or i + 1 == len(train_loader):
++                optimizer.step()
+             
+             t_progress.progress_update(lossd, args.batch_size)
+             if i % args.print_freq == 0:

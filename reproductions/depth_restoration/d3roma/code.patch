@@ -1,0 +1,21 @@
+diff --git a/data/stereo_datasets.py b/data/stereo_datasets.py
+index 2e0b40b..7987b31 100644
+--- a/data/stereo_datasets.py
++++ b/data/stereo_datasets.py
+@@ -372,11 +372,15 @@ class ActiveStereoDataset(StereoDataset):
+         
+         self.is_test = not (split == "train")
+ 
++    def __len__(self):
++        # rgb_list, not image_list: STD has no IR pair, and __getitem__ below already handles an empty image_list
++        return len(self.rgb_list)
++
+     def __getitem__(self, index):
+         # result = super().__getitem__(index)
+         # assert tuple(result["normalized_disp"].shape[-2:]) == tuple(self.image_size)
+         # index = 22949 # DEBUG
+-        index = index % len(self.image_list)
++        index = index % len(self.rgb_list)
+         disp = self.disparity_reader(self.disparity_list[index])
+         if isinstance(disp, tuple):
+             disp, valid, min_disp, max_disp = disp

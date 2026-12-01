@@ -1,0 +1,90 @@
+diff --git a/scripts/se3_grasp_bce.py b/scripts/se3_grasp_bce.py
+index acd76bd..73fe052 100644
+--- a/scripts/se3_grasp_bce.py
++++ b/scripts/se3_grasp_bce.py
+@@ -1,3 +1,4 @@
++import os
+ import torch
+ import numpy as np
+ from models.orbitgrasp_unet import EquiformerUnet
+@@ -113,7 +114,16 @@ class OrbitGrasp:
+     def predict(self, feature_pcds, grasp_indices, spherical_harmonics):
+         self.net.eval()
+         with torch.no_grad():
+-            features = self.net(feature_pcds)
++            # (patch) ORBIT_CHUNK=k: run the network on k local clouds at a time instead of all of them in one
++            # forward. Each cloud is its own graph (own batch id: FPS pooling and radius graphs never cross
++            # clouds; RMS norm is per node; eval mode), so the per-node embeddings are the same; only the order
++            # in which FPS draws its random start points changes. Unset or 0 = upstream (one forward).
++            chunk = int(os.environ.get("ORBIT_CHUNK", "0"))
++            if chunk <= 0 or chunk >= len(feature_pcds):
++                embedding = self.net(feature_pcds).embedding
++            else:
++                embedding = torch.cat([self.net(feature_pcds[i:i + chunk]).embedding
++                                       for i in range(0, len(feature_pcds), chunk)], dim=0)
+             results_list = []
+             features_list = []
+ 
+@@ -121,7 +131,7 @@ class OrbitGrasp:
+             offsets = torch.cumsum(torch.tensor([0] + sizes[:-1]), dim=0).to(self.device)
+ 
+             for i, feature_pcd in enumerate(feature_pcds):
+-                cur_features = features.embedding[offsets[i]:offsets[i] + sizes[i]]
++                cur_features = embedding[offsets[i]:offsets[i] + sizes[i]]
+                 sh = spherical_harmonics[i].detach().float().to(self.device)
+                 grasp_coefficients = cur_features[grasp_indices[i]].squeeze(-1)
+                 results = torch.einsum('nk,nmk->nm', grasp_coefficients, sh).contiguous()
+diff --git a/scripts/test_grasp_single.py b/scripts/test_grasp_single.py
+index 36dd658..807e5c9 100644
+--- a/scripts/test_grasp_single.py
++++ b/scripts/test_grasp_single.py
+@@ -45,7 +45,9 @@ def grasp_test_random(initial_radius=0.035, max_allowed_points=800, min_allowed_
+     declutter_list = list()
+     point_sampler = FarthestSampler()
+ 
+-    for RUN in range(config_file['test']['RUN_TIMES']):
++    # (patch) ORBIT_RUN_IDS=i,j: run only these runs (seed = RUN + config seed, as in the loop), so runs can go to parallel processes
++    run_ids = [int(x) for x in os.environ['ORBIT_RUN_IDS'].split(',')] if os.environ.get('ORBIT_RUN_IDS') else range(config_file['test']['RUN_TIMES'])
++    for RUN in run_ids:
+         success_rate = 0
+         declutter_rate = 0
+         num_rounds = config_file['test']['NUM_ROUNDS']
+@@ -368,7 +370,16 @@ def grasp_test_random(initial_radius=0.035, max_allowed_points=800, min_allowed_
+                             if graspable:
+                                 best_grasp_pose = np.concatenate([poses, rotations])
+                                 break
++                            if not np.isfinite(score_list[best_pose_index]):
++                                # (patch) every candidate is -inf and the best one fails: upstream loops forever here
++                                # (argmax keeps returning the same index). Treat it as "no grasp", like the packed branch.
++                                best_grasp_pose = None
++                                break
+                             score_list[best_pose_index] = -np.inf
++                    if best_grasp_pose is None:
++                        print("no feasible grasp on this observation, skip")
++                        skip_time += 1
++                        continue
+ 
+                 else:
+ 
+@@ -451,6 +462,10 @@ def grasp_test_random(initial_radius=0.035, max_allowed_points=800, min_allowed_
+     avg_declutter_rate = sum(declutter_list) / len(declutter_list)
+ 
+     print('Average success', avg_success_rate, 'Average declutter', avg_declutter_rate)
++    if os.environ.get('ORBIT_RESULT'):  # (patch) per-run [GSR, DR] as json
++        import json
++        json.dump({'scene': scene, 'runs': record, 'run_ids': list(run_ids), 'seeds': [r + config_file['seed'] for r in run_ids]},
++                  open(os.environ['ORBIT_RESULT'], 'w'), indent=1)
+ 
+ 
+ def modify_vertical_offset(position_after_translation, rot, finger_positions, vertical_offset, z_thresh):
+@@ -590,6 +605,10 @@ if __name__ == '__main__':
+     config_path = Path(__file__).resolve().parent / "single_config.yaml"
+     # config_path = "./training_config.yaml"
+     config = load_config(config_path)
++    # (patch) overrides without editing single_config.yaml: ORBIT_SCENE (pile|packed), ORBIT_RUNS, ORBIT_ROUNDS
++    config['test']['scene'] = os.environ.get('ORBIT_SCENE', config['test']['scene'])
++    config['test']['RUN_TIMES'] = int(os.environ.get('ORBIT_RUNS', config['test']['RUN_TIMES']))
++    config['test']['NUM_ROUNDS'] = int(os.environ.get('ORBIT_ROUNDS', config['test']['NUM_ROUNDS']))
+ 
+     SHOW_PCD = False
+     sys.setrecursionlimit(500000)

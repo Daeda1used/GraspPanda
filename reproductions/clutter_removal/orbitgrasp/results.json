@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "orbitgrasp",
+  "family": "clutter_removal",
+  "method": "OrbitGrasp",
+  "paper": {
+    "title": "OrbitGrasp: SE(3)-Equivariant Grasp Learning",
+    "venue": "CoRL 2024",
+    "url": "https://arxiv.org/abs/2407.03531"
+  },
+  "code": {
+    "repository": "https://github.com/BoceHu/orbitgrasp",
+    "commit": "42ddb02c11345e9567ca5c947d79019b3ecaefc2",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "OrbitGrasp, single view",
+      "weights": "released",
+      "weights_source": "https://github.com/BoceHu/orbitgrasp/tree/42ddb02c11345e9567ca5c947d79019b3ecaefc2/scripts/output/store/single",
+      "benchmark": "OrbitGrasp single-view test (`scripts/test_grasp_single.py`) with packed and pile scenes in PyBullet, one random view per grasp attempt, Gaussian noise on the points and 100 rounds for each of 5 runs (seeds 12345-12349)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 1 of the paper, single view, 3M training grasps",
+      "headline": {
+        "label": "Grasp success rate on packed scenes (%)",
+        "higher_is_better": true,
+        "reported": 98.4,
+        "measured": 98.0
+      },
+      "results": [
+        {
+          "setting": "packed",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.4,
+          "measured": 98.0
+        },
+        {
+          "setting": "packed",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 98.8,
+          "measured": 99.1
+        },
+        {
+          "setting": "pile",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.3,
+          "measured": 97.5
+        },
+        {
+          "setting": "pile",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 97.7,
+          "measured": 98.3
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 5.1,
+    "time": "4.8 h for the 5 packed runs with `JOBS=2`, 1.3 h per pile run"
+  },
+  "deviations": [
+    "Inference on one local point cloud per forward pass (`code.patch`, `ORBIT_CHUNK=1`). The test script passes all local point clouds of a grasp attempt, up to 10, in one forward pass. Each point cloud is a separate graph in that pass.",
+    "`code.patch` counts a pile observation as a skip if none of its grasp candidates passes the finger-height check, as the test script does for packed scenes.",
+    "One process per run (`code.patch`, `ORBIT_RUN_IDS`), with the seeds of the test script.",
+    "e3nn 0.5.5 (`conda_environment.yaml`: 0.5.4).",
+    "`models/equiformer_v2/Jd.pt` from EquiformerV2 at commit `8fe8cba`. The OrbitGrasp repository does not contain the file."
+  ],
+  "notes": [
+    "Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of placed objects that are removed. Both are averaged over the runs.",
+    "Population standard deviation over the 5 runs, as grasp success rate / declutter rate: measured 0.6 / 0.3 on packed and 0.9 / 0.5 on pile.",
+    "Farthest point sampling draws its start points at random on the GPU. Results vary between runs.",
+    "Camera and noise of the test script: r in [1.5, 2] x 0.3 m, theta in [pi/4, pi/2.4], focal length 450 px, point noise sigma = 0.0005.",
+    "The recorded pile runs contain one observation that `code.patch` counts as a skip."
+  ]
+}

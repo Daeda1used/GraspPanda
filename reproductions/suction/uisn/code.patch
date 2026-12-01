@@ -1,0 +1,77 @@
+diff --git a/inference.py b/inference.py
+index 4967a58..1a88b7b 100644
+--- a/inference.py
++++ b/inference.py
+@@ -86,6 +86,23 @@ for module in net.modules():
+         module.register_forward_hook(dropout_hook_wrapper)
+ 
+ 
++from scipy.spatial import cKDTree
++def normals_at(cloud, tree, query, radius=0.015):
++    # reproduction: normals of the sampled points only, computed as dataset/generate_normal_data.py
++    # does for every point (Open3D radius-1.5 cm PCA normal on the full masked cloud, oriented to -z,
++    # stored as float16). Checked on scene 100 view 0: identical to the Open3D float16 values for
++    # 3000 of 3000 points. Avoids writing the precomputed normal maps (about 40 GB for the test split).
++    out = np.zeros((len(query), 3))
++    for i, nb in enumerate(tree.query_ball_point(query, radius)):
++        if len(nb) < 3:
++            out[i] = (0., 0., 1.); continue
++        w, v = np.linalg.eigh(np.cov(cloud[nb].T, bias=True))
++        out[i] = v[:, 0]
++    out[out @ np.array([0., 0., -1.]) < 0] *= -1
++    out /= np.linalg.norm(out, axis=1, keepdims=True)
++    return out.astype(np.float16)
++
++
+ eps = 1e-8
+ def normalize(array):
+     max = np.max(array)
+@@ -102,6 +119,10 @@ def normalize_tensor(tensor):
+ 
+ 
+ def inference(scene_idx):
++    # GraspPanda resume (IO only): a scene whose 256 outputs all exist was finished by an earlier run.
++    done_dir = os.path.join(dump_dir, split, 'scene_%04d' % scene_idx, camera, 'suction')
++    if os.path.isdir(done_dir) and len([f for f in os.listdir(done_dir) if f.endswith('.npz')]) == 256:
++        print('skip finished scene', scene_idx); return
+     infer_time_list = []
+     for anno_idx in range(256):
+ 
+@@ -120,7 +141,7 @@ def inference(scene_idx):
+         depth = np.array(Image.open(depth_path))
+         gt_seg = np.array(Image.open(gt_mask_path))
+         net_seg = np.array(Image.open(seg_mask_path))
+-        normal = np.load(normal_path)
++        # normal = np.load(normal_path)  # reproduction: see normals_at()
+         
+         # suction_score_gt = np.load(suction_score_path)
+         # seal_score_gt = suction_score_gt['seal_score'][:, 0]
+@@ -144,7 +165,7 @@ def inference(scene_idx):
+         cloud_masked = cloud[mask]
+         color_masked = color[mask]
+         seg_masked = net_seg[mask]
+-        normal_masked = normal
++        cloud_tree = cKDTree(cloud_masked)  # reproduction: see normals_at()
+         
+         # scene = o3d.geometry.PointCloud()
+         # scene.points = o3d.utility.Vector3dVector(cloud_masked)
+@@ -184,7 +205,7 @@ def inference(scene_idx):
+             inst_color_list.append(color_masked[inst_mask][idxs].astype(np.float32))
+             inst_coors_list.append(cloud_masked[inst_mask][idxs].astype(np.float32) / voxel_size)
+             inst_feats_list.append(color_masked[inst_mask][idxs].astype(np.float32))
+-            inst_normals_list.append(normal_masked[inst_mask][idxs].astype(np.float32))
++            inst_normals_list.append(normals_at(cloud_masked, cloud_tree, cloud_masked[inst_mask][idxs]).astype(np.float32))
+             # inst_seal_score_list.append(seal_score_gt[inst_mask][idxs].astype(np.float32))
+             # inst_wrench_score_list.append(wrench_score_gt[inst_mask][idxs].astype(np.float32))
+ 
+@@ -195,7 +216,9 @@ def inference(scene_idx):
+         coordinates_batch, features_batch = ME.utils.sparse_collate(inst_coors_list, inst_feats_list,
+                                                                     dtype=torch.float32)
+         coordinates_batch, features_batch, _, quantize2original = ME.utils.sparse_quantize(
+-            coordinates_batch, features_batch, return_index=True, return_inverse=True, device=device)
++            coordinates_batch, features_batch.to(device), return_index=True, return_inverse=True, device=device)
++        # reproduction: features moved to the GPU first; torch 1.13 refuses CPU features indexed by
++        # the CUDA map that sparse_quantize returns for device=cuda (same values either way)
+ 
+         batch_data_label = {"point_clouds": inst_cloud_tensor,
+                             "cloud_colors": inst_colors_tensor,

@@ -1,0 +1,606 @@
+GraspPanda reproduction of ZeroGrasp: changes to sh8/ZeroGrasp at commit 152f67c, applied with
+git apply in the clone (run.sh, code stage).
+
+This patch contains material adapted from ZeroGrasp (https://github.com/sh8/ZeroGrasp) by
+Shun Iwase et al., which is licensed under the Creative Commons Attribution-NonCommercial 4.0
+International licence (CC BY-NC 4.0, https://creativecommons.org/licenses/by-nc/4.0/). The
+patch is distributed under the same licence, for non-commercial use only, not under the
+Apache-2.0 licence of the rest of this repository. It is provided as is, without warranties;
+see the disclaimer of the licence.
+
+Changes: main.py gets opt-in hooks for training on GraspNet-1Billion;
+zerograsp/utils/dataset.py turns an if into an elif in fetch_data; three files are added:
+g1b_dump.py (inference on GraspNet-1Billion, following the steps of demo.py),
+g1b_train_data.py (training data rebuilt from GraspNet-1Billion) and configs/g1b_train.yaml
+(the training configuration).
+
+diff --git a/configs/g1b_train.yaml b/configs/g1b_train.yaml
+new file mode 100644
+index 0000000..585c372
+--- /dev/null
++++ b/configs/g1b_train.yaml
+@@ -0,0 +1,47 @@
++# GraspNet-1B training (added for the GraspPanda reproduction): default.yaml with the paper's G1B
++# settings (Sec. 4: AdamW, lr 0.001, x0.5 every 5000 iterations, 20 epochs, batch 16 = 4 x 4
++# gradient accumulation here, see ZG_ACCUM: batch 16 needs ~45 GB), RealSense frames at full resolution.
++project_name: zerograsp
++model_name: zerograsp
++
++# Training parameters
++optimizer: AdamW
++lr: 0.001
++weight_decay: 0.05
++scheduler_step: 5000
++scheduler_decay: 0.5
++max_epochs: 20
++log_every_n_steps: 100
++num_workers: 8
++batch_size: 4
++backbone_model: resnext
++
++num_enc_layers: 3
++num_dec_layers: 3
++grid_size: 80.0
++update_octree: false
++max_lod: 9
++min_lod: 4
++num_heads: 3
++dim_model: 32
++dim_mae: 192
++input_feature_type: FLM
++use_mult_obj_enc: true
++predict_grasp: true
++use_cvae: true
++use_per_obj_latent: true
++concat_obj_latent: true
++use_pool_and_concat: true
++kl_weight: 0.5
++latent_dim: 16
++ofe_use_conv3d: true
++use_gt_depth: true
++use_collision_constraints: true
++use_collision_detection: true
++
++train_dataset_name: graspnet
++img_height: 720
++img_width: 1280
++train_dataset_size: 25600
++checkpoint_every_n_steps: 800
++log_every_n_steps: 50
+diff --git a/g1b_dump.py b/g1b_dump.py
+new file mode 100644
+index 0000000..3c2998b
+--- /dev/null
++++ b/g1b_dump.py
+@@ -0,0 +1,210 @@
++"""Dump ZeroGrasp predictions on GraspNet-1Billion in the official graspnetAPI layout.
++
++Added for the GraspPanda reproduction (the repository ships no GraspNet-1B test script).
++Every step per object is the one of demo.py, unchanged: reconstruction, grasp decoding,
++reconstruction-based collision detection with width/depth refinement, NMS (3 cm, 30 deg).
++The grasps of all objects of a frame are then concatenated into one (G, 17) array.
++The CVAE samples its latent at inference, so each frame is seeded (scene * 256 + frame).
++Two dumps are written: <out>/cd (as demo.py: with the collision detector) and <out>/nocd
++(same grasps, NMS only: no collision mask and no width/depth refinement).
++
++Instance masks are GraspNet-1B's ground-truth label images (the paper used fine-tuned
++SAM 2 masks and reports +0.45 AP with ground-truth masks, Appendix B.5).
++"""
++
++import argparse
++from concurrent.futures import ThreadPoolExecutor
++import json
++import os
++import time
++
++import numpy as np
++import torch as th
++import torch.nn.functional as F
++from graspnetAPI import GraspGroup
++
++from main import BaseTrainer
++from zerograsp.utils.dataset import fetch_data
++from zerograsp.utils.math import unnormalize_pts, rotation_6d_to_matrix
++from zerograsp.utils.config import parse_config
++from zerograsp.nets.utils import get_xyz_from_octree
++from zerograsp.utils.collision_detector import ModelFreeCollisionDetector
++
++GRASP_MAX_WIDTH = 0.1
++GRASP_MAX_DEPTH = 0.04
++
++
++# Speed-up of demo.py's collision step. The authors' detector checks every grasp against every
++# point (~48k grasps x ~233k points, ~18 s per frame on an RTX 3090), and its result for a grasp
++# depends only on that grasp and the points. Only points within REACH of a grasp centre can lie
++# in its gripper box (|x| <= 0.04, |y| <= 0.06, |z| <= 0.01 m), so the grasps are grouped into
++# CELL-sized cells of their centres and each cell is checked against the points in its box grown
++# by REACH, kept in their original order, plus the first 16 points (the detector's contact search
++# breaks ties by the first index). Every grasp thus gets the decision, width change and refined
++# depth of the full pass; demo.py's "keep all if every grasp collides" rule is applied to the
++# whole object as before.
++CELL = 0.04
++REACH = 0.075
++
++
++def collision_filter(gg, cloud, cloud_nrm, depth_cloud):
++    arr = gg.grasp_group_array.copy()
++    n = len(arr)
++    cm = np.zeros(n, dtype=bool)
++    dw = np.zeros(n, dtype=arr.dtype)
++    rd = np.zeros(n, dtype=arr.dtype)
++    cells = np.floor(arr[:, 13:16] / CELL).astype(np.int64)
++    _, inverse = np.unique(cells, axis=0, return_inverse=True)
++    for c in range(inverse.max() + 1 if n else 0):
++        idx = np.nonzero(inverse.reshape(-1) == c)[0]
++        sub = GraspGroup(arr[idx].copy())
++        ct = th.from_numpy(sub.translations).float().cuda()
++        lo, hi = ct.min(0)[0] - REACH, ct.max(0)[0] + REACH
++        pm = ((cloud >= lo) & (cloud <= hi)).all(1)
++        pm[:16] = True
++        dm = ((depth_cloud >= lo) & (depth_cloud <= hi)).all(1)
++        det = ModelFreeCollisionDetector(cloud[pm], cloud_nrm[pm], depth_cloud[dm])
++        # memory only (each grasp is judged on its own): about 6e6 grasp x point pairs per batch,
++        # halved on out-of-memory (the octree output of a frame takes a varying share of GPU memory)
++        det.batch_size = int(min(500, max(1, 6e6 / max(int(pm.sum()) + int(dm.sum()), 1))))
++        while True:
++            try:
++                cm[idx], dw[idx], rd[idx] = det.detect(sub)
++                break
++            except th.cuda.OutOfMemoryError:
++                if det.batch_size == 1:
++                    raise
++                th.cuda.empty_cache()
++                det.batch_size = max(1, det.batch_size // 2)
++    arr[:, 1] = arr[:, 1] + dw
++    arr[:, 3] = rd
++    if (~cm).sum() > 0:  # as demo.py: keep all grasps if every one collides
++        return GraspGroup(arr[~cm])
++    return GraspGroup(arr)
++
++
++def predict(model, batch, config):
++    grid_res = 1 << config.min_lod
++    output = model.model(batch)
++    z_min = batch[-2][0]
++    pts_3d_in = batch[3][0]
++    rays_3d = batch[4][0]
++    octrees_out = output["octrees_out"]
++    pcd, batch_id = get_xyz_from_octree(octrees_out, config.max_lod, nempty=True, return_batch=True)
++    pcd = unnormalize_pts(pcd, z_min, config.grid_size, grid_res)
++    normals = octrees_out.normals[config.max_lod]
++    signal = octrees_out.features[config.max_lod]
++    sdf = signal[:, :1]
++    batch_id = batch_id.cpu().numpy()
++    pcd = pcd.cpu().numpy()
++    normals = F.normalize(normals, dim=-1).cpu().numpy()
++    sdf = sdf.cpu().numpy()
++    pcd = pcd - normals * sdf
++
++    obj_ids = th.unique(pts_3d_in.labels, sorted=True)
++    cd_parts, nocd_parts = [], []
++    depth_pcd = rays_3d.reshape(-1, 3)[::5].cpu().numpy()
++    cloud = th.from_numpy(pcd / 1000.0).float().cuda()
++    cloud_nrm = th.from_numpy(normals).float().cuda()
++    depth_cloud = th.from_numpy(depth_pcd / 1000.0).float().cuda()
++    for i, _ in enumerate(obj_ids):
++        mask = batch_id == i
++        masked_pcd = pcd[mask]
++        masked_signal = signal[mask, 1:]
++        quality = masked_signal[:, :1].cpu().numpy()
++        tangent = masked_signal[:, 2:5]
++        gnormal = masked_signal[:, 5:8]
++        R = rotation_6d_to_matrix(th.cat([-gnormal, tangent], dim=-1)).cpu().numpy()
++        depth = masked_signal[:, 8:9].cpu().numpy()
++        width = masked_signal[:, 9:10].cpu().numpy()
++        translation = masked_pcd / 1000.0
++        height = 0.02 * np.ones_like(quality)
++        grasp_preds = np.concatenate(
++            [quality, np.clip(width * GRASP_MAX_WIDTH, 0.0, GRASP_MAX_WIDTH), height,
++             np.clip(depth * GRASP_MAX_DEPTH, 0.0, GRASP_MAX_DEPTH), R.reshape(-1, 9),
++             translation.reshape(-1, 3), -1 * np.ones_like(quality)], axis=-1)
++        if len(grasp_preds) == 0:
++            continue
++        gg = GraspGroup(grasp_preds).sort_by_score()
++        nocd_parts.append(gg.nms(0.03, 30.0 / 180 * np.pi).sort_by_score().grasp_group_array)
++
++        if os.environ.get("ZG_FULL_CD"):  # demo.py's original step, for verification
++            gg_cd = GraspGroup(gg.grasp_group_array.copy())
++            mfcdetector = ModelFreeCollisionDetector(cloud, cloud_nrm, depth_cloud)
++            collision_mask, delta_width, refined_depth = mfcdetector.detect(gg_cd)
++            gg_cd.grasp_group_array[:, 1] = gg_cd.grasp_group_array[:, 1] + delta_width
++            gg_cd.grasp_group_array[:, 3] = refined_depth
++            if (~collision_mask).sum() > 0:
++                gg_cd = gg_cd[~collision_mask]
++        else:
++            gg_cd = collision_filter(gg, cloud, cloud_nrm, depth_cloud)
++        cd_parts.append(gg_cd.nms(0.03, 30.0 / 180 * np.pi).sort_by_score().grasp_group_array)
++    empty = np.zeros((0, 17), dtype=np.float32)
++    cd = np.concatenate(cd_parts).astype(np.float32) if cd_parts else empty
++    nocd = np.concatenate(nocd_parts).astype(np.float32) if nocd_parts else empty
++    return cd, nocd
++
++
++def main():
++    extra = argparse.ArgumentParser(add_help=False)
++    extra.add_argument("--graspnet_root", required=True)
++    extra.add_argument("--camera", default="realsense")
++    extra.add_argument("--scene_l", type=int, default=100)
++    extra.add_argument("--scene_r", type=int, default=190)
++    extra.add_argument("--dump_dir", required=True)
++    extra.add_argument("--frame_l", type=int, default=0)
++    extra.add_argument("--frame_r", type=int, default=256)
++    args, rest = extra.parse_known_args()
++    import sys
++    sys.argv = [sys.argv[0]] + rest
++    config = parse_config()
++    config.update_octree = True
++
++    model = BaseTrainer.load_from_checkpoint(config.checkpoint, config=config, strict=False)
++    model.cuda()
++    model.eval()
++
++    cam_dir = os.path.join(args.dump_dir, "camera_json")
++    os.makedirs(cam_dir, exist_ok=True)
++    start = time.time()
++    done = 0
++    pool = ThreadPoolExecutor(max_workers=1)
++    for scene in range(args.scene_l, args.scene_r):
++        sdir = os.path.join(args.graspnet_root, "scenes", "scene_%04d" % scene, args.camera)
++        K = np.load(os.path.join(sdir, "camK.npy"))
++        cam_path = os.path.join(cam_dir, "scene_%04d.json" % scene)
++        with open(cam_path, "w") as f:
++            json.dump({"cam_K": K.reshape(-1).tolist()}, f)
++        def outs_of(frame):
++            return {k: os.path.join(args.dump_dir, k, "scene_%04d" % scene, args.camera, "%04d.npy" % frame)
++                    for k in ("cd", "nocd")}
++
++        def load(frame):
++            return fetch_data(os.path.join(sdir, "rgb", "%04d.png" % frame),
++                              os.path.join(sdir, "depth", "%04d.png" % frame),
++                              os.path.join(sdir, "label", "%04d.png" % frame),
++                              cam_path, config, 1.0)
++
++        frames = [f for f in range(args.frame_l, args.frame_r)
++                  if not all(os.path.exists(p) for p in outs_of(f).values())]
++        nxt = pool.submit(load, frames[0]) if frames else None
++        for j, frame in enumerate(frames):
++            outs = outs_of(frame)
++            batch = nxt.result()
++            nxt = pool.submit(load, frames[j + 1]) if j + 1 < len(frames) else None
++            th.manual_seed(scene * 256 + frame)  # the CVAE samples its latent at inference
++            with th.no_grad():
++                cd, nocd = predict(model, batch, config)
++            for k, arr in (("cd", cd), ("nocd", nocd)):
++                os.makedirs(os.path.dirname(outs[k]), exist_ok=True)
++                np.save(outs[k], arr)
++            done += 1
++            if done % 32 == 0:
++                el = time.time() - start
++                print(f"scene {scene} frame {frame} done {done} {el / done:.2f} s/frame "
++                      f"cd {len(cd)} nocd {len(nocd)} peak {th.cuda.max_memory_allocated() / 2**30:.2f} GiB",
++                      flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/g1b_train_data.py b/g1b_train_data.py
+new file mode 100644
+index 0000000..baea60c
+--- /dev/null
++++ b/g1b_train_data.py
+@@ -0,0 +1,242 @@
++"""GraspNet-1Billion training samples in ZeroGrasp's format (added for the GraspPanda reproduction).
++
++The authors trained their GraspNet-1B model on a webdataset ('wds_graspnet_fix_graspness') that is
++not released. This module rebuilds, per training frame, the decoded sample that make_sample()
++(zerograsp/utils/dataset.py) expects, from the GraspNet-1B files, so the authors' sample code runs
++unchanged:
++
++  rgb.jpg, depth.png, camera.json, gt.json, gt_info.json, mask_visib.json, spc.npz, grasp.npz
++
++What is reconstructed, and how (the paper, Sec. 3 / B: "the closest grasp poses within a 5 mm radius
++are assigned to each point. If none exists, we set its corresponding graspness to 0"):
++  * spc: the narrow band |sdf| < 2.5 mm of each object mesh (models/XXX/nontextured.ply) sampled on a
++    2.5 mm grid (the 'vdb_grid_size' make_sample filters on), sdf in mm, outward normals from the sdf
++    gradient; stored at the voxel corner (centre - 1.25 mm per axis) because make_sample adds that
++    VDB offset back. Transformed into the camera frame with the annotated object pose.
++  * grasp (10 channels, the layout main.py's losses read): [validity, quality, tangent(3),
++    approach(3), standoff, width]. Per GraspNet-1B label point: valid grasps are 0 < mu <= 0.8 and
++    collision-free in the scene (GSNet's graspness definition); validity = their fraction of the
++    300 x 12 x 4 grasps, min-max normalised over the scene's label points; the best grasp is the
++    lowest mu; on ties the view best aligned with the surface normal, then the first angle and the
++    shallowest depth: quality = 1.1 - mu (graspnetAPI's score),
++    approach = -x axis and tangent = y axis of its graspnetAPI rotation (so that
++    rotation_6d_to_matrix([-approach, tangent]) returns it, as demo.py decodes), standoff = depth /
++    0.04, width = min(width / 0.1, 1). Each band point takes the label of the nearest label point
++    within 5 mm; otherwise all ten channels are 0.
++  * masks: the label images (one RLE per object, the column-major format rle_to_binary_mask reads);
++    visib_fract = visible pixels / pixels covered by the projected object surface.
++
++Caches (small): <cache>/objects/XXX.npz (band per object) and <cache>/labels/scene_XXXX.npz.
++"""
++
++import json
++import os
++import sys
++
++import numpy as np
++from PIL import Image
++
++BAND = 2.5        # mm, make_sample's vdb_grid_size
++VOXEL = 2.5       # mm
++VDB_OFFSET = 1.25  # mm, make_sample adds it to spc xyz
++RADIUS = 5.0      # mm, label assignment radius (paper)
++FRIC_THRESH = 0.8  # GSNet graspness
++
++
++def object_band(mesh_path):
++    import open3d as o3d
++    mesh = o3d.io.read_triangle_mesh(mesh_path)
++    v = np.asarray(mesh.vertices) * 1000.0
++    f = np.asarray(mesh.triangles)
++    tmesh = o3d.t.geometry.TriangleMesh()
++    tmesh.vertex.positions = o3d.core.Tensor(v.astype(np.float32))
++    tmesh.triangle.indices = o3d.core.Tensor(f.astype(np.int32))
++    scene = o3d.t.geometry.RaycastingScene()
++    scene.add_triangles(tmesh)
++    lo = np.floor((v.min(0) - 2 * VOXEL) / VOXEL) * VOXEL
++    hi = np.ceil((v.max(0) + 2 * VOXEL) / VOXEL) * VOXEL
++    axes = [np.arange(lo[i], hi[i] + 1e-6, VOXEL) for i in range(3)]
++    grid = np.stack(np.meshgrid(*axes, indexing="ij"), -1).astype(np.float32)
++    sdf = scene.compute_signed_distance(o3d.core.Tensor(grid.reshape(-1, 3))).numpy().reshape(grid.shape[:3])
++    gx, gy, gz = np.gradient(sdf, VOXEL)
++    nrm = np.stack([gx, gy, gz], -1)
++    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True) + 1e-9
++    band = np.abs(sdf) < BAND
++    return grid[band], sdf[band], nrm[band]
++
++
++def scene_labels(root, scene, band_points, views, band_normals):
++    """Per object of the scene: (N_band, 10) labels in the object frame."""
++    from scipy.spatial import cKDTree
++    from graspnetAPI.utils.rotation import batch_viewpoint_params_to_matrix
++    obj_ids = [int(x) for x in open(f"{root}/scenes/scene_{scene:04d}/object_id_list.txt").read().split()]
++    coll = np.load(f"{root}/collision_label/scene_{scene:04d}/collision_labels.npz")
++    per_obj, graspness_all = [], []
++    for i, oid in enumerate(obj_ids):
++        lab = np.load(f"{root}/grasp_label/{oid:03d}_labels.npz")
++        mu, off = lab["scores"], lab["offsets"]
++        valid = (mu > 0) & (mu <= FRIC_THRESH) & ~coll[f"arr_{i}"]
++        n = valid.shape[0]
++        g = valid.reshape(n, -1).sum(1) / valid[0].size
++        mu_v = np.where(valid, mu, np.inf)
++        mu_min = mu_v.reshape(n, -1).min(1)
++        has = np.isfinite(mu_min)
++        # among the lowest-mu grasps: the view best aligned with the surface normal (approach along
++        # -normal, as in the authors' synthetic labels), then the first angle and the shallowest depth
++        tie = mu_v == mu_min[:, None, None, None]
++        _, j = cKDTree(band_points[oid]).query(lab["points"] * 1000.0)
++        nrm = band_normals[oid][j]
++        align = np.where(tie.any(axis=(2, 3)), nrm @ views.T, -np.inf)     # views[v] = -approach
++        vi = align.argmax(1)
++        flat = tie[np.arange(n), vi].reshape(n, -1)
++        k = flat.argmax(1)
++        ai, di = np.unravel_index(k, tie.shape[2:])
++        best = np.ravel_multi_index((vi, ai, di), tie.shape[1:])
++        o = off.reshape(n, -1, 3)[np.arange(n), best]          # angle, depth, width
++        R = batch_viewpoint_params_to_matrix(-views[vi], o[:, 0])  # graspnetAPI rotation (x approach, y closing)
++        lbl = np.zeros((n, 10), np.float32)
++        lbl[:, 1] = np.where(has, 1.1 - mu_min, 0)
++        lbl[:, 2:5] = R[:, :, 1]
++        lbl[:, 5:8] = -R[:, :, 0]
++        lbl[:, 8] = o[:, 1] / 0.04
++        lbl[:, 9] = np.minimum(o[:, 2] / 0.1, 1.0)
++        lbl[~has, 1:] = 0
++        per_obj.append((oid, lab["points"] * 1000.0, lbl, g))
++        graspness_all.append(g)
++    gall = np.concatenate(graspness_all)
++    gmin, gmax = gall.min(), gall.max()
++    out = {}
++    for oid, pts, lbl, g in per_obj:
++        lbl[:, 0] = (g - gmin) / max(gmax - gmin, 1e-9)
++        d, j = cKDTree(pts).query(band_points[oid], distance_upper_bound=RADIUS)
++        ok = np.isfinite(d)
++        b = np.zeros((len(band_points[oid]), 10), np.float32)
++        b[ok] = lbl[j[ok]]
++        b[b[:, 0] <= 0] = 0
++        out[f"obj_{oid:03d}"] = b.astype(np.float16)
++    return out
++
++
++def build_cache(root, cache, scenes):
++    from graspnetAPI.utils.utils import generate_views
++    os.makedirs(f"{cache}/objects", exist_ok=True)
++    os.makedirs(f"{cache}/labels", exist_ok=True)
++    views = generate_views(300)
++    bands, normals = {}, {}
++    for scene in scenes:
++        obj_ids = [int(x) for x in open(f"{root}/scenes/scene_{scene:04d}/object_id_list.txt").read().split()]
++        for oid in obj_ids:
++            if oid in bands:
++                continue
++            p = f"{cache}/objects/{oid:03d}.npz"
++            if not os.path.exists(p):
++                pts, sdf, nrm = object_band(f"{root}/models/{oid:03d}/nontextured.ply")
++                np.savez_compressed(p + f".{os.getpid()}.tmp.npz", points=pts.astype(np.float32), sdf=sdf.astype(np.float16), normals=nrm.astype(np.float16))
++                os.replace(p + f".{os.getpid()}.tmp.npz", p)  # atomic: several builders may share objects
++                print(f"object {oid}: {len(pts)} band points", flush=True)
++            z = np.load(p)
++            bands[oid], normals[oid] = z["points"], z["normals"].astype(np.float32)
++        p = f"{cache}/labels/scene_{scene:04d}.npz"
++        if not os.path.exists(p):
++            np.savez_compressed(p + f".{os.getpid()}.tmp.npz", **scene_labels(root, scene, bands, views, normals))
++            os.replace(p + f".{os.getpid()}.tmp.npz", p)
++            print(f"scene {scene}: labels", flush=True)
++
++
++def rle_encode(mask):
++    """Column-major uncompressed RLE starting with a background run (what rle_to_binary_mask reads)."""
++    flat = mask.reshape(-1, order="F").astype(np.uint8)
++    change = np.flatnonzero(np.diff(np.concatenate([[0], flat, [0]])))
++    runs = np.diff(np.concatenate([[0], change, [flat.size]]))
++    return {"size": list(mask.shape), "counts": runs[:-1].tolist() if runs[-1] == 0 else runs.tolist()}
++
++
++def silhouette_px(surf, K, H, W):
++    """Pixels covered by the projected object surface: each 2.5 mm surface voxel is splatted as a
++    square of its own projected size, so the sparse band does not leave holes."""
++    surf = surf[surf[:, 2] > 0]
++    u = surf[:, 0] / surf[:, 2] * K[0, 0] + K[0, 2]
++    v = surf[:, 1] / surf[:, 2] * K[1, 1] + K[1, 2]
++    r = np.ceil(0.5 * VOXEL * K[0, 0] / surf[:, 2]).astype(int)
++    img = np.zeros((H, W), bool)
++    for rr in np.unique(r):
++        sel = r == rr
++        uu, vv = np.round(u[sel]).astype(int), np.round(v[sel]).astype(int)
++        for du in range(-rr, rr + 1):
++            for dv in range(-rr, rr + 1):
++                a, b = uu + du, vv + dv
++                ok = (a >= 0) & (a < W) & (b >= 0) & (b < H)
++                img[b[ok], a[ok]] = True
++    return int(img.sum())
++
++
++class G1BFrames:
++    """Iterable of decoded samples for make_sample(), in a shuffled order per epoch and worker."""
++
++    def __init__(self, root, cache, scenes, camera="realsense", seed=0):
++        self.root, self.cache, self.camera, self.seed = root, cache, camera, seed
++        self.frames = [(s, f) for s in scenes for f in range(256)]
++        self.epoch = 0
++
++    def __len__(self):
++        return len(self.frames)
++
++    def sample(self, scene, frame):
++        import scipy.io as sio
++        d = f"{self.root}/scenes/scene_{scene:04d}/{self.camera}"
++        K = np.load(f"{d}/camK.npy").astype(np.float64)
++        meta = sio.loadmat(f"{d}/meta/{frame:04d}.mat")
++        label = np.array(Image.open(f"{d}/label/{frame:04d}.png"))
++        H, W = label.shape
++        labels = np.load(f"{self.cache}/labels/scene_{scene:04d}.npz")
++        gt, info, masks, spc, ids, grasp = [], [], {}, [], [], []
++        for i, cls in enumerate(meta["cls_indexes"].reshape(-1)):
++            oid = int(cls) - 1
++            pose = meta["poses"][:, :, i]
++            R, t = pose[:, :3], pose[:, 3] * 1000.0
++            ob = np.load(f"{self.cache}/objects/{oid:03d}.npz")
++            pts = ob["points"] @ R.T + t
++            nrm = ob["normals"].astype(np.float32) @ R.T
++            g = labels[f"obj_{oid:03d}"].astype(np.float32)
++            g[:, 2:5] = g[:, 2:5] @ R.T
++            g[:, 5:8] = g[:, 5:8] @ R.T
++            spc.append(np.concatenate([pts - VDB_OFFSET, ob["sdf"][:, None].astype(np.float32), nrm], 1))
++            ids.append(np.full((len(pts), 1), int(cls), np.uint16))
++            grasp.append(g)
++            m = label == int(cls)
++            px_all = silhouette_px(pts[np.abs(ob["sdf"]) < VOXEL / 2], K, H, W)
++            ys, xs = np.nonzero(m)
++            vis = int(m.sum())
++            bbox = [int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)] if vis else [-1, -1, -1, -1]
++            gt.append({"cam_R_m2c": R.reshape(-1).tolist(), "cam_t_m2c": t.tolist(), "obj_id": int(cls)})
++            info.append({"bbox_visib": bbox, "px_count_visib": vis, "px_count_all": px_all,
++                         "visib_fract": float(min(vis / max(px_all, 1), 1.0))})
++            masks[str(i)] = rle_encode(m)
++        depth = np.array(Image.open(f"{d}/depth/{frame:04d}.png")).astype(np.float32)
++        return {
++            "__key__": f"scene_{scene:04d}_{frame:04d}",
++            "rgb.jpg": Image.open(f"{d}/rgb/{frame:04d}.png").convert("RGB"),
++            "depth.png": depth,
++            "camera.json": {"cam_K": K.reshape(-1).tolist(), "depth_scale": 1.0},
++            "gt.json": gt, "gt_info.json": info, "mask_visib.json": masks,
++            "spc.npz": {"spc": np.concatenate(spc).astype(np.float16), "obj_ids": np.concatenate(ids)},
++            "grasp.npz": {"grasp_poses": np.concatenate(grasp).astype(np.float32)},
++        }
++
++    def __iter__(self):
++        import torch
++        wi = torch.utils.data.get_worker_info()
++        rng = np.random.default_rng(self.seed + self.epoch)
++        order = rng.permutation(len(self.frames))
++        self.epoch += 1
++        if wi is not None:
++            order = order[wi.id::wi.num_workers]
++        for k in order:
++            yield self.sample(*self.frames[k])
++
++
++if __name__ == "__main__":
++    # python g1b_train_data.py <graspnet_root> <cache_dir> [scene_l scene_r]
++    root, cache = sys.argv[1], sys.argv[2]
++    lo, hi = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (0, 100)
++    build_cache(root, cache, range(lo, hi))
+diff --git a/main.py b/main.py
+index 0ec34ef..1a5e0be 100644
+--- a/main.py
++++ b/main.py
+@@ -256,6 +256,8 @@ class BaseTrainer(pl.LightningModule):
+         url = self.config.train_dataset_url
+         if url.startswith("s3"):
+             url = f"pipe:aws s3 cp {url} -"
++        if url.startswith("g1b:"):  # GraspPanda: GraspNet-1B frames rebuilt on the fly (g1b_train_data.py)
++            return self._g1b_train_dataloader(url[4:])
+         batch_size = self.config.batch_size
+         num_workers = self.config.num_workers
+         max_epochs = self.config.max_epochs
+@@ -294,6 +296,26 @@ class BaseTrainer(pl.LightningModule):
+ 
+         return dataloader
+ 
++    def _g1b_train_dataloader(self, spec):
++        import g1b_train_data
++        root, cache = spec.split("|")
++        frames = g1b_train_data.G1BFrames(root, cache, range(0, 100), camera="realsense")
++        batch_size = self.config.batch_size
++        iter_per_epoch = self.config.train_dataset_size // (batch_size * self.trainer.num_devices)
++        dataset = wds.DataPipeline(
++            lambda: iter(frames),
++            wds.map(make_sample_wrapper(self.config, K=INTRINSICS_K[self.config.train_dataset_name]),
++                    handler=wds.warn_and_continue),
++            wds.batched(batch_size),
++        )
++        return (
++            wds.WebLoader(dataset, batch_size=None, shuffle=False,
++                          num_workers=self.config.num_workers, pin_memory=False)
++            .repeat(self.config.max_epochs)
++            .with_epoch(iter_per_epoch)
++            .with_length(iter_per_epoch)
++        )
++
+     def val_dataloader(self):
+         url = self.config.val_dataset_url
+         if url.startswith("s3"):
+@@ -339,7 +361,7 @@ def main():
+     if config.mode == "training":
+         model = BaseTrainer(config)
+         # Store configurations in WandB
+-        checkpoint_path = os.path.join(
++        checkpoint_path = os.environ.get("ZG_CKPT_DIR") or os.path.join(  # GraspPanda: ZG_CKPT_DIR
+             "checkpoints", config.project_name, config.run_name
+         )
+         callbacks = [
+@@ -372,6 +394,10 @@ def main():
+         check_val_every_n_epoch=1,
+         gradient_clip_val=0.5,
+         callbacks=callbacks,
++        # GraspPanda (opt-in, defaults = upstream): gradient accumulation, no validation, step limit
++        accumulate_grad_batches=int(os.environ.get("ZG_ACCUM", 1)),
++        limit_val_batches=float(os.environ.get("ZG_LIMIT_VAL", 1.0)),
++        max_steps=int(os.environ.get("ZG_MAX_STEPS", -1)),
+     )
+ 
+     if trainer.global_rank == 0:
+diff --git a/zerograsp/utils/dataset.py b/zerograsp/utils/dataset.py
+index 65d5e3b..acb3d32 100644
+--- a/zerograsp/utils/dataset.py
++++ b/zerograsp/utils/dataset.py
+@@ -258,7 +258,7 @@ def fetch_data(
+     if camera_path.endswith(".json"):
+         with open(camera_path, "r") as f:
+             K = np.array(json.load(f)["cam_K"]).astype(np.float32).reshape(3, 3)
+-    if camera_path.endswith(".yml"):
++    elif camera_path.endswith(".yml"):
+         with open(camera_path, "r") as f:
+             K = (
+                 extract_camera_matrix(yaml.safe_load(f))

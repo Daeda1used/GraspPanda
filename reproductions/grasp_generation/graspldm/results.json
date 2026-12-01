@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "graspldm",
+  "family": "grasp_generation",
+  "method": "GraspLDM",
+  "paper": {
+    "title": "GraspLDM: Generative 6-DoF Grasp Synthesis using Latent Diffusion Models",
+    "venue": "IEEE Access 2024",
+    "url": "https://arxiv.org/abs/2312.11243"
+  },
+  "code": {
+    "repository": "https://github.com/kuldeepbrd1/graspLDM",
+    "commit": "747687402eaebd8fb3ca8d954ed0cf8b772d070e",
+    "license": "Apache-2.0",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GraspLDM, full point clouds",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/kuldeepbarad/GraspLDM",
+      "benchmark": "ACRONYM test objects of the 63-category set, 3 rotated point clouds with 100 grasps each per object, grasp success in Isaac Gym (Sec. IV, Fig. 5a and Table 1 of the paper)",
+      "evaluator": "from: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-12-01",
+      "reported_source": "Table 1 of the paper, 63 categories, DDPM, median over the objects whose ground-truth grasps succeed at least 25% of the time",
+      "headline": {
+        "label": "test objects kept by the ground-truth filter, success rate, median over objects",
+        "higher_is_better": true,
+        "reported": 0.792,
+        "measured": 0.48
+      },
+      "results": [
+        {
+          "setting": "230 test objects",
+          "metric": "success rate, median over objects",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.265
+        },
+        {
+          "setting": "test objects kept by the ground-truth filter",
+          "metric": "success rate, median over objects",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.792,
+          "measured": 0.48
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.2,
+    "time": "infer 1.2 h with 2 processes, isaac 11.3 h with 6 parallel shards (67.2 h summed)"
+  },
+  "deviations": [
+    "Success test: Isaac Gym evaluator of SE(3)-DiffusionFields with gravity off, as in the paper. A free-floating Franka hand closes, squeezes, holds and lifts, and a grasp succeeds if the object origin stays within 0.3 m of the hand. Paper: the object is shaken in x and y before a lift of 1 m, and a penetration in the first step or an adverse contact in the second counts as a failure.",
+    "Object mass: density 1000 kg/m\u00b3 times the volume of the V-HACD hulls at resolution 200000.",
+    "Test objects: 230 objects of 21 categories (paper: 400 objects of 63 categories). The released split files cover 23 of the 63 categories of the config, 2 of them without test objects, and the dataset keeps objects with more than 100 successful grasps.",
+    "Ground-truth filter: computed with this evaluator on 100 successful ACRONYM grasps per object. The kept objects can differ from those of the paper.",
+    "Point clouds: 1024 points sampled on the mesh, a random SO(3) rotation and the `PointcloudJitter` of the config, without dropout.",
+    "Generation: `generate_grasps()` after the preprocessing of the dataset class, as in `InferenceLDM.infer()`. `infer_on_pointcloud()` is not called.",
+    "A mesh for which `manifold -s` fails is built without `-s` and listed in `fallback_no_sharp.txt`, as for SE(3)-DiffusionFields.",
+    "torch 2.0.1+cu117 from the shared conda environment (repository: torch 1.13.1)."
+  ],
+  "notes": [
+    "`fpc_1a_latentc3_z4_pc64` is the model with 63 categories, a point-cloud latent of size 64 and a grasp latent of size 4. The script samples with DDPM, 1000 steps and EMA weights.",
+    "Rotations and jitter are seeded per object. `mesh.sample()` draws from the unseeded global state of numpy, so the sampled points vary between runs.",
+    "The 100 ground-truth grasps per object of the filter are drawn in the fixed order stored in `gt_selection.json`. `gtfilter-inputs` prints a warning if the object set differs from the set of that file.",
+    "`infer` writes an EMD to `emd_summary.json`: 100 generated against 100 ground-truth grasps, averaged over 500 draws, with the distance of SE(3)-DiffusionFields. It is not part of `results.json`.",
+    "`gt_filter.json` also holds the success rates per category and per mesh recipe.",
+    "The weights are licensed under CC BY-NC 4.0 on Hugging Face."
+  ]
+}

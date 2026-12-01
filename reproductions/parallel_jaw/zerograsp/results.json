@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "zerograsp",
+  "family": "parallel_jaw",
+  "method": "ZeroGrasp",
+  "paper": {
+    "title": "ZeroGrasp: Zero-Shot Shape Reconstruction Enabled Robotic Grasping",
+    "venue": "CVPR 2025",
+    "url": "https://arxiv.org/abs/2504.10857"
+  },
+  "code": {
+    "repository": "https://github.com/sh8/ZeroGrasp",
+    "commit": "152f67c27269ff3f089783bd2f041d67641fa506",
+    "license": "CC-BY-NC-4.0",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "ZeroGrasp, released weights, RealSense",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1xUmFdgT_Ozu4zIPIsh_1SJMcegeQUWqQ/view?usp=sharing",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": null,
+        "measured": 35.35
+      },
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 35.35},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 43.92},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 25.49},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 31.02},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 38.04},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 21.95},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 13.18},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 16.31},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.74},
+        {"setting": "test seen, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.79},
+        {"setting": "test seen, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 8.68},
+        {"setting": "test seen, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 3.97},
+        {"setting": "test similar, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 4.72},
+        {"setting": "test similar, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 5.81},
+        {"setting": "test similar, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.92},
+        {"setting": "test novel, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.48},
+        {"setting": "test novel, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 3.00},
+        {"setting": "test novel, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 1.28}
+      ]
+    },
+    {
+      "name": "ZeroGrasp, retrained, RealSense",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "pending",
+      "status_note": null,
+      "measured_on": null,
+      "reported_source": "Table 3 of the paper, model trained on GraspNet-1Billion",
+      "headline": null,
+      "results": [
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 70.53, "measured": null},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 82.28, "measured": null},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 64.26, "measured": null},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.51, "measured": null},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 74.26, "measured": null},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 54.97, "measured": null},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.46, "measured": null},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 33.13, "measured": null},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 15.11, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.5,
+    "time": "predictions about 30 h at 4 to 6 s per frame, evaluation about 6 min per set of predictions on the CPU, training about 56 h"
+  },
+  "deviations": [
+    "Released weights: trained on ZeroGrasp-11B only (paper, Table 3: models trained on GraspNet-1Billion).",
+    "`g1b_dump.py`, added by `code.patch`, runs the steps of `demo.py` for each object of each frame and concatenates the grasps of all objects. The steps are reconstruction, grasp decoding, the reconstruction-based collision filter with its width and depth refinement, and NMS with 3 cm and 30°.",
+    "Instance masks: ground-truth label images (paper: fine-tuned SAM 2 masks).",
+    "Grasp score: graspness channel, as decoded by `demo.py` (paper, Appendix B.1: graspness times quality).",
+    "The collision filter runs per 4 cm cell of grasp centers against the points within 0.075 m and the first 16 points (`demo.py`: all points at once).",
+    "Seed of each frame: scene × 256 + frame. The CVAE samples its latent at inference.",
+    "The NMS-only setting skips the collision filter together with its width and depth refinement.",
+    "`octree_feature_extractor` at `5e84aea` (submodule pointer: `d602008`). ocnn 2.2.6 (`requirements.txt`: version not pinned).",
+    "Retrained weights: `g1b_train_data.py` builds each training frame from the GraspNet-1Billion files in the format of `make_sample()`. It computes the narrow-band SDF of the meshes on the 2.5 mm grid and per-point labels from the grasp and collision labels, with the graspness of GSNet and the highest-scoring grasp within 5 mm. The GraspNet-1Billion training set of the paper is not released.",
+    "Retrained weights: batch size 4 with gradient accumulation over 4 steps (paper: batch size 16), 32,000 optimizer steps and the learning-rate schedule of the paper, no validation. BatchNorm statistics are computed on batches of 4.",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "The ZeroGrasp-11B dataset is not required.",
+    "The `dump-self` stage loads the weights of the last training step, `epoch=19-step=32000.ckpt`.",
+    "`code.patch` changes `main.py` and `zerograsp/utils/dataset.py` and adds `g1b_dump.py`, `g1b_train_data.py` and `configs/g1b_train.yaml`. In `fetch_data`, it changes an `if` to an `elif`, which enables `.json` camera files.",
+    "The repository is released under CC BY-NC 4.0, for non-commercial use. `code.patch` contains material adapted from the repository and is distributed under CC BY-NC 4.0. The Apache-2.0 license of GraspPanda does not apply to this file.",
+    "`peak_gpu_memory_gb` is the peak memory allocated by PyTorch in the `dump` stage, in GiB."
+  ]
+}

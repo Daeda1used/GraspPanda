@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "id": "crog",
+  "family": "planar_language",
+  "method": "CROG",
+  "paper": {
+    "title": "Language-guided Robot Grasping: CLIP-based Referring Grasp Synthesis in Clutter",
+    "venue": "CoRL 2023",
+    "url": "https://arxiv.org/abs/2311.05779"
+  },
+  "code": {
+    "repository": "https://github.com/HilbertXu/CROG",
+    "commit": "1eeee85de1fe6bffdc66c9ed9a622028ea04578e",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "CROG, released weights",
+      "weights": "released",
+      "weights_source": "https://github.com/HilbertXu/CROG/issues/2 (Google Drive file 14OyUHE9YvMRYJT-xm5mPq_bf_LmgE3k8)",
+      "benchmark": "OCID-VLG test set, multiple split (17,749 expressions)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table 2 of the paper",
+      "headline": {
+        "label": "OCID-VLG test, J@1 (%)",
+        "higher_is_better": true,
+        "reported": 77.2,
+        "measured": 81.69
+      },
+      "results": [
+        {
+          "setting": "test",
+          "metric": "IoU",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.1,
+          "measured": 80.05
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@50",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.9,
+          "measured": 96.39
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@60",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 94.8,
+          "measured": 94.55
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@70",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 87.2,
+          "measured": 87.09
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@80",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 64.1,
+          "measured": 65.73
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@90",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 16.4,
+          "measured": 18.12
+        },
+        {
+          "setting": "test",
+          "metric": "J@1",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 77.2,
+          "measured": 81.69
+        },
+        {
+          "setting": "test",
+          "metric": "J@5 (paper: J@Any)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 87.7,
+          "measured": 89.94
+        }
+      ]
+    },
+    {
+      "name": "CROG, retrained",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "OCID-VLG test set, multiple split (17,749 expressions)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 2 of the paper",
+      "headline": {
+        "label": "OCID-VLG test, J@1 (%)",
+        "higher_is_better": true,
+        "reported": 77.2,
+        "measured": 86.43
+      },
+      "results": [
+        {
+          "setting": "test",
+          "metric": "IoU",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 81.1,
+          "measured": 80.35
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@50",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.9,
+          "measured": 97.45
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@60",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 94.8,
+          "measured": 95.29
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@70",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 87.2,
+          "measured": 87.92
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@80",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 64.1,
+          "measured": 64.68
+        },
+        {
+          "setting": "test",
+          "metric": "Pr@90",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 16.4,
+          "measured": 16.33
+        },
+        {
+          "setting": "test",
+          "metric": "J@1",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 77.2,
+          "measured": 86.43
+        },
+        {
+          "setting": "test",
+          "metric": "J@5 (paper: J@Any)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 87.7,
+          "measured": 92.17
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 8.8,
+    "time": "59 h (training); 1 to 4 h per test pass"
+  },
+  "deviations": [
+    "Batch size 24 as micro-batch 8 with 3 gradient-accumulation steps on one GPU (config: 24 in one pass). The SyncBatchNorm layers see 8 samples per forward pass.",
+    "4 data-loader workers (config: 2).",
+    "resume is empty for training and set to the evaluated checkpoint for testing. The checkpoint path of the released config is not part of the repository.",
+    "Expressions are truncated at 17 tokens, the word_len of the released config (paper: maximum text length 20)."
+  ],
+  "notes": [
+    "The released weights are the checkpoint linked in issue #2 of the repository (https://github.com/HilbertXu/CROG/issues/2). The issue states that the file may differ from the checkpoint of the paper.",
+    "The retrained entry is best_jindex_model.pth, the checkpoint with the best validation J@1 that train_crog.py keeps (epoch 44 of 50).",
+    "test_crog.py prints J@5, which is listed against the J@Any column of the paper.",
+    "Training with MICRO=24 ACCUM=1 runs the batch of 24 in one pass and uses 18.9 GB of GPU memory."
+  ]
+}

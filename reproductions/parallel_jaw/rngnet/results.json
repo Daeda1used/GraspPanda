@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "rngnet",
+  "family": "parallel_jaw",
+  "method": "RNGNet",
+  "paper": {
+    "title": "Region-aware Grasp Framework with Normalized Grasp Space for Efficient 6-DoF Grasping",
+    "venue": "CoRL 2024",
+    "url": "https://arxiv.org/abs/2406.01767"
+  },
+  "code": {
+    "repository": "https://github.com/THU-VCLab/RegionNormalizedGrasp",
+    "commit": "25a60d0a4232e9e6061193200837dc4f8a18a508",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "RNGNet, RealSense",
+      "weights": "released",
+      "weights_source": "https://github.com/THU-VCLab/RegionNormalizedGrasp/tree/25a60d0a4232e9e6061193200837dc4f8a18a508/checkpoints (realsense)",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 1 of the paper, RealSense, without collision filter",
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter off",
+        "higher_is_better": true,
+        "reported": 75.20,
+        "measured": 75.19
+      },
+      "results": [
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 75.20, "measured": 75.19},
+        {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 85.01},
+        {"setting": "test seen, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 71.71},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.62, "measured": 66.62},
+        {"setting": "test similar, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 78.51},
+        {"setting": "test similar, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 59.22},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 32.38, "measured": 32.38},
+        {"setting": "test novel, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 40.44},
+        {"setting": "test novel, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 19.85}
+      ]
+    },
+    {
+      "name": "RNGNet, Kinect",
+      "weights": "released",
+      "weights_source": "https://github.com/THU-VCLab/RegionNormalizedGrasp/tree/25a60d0a4232e9e6061193200837dc4f8a18a508/checkpoints (kinect)",
+      "benchmark": "GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 1 of the paper, Kinect, without collision filter",
+      "headline": {
+        "label": "test seen AP (%), Kinect, collision filter off",
+        "higher_is_better": true,
+        "reported": 72.23,
+        "measured": 73.29
+      },
+      "results": [
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 72.23, "measured": 73.29},
+        {"setting": "test seen, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 83.28},
+        {"setting": "test seen, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 69.06},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 58.43, "measured": 58.96},
+        {"setting": "test similar, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 69.40},
+        {"setting": "test similar, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 52.31},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.05, "measured": 26.41},
+        {"setting": "test novel, collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 32.66},
+        {"setting": "test novel, collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 16.43}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.29,
+    "time": "inference 1 h 26 min per camera, evaluation 36 to 40 min per camera on the CPU with 4 processes"
+  },
+  "deviations": [
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`). The official implementation calls its `customgraspnetAPI` in `test_graspnet.py`. `code.patch` adds the variable `RNGNET_SKIP_EVAL`, which skips that call.",
+    "`dataset/config.py` reads the camera from the variable `RNGNET_CAMERA` with default `kinect` (repository: a constant in the file)."
+  ],
+  "notes": [
+    "The test loader opens the preprocessed label file of each frame. The model input consists of the images only.",
+    "Each frame has at most 480 grasps: 48 centers with 10 grasps per region. The predictions are saved as float64 arrays.",
+    "The weights in the repository have the same SHA-256 as `realsense.pth` and `kinect.pth` of THU-VCLab/RNGNet.",
+    "The repository has no top-level license file. `customgraspnetAPI/utils/dexnet` carries a license of the Regents of the University of California for educational, research and not-for-profit use. `customgraspnetAPI/utils/dexnet/grasping/meshpy` carries the Apache-2.0 license.",
+    "`peak_gpu_memory_gb` is the peak of 2342 MiB that `nvidia-smi` reports during RealSense inference. Kinect inference peaks at 2312 MiB."
+  ]
+}

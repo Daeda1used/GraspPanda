@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "6dof-graspnet",
+  "family": "grasp_generation",
+  "method": "6-DoF GraspNet",
+  "paper": {
+    "title": "6-DOF GraspNet: Variational Grasp Generation for Object Manipulation",
+    "venue": "ICCV 2019",
+    "url": "https://arxiv.org/abs/1905.10520"
+  },
+  "code": {
+    "repository": "https://github.com/NVlabs/6dof-graspnet",
+    "commit": "cd08b6c559e51a187ab65faea6415f51239808b8",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "6-DoF GraspNet, full point clouds",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/drive/folders/1DMYCz_-RoSZxGtydblpkSMHB9DTCIrkt",
+      "benchmark": "ACRONYM Laptop, Mug, Bowl and Pencil test split of EquiGraspFlow, full point clouds, 3 rotations per object, 100 grasps per point cloud",
+      "evaluator": "from: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 1b of the EquiGraspFlow paper (CoRL 2024), 6-DoF GraspNet trained with SO(3) augmentation",
+      "headline": {
+        "label": "Laptop, success rate (%)",
+        "higher_is_better": true,
+        "reported": 59.11,
+        "measured": 28.03
+      },
+      "results": [
+        {
+          "setting": "Laptop",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 59.11,
+          "measured": 28.03
+        },
+        {
+          "setting": "Mug",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 43.64,
+          "measured": 46.53
+        },
+        {
+          "setting": "Bowl",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 59.67,
+          "measured": 44.17
+        },
+        {
+          "setting": "Pencil",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 88.71,
+          "measured": 61.67
+        }
+      ]
+    },
+    {
+      "name": "6-DoF GraspNet, partial point clouds",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/drive/folders/1DMYCz_-RoSZxGtydblpkSMHB9DTCIrkt",
+      "benchmark": "ACRONYM Laptop, Mug, Bowl and Pencil test split of EquiGraspFlow, partial point clouds from 3 viewpoints, 3 rotations per object, 100 grasps per point cloud",
+      "evaluator": "from: Isaac Gym grasp success evaluator of SE(3)-DiffusionFields",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-29",
+      "reported_source": "Table 5b of the EquiGraspFlow paper (CoRL 2024), App. C.2, 6-DoF GraspNet trained with SO(3) augmentation",
+      "headline": {
+        "label": "Laptop, success rate (%)",
+        "higher_is_better": true,
+        "reported": 17.18,
+        "measured": 28.1
+      },
+      "results": [
+        {
+          "setting": "Laptop",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 17.18,
+          "measured": 28.1
+        },
+        {
+          "setting": "Mug",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 24.99,
+          "measured": 37.93
+        },
+        {
+          "setting": "Bowl",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 18.89,
+          "measured": 40.23
+        },
+        {
+          "setting": "Pencil",
+          "metric": "success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 60.97,
+          "measured": 63.74
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.3,
+    "time": "infer 1 min (full) and 3.4 min (partial), isaac 5.3 h (full) and 9.1 h (partial) with 8 parallel shards (41.5 h and 65.1 h summed)"
+  },
+  "deviations": [
+    "Benchmark: ACRONYM Laptop, Mug, Bowl and Pencil test objects of EquiGraspFlow, 3 rotations per object. Paper: success-coverage curves in NVIDIA FleX.",
+    "Success test: Isaac Gym evaluator of SE(3)-DiffusionFields. A free-floating Franka hand closes, squeezes, holds and lifts, and a grasp succeeds if the object origin stays within 0.3 m of the hand. EquiGraspFlow, App. B.3: the gripper is also shaken after grasping.",
+    "Object mass: density 1000 kg/m\u00b3 times the volume of the V-HACD hulls.",
+    "Weights: released `ACRONYM_GAN` checkpoint, trained on the train split of all ACRONYM categories. EquiGraspFlow: a PyTorch port retrained on its four categories with SO(3) augmentation.",
+    "Sampler: GAN (EquiGraspFlow: VAE).",
+    "No grasp evaluator and no refinement, as in EquiGraspFlow Sec. 5.1. Each point cloud receives 4 batches of 25 latents.",
+    "Input frame: rotated object frame of the EquiGraspFlow point clouds (training: camera frame of rendered views).",
+    "Partial point clouds: 100 grasps per input (EquiGraspFlow Table 5b: 25).",
+    "TensorFlow 1.15.5, NVIDIA build with CUDA 11.5 (repository: TensorFlow 1.12 with CUDA 10).",
+    "Python 3.8 (repository: Python 2.7). The print statements of the three PointNet++ `tf_ops` wrappers are converted with `lib2to3 -f print`.",
+    "`horovod.tensorflow` is replaced by an import stub. Inference does not call it.",
+    "`yaml.load` reads the `args.yaml` files of the checkpoints with the unsafe loader, the default of PyYAML before 5.1."
+  ],
+  "notes": [
+    "`egf-inputs-full` samples the full point clouds without a seed. Results vary between runs.",
+    "`infer-egf-partial` reads the partial point clouds that the `emd` stage of EquiGraspFlow saves. A new run of that stage draws new partial point clouds, which differ from those of the measured values.",
+    "Generation is seeded per object and point cloud.",
+    "The released checkpoints are licensed under CC BY-NC-SA 2.0 (`TRAINED_MODEL_LICENSE` in the repository)."
+  ]
+}

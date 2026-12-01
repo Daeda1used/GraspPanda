@@ -1,0 +1,37 @@
+diff --git a/SwinDRNet/inference.py b/SwinDRNet/inference.py
+index d23c105..76d7746 100755
+--- a/SwinDRNet/inference.py
++++ b/SwinDRNet/inference.py
+@@ -97,7 +97,7 @@ parser.add_argument('--throughput', action='store_true', help='Test throughput o
+ args = parser.parse_args()
+ config = get_config(args)
+ 
+-os.environ["CUDA_VISIBLE_DEVICES"] = "0"
++os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")  # keep a device chosen by the caller
+ device_list = [0]
+ model_path = "trained_model/model.pth"
+ 
+diff --git a/SwinDRNet/trainer.py b/SwinDRNet/trainer.py
+index 175273b..6544081 100755
+--- a/SwinDRNet/trainer.py
++++ b/SwinDRNet/trainer.py
+@@ -54,7 +54,7 @@ def depth_to_xyz(depthImage, fx, fy, scale_h=1., scale_w=1.):
+ class SwinDRNetTrainer():
+     def __init__(self, args, model, device_list, continue_ckpt_path):
+         if continue_ckpt_path is not None:
+-            msg = model.load_state_dict(torch.load(continue_ckpt_path)['model_state_dict'])
++            msg = model.load_state_dict(torch.load(continue_ckpt_path, map_location="cpu")['model_state_dict'])
+             print("self trained swin unet", msg)
+         
+         self.material_mask = {'transparent': args.mask_transparent,
+@@ -97,8 +97,8 @@ class SwinDRNetTrainer():
+         
+         self.optimizer = optim.AdamW(self.model.parameters(), lr=self.base_lr, betas=(0.9, 0.999), weight_decay=0.01)
+         if continue_ckpt_path is not None:
+-            self.optimizer.load_state_dict(torch.load(continue_ckpt_path)['optimizer_state_dict'])
+-            self.epoch = torch.load(continue_ckpt_path)['epoch']
++            self.optimizer.load_state_dict(torch.load(continue_ckpt_path, map_location="cpu")['optimizer_state_dict'])
++            self.epoch = torch.load(continue_ckpt_path, map_location="cpu")['epoch']
+             self.total_iter_num = self.epoch * len(self.train_loader)
+         else:
+             self.epoch = 0

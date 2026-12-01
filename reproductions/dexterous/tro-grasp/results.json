@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "tro-grasp",
+  "family": "dexterous",
+  "method": "T(R,O) Grasp++",
+  "paper": {
+    "title": "T(R,O) Grasp++: Cross-Embodiment Dexterous Grasping in Cluttered Environments at Scale",
+    "venue": "CoRL 2026",
+    "url": "https://arxiv.org/abs/2610.25410"
+  },
+  "code": {
+    "repository": "https://github.com/Barrybarry-Smith/TROGraspV2",
+    "commit": "449db5a16754412f3f31f516dbf4a601897f58ff",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "T(R,O) Grasp++, eight-hand weights",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1mLTmTMilaS5hLyWo5OskxEn9P96CAVko",
+      "benchmark": "T(R,O) Grasp++ benchmark, validation scenes (TRO-val-dataset) of eight hands, Isaac Gym lift test and collision check against the scene point cloud",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 2 of the paper",
+      "headline": {"label": "mean of the eight hands, success rate (%)", "higher_is_better": true, "reported": 87.96, "measured": 85.83},
+      "results": [
+        {"setting": "Allegro", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 88.79, "measured": 87.53},
+        {"setting": "Ability", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 88.28, "measured": 81.92},
+        {"setting": "Barrett", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 87.24, "measured": 81.69},
+        {"setting": "DClaw", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 89.11, "measured": 86.47},
+        {"setting": "LEAP", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 85.93, "measured": 84.63},
+        {"setting": "Schunk", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 90.39, "measured": 91.35},
+        {"setting": "Shadow", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 87.87, "measured": 87.71},
+        {"setting": "XHand", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 86.03, "measured": 85.32},
+        {"setting": "mean of the eight hands", "metric": "success rate", "unit": "%", "higher_is_better": true, "reported": 87.96, "measured": 85.83}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 4.7,
+    "time": "inference 2.5 to 5.1 h per hand, about 31 h for the eight hands; conversion 46 min on CPU; Isaac Gym test and collision check 3.5 h for the eight hands"
+  },
+  "deviations": [
+    "Headless Isaac Gym simulation without a graphics device (released: the index of the compute device). code.patch changes both create_sim calls of validation/validation/isaac_validator_lift.py.",
+    "val_lift.py runs its eight tasks in sequence on the GPU in CUDA_VISIBLE_DEVICES (code.patch; released: eight tasks on eight GPUs).",
+    "Inference batch of 1 object file (config: 10) and 4 data-loader workers (config: 16).",
+    "Data paths, experiment paths, steps and hand lists are read from environment variables (code.patch; released: set in the script code).",
+    "jax 0.6.2, jaxlib 0.6.2, jaxlie 1.5.0 and jaxls at 50a58be (pyroki: jax 0.4.0 or newer, jaxls at its default branch).",
+    "Ability is evaluated on the 4,000 released scenes of 200 object files (paper, Sec. 5.2: 20,000 test scenes per hand). The mean weights the eight hands equally, as in Table 2.",
+    "The 740 scenes of the 37 object files that validation/convert_before_eval.py skips are excluded from the success rates, as in collision_check.py. With these scenes counted as failures, the mean of the eight hands is 85.43%."
+  ],
+  "notes": [
+    "The evaluated scenes are the validation set of the dataset (TRO-val-dataset). Each hand except Ability has 1,000 object files of 20 scenes (20,000 scenes). The eight hands have 5,938 objects in total, the number of unseen test objects in the paper (Sec. 3.1).",
+    "validation/convert_before_eval.py skips 37 object files (740 scenes) whose mesh simplification fails: 2 Allegro, 7 Barrett, 3 DClaw, 7 LEAP, 3 Schunk, 2 Shadow and 13 XHand files.",
+    "The Isaac Gym lift test is not deterministic. On 480 scenes (24 object files, 3 per hand), the mean lift success rate of two runs is 89.58% and 89.17%.",
+    "The repository has no license file, and its README states no license."
+  ]
+}

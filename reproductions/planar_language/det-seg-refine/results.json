@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "det-seg-refine",
+  "family": "planar_language",
+  "method": "Det-Seg-Refine",
+  "paper": {
+    "title": "End-to-end Trainable Deep Neural Network for Robotic Grasp Detection and Semantic Segmentation from RGB",
+    "venue": "ICRA 2021",
+    "url": "https://arxiv.org/abs/2107.05287"
+  },
+  "code": {
+    "repository": "https://github.com/stefan-ainetter/grasp_det_seg_cnn",
+    "commit": "48aeb67e5a70f54dc22b2397fdd350de73d8222a",
+    "license": "BSD-3-Clause",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "Det-Seg-Refine, Det-Seg variant",
+      "weights": "released",
+      "weights_source": "https://cloud.tugraz.at/index.php/s/NA7icqiJ5SeNSA6?dir=/Grasp_det_seg_cnn/OCID_pretrained",
+      "benchmark": "OCID-Grasp, released test fold (data_split/validation_0.txt, 352 images)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table V of the paper, row Det Seg",
+      "headline": {
+        "label": "OCID-Grasp, grasp accuracy (%)",
+        "higher_is_better": true,
+        "reported": 89.02,
+        "measured": 88.98
+      },
+      "results": [
+        {
+          "setting": "OCID-Grasp, test fold 0",
+          "metric": "grasp accuracy (class-level Jaccard index)",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 89.02,
+          "measured": 88.98
+        },
+        {
+          "setting": "OCID-Grasp, test fold 0",
+          "metric": "segmentation IoU",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 94.05,
+          "measured": 93.93
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.7,
+    "time": "9 min (evaluation)"
+  },
+  "deviations": [
+    "Evaluated on test fold 0, the fold in the dataset archive (paper: mean of 5-fold cross-validation).",
+    "PyTorch 1.13.1 with CUDA 11.7 (repository: PyTorch 1.1).",
+    "code.patch replaces AT_CHECK with TORCH_CHECK in the C++/CUDA sources, as PyTorch 1.5 and later require. No Python code is changed.",
+    "inplace_abn v1.1.0 (repository: master branch)."
+  ],
+  "notes": [
+    "The released code and weights are those of Det-Seg, the network without the refinement module.",
+    "Grasp accuracy is the class-level Jaccard index of evaluate_det_seg_OCID.py. For each class, the most confident grasp whose center lies on the predicted mask is correct if its IoU with a ground-truth rectangle exceeds 0.25 and the angle difference is below 30 degrees.",
+    "The released weights are distributed under CC BY-NC-SA 4.0."
+  ]
+}

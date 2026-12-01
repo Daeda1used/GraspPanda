@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "graspmamba",
+  "family": "planar_language",
+  "method": "GraspMamba",
+  "paper": {
+    "title": "GraspMamba: A Mamba-based Language-driven Grasp Detection Framework with Hierarchical Feature Learning",
+    "venue": "IROS 2025",
+    "url": "https://arxiv.org/abs/2409.14403"
+  },
+  "code": {
+    "repository": "https://github.com/Eric-nguyen1402/Grasp_Mamba",
+    "commit": "3b62f6623a749df6e9a5430ea2e2315709bae068",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "GraspMamba, released weights",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "Grasp-Anything, seen and unseen objects (public release)",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires GraspMamba weights, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table I of the IROS 2025 camera-ready paper (https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf), row GraspMamba + SigLIP",
+      "headline": null,
+      "results": [
+        {
+          "setting": "seen",
+          "metric": "success rate",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.73,
+          "measured": null
+        },
+        {
+          "setting": "unseen",
+          "metric": "success rate",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.44,
+          "measured": null
+        },
+        {
+          "setting": "seen and unseen",
+          "metric": "H",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.59,
+          "measured": null
+        }
+      ]
+    },
+    {
+      "name": "GraspMamba, retrained",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "Grasp-Anything, seen and unseen objects (public release)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Table I of the IROS 2025 camera-ready paper (https://www.csc.liv.ac.uk/~anguyen/assets/pdfs/2025_IROS_GraspMamba.pdf), row GraspMamba + SigLIP",
+      "headline": {
+        "label": "H, arithmetic mean of seen and unseen",
+        "higher_is_better": true,
+        "reported": 0.59,
+        "measured": 0.5061
+      },
+      "results": [
+        {
+          "setting": "seen (9137 samples, 8223 of them training samples)",
+          "metric": "success rate, top-5",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.73,
+          "measured": 0.6589
+        },
+        {
+          "setting": "unseen (4198 samples)",
+          "metric": "success rate, top-5",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.44,
+          "measured": 0.3533
+        },
+        {
+          "setting": "seen and unseen, top-5",
+          "metric": "H, arithmetic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.59,
+          "measured": 0.5061
+        },
+        {
+          "setting": "seen and unseen, top-5",
+          "metric": "H, harmonic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.4599
+        },
+        {
+          "setting": "held-out 10% of seen (914 validation samples)",
+          "metric": "success rate, top-5",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.5284
+        },
+        {
+          "setting": "held-out 10% of seen (914 validation samples)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.4508
+        },
+        {
+          "setting": "unseen (4198 samples)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.2923
+        },
+        {
+          "setting": "held-out seen and unseen, top-1",
+          "metric": "H, harmonic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.3546
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 7.7,
+    "time": "11 h (training); 3 h (five evaluations)"
+  },
+  "deviations": [
+    "Batch size 8 as micro-batch 2 with 4 gradient-accumulation steps and 4000 micro-batches per epoch (run_training.sh: batch size 8, 1000 batches per epoch). The BatchNorm layers of MambaVision see 2 samples per forward pass.",
+    "4 data-loader workers (run_training.sh: 0).",
+    "Learning rate 1e-4, as in run_training.sh (paper: 1e-3).",
+    "Training and evaluation use the object instances with grasp files in the public Grasp-Anything release: 9137 of the 15089 seen and 4198 of the 8009 unseen instances of the split files.",
+    "code.patch builds the network in evaluate_test.py with the constructor call of train_network.py.",
+    "code.patch adds GRASPMAMBA_EVAL_TOPK and GRASPMAMBA_EVAL_HELDOUT to evaluate_test.py for the top-1 and held-out rows. Their defaults are the released settings.",
+    "wandb.log() is a no-op while no wandb run is active."
+  ],
+  "notes": [
+    "evaluate_test.py scores the top 5 grasps. A grasp is correct if its IoU with a ground-truth rectangle exceeds 0.25 and the angle difference is below 30 degrees.",
+    "The seen set of evaluate_test.py contains the 8223 training samples. The held-out rows use the last 10% of the sorted seen files (914 samples), the validation set of train_network.py. The evaluated checkpoint is selected on this set.",
+    "H is listed as the arithmetic mean and as the harmonic mean of seen and unseen. The reported H is the arithmetic mean of the reported seen and unseen values, rounded to two decimals.",
+    "The retrained entry is the checkpoint with the best validation accuracy, epoch_30_iou_0.43 of 50 epochs.",
+    "The released code is the SigLIP variant (inference/models/mamba/mamba_L_Siglip.py).",
+    "The code loads google/siglip-base-patch16-224 and nvidia/MambaVision-L-1K from the Hugging Face Hub without a pinned revision. The measured values used revisions 7fd15f0 and 63df00c. The train and eval stages print a warning if the main revision of a model differs."
+  ]
+}

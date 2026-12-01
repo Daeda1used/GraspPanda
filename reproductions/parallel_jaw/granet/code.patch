@@ -1,0 +1,111 @@
+GraspPanda reproduction of GraNet: changes to the authors' raw code in GraNet-unsort.zip.
+Apply inside GraNet-unsort/ with GNU patch (patch -p2 < code.patch), after converting
+dataset/graspnet_dataset_objectness.py from CRLF to LF line endings; run.sh does both.
+
+dataset/graspnet_dataset_objectness.py derives from the dataset code of graspnet-baseline
+(https://github.com/graspnet/graspnet-baseline; its header reads "GraspNet dataset processing.
+Author: chenxi-wang"), which is licensed for academic or non-profit, non-commercial research
+use only (the GraspNet-baseline software licence agreement of Shanghai Jiao Tong University);
+the lines of that file in this patch come under those terms. The raw code is distributed
+under the following licence:
+
+MIT License
+
+Copyright (c) 2022 Haowen Wang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+diff -ruN a/GraNet-unsort/dataset/graspnet_dataset_objectness.py b/GraNet-unsort/dataset/graspnet_dataset_objectness.py
+--- a/GraNet-unsort/dataset/graspnet_dataset_objectness.py
++++ b/GraNet-unsort/dataset/graspnet_dataset_objectness.py
+@@ -5,13 +5,13 @@
+ import os
+ import sys
+ 
+-from dgl.heterograph import DGLHeteroGraph
++from dgl import DGLGraph as DGLHeteroGraph  # patch: DGL >= 1.0 renamed DGLHeteroGraph to DGLGraph
+ import numpy as np
+ import scipy.io as scio
+ from PIL import Image
+ 
+ import torch
+-from torch._six import container_abcs
++import collections.abc as container_abcs  # patch: torch._six is gone after torch 1.8
+ from torch.utils.data import Dataset
+ from tqdm import tqdm
+ 
+diff -ruN a/GraNet-unsort/knn/src/cuda/vision.h b/GraNet-unsort/knn/src/cuda/vision.h
+--- a/GraNet-unsort/knn/src/cuda/vision.h
++++ b/GraNet-unsort/knn/src/cuda/vision.h
+@@ -1,6 +1,6 @@
+ #pragma once
+ #include <torch/extension.h>
+-#include <THC/THC.h>
++#include <ATen/cuda/CUDAContext.h>  // patch: THC was removed in torch 1.11
+ 
+ void knn_device(float* ref_dev, int ref_width,
+     float* query_dev, int query_width,
+diff -ruN a/GraNet-unsort/knn/src/knn.h b/GraNet-unsort/knn/src/knn.h
+--- a/GraNet-unsort/knn/src/knn.h
++++ b/GraNet-unsort/knn/src/knn.h
+@@ -3,8 +3,8 @@
+ 
+ #ifdef WITH_CUDA
+ #include "cuda/vision.h"
+-#include <THC/THC.h>
+-extern THCState *state;
++#include <c10/cuda/CUDACachingAllocator.h>  // patch: THC was removed in torch 1.11
++#include <c10/cuda/CUDAStream.h>
+ #endif
+ 
+ 
+@@ -30,7 +30,7 @@
+   if (ref.type().is_cuda()) {
+ #ifdef WITH_CUDA
+     // TODO raise error if not compiled with CUDA
+-    float *dist_dev = (float*)THCudaMalloc(state, ref_nb * query_nb * sizeof(float));
++    float *dist_dev = (float*)c10::cuda::CUDACachingAllocator::raw_alloc(ref_nb * query_nb * sizeof(float));
+ 
+     for (int b = 0; b < batch; b++)
+     {
+@@ -39,12 +39,12 @@
+       knn_device(ref_dev + b * dim * ref_nb, ref_nb, query_dev + b * dim * query_nb, query_nb, dim, k,
+       dist_dev, idx_dev + b * k * query_nb, c10::cuda::getCurrentCUDAStream());
+     }
+-    THCudaFree(state, dist_dev);
++    c10::cuda::CUDACachingAllocator::raw_delete(dist_dev);
+     cudaError_t err = cudaGetLastError();
+     if (err != cudaSuccess)
+     {
+         printf("error in knn: %s\n", cudaGetErrorString(err));
+-        THError("aborting");
++        AT_ERROR("aborting");
+     }
+     return 1;
+ #else
+diff -ruN a/GraNet-unsort/test_granet.py b/GraNet-unsort/test_granet.py
+--- a/GraNet-unsort/test_granet.py
++++ b/GraNet-unsort/test_granet.py
+@@ -284,4 +284,5 @@
+ 
+ if __name__=='__main__':
+     inference()
+-    evaluate()
++    if not os.environ.get('GRANET_SKIP_EVAL'):  # patch: scoring by GraspPanda's compare_with_official.py
++        evaluate()

@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "id": "uisn",
+  "family": "suction",
+  "method": "UISN",
+  "paper": {
+    "title": "Uncertainty-Aware Suction Grasping for Cluttered Scenes",
+    "venue": "RA-L 2024",
+    "url": "https://doi.org/10.1109/LRA.2024.3385609"
+  },
+  "code": {
+    "repository": "https://github.com/rcao-hk/UISN",
+    "commit": "4ad50bfb4c29fc47f1e80eb8e4d95e666e8e48f2",
+    "license": "Apache-2.0",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "UISN, UOIS-Net masks",
+      "weights": "released",
+      "weights_source": "https://mycuhk-my.sharepoint.com/:f:/g/personal/1155187973_link_cuhk_edu_hk/Eitk9iMOUABMqEonSZ4hvlUBhJCnLrYup9ScMobDjo2ggA?e=l79XYJ",
+      "benchmark": "SuctionNet-1Billion, RealSense, test seen / test similar / test novel",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table I of the paper, row \"UOIS-Net+UISN (Ours)\", RealSense",
+      "headline": {
+        "label": "test seen, top-50 AP (%)",
+        "higher_is_better": true,
+        "reported": 37.98,
+        "measured": 37.03
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 37.98,
+          "measured": 37.03
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 9.99,
+          "measured": 9.21
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 49.83,
+          "measured": 49.08
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 63.88,
+          "measured": 57.11
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 31.72,
+          "measured": 26.65
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 76.64,
+          "measured": 69.62
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 37.83,
+          "measured": 35.32
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 8.89,
+          "measured": 7.29
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 49.35,
+          "measured": 46.72
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 48.68,
+          "measured": 46.47
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 16.72,
+          "measured": 16.86
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 60.01,
+          "measured": 57.64
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 9.47,
+          "measured": 8.98
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 1.17,
+          "measured": 0.98
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 12.63,
+          "measured": 11.94
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 11.83,
+          "measured": 13.24
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 2.76,
+          "measured": 2.08
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 15.47,
+          "measured": 17.88
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.2,
+    "time": "inference 15.6-22.8 h per split, evaluation 0.23-0.26 h per split with 15 CPU processes"
+  },
+  "deviations": [
+    "Normals: `code.patch` computes the normals of the sampled points during inference with the parameters of `dataset/generate_normal_data.py` (radius 1.5 cm, float16). Repository: normal maps precomputed by that script, about 40 GB for the test split.",
+    "Checkpoint: the released `realsense.tar`, linked as `checkpoint_40.tar`. The file stores `'epoch': 41`, the value that `train.py` writes into `checkpoint_40.tar`. `scripts/eval_*.sh` of the repository pass `--epoch 50`. Paper: 40 training epochs for the RealSense model.",
+    "Software: PyTorch 1.13.1 with CUDA 11.7, MinkowskiEngine at `02fc608` built with CUDA 11.8, Open3D 0.17.0. Repository README: PyTorch 1.13.0 with CUDA 11.6 as tested versions, PyTorch 1.13.1 with CUDA 11.6 in the install command.",
+    "`code.patch` moves the features to the GPU before `ME.utils.sparse_quantize`. Repository: features on the CPU. The quantized values are identical.",
+    "`code.patch` makes `inference.py` skip a scene whose 256 prediction files exist."
+  ],
+  "notes": [
+    "A suction grasp counts as a success when the product of its seal score and its wrench score reaches a threshold. AP is the precision of the top-k suction grasps of a view, averaged over k = 1 to 50 (top-50) or taken at k = 1 (top-1), over the thresholds 0.2, 0.4, 0.6 and 0.8, and over the views of a split. AP0.8 and AP0.4 use one threshold.",
+    "suctionnetAPI applies non-maximum suppression (2 cm, 181 degrees) to the suction grasps of a view and keeps the 10 highest-scoring grasps of each object. A grasp that collides with the object models or the table counts as a failure.",
+    "The evaluation uses the dense object point clouds released for suctionnetAPI (`dense_point_clouds.zip` on the SuctionNet-1Billion page).",
+    "Inference uses 20 Monte Carlo dropout passes and random point sampling. `inference.py` sets seed 0, and results vary between runs with the same seed.",
+    "`inference.py` takes the object instances from the UOIS-Net masks and crops each view with the ground-truth label image (object bounding box plus 2 cm).",
+    "Table I of the paper lists two values per cell. The Reported column holds the second value, the RealSense result.",
+    "`realsense.tar` is downloaded in a browser from the OneDrive folder linked in the repository README. `run.sh` does not download it. The masks are downloaded by the `data` stage."
+  ]
+}

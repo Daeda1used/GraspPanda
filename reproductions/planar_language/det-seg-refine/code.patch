@@ -1,0 +1,134 @@
+diff --git a/include/roi_sampling.h b/include/roi_sampling.h
+index b0918b9..bb2eaa4 100644
+--- a/include/roi_sampling.h
++++ b/include/roi_sampling.h
+@@ -216,7 +216,7 @@ INLINE_HOST_DEVICE coord_t img_to_img(coord_t s, coord_t size_in, coord_t size_o
+ [&] {                                                                            \
+   switch (INTERPOLATION) {                                                       \
+   case Interpolation::Bilinear:                                                  \
+-    AT_CHECK(!std::is_integral<scalar_t>::value,                                 \
++    TORCH_CHECK(!std::is_integral<scalar_t>::value,                                 \
+              "Bilinear interpolation is not available for integral types");      \
+     switch (PADDING) {                                                           \
+     case PaddingMode::Zero: {                                                    \
+diff --git a/include/utils/checks.h b/include/utils/checks.h
+index e761a6f..02e4d90 100644
+--- a/include/utils/checks.h
++++ b/include/utils/checks.h
+@@ -2,14 +2,14 @@
+ 
+ #include <ATen/ATen.h>
+ 
+-// Define AT_CHECK for old version of ATen where the same function was called AT_ASSERT
+-#ifndef AT_CHECK
+-#define AT_CHECK AT_ASSERT
++// Define TORCH_CHECK for old version of ATen where the same function was called AT_ASSERT
++#ifndef TORCH_CHECK
++#define TORCH_CHECK AT_ASSERT
+ #endif
+ 
+-#define CHECK_CUDA(x) AT_CHECK((x).type().is_cuda(), #x " must be a CUDA tensor")
+-#define CHECK_CPU(x) AT_CHECK(!(x).type().is_cuda(), #x " must be a CPU tensor")
+-#define CHECK_CONTIGUOUS(x) AT_CHECK((x).is_contiguous(), #x " must be contiguous")
++#define CHECK_CUDA(x) TORCH_CHECK((x).type().is_cuda(), #x " must be a CUDA tensor")
++#define CHECK_CPU(x) TORCH_CHECK(!(x).type().is_cuda(), #x " must be a CPU tensor")
++#define CHECK_CONTIGUOUS(x) TORCH_CHECK((x).is_contiguous(), #x " must be contiguous")
+ 
+ #define CHECK_CUDA_INPUT(x) CHECK_CUDA(x); CHECK_CONTIGUOUS(x)
+ #define CHECK_CPU_INPUT(x) CHECK_CPU(x); CHECK_CONTIGUOUS(x)
+\ No newline at end of file
+diff --git a/src/bbx/bbx.cpp b/src/bbx/bbx.cpp
+index 0d5b88b..4bc8a27 100644
+--- a/src/bbx/bbx.cpp
++++ b/src/bbx/bbx.cpp
+@@ -4,7 +4,7 @@
+ #include "utils/checks.h"
+ 
+ at::Tensor extract_boxes(const at::Tensor& mask, int n_instances){
+-  AT_CHECK(mask.ndimension() == 3, "Input mask should be 3D");
++  TORCH_CHECK(mask.ndimension() == 3, "Input mask should be 3D");
+ 
+   at::Tensor bbx = at::full({n_instances, 4}, -1, mask.options().dtype(at::kFloat));
+ 
+@@ -31,9 +31,9 @@ at::Tensor extract_boxes(const at::Tensor& mask, int n_instances){
+ }
+ 
+ at::Tensor mask_count(const at::Tensor& bbx, const at::Tensor& int_mask) {
+-  AT_CHECK(bbx.ndimension() == 2, "Input bbx should be 2D");
+-  AT_CHECK(bbx.size(1) == 4, "Input bbx must be N x 4");
+-  AT_CHECK(int_mask.ndimension() == 2, "Input mask should be 2D");
++  TORCH_CHECK(bbx.ndimension() == 2, "Input bbx should be 2D");
++  TORCH_CHECK(bbx.size(1) == 4, "Input bbx must be N x 4");
++  TORCH_CHECK(int_mask.ndimension() == 2, "Input mask should be 2D");
+ 
+   if (bbx.is_cuda()) {
+     return mask_count_cuda(bbx, int_mask);
+diff --git a/src/nms/nms.cpp b/src/nms/nms.cpp
+index 315c1f4..40eb7cc 100644
+--- a/src/nms/nms.cpp
++++ b/src/nms/nms.cpp
+@@ -5,10 +5,10 @@
+ 
+ at::Tensor nms(const at::Tensor& bbx, const at::Tensor& scores, float threshold, int n_max) {
+   // Check inputs
+-  AT_CHECK(bbx.scalar_type() == scores.scalar_type(), "bbx and scores must have the same type");
+-  AT_CHECK(bbx.size(0) == scores.size(0), "bbx and scores must have the same length");
+-  AT_CHECK(bbx.size(1) == 4 && bbx.ndimension() == 2, "bbx must be an N x 4 tensor");
+-  AT_CHECK(bbx.is_contiguous(), "bbx must be a contiguous tensor");
++  TORCH_CHECK(bbx.scalar_type() == scores.scalar_type(), "bbx and scores must have the same type");
++  TORCH_CHECK(bbx.size(0) == scores.size(0), "bbx and scores must have the same length");
++  TORCH_CHECK(bbx.size(1) == 4 && bbx.ndimension() == 2, "bbx must be an N x 4 tensor");
++  TORCH_CHECK(bbx.is_contiguous(), "bbx must be a contiguous tensor");
+ 
+   at::Tensor comp_mat;
+   if (bbx.is_cuda()) {
+diff --git a/src/roi_sampling/roi_sampling.cpp b/src/roi_sampling/roi_sampling.cpp
+index 89f4107..ab8ff30 100644
+--- a/src/roi_sampling/roi_sampling.cpp
++++ b/src/roi_sampling/roi_sampling.cpp
+@@ -9,15 +9,15 @@ std::tuple<at::Tensor, at::Tensor> roi_sampling_forward(
+     const at::Tensor& x, const at::Tensor& bbx, const at::Tensor& idx, std::tuple<int, int> out_size,
+     Interpolation interpolation, PaddingMode padding, bool valid_mask) {
+   // Check dimensions
+-  AT_CHECK(x.ndimension() == 4, "x must be a 4-dimensional tensor");
+-  AT_CHECK(bbx.ndimension() == 2, "bbx must be a 2-dimensional tensor");
+-  AT_CHECK(idx.ndimension() == 1, "idx must be a 1-dimensional tensor");
+-  AT_CHECK(bbx.size(0) == idx.size(0), "idx and bbx must have the same size in the first dimension");
+-  AT_CHECK(bbx.size(1) == 4, "bbx must be N x 4");
++  TORCH_CHECK(x.ndimension() == 4, "x must be a 4-dimensional tensor");
++  TORCH_CHECK(bbx.ndimension() == 2, "bbx must be a 2-dimensional tensor");
++  TORCH_CHECK(idx.ndimension() == 1, "idx must be a 1-dimensional tensor");
++  TORCH_CHECK(bbx.size(0) == idx.size(0), "idx and bbx must have the same size in the first dimension");
++  TORCH_CHECK(bbx.size(1) == 4, "bbx must be N x 4");
+ 
+   // Check types
+-  AT_CHECK(bbx.scalar_type() == at::ScalarType::Float, "bbx must have type float32");
+-  AT_CHECK(idx.scalar_type() == at::ScalarType::Long, "idx must have type long");
++  TORCH_CHECK(bbx.scalar_type() == at::ScalarType::Float, "bbx must have type float32");
++  TORCH_CHECK(idx.scalar_type() == at::ScalarType::Long, "idx must have type long");
+ 
+   if (x.is_cuda()) {
+     CHECK_CUDA(bbx);
+@@ -36,15 +36,15 @@ at::Tensor roi_sampling_backward(
+     const at::Tensor& dy, const at::Tensor& bbx, const at::Tensor& idx, std::tuple<int, int, int> in_size,
+     Interpolation interpolation, PaddingMode padding) {
+   // Check dimensions
+-  AT_CHECK(dy.ndimension() == 4, "dy must be a 4-dimensional tensor");
+-  AT_CHECK(bbx.ndimension() == 2, "bbx must be a 2-dimensional tensor");
+-  AT_CHECK(idx.ndimension() == 1, "idx must be a 1-dimensional tensor");
+-  AT_CHECK(bbx.size(0) == idx.size(0), "idx and bbx must have the same size in the first dimension");
+-  AT_CHECK(bbx.size(1) == 4, "bbx must be N x 4");
++  TORCH_CHECK(dy.ndimension() == 4, "dy must be a 4-dimensional tensor");
++  TORCH_CHECK(bbx.ndimension() == 2, "bbx must be a 2-dimensional tensor");
++  TORCH_CHECK(idx.ndimension() == 1, "idx must be a 1-dimensional tensor");
++  TORCH_CHECK(bbx.size(0) == idx.size(0), "idx and bbx must have the same size in the first dimension");
++  TORCH_CHECK(bbx.size(1) == 4, "bbx must be N x 4");
+ 
+   // Check types
+-  AT_CHECK(bbx.scalar_type() == at::ScalarType::Float, "bbx must have type float32");
+-  AT_CHECK(idx.scalar_type() == at::ScalarType::Long, "idx must have type long");
++  TORCH_CHECK(bbx.scalar_type() == at::ScalarType::Float, "bbx must have type float32");
++  TORCH_CHECK(idx.scalar_type() == at::ScalarType::Long, "idx must have type long");
+ 
+   if (dy.is_cuda()) {
+     CHECK_CUDA(bbx);

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "id": "pcr",
+  "family": "parallel_jaw",
+  "method": "PCR (Generalizing-Grasp)",
+  "paper": {
+    "title": "Generalizing 6-DoF Grasp Detection via Domain Prior Knowledge",
+    "venue": "CVPR 2024",
+    "url": "https://arxiv.org/abs/2404.01727"
+  },
+  "code": {
+    "repository": "https://github.com/mahaoxiang822/Generalizing-Grasp",
+    "commit": "45fdb5f533f97588666f95ece2d8a6c9bb7f980a",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "PCR, RealSense",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1WJj54l7MxFO1kgXoXA9tF6FCfB2okKr3/view?usp=sharing",
+      "benchmark": "GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of `evaluate.py` with the top 5 grasps per object, collision filter off",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Table 1 of the paper, row +PCR",
+      "headline": {
+        "label": "test seen AP (%), RealSense, protocol of evaluate.py",
+        "higher_is_better": true,
+        "reported": 66.67,
+        "measured": 65.68
+      },
+      "results": [
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.67, "measured": 65.68},
+        {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 75.67, "measured": 74.84},
+        {"setting": "test seen", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 61.84, "measured": 59.81},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.55, "measured": 64.99},
+        {"setting": "test similar", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 74.42, "measured": 74.03},
+        {"setting": "test similar", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 61.47, "measured": 61.86},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 35.58, "measured": 35.77},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 43.49, "measured": 41.58},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 19.70, "measured": 21.83},
+        {"setting": "test novel, 30 scenes", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 34.58}
+      ]
+    },
+    {
+      "name": "PCR + C-SJO, ground-truth masks, RealSense",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1yMZ5rgloo0xbYvuR46t3sSKMvaVpOavx/view?usp=sharing (contactnet) and https://drive.google.com/file/d/1didqsuweIbWb6UhL15IMhs2HrDhvC3EQ/view?usp=sharing (scorenet), on the predictions of log_phy",
+      "benchmark": "GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of `evaluate.py` with the top 5 grasps per object, collision filter off",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table 2 of the paper, row + C-S (GT Mask)",
+      "headline": {
+        "label": "test seen AP (%), RealSense, protocol of evaluate.py",
+        "higher_is_better": true,
+        "reported": 66.69,
+        "measured": 65.16
+      },
+      "results": [
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.69, "measured": 65.16},
+        {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 74.23},
+        {"setting": "test seen", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 58.92},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.50, "measured": 64.49},
+        {"setting": "test similar", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 73.52},
+        {"setting": "test similar", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 61.18},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 36.61, "measured": 35.61},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 41.58},
+        {"setting": "test novel, 29 scenes (scene 187 excluded)", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 21.72},
+        {"setting": "test novel, 30 scenes", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 34.42}
+      ]
+    },
+    {
+      "name": "PCR + C-SJO, SAM3D masks, RealSense",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "GraspNet-1Billion test split, RealSense, protocol of the paper",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires C-SJO with predicted SAM3D masks, which is not released.",
+      "measured_on": null,
+      "reported_source": "Tables 2 and 3 of the paper",
+      "headline": null,
+      "results": [
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.61, "measured": null},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.37, "measured": null},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 36.67, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 1.21,
+    "time": "inference about 0.3 s per scene, evaluation about 5 min on the CPU with 6 processes, C-SJO 9.4 h at about 6 min per scene"
+  },
+  "deviations": [
+    "Python 3.8, PyTorch 1.13.1 and MinkowskiEngine 0.5.4 (repository README: Python 3.7.9, PyTorch 1.8.0 or later). `code.patch` ports the `knn` operator from the THC API to the CUDA caching allocator of PyTorch and replaces `torch._six.container_abcs` with `collections.abc`.",
+    "`code.patch` turns the dataset root, the dump folder, the camera and the process count of `evaluate.py` into arguments.",
+    "C-SJO runs with ground-truth masks, the released variant.",
+    "C-SJO loss of `optimization.py`: score term with weight 0.1 (paper, Sec. 4.1: 0.01) and a distance term with weight 1 (paper, Eq. 15: no distance term)."
+  ],
+  "notes": [
+    "Protocol of `evaluate.py` (`GraspNetEvalComplete`): one fused point cloud per scene, NMS, top 5 grasps per object, friction coefficients 0.2 to 1.2, table collision check. The values are not comparable with the top-50 AP of graspnetAPI.",
+    "`test.py` runs with `--collision_thresh 0`, as in `command_test.sh` (collision filter off).",
+    "`evaluate.py` averages test novel over 29 scenes and excludes scene 187. The setting with 30 scenes includes scene 187.",
+    "The repository has no license file.",
+    "`peak_gpu_memory_gb` is the peak of the `csjo` stage."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "contact-graspnet-gc6d",
+  "family": "parallel_jaw",
+  "method": "Contact-GraspNet (GraspClutter6D port)",
+  "paper": {
+    "title": "Contact-GraspNet: Efficient 6-DoF Grasp Generation in Cluttered Scenes",
+    "venue": "ICRA 2021",
+    "url": "https://arxiv.org/abs/2103.14127"
+  },
+  "code": {
+    "repository": "https://github.com/SeungBack/gc6d-contact-graspnet",
+    "commit": "2caa95b9d0d88d086209cc9c4b20ba478e5c7010",
+    "license": "none found",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "Contact-GraspNet, trained on GraspNet-1Billion",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1biNXRIZ6V--ivLIYGgjojXIzrCiJeZXl/view?usp=sharing",
+      "benchmark": "GraspClutter6D test split, RealSense D435 (235 scenes, 3,055 frames), top-50 AP of graspclutter6dAPI",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table IX of the GraspClutter6D paper (arXiv 2504.06866), Contact-GraspNet trained on GraspNet-1Billion",
+      "headline": {
+        "label": "GraspClutter6D test AP (%), RealSense D435, collision filter on",
+        "higher_is_better": true,
+        "reported": 10.73,
+        "measured": 9.90
+      },
+      "results": [
+        {"setting": "collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 10.73, "measured": 9.90},
+        {"setting": "collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 13.18, "measured": 12.15},
+        {"setting": "collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 5.75, "measured": 5.44},
+        {"setting": "collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.34},
+        {"setting": "collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 7.79},
+        {"setting": "collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 3.37}
+      ]
+    },
+    {
+      "name": "Contact-GraspNet, trained on GraspClutter6D",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1-RTDg_1GlvOAMRIkd9aSXmLubaloFvsa/view?usp=sharing",
+      "benchmark": "GraspClutter6D test split, RealSense D435 (235 scenes, 3,055 frames), top-50 AP of graspclutter6dAPI",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": null,
+      "headline": {
+        "label": "GraspClutter6D test AP (%), RealSense D435, collision filter on",
+        "higher_is_better": true,
+        "reported": null,
+        "measured": 22.61
+      },
+      "results": [
+        {"setting": "collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 22.61},
+        {"setting": "collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 27.86},
+        {"setting": "collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 12.88},
+        {"setting": "collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 20.02},
+        {"setting": "collision filter off", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 24.60},
+        {"setting": "collision filter off", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 11.42}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 3.09,
+    "time": "inference 1 h 42 min and 2 h 01 min for the two sets of weights, evaluation on the CPU per set of weights 20 to 35 min with collision filter off and 4.9 to 5.5 h with collision filter on"
+  },
+  "deviations": [
+    "The collision filter of the `eval` stage runs on the CPU with `--device cpu` (port: GPU)."
+  ],
+  "notes": [
+    "Collision filter on corresponds to `--collision_thresh 0.01`, the setting of the README of the port. The filter is `ModelFreeCollisionDetectorGPU` of the port.",
+    "The evaluator is graspclutter6dAPI at `a7798be`. The GraspClutter6D evaluator of the GraspPanda library follows graspclutter6dAPI at `ddb2ee7`. The evaluation code of the two commits differs in rectangle grasps and in the de-duplication of object ids.",
+    "The port builds on elchun/contact_graspnet_pytorch, a PyTorch implementation of Contact-GraspNet.",
+    "The repository of the port has no license file. The original Contact-GraspNet implementation (NVlabs/contact_graspnet) is released under an NVIDIA license for non-commercial use.",
+    "`peak_gpu_memory_gb` is the peak of 3168 MiB that `nvidia-smi` reports during inference. The evaluation uses no GPU."
+  ]
+}

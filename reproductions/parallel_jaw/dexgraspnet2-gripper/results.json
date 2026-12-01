@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "dexgraspnet2-gripper",
+  "family": "parallel_jaw",
+  "method": "DexGraspNet 2.0 (parallel gripper)",
+  "paper": {
+    "title": "DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes",
+    "venue": "CoRL 2024",
+    "url": "https://arxiv.org/abs/2410.23004"
+  },
+  "code": {
+    "repository": "https://github.com/PKU-EPIC/DexGraspNet2",
+    "commit": "26ecd76121e3c8218ad53db9840cf34f6b81b076",
+    "license": "none found",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "DexGraspNet 2.0, parallel gripper, rendered depth",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0",
+      "benchmark": "GraspNet-1Billion test split, RealSense views, rendered depth as input",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "pending",
+      "status_note": null,
+      "measured_on": null,
+      "reported_source": "Table 2 of the paper, row 'Ours (render) #*', RealSense",
+      "headline": null,
+      "results": [
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 77.4, "measured": null},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 72.5, "measured": null},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 39.1, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "inference 3 h 39 min for test seen"
+  },
+  "deviations": [
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`). The official implementation calls graspnetAPI in `eval_gripper.py`.",
+    "NumPy 1.23.5 (repository README: 1.24.1)."
+  ],
+  "notes": [
+    "The released configuration of `OURS_gripper` sets `data.render: 1`, and `eval_gripper.py` reads rendered depth from `realsense/depth_gt`.",
+    "Marks of Table 2: `#` refined poses, `*` training grasps with a score of at least 0.9, `render` rendered depth.",
+    "`eval_gripper.py` writes 1,024 grasps per view and applies no collision filter.",
+    "The clone is shared with `dexterous/dexgraspnet2`. The `code.patch` of that folder changes the Isaac Gym simulation only.",
+    "The repository has no license file. Its README states: \"This work and the dataset are licensed under CC BY-NC 4.0.\""
+  ]
+}

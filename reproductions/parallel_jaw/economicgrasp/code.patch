@@ -1,0 +1,17 @@
+diff --git a/test.py b/test.py
+old mode 100755
+new mode 100644
+index 2a92612..e56d4b2
+--- a/test.py
++++ b/test.py
+@@ -136,7 +136,9 @@ def evaluate_novel():
+ if __name__ == '__main__':
+     if cfgs.inference:
+         inference()
+-    if cfgs.test_mode == 'seen':
++    if os.environ.get('EG_SKIP_EVAL'):  # GraspPanda: scored by GraspPanda's evaluator instead (run.sh score)
++        pass
++    elif cfgs.test_mode == 'seen':
+         evaluate_seen()
+     elif cfgs.test_mode == 'similar':
+         evaluate_similar()

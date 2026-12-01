@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "graspsam",
+  "family": "planar_language",
+  "method": "GraspSAM",
+  "paper": {
+    "title": "GraspSAM: When Segment Anything Model Meets Grasp Detection",
+    "venue": "ICRA 2025",
+    "url": "https://arxiv.org/abs/2409.12521"
+  },
+  "code": {
+    "repository": "https://github.com/gist-ailab/GraspSAM",
+    "commit": "bce5a1db83f5036c1f9bd529271ca9cc03fb6701",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "GraspSAM-t, released weights",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "Grasp-Anything, Base (seen) and New (unseen) objects (public release)",
+      "evaluator": "official",
+      "status": "unavailable",
+      "status_note": "Requires GraspSAM weights, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)",
+      "headline": null,
+      "results": [
+        {
+          "setting": "Base (seen objects)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.83,
+          "measured": null
+        },
+        {
+          "setting": "New (unseen objects)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.81,
+          "measured": null
+        },
+        {
+          "setting": "Base and New",
+          "metric": "H, harmonic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.82,
+          "measured": null
+        }
+      ]
+    },
+    {
+      "name": "GraspSAM-t, retrained",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "Grasp-Anything, Base (seen) and New (unseen) objects (public release)",
+      "evaluator": "official",
+      "status": "pending",
+      "status_note": null,
+      "measured_on": null,
+      "reported_source": "Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)",
+      "headline": null,
+      "results": [
+        {
+          "setting": "Base (seen objects)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.83,
+          "measured": null
+        },
+        {
+          "setting": "New (unseen objects)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.81,
+          "measured": null
+        },
+        {
+          "setting": "Base and New",
+          "metric": "H, harmonic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.82,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 15.1,
+    "time": "about 35 min per training epoch (50 epochs)"
+  },
+  "deviations": [
+    "code.patch passes crop_size=1024 to GraspAnythingDataset in train.py and eval.py (released code: the default 224), as the Jacquard calls of both scripts do and as issue #7 of the repository proposes (https://github.com/gist-ailab/GraspSAM/issues/7).",
+    "code.patch converts didx, rot and zoom_factor to Python scalars in eval.py.",
+    "50 epochs at batch size 8 on one GPU, as micro-batch 4 with 2 gradient-accumulation steps (paper: four RTX 3090). The defaults of train.py are 200 epochs and batch size 4. The BatchNorm layers of the decoder see 4 samples per forward pass.",
+    "PyTorch 2.1.1 (repository: 2.0.1).",
+    "The checkpoint of the last epoch is evaluated. The code has no validation split, and the --validate option of train.py is not used.",
+    "Training uses the 8223 Base samples and evaluation the 4198 New instances that have grasp files in the public Grasp-Anything release (split files: 15089 seen and 8009 unseen instances)."
+  ],
+  "notes": [
+    "eval.py --seen-set builds the Base set from the training part of the seen files. Base is measured on training samples, and New is held out.",
+    "data/grasp_anything_data.py splits the seen files 90/10 in glob order before it sorts them. The split depends on the directory order of the file system.",
+    "The README of the repository states that the code is released for academic use only.",
+    "The GPU memory value is the memory reserved by PyTorch for training with micro-batch 4. The CUDA context is not included."
+  ]
+}

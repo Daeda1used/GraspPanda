@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "graspgen",
+  "family": "grasp_generation",
+  "method": "GraspGen",
+  "paper": {
+    "title": "GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training",
+    "venue": "ICRA 2026",
+    "url": "https://arxiv.org/abs/2507.13097"
+  },
+  "code": {
+    "repository": "https://github.com/NVlabs/GraspGen",
+    "commit": "2dd8852e1be60f5f9d277fafcc621835cdf59110",
+    "license": "LicenseRef-NVIDIA-License-noncommercial",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GraspGen, Franka",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/adithyamurali/GraspGenModels",
+      "benchmark": "ACRONYM test objects, Franka gripper, 2,000 grasps per object ranked by the discriminator, precision in Isaac Sim against coverage of the ground-truth grasps within 1 cm (Fig. 3 of the paper)",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the Isaac Sim evaluation script and the list of the 815 test objects, which are not released.",
+      "measured_on": null,
+      "reported_source": "Fig. 3 of the paper, legend, model trained on ACRONYM",
+      "headline": null,
+      "results": [
+        {
+          "setting": "Franka, ACRONYM test objects",
+          "metric": "precision-coverage AUC",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.94668,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.6,
+    "time": "infer 59 min for 857 objects"
+  },
+  "deviations": [
+    "Test objects: the 857 test objects of the ACRONYM split files with a watertight mesh, of which 830 have successful ground-truth grasps (paper: 815 objects).",
+    "`remove_outliers=False`, as in the mesh demo of GraspGen-X (repository default: kNN outlier filter).",
+    "The generation loop of `run.sh` calls `GraspGenSampler` and `compute_recall` of the repository (repository: `scripts/inference_graspgen.py`).",
+    "Coverage radius: 1 cm in `infer`, as in the paper. `compute_recall` defaults to 2 cm, the default of `coverage-radius`.",
+    "Ground truth: the successful ACRONYM grasps (`flex/object_in_gripper` = 1) read from the h5 files. The loader of the repository also requires at least 5 successful grasps per object."
+  ],
+  "notes": [
+    "The coverage is the horizontal axis of the precision-coverage curve of Fig. 3. It is not part of `results.json`.",
+    "Code and weights are released under the NVIDIA License, which limits use to research and evaluation. The license text is the file `LICENSE` of the repository and of the Hugging Face model repository.",
+    "The conda environment `repro-graspgen` is shared with DGS-Net (`reproductions/dexterous/dgs-net`)."
+  ]
+}

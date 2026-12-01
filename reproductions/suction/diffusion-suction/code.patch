@@ -1,0 +1,282 @@
+diff --git a/train/models/model.py b/train/models/model.py
+index 51c82bb..d781439 100644
+--- a/train/models/model.py
++++ b/train/models/model.py
+@@ -17,0 +18,2 @@
++from torch.utils.checkpoint import checkpoint as _checkpoint
++_GRAD_CKPT = os.environ.get('DS_GRAD_CKPT', '1') == '1'  # reproduction, see CNNDDIMPipiline
+@@ -146 +148,6 @@
+-            model_output = self.model(image, t.to(device), features)
++            if _GRAD_CKPT and torch.is_grad_enabled() and self.model.training:
++                # reproduction: recompute this step in backward instead of storing its activations
++                # (same result, 1.23 instead of 2.74 GB peak at batch 1)
++                model_output = _checkpoint(self.model, image, t.to(device), features, use_reentrant=False)
++            else:
++                model_output = self.model(image, t.to(device), features)
+diff --git a/train/tools/aaaa/train.py b/train/tools/aaaa/train.py
+index e7587dc..f52045d 100644
+--- a/train/tools/aaaa/train.py
++++ b/train/tools/aaaa/train.py
+@@ -18 +18 @@
+-    os.environ['CUDA_VISIBLE_DEVICES'] = '0'
++    os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')  # reproduction: keep the GPU chosen by the caller
+@@ -69 +69 @@
+-BATCH_SIZE = 8
++BATCH_SIZE = int(os.environ.get('DS_BATCH_SIZE', 8))  # reproduction: env override, the authors' value 8
+@@ -109,0 +110,9 @@
++# reproduction (SuctionNet-1B): the same parameters from the environment; defaults stay as above
++_r = lambda k: [int(x) for x in os.environ[k].split(',')]
++if 'DS_DATASET_DIR' in os.environ: DATASET_DIR = os.environ['DS_DATASET_DIR']
++if 'DS_CHECKPOINT_PATH' in os.environ: CHECKPOINT_PATH = os.environ['DS_CHECKPOINT_PATH']
++if 'DS_TRAIN_CYCLES' in os.environ: TRAIN_CYCLE_RANGES = generate_list(*_r('DS_TRAIN_CYCLES'))  # start,end,step
++if 'DS_TRAIN_SCENES' in os.environ: TRAIN_SCENE_RANGE = _r('DS_TRAIN_SCENES')
++if 'DS_TEST_CYCLES' in os.environ: TEST_CYCLE_RANGE = _r('DS_TEST_CYCLES')
++if 'DS_TEST_SCENES' in os.environ: TEST_SCENE_RANGE = _r('DS_TEST_SCENES')
++if 'DS_MAX_EPOCH' in os.environ: MAX_EPOCH = int(os.environ['DS_MAX_EPOCH'])
+@@ -119 +128 @@
+-log_dir = os.path.join(ROOT_DIR, 'logs', PROJECT_NAME, LOG_NAME)
++log_dir = os.environ.get('DS_LOG_DIR', os.path.join(ROOT_DIR, 'logs', PROJECT_NAME, LOG_NAME))  # reproduction: env override
+@@ -121 +130 @@
+-SummaryWriter_log_dir = os.path.join(ROOT_DIR, 'logs', PROJECT_NAME, LOG_NAME, "tensorboard")
++SummaryWriter_log_dir = os.path.join(log_dir, "tensorboard")
+diff --git a/train/tools/suctionnet/infer_suctionnet.py b/train/tools/suctionnet/infer_suctionnet.py
+new file mode 100644
+index 0000000..f878666
+--- /dev/null
++++ b/train/tools/suctionnet/infer_suctionnet.py
+@@ -0,0 +1,83 @@
++"""
++SuctionNet-1Billion inference for Diffusion-Suction (added for the reproduction).
++
++tools/aaaa/test_ap_l.py with SuctionNet-1B paths and the suctionnetAPI dump layout
++(<dump>/<split>/scene_XXXX/realsense/suction/XXXX.npz, an (N, 7) array [score, normal, point]).
++Kept from the authors' test script: the same dataset class and transforms, 2 mm Gaussian noise
++on the input points, the 20-step DDIM pipeline, score = product of the four predicted maps,
++suction = [score, suction_or, noisy input point], nms_suction(0.02, 181 deg).
++Changed: points are converted from millimetres to metres before NMS and saving, so the 0.02
++threshold is in metres (the authors' script applies it to millimetre coordinates; suctionnetAPI
++applies the same 0.02 m NMS again before scoring), and random seeds are fixed.
++Input: h5 files written by sn1b_to_h5.py for scenes 100-189.
++"""
++import os
++import sys
++import argparse
++import time
++FILE_DIR = os.path.dirname(os.path.abspath(__file__))
++ROOT_DIR = os.path.dirname(os.path.dirname(FILE_DIR))
++sys.path.append(ROOT_DIR)
++
++import numpy as np
++import torch
++from torchvision import transforms
++from torch.utils.data import DataLoader
++from models.model import dsnet, load_checkpoint
++from models.data.dataset_plus import DiffusionSuctionNetDataset
++from models.data.pointcloud_transforms import PointCloudShuffle, ToTensor
++from suction_nms import nms_suction
++
++ap = argparse.ArgumentParser()
++ap.add_argument('--checkpoint', required=True)
++ap.add_argument('--h5_dir', required=True)
++ap.add_argument('--dump_dir', required=True)
++ap.add_argument('--scenes', default='100-190', help='a-b, end exclusive')
++ap.add_argument('--camera', default='realsense')
++args = ap.parse_args()
++
++np.random.seed(0)
++torch.manual_seed(0)
++device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
++net = dsnet(True, False)
++net.to(device)
++net, _, start_epoch = load_checkpoint(args.checkpoint, net, device)
++net.eval()
++
++lo, hi = map(int, args.scenes.split('-'))
++tfm = transforms.Compose([PointCloudShuffle(), ToTensor()])
++dataset = DiffusionSuctionNetDataset(args.h5_dir, [lo, hi], [0, 256], transforms=tfm, collect_names=True)
++loader = DataLoader(dataset, batch_size=1, shuffle=False, num_workers=2)
++
++
++def split_of(scene):
++    return 'test_seen' if scene < 130 else ('test_similar' if scene < 160 else 'test_novel')
++
++
++t0 = time.time()
++for batch_idx, batch_samples in enumerate(loader):
++    scene, ann = batch_samples['name'][0].item(), batch_samples['name'][1].item()
++    out_dir = os.path.join(args.dump_dir, split_of(scene), 'scene_%04d' % scene, args.camera, 'suction')
++    out_file = os.path.join(out_dir, '%04d.npz' % ann)
++    if os.path.exists(out_file):
++        continue
++    xyz_noise = torch.from_numpy(np.random.standard_normal(batch_samples['points'].shape)).float()
++    input_points_with_noise = batch_samples['points'] + xyz_noise * 2
++    labels = {k: batch_samples[k].to(device) for k in ['suction_or', 'suction_seal_scores', 'suction_wrench_scores',
++                                                       'suction_feasibility_scores', 'individual_object_size_lable']}
++    inputs = {'point_clouds': input_points_with_noise.to(device), 'labels': labels}
++    with torch.no_grad():
++        pred_results, _ = net(inputs)
++        p = pred_results[0].cpu().numpy()
++    all_score = p[:, 0] * p[:, 1] * p[:, 2] * p[:, 3]
++    suction_points = input_points_with_noise[0].numpy() / 1000.0
++    suction_normals = batch_samples['suction_or'][0].numpy()
++    suction_group = np.concatenate([all_score[..., np.newaxis], suction_normals, suction_points], axis=-1)
++    suction_group_nms = np.array(nms_suction(suction_group, 0.02, 181.0 / 180 * np.pi))
++    os.makedirs(out_dir, exist_ok=True)
++    np.savez(out_file + '.tmp.npz', suction_group_nms)
++    os.replace(out_file + '.tmp.npz', out_file)
++    if batch_idx % 256 == 0:
++        print('scene %04d ann %03d: %d suctions after NMS, %.1f s elapsed' % (scene, ann, len(suction_group_nms),
++              time.time() - t0), flush=True)
++print('done: %d views in %.0f s (checkpoint epoch %d)' % (len(dataset), time.time() - t0, start_epoch))
+diff --git a/train/tools/suctionnet/sn1b_to_h5.py b/train/tools/suctionnet/sn1b_to_h5.py
+new file mode 100644
+index 0000000..cd7981d
+--- /dev/null
++++ b/train/tools/suctionnet/sn1b_to_h5.py
+@@ -0,0 +1,146 @@
++"""
++SuctionNet-1Billion -> Diffusion-Suction h5 samples (one file per view).
++
++Added for the reproduction: the authors' release only reads Parcel-Suction h5 files
++(models/data/dataset_plus.py) and ships no SuctionNet-1B data pipeline. Each file holds the
++keys that loader reads, 16384 points per view:
++  points                        (16384*3,) metres, float32 (the loader multiplies by 1000)
++  suction_or                    (16384*3,) Open3D normals, oriented to the camera
++  suction_seal_scores           seal score of the nearest SuctionNet seal-label point, 0 off objects
++  suction_wrench_scores         wrench score of the nearest wrench-label point, 0 off objects
++  suction_feasibility_scores    1 - SuctionNet collision label of that point, 0 off objects
++  individual_object_size_lable  the paper's 4th map is visibility (needs amodal masks, which
++                                SuctionNet-1B lacks); here 1 on object points, 0 elsewhere
++Points: depth>0 and the GraspNet workspace mask (object bbox in the table frame + 2 cm), a 3 mm
++voxel grid (one real point per voxel), Open3D normals on that cloud (radius 1.5 cm, oriented to
++the camera, as the SuctionNet baseline's inference does), then farthest point sampling down to
++16384 (the paper samples its own labels with FPS); views with fewer voxels than that are filled
++by repeating random points.
++Layout: <out>/cycle_<scene:04d>/<ann:03d>.h5, i.e. cycle = scene, "scene" = view, so the
++authors' collect_cycle_obj_sence_dir() reads it unchanged.
++"""
++import os, sys, argparse, time
++import numpy as np
++import h5py
++import scipy.io as scio
++import open3d as o3d
++from PIL import Image
++from scipy.spatial import cKDTree
++from multiprocessing import Pool
++from suctionnetAPI.utils.xmlhandler import xmlReader
++from suctionnetAPI.utils.eval_utils import parse_posevector, transform_points
++
++NUM_POINT = 16384
++
++
++def workspace_mask(cloud, seg, trans, outlier=0.02):
++    # graspnet-baseline utils/data_utils.get_workspace_mask (identical copy in UISN utils/data_utils.py)
++    h, w, _ = cloud.shape
++    c = transform_points(cloud.reshape(-1, 3), trans)
++    s = seg.reshape(-1)
++    fg = c[s > 0]
++    lo, hi = fg.min(0) - outlier, fg.max(0) + outlier
++    return np.all((c > lo) & (c < hi), axis=1).reshape(h, w)
++
++
++def convert_view(root, camera, scene, ann, labels):
++    sdir = os.path.join(root, 'scenes', 'scene_%04d' % scene, camera)
++    depth = np.array(Image.open(os.path.join(sdir, 'depth', '%04d.png' % ann)))
++    seg = np.array(Image.open(os.path.join(sdir, 'label', '%04d.png' % ann)))
++    meta = scio.loadmat(os.path.join(sdir, 'meta', '%04d.mat' % ann))
++    K = meta['intrinsic_matrix']; fd = float(meta['factor_depth'])
++    xmap, ymap = np.meshgrid(np.arange(depth.shape[1]), np.arange(depth.shape[0]))
++    z = depth / fd
++    cloud = np.stack([(xmap - K[0, 2]) * z / K[0, 0], (ymap - K[1, 2]) * z / K[1, 1], z], -1)
++    camera_pose = np.load(os.path.join(sdir, 'camera_poses.npy'))[ann]
++    align_mat = np.load(os.path.join(sdir, 'cam0_wrt_table.npy'))
++    mask = (depth > 0) & workspace_mask(cloud, seg, align_mat @ camera_pose)
++    pts = cloud[mask].astype(np.float32); obj = seg[mask] > 0
++
++    # 3 mm voxel grid (first point of each voxel); normals on that cloud as the SuctionNet baseline
++    # does at inference (Open3D, radius 1.5 cm, oriented to the camera); then FPS to 16384
++    key = np.floor(pts / 0.003).astype(np.int64)
++    key -= key.min(0)
++    key = (key[:, 0] * 100003 + key[:, 1]) * 100003 + key[:, 2]
++    _, first = np.unique(key, return_index=True)
++    pts, obj = pts[first], obj[first]
++    pcd = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(pts))
++    pcd.estimate_normals(o3d.geometry.KDTreeSearchParamRadius(0.015), fast_normal_computation=False)
++    pcd.orient_normals_to_align_with_direction(np.array([0., 0., -1.]))
++    pcd.normalize_normals()
++    nrm = np.asarray(pcd.normals).astype(np.float32)
++    rng = np.random.default_rng(scene * 1000 + ann)
++    if len(pts) > NUM_POINT:
++        fps = np.asarray(pcd.farthest_point_down_sample(NUM_POINT).points)
++        idx = cKDTree(pts).query(fps)[1]
++    else:
++        idx = np.concatenate([np.arange(len(pts)), rng.choice(len(pts), NUM_POINT - len(pts))])
++    rng.shuffle(idx)
++    p, n, o = pts[idx], nrm[idx], obj[idx]
++
++    # labels: nearest object label point, as UISN dataset/generate_suction_data.py does
++    reader = xmlReader(os.path.join(sdir, 'annotations', '%04d.xml' % ann))
++    lp, ls, lw, lc = [], [], [], []
++    wrench, colli = labels['wrench'][scene], labels['collision'][scene]
++    for i, pv in enumerate(reader.getposevectorlist()):
++        oid, pose = parse_posevector(pv)
++        sp, ss = labels['seal'][oid]
++        assert len(sp) == len(wrench[i]) == len(colli[i]), (scene, ann, i, oid)
++        lp.append(transform_points(sp, pose)); ls.append(ss); lw.append(wrench[i]); lc.append(colli[i])
++    lp, ls, lw, lc = np.concatenate(lp), np.concatenate(ls), np.concatenate(lw), np.concatenate(lc)
++    nn = cKDTree(lp).query(p)[1]
++    seal = np.where(o, ls[nn], 0.).astype(np.float32)
++    wr = np.where(o, lw[nn], 0.).astype(np.float32)
++    feas = np.where(o, 1. - lc[nn].astype(np.float32), 0.).astype(np.float32)
++    return dict(points=p.reshape(-1), suction_or=n.reshape(-1), suction_seal_scores=seal,
++                suction_wrench_scores=wr, suction_feasibility_scores=feas,
++                individual_object_size_lable=o.astype(np.float32))
++
++
++def load_labels(root, scenes):
++    seal = {}
++    for f in sorted(os.listdir(os.path.join(root, 'seal_label'))):
++        d = np.load(os.path.join(root, 'seal_label', f))
++        seal[int(f[:3])] = (d['points'].astype(np.float32), d['scores'].astype(np.float32))
++    wrench, colli = {}, {}
++    for s in scenes:
++        w = np.load(os.path.join(root, 'wrench_label', '%04d_wrench.npz' % s))
++        c = np.load(os.path.join(root, 'suction_collision_label', '%04d_collision.npz' % s))
++        wrench[s] = [w['arr_%d' % j] for j in range(len(w.files))]
++        colli[s] = [c['arr_%d' % j] for j in range(len(c.files))]
++    return dict(seal=seal, wrench=wrench, collision=colli)
++
++
++def do_scene(args):
++    root, camera, out, scene = args
++    labels = load_labels(root, [scene])
++    odir = os.path.join(out, 'cycle_%04d' % scene); os.makedirs(odir, exist_ok=True)
++    t = time.time(); n = 0
++    for ann in range(256):
++        fn = os.path.join(odir, '%03d.h5' % ann)
++        if os.path.exists(fn):
++            continue
++        d = convert_view(root, camera, scene, ann, labels)
++        tmp = fn + '.tmp'
++        with h5py.File(tmp, 'w') as f:
++            f.create_dataset('points', data=d['points'], compression='gzip', compression_opts=4)
++            for k in ['suction_or', 'suction_seal_scores', 'suction_wrench_scores',
++                      'suction_feasibility_scores', 'individual_object_size_lable']:
++                f.create_dataset(k, data=d[k].astype(np.float16), compression='gzip', compression_opts=4)
++        os.replace(tmp, fn); n += 1
++    return scene, n, time.time() - t
++
++
++if __name__ == '__main__':
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--dataset_root', required=True)
++    ap.add_argument('--out', required=True)
++    ap.add_argument('--camera', default='realsense')
++    ap.add_argument('--scenes', default='0-190', help='a-b, end exclusive')
++    ap.add_argument('--proc', type=int, default=4)
++    a = ap.parse_args()
++    lo, hi = map(int, a.scenes.split('-'))
++    jobs = [(a.dataset_root, a.camera, a.out, s) for s in range(lo, hi)]
++    with Pool(a.proc) as pool:
++        for s, n, dt in pool.imap_unordered(do_scene, jobs):
++            print('scene %04d: %d views written in %.0f s' % (s, n, dt), flush=True)

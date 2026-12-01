@@ -1,0 +1,84 @@
+diff --git a/inference.py b/inference.py
+index a195527..d5c5de9 100644
+--- a/inference.py
++++ b/inference.py
+@@ -16,7 +16,7 @@ from grasptoolbox.grasp_sampling.gen_grasp_cloud import estimate_normals, estima
+ #from grasptoolbox.grasp_sampling.gen_grasp_image import transform_cloud_to_image
+ from grasptoolbox.collision_detection.collision_detector import ModelFreeCollisionDetector
+ 
+-from model.dataset import *
++import argparse  # [patch] was 'from model.dataset import *': needs python-pcl and is unused here
+ from model.pointnet import PointNetCls, DualPointNetCls
+ #from json_dataset import JsonDataset
+ #from network import Net, NetCCFFF
+@@ -32,6 +32,18 @@ grasp_depth = 0.02
+ grasp_width = 0.08
+ num_sample = 2000
+ grasp_points_num = 750
+-DUMP_DIR = './dump/'
+-CAMERA = 'kinect'
++# [patch] hard-coded paths, camera, model, GPU and scene range made arguments; defaults = the original values
++parser = argparse.ArgumentParser()
++parser.add_argument('--dataset_root', default='/ssd1/graspnet/')
++parser.add_argument('--camera', default='kinect')
++parser.add_argument('--dump_dir', default='./dump/')
++parser.add_argument('--model', default='assets/learned_models/main_lr_5.model')
++parser.add_argument('--scene_start', type=int, default=100)
++parser.add_argument('--scene_end', type=int, default=101)
++parser.add_argument('--shard', type=int, default=0)
++parser.add_argument('--num_shards', type=int, default=1)
++parser.add_argument('--chunk', type=int, default=32, help='crops per network call (eval-mode BN: same scores, less GPU memory)')
++cfgs = parser.parse_args()
++DUMP_DIR = cfgs.dump_dir
++CAMERA = cfgs.camera
+ 
+@@ -39,4 +51,4 @@
+-g = GraspNet('/ssd1/graspnet/', camera=CAMERA, split='test')
++g = GraspNet(cfgs.dataset_root, camera=CAMERA, split='test')
+ sceneIds = g.getSceneIds()
+ 
+ '''
+@@ -54,10 +66,10 @@ else:
+ 
+ 
+ input_channels = 3
+-gpu = 3
++gpu = 0  # [patch] was 3; the card is chosen with CUDA_VISIBLE_DEVICES
+ #model = Net(input_channels)
+ #model = PointNetCls(num_points=750, input_chann=input_channels, k=3)
+-model = torch.load("assets/learned_models/main_lr_5.model", map_location='cuda:{}'.format(gpu))
++model = torch.load(cfgs.model, map_location='cuda:{}'.format(gpu))
+ model.device_ids = [gpu]
+ torch.cuda.set_device(gpu)
+ model = model.cuda()
+@@ -73,8 +85,11 @@ def flat(nums):
+             res.append(i)
+     return res
+ 
+-for sceneId in range(100,101):
+-    for i in tqdm(range(256)):
++frames_todo = [(s, a) for s in range(cfgs.scene_start, cfgs.scene_end) for a in range(256)][cfgs.shard::cfgs.num_shards]  # [patch]
++for sceneId, i in tqdm(frames_todo):  # [patch] was: for sceneId in range(100,101): for i in range(256):
++    if True:
++        if os.path.exists(os.path.join(DUMP_DIR, 'scene_'+str(sceneId).zfill(4), CAMERA, str(i%256).zfill(4)+'.npy')):
++            continue  # [patch] resumable
+         t1 = time.time()
+         cloud = g.loadScenePointCloud(sceneId, CAMERA, i, align=False, format = 'open3d', use_workspace=True)
+         fullcloud = g.loadScenePointCloud(sceneId, CAMERA, i, align=False, format = 'open3d', use_workspace=True)
+@@ -147,7 +162,8 @@ for sceneId in range(100,101):
+         
+         inputs = torch.from_numpy(np.array(valid_feats).astype(np.float32)).float().cuda()
+         #inputs = torch.from_numpy(np.array(valid_feats).astype(np.float32))
+-        outputs, _ = model(inputs)
++        with torch.no_grad():  # [patch] no_grad and chunks of cfgs.chunk crops (was one call on all crops)
++            outputs = torch.cat([model(inputs[k:k + cfgs.chunk])[0] for k in range(0, len(inputs), cfgs.chunk)]) if len(inputs) else torch.zeros((0, 3)).cuda()
+         outputs = nn.Softmax(dim=1)(outputs)
+         scores = outputs.data[:,1]
+ 
+@@ -162,5 +178,5 @@ for sceneId in range(100,101):
+         print(np.array(sparsepc.colors).shape)
+         # npz for vis, npy for eval
+         # np.savez_compressed(os.path.join(DUMP_DIR,  'scene_'+str(sceneId).zfill(4), str(i%256).zfill(4)+'.npz'), clouds=np.array(sparsepc.points), colors=np.array(sparsepc.colors), preds=np.array(final_grasps))
+-        np.save(os.path.join(DUMP_DIR, 'scene_'+str(sceneId).zfill(4), CAMERA, str(i%256).zfill(4)+'.npy'),np.array(final_grasps))
++        np.save(os.path.join(DUMP_DIR, 'scene_'+str(sceneId).zfill(4), CAMERA, str(i%256).zfill(4)+'.npy'),np.array(final_grasps).reshape(-1, 17).astype(np.float32))  # [patch] float32 (G,17)
+         print(1111)

@@ -1,0 +1,13 @@
+diff --git a/src/utils/simulator/isaacgym_simulator.py b/src/utils/simulator/isaacgym_simulator.py
+index 7b1e239..926f1b8 100644
+--- a/src/utils/simulator/isaacgym_simulator.py
++++ b/src/utils/simulator/isaacgym_simulator.py
+@@ -101,7 +101,7 @@ class IsaacGymSimulator(Simulator):
+         if not self._headless:
+             self._sim = self._gym.create_sim(device_id, 0, gymapi.SIM_PHYSX, sim_params)
+         else:
+-            self._sim = self._gym.create_sim(device_id, device_id, gymapi.SIM_PHYSX, sim_params)
++            self._sim = self._gym.create_sim(device_id, int(os.environ.get("ISAACGYM_GRAPHICS_DEVICE", "-1")), gymapi.SIM_PHYSX, sim_params)  # headless: no graphics device (GraspPanda)
+         
+         # add ground plane
+         plane_params = gymapi.PlaneParams()

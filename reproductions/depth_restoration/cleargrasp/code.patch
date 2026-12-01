@@ -1,0 +1,22 @@
+diff --git a/eval_depth_completion/eval_depth_completion.py b/eval_depth_completion/eval_depth_completion.py
+index 5b5ac30..76fedff 100644
+--- a/eval_depth_completion/eval_depth_completion.py
++++ b/eval_depth_completion/eval_depth_completion.py
+@@ -226,11 +226,12 @@ if __name__ == '__main__':
+         sq_rel_mean += metrics['sq_rel']
+ 
+         # Save Results of Depth Completion
+-        error_output_depth, error_filtered_output_depth = depthcomplete.store_depth_completion_outputs(
+-            root_dir=results_dir,
+-            files_prefix=i,
+-            min_depth=config.depthVisualization.minDepth,
+-            max_depth=config.depthVisualization.maxDepth)
++        if not os.environ.get('CG_SKIP_VIS'):  # visual outputs only; metrics are computed above
++            error_output_depth, error_filtered_output_depth = depthcomplete.store_depth_completion_outputs(
++                root_dir=results_dir,
++                files_prefix=i,
++                min_depth=config.depthVisualization.minDepth,
++                max_depth=config.depthVisualization.maxDepth)
+         # print('    Mean Absolute Error in output depth (if Synthetic Data)   = {:.4f} cm'.format(error_output_depth))
+         # print('    Mean Absolute Error in filtered depth (if Synthetic Data) = {:.4f} cm'.format(error_filtered_output_depth))
+ 

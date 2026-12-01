@@ -1,0 +1,33 @@
+diff --git a/src/vgn/detection.py b/src/vgn/detection.py
+index 3e00bbe..2f01eee 100644
+--- a/src/vgn/detection.py
++++ b/src/vgn/detection.py
+@@ -4,7 +4,10 @@ import numpy as np
+ from scipy import ndimage
+ import torch
+ 
+-from vgn import vis
++try:  # (patch) vgn.vis needs ROS (rviz); only used with rviz=True
++    from vgn import vis
++except ImportError:
++    vis = None
+ from vgn.grasp import *
+ from vgn.utils.transform import Transform, Rotation
+ from vgn.networks import load_network
+diff --git a/src/vgn/experiments/clutter_removal.py b/src/vgn/experiments/clutter_removal.py
+index 48aba10..24d928a 100644
+--- a/src/vgn/experiments/clutter_removal.py
++++ b/src/vgn/experiments/clutter_removal.py
+@@ -6,7 +6,11 @@ import numpy as np
+ import pandas as pd
+ import tqdm
+ 
+-from vgn import io, vis
++from vgn import io
++try:  # (patch) vgn.vis needs ROS (rviz); only used with --rviz
++    from vgn import vis
++except ImportError:
++    vis = None
+ from vgn.grasp import *
+ from vgn.simulation import ClutterRemovalSim
+ from vgn.utils.transform import Rotation, Transform

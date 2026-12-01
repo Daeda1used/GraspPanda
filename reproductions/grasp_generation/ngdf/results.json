@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "ngdf",
+  "family": "grasp_generation",
+  "method": "NGDF",
+  "paper": {
+    "title": "Neural Grasp Distance Fields for Robot Manipulation",
+    "venue": "ICRA 2023",
+    "url": "https://arxiv.org/abs/2211.02647"
+  },
+  "code": {
+    "repository": "https://github.com/facebookresearch/NGDF",
+    "commit": "1687f925d34133c76d90195a51e2c8f87d1952d5",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "NGDF, per-object models",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/drive/folders/1d4DjHp-YYIZMtESbLb9zYZavxQ14ny-2",
+      "benchmark": "Grasp level set optimization on ACRONYM Bottle, Bowl and Mug, 50 query poses optimized for 3000 steps, train set error and grasp success in PyBullet (Table I of the paper)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Table I of the paper",
+      "headline": {
+        "label": "Bottle, grasp success",
+        "higher_is_better": true,
+        "reported": 0.88,
+        "measured": 0.88
+      },
+      "results": [
+        {
+          "setting": "Bottle",
+          "metric": "grasp success",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.88,
+          "measured": 0.88
+        },
+        {
+          "setting": "Bowl",
+          "metric": "grasp success",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.76,
+          "measured": 0.7
+        },
+        {
+          "setting": "Mug",
+          "metric": "grasp success",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.86,
+          "measured": 0.88
+        },
+        {
+          "setting": "Bottle",
+          "metric": "train set error",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.029,
+          "measured": 0.029
+        },
+        {
+          "setting": "Bowl",
+          "metric": "train set error",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.033,
+          "measured": 0.033
+        },
+        {
+          "setting": "Mug",
+          "metric": "train set error",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.035,
+          "measured": 0.035
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "eval 82 min for three objects"
+  },
+  "deviations": [
+    "Three compiled modules that `omg.core` of OMG-Planner imports are replaced by import stubs: the EGL renderer `CppYCBRenderer`, PyKDL and the CUDA SDF loss. The PyBullet grasp test does not call them.",
+    "numpy 1.21.6 (repository: 1.19.2 in `ngdf_env.yml`). The pybullet 3.1.3 wheel requires numpy 1.20 or newer.",
+    "sentry-sdk below 2, required by wandb 0.13.1.",
+    "Learning rate 1e-3, the default of `evaluate.py` and the value of `perobj.sh` (paper, Sec. V-A: 1e-4)."
+  ],
+  "notes": [
+    "Grasp success is the share of the 50 optimized query poses that pass the PyBullet grasp test. One pose corresponds to 0.02.",
+    "The PyBullet grasp test closes a free-floating Panda gripper at the optimized pose and shakes it linearly and rotationally.",
+    "Train set error is the mean control-point distance between the optimized poses and their closest training grasps."
+  ]
+}

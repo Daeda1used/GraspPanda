@@ -1,0 +1,13 @@
+diff --git a/scripts/train_giga.py b/scripts/train_giga.py
+index 111b744..f8cddc6 100644
+--- a/scripts/train_giga.py
++++ b/scripts/train_giga.py
+@@ -19,7 +19,7 @@ LOSS_KEYS = ['loss_all', 'loss_qual', 'loss_rot', 'loss_width', 'loss_occ']
+ def main(args):
+     use_cuda = torch.cuda.is_available()
+     device = torch.device("cuda" if use_cuda else "cpu")
+-    kwargs = {"num_workers": 16, "pin_memory": True} if use_cuda else {}
++    kwargs = {"num_workers": int(__import__("os").environ.get("GIGA_NUM_WORKERS", 16)), "pin_memory": True} if use_cuda else {}  # (patch) worker count from env, default 16 as upstream
+ 
+     # create log directory
+     if args.savedir == '':

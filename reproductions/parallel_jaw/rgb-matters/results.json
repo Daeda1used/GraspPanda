@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "rgb-matters",
+  "family": "parallel_jaw",
+  "method": "RGB Matters (RGBD-Grasp)",
+  "paper": {
+    "title": "RGB Matters: Learning 7-DoF Grasp Poses on Monocular RGBD Images",
+    "venue": "ICRA 2021",
+    "url": "https://arxiv.org/abs/2103.02184"
+  },
+  "code": {
+    "repository": "https://github.com/GouMinghao/rgb_matters",
+    "commit": "2e176728f6dae5e878447240ce6a2423bf770f36",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "RGB Matters, RealSense, FAS of demo.py",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1r3-4qLo17qrNjaAErqmtXxhbd38CLPLv (kn_no_norm_76800.pth, README Google Drive folder)",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), weights trained on Kinect, collision and empty-grasp filters of FAS on",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table II of the paper, model trained on Kinect and tested on RealSense",
+      "headline": {
+        "label": "test seen AP (%), RealSense, FAS of demo.py",
+        "higher_is_better": true,
+        "reported": 26.65,
+        "measured": 11.51
+      },
+      "results": [
+        {"setting": "test seen, FAS of demo.py", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.65, "measured": 11.51},
+        {"setting": "test seen, FAS of demo.py", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 14.21},
+        {"setting": "test seen, FAS of demo.py", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.68},
+        {"setting": "test similar, FAS of demo.py", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.81, "measured": 12.14},
+        {"setting": "test similar, FAS of demo.py", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.34},
+        {"setting": "test similar, FAS of demo.py", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 5.25},
+        {"setting": "test novel, FAS of demo.py", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 13.15, "measured": 5.56},
+        {"setting": "test novel, FAS of demo.py", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.75},
+        {"setting": "test novel, FAS of demo.py", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.08}
+      ]
+    },
+    {
+      "name": "RGB Matters, RealSense, FAS defaults",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1r3-4qLo17qrNjaAErqmtXxhbd38CLPLv (kn_no_norm_76800.pth, README Google Drive folder)",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), weights trained on Kinect, collision and empty-grasp filters of FAS on",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, FAS defaults",
+        "higher_is_better": true,
+        "reported": null,
+        "measured": 15.33
+      },
+      "results": [
+        {"setting": "test seen, FAS defaults", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.33},
+        {"setting": "test seen, FAS defaults", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 19.01},
+        {"setting": "test seen, FAS defaults", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 9.40},
+        {"setting": "test similar, FAS defaults", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 14.57},
+        {"setting": "test similar, FAS defaults", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 18.51},
+        {"setting": "test similar, FAS defaults", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 7.96},
+        {"setting": "test novel, FAS defaults", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.52},
+        {"setting": "test novel, FAS defaults", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 8.09},
+        {"setting": "test novel, FAS defaults", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.89}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": null,
+    "peak_gpu_memory_gb": null,
+    "time": "predictions on the CPU 3.6 h with 16 processes for the FAS of demo.py and about 12.5 h with 6 processes for the FAS defaults, evaluation on the CPU 16 min with 8 processes and about 21 min with 6 processes"
+  },
+  "deviations": [
+    "Weights trained on Kinect images, evaluated on RealSense images. The released RealSense weights `rs_norm_56400.pth` require surface-normal images.",
+    "`dump_graspnet.py`, added by `code.patch`, runs the network call of `demo.py` and `convert_grasp()` on each frame and saves the grasps in the graspnetAPI layout. `convert_grasp()` receives one graspnetAPI index for all frames.",
+    "FAS with a single width of 0.10 m and depths of -2, 0 and +2 cm (`FAS=demo`) or -1, 0 and +1 cm (`FAS=default`). Paper, Sec. V-B: widths of 1 to 10 cm and depths of -2 to +2 cm in steps of 1 cm.",
+    "Network and collision filter on the CPU with `DEVICE=cpu` (`demo.py`: `cuda:0`).",
+    "Training configuration of the released weights (`config/kn_kn_no_norm.yaml`): batch size 8 (paper: 16), learning rate 4e-4 multiplied by 0.8 every 20,000 iterations (paper: 1e-3 divided by 10 every 20,000 batches), weights from iteration 76,800 of 120,000 (paper: 60,000 batches), no augmentation (paper: cropping and color jitter).",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "The collision and empty-grasp filters of FAS are on in both settings.",
+    "The AP ranks the top 50 grasps of a frame. `FAS=demo` keeps at most 30 grasps per frame."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "igd",
+  "family": "clutter_removal",
+  "method": "IGD",
+  "paper": {
+    "title": "Implicit Grasp Diffusion: Bridging the Gap between Dense Prediction and Sampling-based Grasping",
+    "venue": "CoRL 2024",
+    "url": "https://proceedings.mlr.press/v270/song25b.html"
+  },
+  "code": {
+    "repository": "https://github.com/mousecpn/Implicit-Grasp-Diffusion",
+    "commit": "4495e02e82cab4d4fb26badc98d85423e27f64bb",
+    "license": "MIT",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "IGD, N=1",
+      "weights": "released",
+      "weights_source": "https://github.com/mousecpn/Implicit-Grasp-Diffusion#pretrained-model",
+      "benchmark": "GIGA clutter-removal protocol with packed and pile scenes in PyBullet, one fixed side view with dex depth noise and 100 rounds for each of seeds 0-4",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table 1 of the paper, row IGD (N=1)",
+      "headline": {
+        "label": "Grasp success rate on packed scenes (%)",
+        "higher_is_better": true,
+        "reported": 92.9,
+        "measured": 94.9
+      },
+      "results": [
+        {
+          "setting": "packed",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 92.9,
+          "measured": 94.9
+        },
+        {
+          "setting": "packed",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 86.7,
+          "measured": 88.5
+        },
+        {
+          "setting": "pile",
+          "metric": "grasp success rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 68.2,
+          "measured": 77.9
+        },
+        {
+          "setting": "pile",
+          "metric": "declutter rate",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 50.6,
+          "measured": 55.2
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 2.9,
+    "time": "1.8 h for the evaluation with `JOBS=1`"
+  },
+  "deviations": [
+    "`code.patch` makes the ROS imports optional: `rospy` in `scripts/sim_grasp_multiple.py` and `igd.vis` in `src/igd/detection.py`. `--type igd` uses neither.",
+    "numpy 1.23.5 (`requirements.txt`: 1.24.4).",
+    "Object models from the Google Drive copy of GIGA's `data.zip` (IGD README: UT Box copy).",
+    "One process per scene type and seed, each with `--seeds <seed>`. The command of the IGD README runs all seeds in one process.",
+    "Gripper TCP offset `T_body_tcp`: 0.022 m, the value at the pinned commit (before commit `79d78fe`: 0.03 m)."
+  ],
+  "notes": [
+    "Grasp success rate is the share of grasp attempts that succeed. Declutter rate is the share of placed objects that are removed. Both are averaged over the seeds.",
+    "Population standard deviation over the 5 seeds, as grasp success rate / declutter rate: measured 1.9 / 2.0 on packed and 3.4 / 2.5 on pile, reported 1.8 / 1.8 and 1.9 / 1.5.",
+    "N=1 is the default number of sampling rounds (`sample_rounds`) of the official implementation.",
+    "The `eval` stage deletes the per-grasp TSDF and mesh files of each job and keeps `rounds.csv` and `grasps.csv`."
+  ]
+}

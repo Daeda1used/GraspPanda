@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "regnet",
+  "family": "parallel_jaw",
+  "method": "REGNet",
+  "paper": {
+    "title": "REGNet: REgion-based Grasp Network for End-to-end Grasp Detection in Point Clouds",
+    "venue": "ICRA 2021",
+    "url": "https://arxiv.org/abs/2002.12647"
+  },
+  "code": {
+    "repository": "https://github.com/zhaobinglei/REGNet_for_3D_Grasping",
+    "commit": "cacfee5d722e25f7d9bad803421775d8ffbbcea2",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "REGNet, RealSense",
+      "weights": "none",
+      "weights_source": null,
+      "benchmark": "GraspNet-1Billion test split, RealSense",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "unavailable",
+      "status_note": "Requires REGNet weights trained on GraspNet-1Billion, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table II of the HGGD paper (RA-L 2023, arXiv 2403.18546), row REGNet, RealSense",
+      "headline": null,
+      "results": [
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 37.00, "measured": null},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 27.73, "measured": null},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 10.35, "measured": null}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": null,
+    "peak_gpu_memory_gb": null,
+    "time": "under 1 min (code and weights)"
+  },
+  "deviations": [],
+  "notes": [
+    "The released weights are trained on the simulated dataset of REGNet with its gripper model.",
+    "The tree at the pinned commit does not contain the weight files. `run.sh` reads them from commit `7fe0bf2`."
+  ]
+}

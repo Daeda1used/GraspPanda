@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "m2t2",
+  "family": "parallel_jaw",
+  "method": "M2T2",
+  "paper": {
+    "title": "M2T2: Multi-Task Masked Transformer for Object-centric Pick and Place",
+    "venue": "CoRL 2023",
+    "url": "https://arxiv.org/abs/2311.00926"
+  },
+  "code": {
+    "repository": "https://github.com/NVlabs/M2T2",
+    "commit": "be2e5f6feae2f961615ab0f7b643f0f98b0c3a50",
+    "license": "LicenseRef-NVIDIA-License-noncommercial",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "M2T2, RealSense",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/wentao-yuan/m2t2/resolve/a20325dcd19cd1b838274974d0ebe35bfe383796/m2t2.pth",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off, input adapter `g1b_dump.py`",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, width 0.08 m",
+        "higher_is_better": true,
+        "reported": null,
+        "measured": 15.68
+      },
+      "results": [
+        {"setting": "test seen, width 0.08 m", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 15.68},
+        {"setting": "test seen, width 0.08 m", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 18.82},
+        {"setting": "test seen, width 0.08 m", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 11.79},
+        {"setting": "test similar, width 0.08 m", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 14.56},
+        {"setting": "test similar, width 0.08 m", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 17.39},
+        {"setting": "test similar, width 0.08 m", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 11.33},
+        {"setting": "test novel, width 0.08 m", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 6.01},
+        {"setting": "test novel, width 0.08 m", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 7.56},
+        {"setting": "test novel, width 0.08 m", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.83},
+        {"setting": "test seen, predicted contact offset as width", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.08},
+        {"setting": "test seen, predicted contact offset as width", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.37},
+        {"setting": "test seen, predicted contact offset as width", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 1.80},
+        {"setting": "test similar, predicted contact offset as width", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.18},
+        {"setting": "test similar, predicted contact offset as width", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.50},
+        {"setting": "test similar, predicted contact offset as width", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 1.95},
+        {"setting": "test novel, predicted contact offset as width", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 0.53},
+        {"setting": "test novel, predicted contact offset as width", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 0.67},
+        {"setting": "test novel, predicted contact offset as width", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 0.27}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.9,
+    "time": "predictions 9.9 h for 23,040 frames at 1.54 s per frame, evaluation about 5 min per split on the CPU"
+  },
+  "deviations": [
+    "Input: `g1b_dump.py` applies the data loading of `demo.py` (`load_rgb_xyz` in `m2t2/dataset.py`) and the inference loop of `load_and_predict` to each GraspNet-1Billion frame. Depth is converted to points in the table frame `cam0_wrt_table @ camera_poses[view]`, the points are cropped to the scene bounds, and points near the table are flattened.",
+    "Scene bounds: x [-0.6, 0.6], y [-0.7, 0.5], z [-0.05, 0.5] m in the table frame.",
+    "Output: each grasp is converted to the graspnetAPI convention. The approach is the z axis of the M2T2 pose and the closing direction its x axis. The closing line lies at the contact depth of M2T2 (0.1034 m), with depth 0.02 m and height 0.02 m. The score is the grasp confidence.",
+    "Width: 0.08 m, the Panda aperture, for every grasp. The second set of predictions uses the predicted contact offset as width.",
+    "One forward pass per frame, `eval.num_runs 1`, the default of `config.yaml` (README demo command: 5).",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`)."
+  ],
+  "notes": [
+    "In graspnetAPI, the width is the jaw opening before the gripper closes. The contact offset of M2T2 is the distance between the two contacts.",
+    "Settings of `config.yaml` as released: `mask_thresh` 0.4, `object_thresh` 0.4, 16,384 points. Seed 0. No collision filter.",
+    "The simulated training data of the released weights is wentao-yuan/m2t2-data on Hugging Face, about 133 GiB.",
+    "The NVIDIA License of the repository permits non-commercial use only. `g1b_dump.py` adapts `load_rgb_xyz` (`m2t2/dataset.py`) and `load_and_predict` (`demo.py`) and is distributed under the NVIDIA License (`LICENSE-NVIDIA`). The Apache-2.0 license of GraspPanda does not apply to this file.",
+    "`peak_gpu_memory_gb` is the peak that `nvidia-smi` reports during the `dump` stage. PyTorch allocates 0.48 GiB."
+  ]
+}

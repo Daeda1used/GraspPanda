@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "lgd",
+  "family": "planar_language",
+  "method": "LGD",
+  "paper": {
+    "title": "Language-driven Grasp Detection",
+    "venue": "CVPR 2024",
+    "url": "https://arxiv.org/abs/2406.09489"
+  },
+  "code": {
+    "repository": "https://github.com/Fsoft-AIC/LGD",
+    "commit": "501904dc5c30c8fad58d90f7e4f49b4095f11eb0",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "LGD",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1_Xu4biqQMq-3eCvCurZwNdKirMSgH-Nu (CVPR_2024_weights.zip, file model_lgd_grasp_anything++)",
+      "benchmark": "Grasp-Anything++ test split, seen and unseen objects (public release)",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 2 of the paper, row LGD with CLIP",
+      "headline": {
+        "label": "H, harmonic mean of seen and unseen",
+        "higher_is_better": true,
+        "reported": 0.45,
+        "measured": 0.3439
+      },
+      "results": [
+        {
+          "setting": "seen (1363 samples)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.48,
+          "measured": 0.3617
+        },
+        {
+          "setting": "unseen (595 samples)",
+          "metric": "success rate, top-1",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.42,
+          "measured": 0.3277
+        },
+        {
+          "setting": "seen and unseen",
+          "metric": "H, harmonic mean",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.45,
+          "measured": 0.3439
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 4.6,
+    "time": "35 h (1000 diffusion steps per image, 1958 samples)"
+  },
+  "deviations": [
+    "Evaluated on the public Grasp-Anything++ release. The README of the repository states that the paper used a larger dataset.",
+    "The test files of the public release cover 515 of the 573 seen and 212 of the 230 unseen objects of the test split.",
+    "4 data-loader workers (default: 8)."
+  ],
+  "notes": [
+    "A top-1 grasp is correct if its IoU with a ground-truth rectangle exceeds 0.25 and the angle difference is below 30 degrees. H is the harmonic mean of seen and unseen.",
+    "With its default --split 0.01, evaluate_diffusion.py skips the first 1% of the 1376 seen and 601 unseen grasp files and evaluates 1363 and 595 samples.",
+    "The data loader of the official implementation uses the object name of the Grasp-Anything scene description as the text query.",
+    "The forward pass of the released network encodes the query with the BERT text encoder of ALBEF (inference/models/lgdm/network.py).",
+    "Sampling runs 1000 diffusion steps per image with the random seed 123 of evaluate_diffusion.py. The measured values are from one run."
+  ]
+}

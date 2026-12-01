@@ -1,0 +1,170 @@
+diff --git a/src/cadgrasp/baseline/utils/simulator/isaacgym_simulator.py b/src/cadgrasp/baseline/utils/simulator/isaacgym_simulator.py
+index 583860f..8abfe6b 100644
+--- a/src/cadgrasp/baseline/utils/simulator/isaacgym_simulator.py
++++ b/src/cadgrasp/baseline/utils/simulator/isaacgym_simulator.py
+@@ -101,7 +101,7 @@ class IsaacGymSimulator(Simulator):
+         if not self._headless:
+             self._sim = self._gym.create_sim(device_id, 0, gymapi.SIM_PHYSX, sim_params)
+         else:
+-            self._sim = self._gym.create_sim(device_id, device_id, gymapi.SIM_PHYSX, sim_params)
++            self._sim = self._gym.create_sim(device_id, int(os.environ.get("ISAACGYM_GRAPHICS_DEVICE", "-1")), gymapi.SIM_PHYSX, sim_params)  # headless: no graphics device (GraspPanda)
+         
+         # add ground plane
+         plane_params = gymapi.PlaneParams()
+diff --git a/thirdparty/LASDiffusion/network/data_loader.py b/thirdparty/LASDiffusion/network/data_loader.py
+index f98c881..4054f82 100644
+--- a/thirdparty/LASDiffusion/network/data_loader.py
++++ b/thirdparty/LASDiffusion/network/data_loader.py
+@@ -160,7 +160,7 @@ class IBS_Dataset(torch.utils.data.Dataset):
+         valid_indices = np.where(valid_ids)[0]
+         perm = np.random.choice(valid_indices, size=self.ibs_load_per_scene, replace=False)
+         
+-        ibs = np.load(ibs_file)[perm]  # (B, 40, 40, 40, 3)
++        ibs = np.load(ibs_file, mmap_mode='r')[perm]  # (B, 40, 40, 40, 3)  [GraspPanda: mmap, reads only the sampled rows]
+         w2h_trans = np.load(w2h_file)[perm]  # (B, 4, 4)
+         
+         # Load scene point cloud
+diff --git a/thirdparty/LASDiffusion/network/model_trainer.py b/thirdparty/LASDiffusion/network/model_trainer.py
+index ea458ad..e43c8c5 100644
+--- a/thirdparty/LASDiffusion/network/model_trainer.py
++++ b/thirdparty/LASDiffusion/network/model_trainer.py
+@@ -51,8 +51,16 @@ class DiffusionModel(LightningModule):
+         detail_view: bool = False,
+         zero_num_workers=False,
+         scaling=1,
++        accumulate_grad: int = 1,   # [GraspPanda] optimizer step every k batches (c GPUs x k = train.sh's 8)
++        num_workers: int = None,    # [GraspPanda] None = the released rule below
++        sanity_ckpt_step: int = 0,  # [GraspPanda] also save a checkpoint once at this optimizer step (0 = off)
+         use_view_filter=False,  # Set False to skip view-based filtering (no need for annotate_ibs_for_view)
+     ):
++        # [GraspPanda] view-filter switch, set by run.sh train: LAS_VIEW_FILTER=1 -> use_view_filter=True (scripts README
++        # Stage 4 annotation, read from LAS_VALID_IDS_PATH), 0 -> False (the default above); unset -> the argument.
++        # Set before save_hyperparameters, so the checkpoint's hparams record the setting that was trained.
++        if os.environ.get('LAS_VIEW_FILTER') in ('0', '1'):
++            use_view_filter = os.environ['LAS_VIEW_FILTER'] == '1'
+ 
+         super().__init__()
+         self.save_hyperparameters()
+@@ -102,7 +110,11 @@ class DiffusionModel(LightningModule):
+         self.use_view_filter = use_view_filter
+         self.reset_parameters()
+         set_requires_grad(self.ema_model, False)
+-        if zero_num_workers:
++        self.accumulate_grad = accumulate_grad
++        self.sanity_ckpt_step = sanity_ckpt_step
++        if num_workers is not None:
++            self.num_workers = num_workers
++        elif zero_num_workers:
+             self.num_workers = 0
+         elif debug:
+             self.num_workers = 1
+@@ -130,13 +142,25 @@ class DiffusionModel(LightningModule):
+                                ibs_load_per_scene=self.ibs_load_per_scene,
+                                split="train",
+                                scaling=self.scaling,
+-                               use_view_filter=self.use_view_filter)
++                               use_view_filter=self.use_view_filter,
++                               **self._valid_ids_kw())
++        exp = os.environ.get('LAS_EXPECT_ITEMS')   # [GraspPanda] stop at once if the training set is not the expected one
++        if exp and len(_dataset) != int(exp):
++            raise RuntimeError(f'IBS_Dataset has {len(_dataset)} items, expected {exp} (use_view_filter={self.use_view_filter}, ibs_load_per_scene={self.ibs_load_per_scene})')
+         dataloader = DataLoader(_dataset,
+                                 num_workers=self.num_workers,
+                                 batch_size=self.batch_size, shuffle=True, pin_memory=True, drop_last=False)
+         self.iterations = len(dataloader)
+         return dataloader
+     
++    def _valid_ids_kw(self):   # [GraspPanda] the annotation's folder when the filter is on (else the released default path)
++        p = os.environ.get('LAS_VALID_IDS_PATH')
++        if not self.use_view_filter or not p:
++            return {}
++        if not os.path.isdir(p):   # IBS_Dataset skips views whose file is missing: an absent folder would give 0 items
++            raise RuntimeError(f'use_view_filter=True but LAS_VALID_IDS_PATH {p} is not a folder')
++        return {'valid_ids_path': p}
++
+     def test_dataloader(self):
+         _dataset = IBS_Dataset(path=self.ibs_path,
+                                scene_path=self.scene_pc_path,
+@@ -157,14 +181,39 @@ class DiffusionModel(LightningModule):
+         self.log("loss", loss.clone().detach().item(), prog_bar=True)
+ 
+         opt = self.optimizers()
+-        opt.zero_grad()
+-        self.manual_backward(loss)
+-        nn.utils.clip_grad_norm_(
+-            self.model.parameters(), self.gradient_clip_val)
+-        opt.step()
++        k = self.accumulate_grad
++        if k == 1:   # released path
++            opt.zero_grad()
++            self.manual_backward(loss)
++            nn.utils.clip_grad_norm_(
++                self.model.parameters(), self.gradient_clip_val)
++            opt.step()
++
++            self.update_EMA()
++            return
++        # [GraspPanda] gradient accumulation: the mean of the group's batch losses, as DDP on k times as many GPUs averages;
++        # clip, step, EMA and zero_grad on the group's last batch; no DDP gradient sync before it (Lightning's
++        # toggle_model). A group is k batches, fewer only at the end of an epoch (then the mean of what it has, as the
++        # short last batch of the 8-GPU run is a full-magnitude mean too)
++        g0 = batch_idx - batch_idx % k                               # first batch of this group
++        kg = min(k, self.trainer.num_training_batches - g0)          # batches in this group
++        last = batch_idx == g0 + kg - 1
++        with opt.toggle_model(sync_grad=last):
++            self.manual_backward(loss / kg)
++        if last:
++            nn.utils.clip_grad_norm_(
++                self.model.parameters(), self.gradient_clip_val)
++            opt.step()
++            opt.zero_grad()
++            self.update_EMA()
+ 
+-        self.update_EMA()
++    def on_train_batch_end(self, outputs, batch, batch_idx):   # [GraspPanda] one extra checkpoint at optimizer step sanity_ckpt_step (0 = off)
++        if self.sanity_ckpt_step and self.trainer.global_step == self.sanity_ckpt_step and not getattr(self, '_sanity_saved', False):
++            self._sanity_saved = True
++            self.trainer.save_checkpoint(str(self.results_folder / f'sanity_step{self.sanity_ckpt_step}.ckpt'))
+ 
+     def on_train_epoch_end(self):
+         self.log("current_epoch", self.current_epoch)
++        if (self.results_folder / 'STOP').exists():   # [GraspPanda] stop after this epoch (its checkpoint is saved)
++            self.trainer.should_stop = True
+         return super().on_train_epoch_end()
+diff --git a/thirdparty/LASDiffusion/train.py b/thirdparty/LASDiffusion/train.py
+index 9b04cf8..4b4cfd8 100644
+--- a/thirdparty/LASDiffusion/train.py
++++ b/thirdparty/LASDiffusion/train.py
+@@ -50,6 +50,9 @@ def train_from_folder(
+     detail_view: bool = False,
+     zero_num_workers: bool = False,
+     scaling: int = 1,
++    accumulate_grad: int = 1,   # [GraspPanda]
++    num_workers: int = None,    # [GraspPanda]
++    sanity_ckpt_step: int = 0,  # [GraspPanda]
+ ):
+     if not in_azure:
+         debug = True
+@@ -98,7 +101,10 @@ def train_from_folder(
+         elevation_zero=elevation_zero,
+         detail_view=detail_view,
+         zero_num_workers=zero_num_workers,
+-        scaling=scaling
++        scaling=scaling,
++        accumulate_grad=accumulate_grad,
++        num_workers=num_workers,
++        sanity_ckpt_step=sanity_ckpt_step
+     )
+     seed_everything(seed)
+ 
+@@ -148,7 +154,9 @@ def train_from_folder(
+     )
+     
+     last_epoch = find_best_epoch(results_folder)
+-    if os.path.exists(os.path.join(results_folder, "last.ckpt")):
++    if os.path.exists(os.path.join(results_folder, "recent", "last.ckpt")):   # [GraspPanda] the checkpoint callback
++        last_ckpt = "last.ckpt"   # writes recent/last.ckpt; the lines below look in results_folder and fall to 'epoch=00.ckpt', which never exists, so a resumed run starts from scratch
++    elif os.path.exists(os.path.join(results_folder, "last.ckpt")):
+         last_ckpt = "last.ckpt"
+     else:
+         if exists(last_epoch):

@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "id": "dfnet",
+  "family": "depth_restoration",
+  "method": "DFNet",
+  "paper": {
+    "title": "TransCG: A Large-Scale Real-World Dataset for Transparent Object Depth Completion and a Grasping Baseline",
+    "venue": "RA-L 2022",
+    "url": "https://arxiv.org/abs/2202.08471"
+  },
+  "code": {
+    "repository": "https://github.com/Galaxies99/TransCG",
+    "commit": "f80708ac4243e9f9d3f5a7b11afd863b21506f76",
+    "license": "CC-BY-NC-SA-4.0",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "DFNet, paper checkpoint",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1APIuzIQmFucDP4RcmiNV-NEsQKqN9J57",
+      "benchmark": "TransCG test split, 52 scenes, 23,524 images",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "Table II of the paper",
+      "headline": {
+        "label": "TransCG test, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.018,
+        "measured": 0.018094
+      },
+      "results": [
+        {
+          "setting": "TransCG test",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.018,
+          "measured": 0.018094
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.027,
+          "measured": 0.027022
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.012,
+          "measured": 0.012156
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 83.76,
+          "measured": 83.770717
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 95.67,
+          "measured": 95.66901
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.71,
+          "measured": 99.71038
+        }
+      ]
+    },
+    {
+      "name": "DFNet, 2022-10-14 checkpoint",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1oZi9zdOg0WYuTHM10xlyq5FRlfoKDKzU",
+      "benchmark": "TransCG test split, 52 scenes, 23,524 images",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-26",
+      "reported_source": "`assets/docs/DFNet.md` of the repository at `135f9e0`",
+      "headline": {
+        "label": "TransCG test, RMSE (m)",
+        "higher_is_better": false,
+        "reported": 0.018,
+        "measured": 0.017547
+      },
+      "results": [
+        {
+          "setting": "TransCG test",
+          "metric": "RMSE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.018,
+          "measured": 0.017547
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "REL",
+          "unit": null,
+          "higher_is_better": false,
+          "reported": 0.026,
+          "measured": 0.025678
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "MAE",
+          "unit": "m",
+          "higher_is_better": false,
+          "reported": 0.013,
+          "measured": 0.01257
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.05",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 84.94,
+          "measured": 84.932638
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.10",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 96.57,
+          "measured": 96.570848
+        },
+        {
+          "setting": "TransCG test",
+          "metric": "δ1.25",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 99.85,
+          "measured": 99.84653
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.9,
+    "time": "55 min (paper checkpoint) and 60 min (2022-10-14 checkpoint) for the eval stage, about 3.5 h for the data stage"
+  },
+  "deviations": [
+    "PyTorch 1.13.1 with CUDA 11.7 (repository README: PyTorch 1.9.0, CUDA 11.1).",
+    "`num_workers` 6 in the test configuration (repository: 48). The batch size is 1, as in the repository.",
+    "Scene archives from the Hugging Face copy `fusinjay/transcg` (dataset page: Google Drive). An archive is extracted only if its central directory equals the central directory of the Google Drive original in name, size, offset and CRC-32 of every member."
+  ],
+  "notes": [
+    "Each checkpoint runs with the code and `configs/default.yaml` of its commit: the paper checkpoint at f80708ac4243e9f9d3f5a7b11afd863b21506f76, the 2022-10-14 checkpoint at 135f9e0ad20592cb40b288c152aff5eda033a765.",
+    "The configuration at `135f9e0` sets `depth_max` to 1.0 (`f80708a`: 1.5) and adds `with_original: True`.",
+    "`test.py` prints metrics over transparent-object pixels (`Masked*` lines) and over the whole image. The recorded values are the `Masked*` values, computed at 320x240.",
+    "The `data` stage downloads the files that `test.py` reads and verifies that each of the 23,524 test samples listed in the scene metadata has its files.",
+    "The official implementation is licensed under CC BY-NC-SA 4.0, which excludes commercial use."
+  ]
+}

@@ -1,0 +1,524 @@
+{
+  "schema": 1,
+  "id": "suctionnet-baseline",
+  "family": "suction",
+  "method": "SuctionNet-1Billion baseline",
+  "paper": {
+    "title": "SuctionNet-1Billion: A Large-Scale Benchmark for Suction Grasping",
+    "venue": "RA-L 2021",
+    "url": "https://arxiv.org/abs/2103.12311"
+  },
+  "code": {
+    "repository": "https://github.com/graspnet/suctionnet-baseline",
+    "commit": "93d604dd752d2ef865c80c8ecba96218560b516f",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "SuctionNet-1Billion baseline, DeepLabV3+, RGB-D",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/18TbctdhpNXEKLYDWFzI9cT1Wnhe-tn9h/view",
+      "benchmark": "SuctionNet-1Billion, RealSense, test seen / test similar / test novel",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table IV of the paper, row \"Ours\", RealSense",
+      "headline": {
+        "label": "test seen, top-50 AP (%)",
+        "higher_is_better": true,
+        "reported": 28.31,
+        "measured": 28.25
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 28.31,
+          "measured": 28.25
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 3.41,
+          "measured": 3.45
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 38.56,
+          "measured": 38.43
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 43.98,
+          "measured": 46.28
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 7.79,
+          "measured": 9.39
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 60.81,
+          "measured": 62.99
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 26.64,
+          "measured": 25.9
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 3.42,
+          "measured": 3.49
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 35.34,
+          "measured": 34.31
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 36.59,
+          "measured": 37.43
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 6.54,
+          "measured": 7.36
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 49.3,
+          "measured": 49.87
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 8.23,
+          "measured": 7.79
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 0.35,
+          "measured": 0.35
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 10.29,
+          "measured": 9.63
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 14.32,
+          "measured": 12.73
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 0.38,
+          "measured": 0.25
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 19.95,
+          "measured": 17.64
+        }
+      ]
+    },
+    {
+      "name": "SuctionNet-1Billion baseline, DeepLabV3+, depth",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1q2W2AV663PNT4_TYo5zZtYxjenZJ7GAb/view",
+      "benchmark": "SuctionNet-1Billion, RealSense, test seen / test similar / test novel",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table VII of the paper, row \"Only Depth\", RealSense, AP only",
+      "headline": {
+        "label": "test seen, top-50 AP (%)",
+        "higher_is_better": true,
+        "reported": 22.89,
+        "measured": 22.96
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 22.89,
+          "measured": 22.96
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 1.7
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 29.74
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 30.54,
+          "measured": 30.61
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 1.99
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 39.32
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 28.83,
+          "measured": 28.91
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 2.83
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 39.01
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 39.39,
+          "measured": 39.57
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 3.39
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 55.94
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 7.31,
+          "measured": 7.35
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.3
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 8.87
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 10.47,
+          "measured": 10.59
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 0.36
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": null,
+          "measured": 13.41
+        }
+      ]
+    },
+    {
+      "name": "SuctionNet-1Billion baseline, FCN, RGB-D",
+      "weights": "released",
+      "weights_source": "https://drive.google.com/file/d/1hgYYIvw5Xy-r5C8IitKizswtuMV_EqPP/view",
+      "benchmark": "SuctionNet-1Billion, RealSense, test seen / test similar / test novel",
+      "evaluator": "official",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table IV of the paper, row \"Zeng et al.\", RealSense",
+      "headline": {
+        "label": "test seen, top-50 AP (%)",
+        "higher_is_better": true,
+        "reported": 28.31,
+        "measured": 28.26
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 28.31,
+          "measured": 28.26
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 3.37,
+          "measured": 3.45
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 38.58,
+          "measured": 38.48
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 42.59,
+          "measured": 48.39
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 6.78,
+          "measured": 10.39
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 60.7,
+          "measured": 66.58
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 26.15,
+          "measured": 25.99
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 3.35,
+          "measured": 3.27
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 34.83,
+          "measured": 34.58
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 35.56,
+          "measured": 34.44
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 4.52,
+          "measured": 3.95
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 48.95,
+          "measured": 48.11
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 7.79,
+          "measured": 7.95
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 0.38,
+          "measured": 0.38
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 9.78,
+          "measured": 9.96
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 13.15,
+          "measured": 14.38
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 0.12,
+          "measured": 0.13
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 19.8,
+          "measured": 21.28
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 4.9,
+    "time": "inference 4.8-7.4 h per split (DeepLabV3+ models) and 12.9 h for three splits (FCN), evaluation 0.21-0.45 h per split with 15 CPU processes"
+  },
+  "deviations": [
+    "Software: Python 3.8, PyTorch 1.13.1 with CUDA 11.7, torchvision 0.14.1, Open3D 0.17.0 and NumPy 1.23.5. Repository README: PyTorch 1.4.0 with CUDA 10.1. `requirements.txt` of the repository pins no versions.",
+    "`code.patch` imports `load_state_dict_from_url` from `torch.hub` in six backbone files. Repository: from `torchvision.models.utils`, which torchvision 0.14.1 does not provide."
+  ],
+  "notes": [
+    "A suction grasp counts as a success when the product of its seal score and its wrench score reaches a threshold. AP is the precision of the top-k suction grasps of a view, averaged over k = 1 to 50 (top-50) or taken at k = 1 (top-1), over the thresholds 0.2, 0.4, 0.6 and 0.8, and over the views of a split. AP0.8 and AP0.4 use one threshold.",
+    "suctionnetAPI applies non-maximum suppression (2 cm, 181 degrees) to the suction grasps of a view and keeps the 10 highest-scoring grasps of each object. A grasp that collides with the object models or the table counts as a failure.",
+    "The evaluation uses the dense object point clouds released for suctionnetAPI (`dense_point_clouds.zip` on the SuctionNet-1Billion page).",
+    "`inference.py` names the test similar split `test_similiar` and saves its predictions under that name. `run.sh` passes this name and creates the link `test_similar` for the evaluator.",
+    "The model constructors download the ImageNet ResNet-101 weights of torchvision on first use, which requires network access. torchvision stores the file under `$TORCH_HOME` (default `~/.cache/torch`)."
+  ]
+}

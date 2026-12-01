@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "id": "diffusion-suction",
+  "family": "suction",
+  "method": "Diffusion-Suction",
+  "paper": {
+    "title": "Diffusion Suction Grasping with Large-Scale Parcel Dataset",
+    "venue": "IROS 2025",
+    "url": "https://arxiv.org/abs/2502.07238"
+  },
+  "code": {
+    "repository": "https://github.com/TAO-TAO-TAO-TAO-TAO/Diffusion_Suction",
+    "commit": "c91f0c76b54aedeb22c29f0ecf100efe9198c827",
+    "license": "none found",
+    "patch": "code.patch"
+  },
+  "entries": [
+    {
+      "name": "Diffusion-Suction",
+      "weights": "retrained",
+      "weights_source": null,
+      "benchmark": "SuctionNet-1Billion, RealSense, test seen / test similar / test novel",
+      "evaluator": "from: suctionnetAPI (SuctionNet-1Billion, RA-L 2021)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-30",
+      "reported_source": "Table I of the paper, RealSense",
+      "headline": {
+        "label": "test seen, top-50 AP (%)",
+        "higher_is_better": true,
+        "reported": 31.9,
+        "measured": 37.49
+      },
+      "results": [
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 31.9,
+          "measured": 37.49
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 4.79,
+          "measured": 7.06
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 42.78,
+          "measured": 50.59
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 54.79,
+          "measured": 57.3
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 21.03,
+          "measured": 23.54
+        },
+        {
+          "setting": "test seen",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 68.59,
+          "measured": 72.36
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 31.59,
+          "measured": 39.95
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 4.27,
+          "measured": 7.28
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 41.38,
+          "measured": 52.7
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 47.0,
+          "measured": 49.81
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 16.08,
+          "measured": 16.85
+        },
+        {
+          "setting": "test similar",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 59.36,
+          "measured": 62.55
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 10.0,
+          "measured": 11.07
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 0.76,
+          "measured": 0.94
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-50 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 12.32,
+          "measured": 13.45
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 14.14,
+          "measured": 16.4
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.8",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 2.42,
+          "measured": 2.19
+        },
+        {
+          "setting": "test novel",
+          "metric": "top-1 AP0.4",
+          "unit": "%",
+          "higher_is_better": true,
+          "reported": 17.67,
+          "measured": 19.99
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 5.1,
+    "time": "h5 conversion 5.0 h for the 25600 training views with 5 CPU processes, training 30.8 h for 500 epochs, inference 5.0 h, evaluation 0.33-0.37 h per split with 15 CPU processes"
+  },
+  "deviations": [
+    "Weights: retrained with `train.py` of the official implementation on RealSense scenes 0-95 of SuctionNet-1Billion. The repository provides no weights.",
+    "Batch size: 4. `train.py` of the repository: 8. The learning rate is unchanged.",
+    "`code.patch` adds gradient checkpointing over the 20 DDIM steps during training.",
+    "Training data: `sn1b_to_h5.py`, added by `code.patch`, converts each SuctionNet-1Billion view to one h5 file with the keys of the repository's loader. The repository reads Parcel-Suction h5 files. A file holds 16384 points, their Open3D normals (radius 1.5 cm, oriented to the camera) and three label values per point from the nearest SuctionNet-1Billion label point: seal score, wrench score and one minus the collision label. The label values are 0 outside the objects.",
+    "Fourth label map: objectness, 1 on object points and 0 elsewhere. Paper: visibility.",
+    "Training set: scenes 0-95 in 24 chunks of 4 scenes x 256 views. Validation set: views 0-127 of scenes 96-99. Repository script: 24 chunks of 20 x 50 samples and cycles 480-489 of Parcel-Suction for validation.",
+    "Input points: each view, test views included, is cropped to the workspace box of the ground-truth segmentation (object bounding box in the table frame plus 2 cm), then reduced with a 3 mm voxel grid and farthest point sampling to 16384 points.",
+    "Inference: `infer_suctionnet.py`, added by `code.patch`, follows `tools/aaaa/test_ap_l.py` of the repository with 2 mm input noise, 20 DDIM steps, a score equal to the product of the four maps and `nms_suction` with threshold 0.02. Coordinates are in meters, and the NMS threshold is 0.02 m. Repository script: millimeters. Random seeds are fixed to 0.",
+    "Software: Python 3.8, PyTorch 1.13.1 with CUDA 11.7, NumPy 1.23.5, Open3D 0.17.0, h5py 3.11.0 and `pointnet2_ops` 3.0.0 from Pointnet2_PyTorch at `b5ceb6d` built with CUDA 11.8. Repository README: Python 3.6, CUDA 10.0, cuDNN 7.4, torch 1.1.0 and torchvision 0.3.0.",
+    "Evaluator: suctionnetAPI, unmodified. The repository README names suctionnetAPI as the evaluation code."
+  ],
+  "notes": [
+    "A suction grasp counts as a success when the product of its seal score and its wrench score reaches a threshold. AP is the precision of the top-k suction grasps of a view, averaged over k = 1 to 50 (top-50) or taken at k = 1 (top-1), over the thresholds 0.2, 0.4, 0.6 and 0.8, and over the views of a split. AP0.8 and AP0.4 use one threshold.",
+    "suctionnetAPI applies non-maximum suppression (2 cm, 181 degrees) to the suction grasps of a view and keeps the 10 highest-scoring grasps of each object. A grasp that collides with the object models or the table counts as a failure.",
+    "The evaluation uses the dense object point clouds released for suctionnetAPI (`dense_point_clouds.zip` on the SuctionNet-1Billion page).",
+    "Training follows the schedule of `train.py`: 500 epochs, Adam, learning rate 1e-3 multiplied by 0.7 every 80 epochs, a new data chunk every 3 epochs, 2 mm noise on the input points and validation every 10 epochs after epoch 50.",
+    "The recorded results use the checkpoint with the lowest validation loss, epoch 460 of 500. The checkpoint is not distributed.",
+    "At test time the network reads the point coordinates and their Open3D normals. The label maps of the h5 files are not network inputs. The ground-truth segmentation enters through the workspace crop.",
+    "GPU memory: 5.1 GB for training at batch size 4 and about 10.2 GB at batch size 8."
+  ]
+}

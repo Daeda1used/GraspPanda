@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "grare",
+  "family": "parallel_jaw",
+  "method": "GraRe",
+  "paper": {
+    "title": "GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors",
+    "venue": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2608.00946"
+  },
+  "code": {
+    "repository": "https://github.com/Minakanmi-Yuki/grare",
+    "commit": "86a2361aba96e61d176d43f95e934da99d732cf0",
+    "license": "MIT",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GraRe on RNGNet, RealSense",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/jibaoyuan/grare-graspnet/resolve/7716a85a61b999546cb110f42e3136f91f4af2a2/checkpoints/rngnet_realsense/best.pt",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), re-ranked RNGNet candidates, collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-28",
+      "reported_source": "Table 1 of the paper, row RNGNet / RealSense, lambda 0.5",
+      "headline": {
+        "label": "mean AP of the three test splits (%), RealSense",
+        "higher_is_better": true,
+        "reported": 59.98,
+        "measured": 59.92
+      },
+      "results": [
+        {"setting": "mean of the three test splits", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 59.98, "measured": 59.92},
+        {"setting": "gain over the detector, mean of the three test splits", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 1.88, "measured": 1.82},
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 77.67, "measured": 77.73},
+        {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 87.58},
+        {"setting": "test seen", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 74.65},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 69.64, "measured": 69.53},
+        {"setting": "test similar", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 81.80},
+        {"setting": "test similar", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 62.89},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 32.63, "measured": 32.51},
+        {"setting": "test novel", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 40.32},
+        {"setting": "test novel", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 20.10}
+      ]
+    },
+    {
+      "name": "RNGNet detector, RealSense",
+      "weights": "released",
+      "weights_source": "https://github.com/THU-VCLab/RNGNet at b3ad0f0, realsense.pth",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), RNGNet candidates of the GraRe runner, collision filter off",
+      "evaluator": "GraspPanda (equal to graspnetAPI)",
+      "status": "measured",
+      "status_note": null,
+      "measured_on": "2026-11-27",
+      "reported_source": "Table 1 of the paper, row RNGNet / RealSense, detector",
+      "headline": {
+        "label": "mean AP of the three test splits (%), RealSense",
+        "higher_is_better": true,
+        "reported": 58.10,
+        "measured": 58.10
+      },
+      "results": [
+        {"setting": "mean of the three test splits", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 58.10, "measured": 58.10},
+        {"setting": "test seen", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 75.32, "measured": 75.32},
+        {"setting": "test seen", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 84.81},
+        {"setting": "test seen", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 72.26},
+        {"setting": "test similar", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 66.95, "measured": 66.96},
+        {"setting": "test similar", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 78.45},
+        {"setting": "test similar", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 60.96},
+        {"setting": "test novel", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 32.03, "measured": 32.03},
+        {"setting": "test novel", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 39.86},
+        {"setting": "test novel", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 20.02}
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": null,
+    "time": "detector candidates about 2 h per shard with two shards, labels 5.2 h and 7.4 h for two scene ranges in parallel on the CPU, MobileSAM about 9 h, Point-MAE about 1.7 h, rerank about 1.1 h, evaluation 10 to 35 min per set of predictions on the CPU"
+  },
+  "deviations": [
+    "Point-MAE pooling with batch size 256 (GraRe default: 2048).",
+    "MobileSAM object step with `--num-workers 1` (GraRe default: 1 to 4, by GPU memory).",
+    "Label step with 6 processes by default (GraRe default: up to 20).",
+    "Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (`tests/integration/test_eval_parity.py`). The official implementation calls graspnetAPI in `grare-run`."
+  ],
+  "notes": [
+    "The detector is RNGNet with the released RealSense weights of THU-VCLab/RNGNet at `b3ad0f0`. The file has the same SHA-256 as the RealSense weights of the RNGNet reproduction.",
+    "The `dump` stage runs with seed 0.",
+    "Model, weights and lambda 0.5 follow the paper.",
+    "The detector candidates come from `scripts/detectors/run_rngnet_split.py` of GraRe: 48 centers, 10 grasps per center, NMS 3 cm / 30°, no collision filter.",
+    "GPU memory: about 0.6 GB per `dump` shard. Memory allocated by PyTorch: up to 3.5 GiB for MobileSAM, 2.6 GiB for Point-MAE with batch size 256 and 2 GiB for `rerank`."
+  ]
+}

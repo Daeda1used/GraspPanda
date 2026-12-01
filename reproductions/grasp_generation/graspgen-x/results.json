@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "graspgen-x",
+  "family": "grasp_generation",
+  "method": "GraspGen-X",
+  "paper": {
+    "title": "GraspGen-X: Cross-Embodiment 6-DOF Diffusion-based Grasping",
+    "venue": "CVPR 2026",
+    "url": "https://arxiv.org/abs/2606.00998"
+  },
+  "code": {
+    "repository": "https://github.com/NVlabs/GraspGenX",
+    "commit": "16349a5c5d5cea1da6c3b0541d60c8312f0b0db6",
+    "license": "Apache-2.0",
+    "patch": null
+  },
+  "entries": [
+    {
+      "name": "GraspGen-X, zero-shot",
+      "weights": "released",
+      "weights_source": "https://huggingface.co/adithyamurali/GraspGenXModel",
+      "benchmark": "10 unseen test grippers on unseen test objects, 5K ground-truth grasps per object and gripper from the ACRONYM pipeline in Isaac Sim, mAUC of the precision-coverage curve (Table 1 of the paper)",
+      "evaluator": null,
+      "status": "unavailable",
+      "status_note": "Requires the ground-truth grasps of the test grippers and the evaluation code, which are not released.",
+      "measured_on": null,
+      "reported_source": "Table 1 of the paper, zero-shot",
+      "headline": null,
+      "results": [
+        {
+          "setting": "all 10 test grippers",
+          "metric": "mAUC",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.506,
+          "measured": null
+        },
+        {
+          "setting": "parallel two-finger grippers",
+          "metric": "mAUC",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.502,
+          "measured": null
+        },
+        {
+          "setting": "revolute two-finger grippers",
+          "metric": "mAUC",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.413,
+          "measured": null
+        },
+        {
+          "setting": "high-DoF three-finger grippers",
+          "metric": "mAUC",
+          "unit": null,
+          "higher_is_better": true,
+          "reported": 0.699,
+          "measured": null
+        }
+      ]
+    }
+  ],
+  "compute": {
+    "gpu": "RTX 3090",
+    "peak_gpu_memory_gb": 0.9,
+    "time": "infer 22 min for 857 objects"
+  },
+  "deviations": [
+    "Gripper and objects: `franka_panda` on the ACRONYM test objects with the ACRONYM ground truth (paper: 10 unseen test grippers).",
+    "2,000 surface points per mesh. `scripts/demo_object_mesh.py` and the config of the released model use 3,500.",
+    "Weights: the released model, the \"Latest\" model of App. F.1 with 32 training grippers. Paper, Table 1: a model with 25 training grippers.",
+    "Coverage radius: 1 cm in `infer`. `compute_recall` defaults to 2 cm, the default of `coverage-radius`."
+  ],
+  "notes": [
+    "The coverage is computed for the Franka gripper against the ACRONYM ground truth. It is not part of `results.json`.",
+    "The code is licensed under Apache-2.0 and the weights under the NVIDIA Open Model License."
+  ]
+}

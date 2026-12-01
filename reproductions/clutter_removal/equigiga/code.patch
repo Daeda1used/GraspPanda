@@ -1,0 +1,191 @@
+diff --git a/dataset/dataset_voxel.py b/dataset/dataset_voxel.py
+index 527b394..be96734 100644
+--- a/dataset/dataset_voxel.py
++++ b/dataset/dataset_voxel.py
+@@ -1,3 +1,4 @@
++import os
+ import numpy as np
+ from scipy import ndimage
+ import torch.utils.data
+@@ -20,6 +21,12 @@ from utils.visual import grasp2mesh
+ from utils.noise import apply_noise
+ 
+ 
++# EQUI_OCC_CACHE (GraspPanda patch, I/O only): unset or -1 = the official unbounded cache of open occ files;
++# 0 = no cache (each occ file is opened, read and closed); N > 0 = at most N open files, the oldest closed first.
++# The data read and the random choices are the same in every mode.
++OCC_CACHE_MAX = int(os.environ.get("EQUI_OCC_CACHE", "-1"))
++
++
+ class DatasetVoxelOccFile(torch.utils.data.Dataset):
+     def __init__(self, root, raw_root, num_point=2048, num_point_occ=2048, augment=False, load_occ=True, load_pcl=False):
+         self.root = root
+@@ -135,10 +142,15 @@ class DatasetVoxelOccFile(torch.utils.data.Dataset):
+             # print('cache hit')
+         else:
+             occ_data = np.load(occ_path)
+-            self.occ_cache[occ_path] = occ_data
++            if OCC_CACHE_MAX != 0:
++                if 0 < OCC_CACHE_MAX <= len(self.occ_cache):
++                    self.occ_cache.pop(next(iter(self.occ_cache))).close()
++                self.occ_cache[occ_path] = occ_data
+             # print('cache miss')
+         points = occ_data['points']
+         occ = occ_data['occ'] 
++        if OCC_CACHE_MAX == 0:
++            occ_data.close()
+         points, idxs = sample_point_cloud(points, num_point, return_idx=True)
+         occ = occ[idxs]
+         return points, occ
+diff --git a/train_equigiga.py b/train_equigiga.py
+index ba791ca..915164a 100644
+--- a/train_equigiga.py
++++ b/train_equigiga.py
+@@ -1,4 +1,5 @@
+ import argparse
++import os
+ from pathlib import Path
+ from datetime import datetime
+ 
+@@ -74,6 +75,14 @@ def main(args):
+     # log training progress to the terminal and tensorboard
+     ProgressBar(persist=True, ascii=True, dynamic_ncols=True, disable=args.silence).attach(trainer)
+     ProgressBar(persist=True, ascii=True, dynamic_ncols=True, disable=args.silence).attach(evaluator)
++    # (patch) opt-in EQUI_SAVE_AT=N: also save the weights once after iteration N (logdir/early/iterN.pt),
++    # for the early output check on training samples; training itself is unchanged
++    save_at = int(os.environ.get("EQUI_SAVE_AT", "0"))
++    if save_at > 0:
++        @trainer.on(Events.ITERATION_COMPLETED(once=save_at))
++        def save_early(engine):
++            (Path(logdir) / "early").mkdir(parents=True, exist_ok=True)
++            torch.save(net.state_dict(), Path(logdir) / "early" / f"iter{save_at}.pt")
+ 
+     train_writer, val_writer = create_summary_writers(net, device, logdir)
+ 
+@@ -206,6 +215,16 @@ def _occ_loss_fn(pred, target):
+     return binary_cross_entropy_with_label_smoothing(pred, target, reduction="none", smoothing=0.1).mean(-1)
+ 
+ 
++def _merge_loss_dicts(parts, positive_keys):  # (patch) logging only: batch means from chunk means
++    out = {}
++    for k in parts[0][2]:
++        w = [(p if k in positive_keys else n, d[k]) for n, p, d in parts]
++        w = [(a, v) for a, v in w if a > 0 and torch.isfinite(v)]
++        tot = sum(a for a, _ in w)
++        out[k] = sum(a * v for a, v in w) / tot if tot > 0 else torch.tensor(float("nan"))
++    return out
++
++
+ def create_trainer(net, optimizer, loss_fn, metrics, device):
+     def _update(_, batch):
+         net.train()
+@@ -213,11 +232,27 @@ def create_trainer(net, optimizer, loss_fn, metrics, device):
+         # forward
+         x, y, pos, pos_occ = prepare_batch(batch, device)
+ 
+-        y_pred = select(net(x, pos, p_tsdf=pos_occ))
+-        loss, loss_dict = loss_fn(y_pred, y)
++        micro = int(os.environ.get("EQUI_MICRO_BATCH", "0"))  # (patch) gradient accumulation, off by default
++        if micro <= 0 or x.shape[0] <= micro:
++            y_pred = select(net(x, pos, p_tsdf=pos_occ))
++            loss, loss_dict = loss_fn(y_pred, y)
+ 
+-        
+-        loss.backward()
++            
++            loss.backward()
++        else:
++            # same batch, same optimizer step: the per-sample loss is averaged over the batch, so each
++            # chunk's mean loss is weighted by its share of the batch (the net has no batch-norm layers)
++            n_all, outs, parts = x.shape[0], [], []
++            for s0 in range(0, n_all, micro):
++                sl = slice(s0, s0 + micro)
++                y_c = tuple(t[sl] for t in y)
++                y_pred_c = select(net(x[sl], pos[sl], p_tsdf=pos_occ[sl]))
++                loss_c, dict_c = loss_fn(y_pred_c, y_c)
++                (loss_c * (y_c[0].shape[0] / n_all)).backward()
++                outs.append(tuple(t.detach() for t in y_pred_c))
++                parts.append((y_c[0].shape[0], int((y_c[0] == 1).sum()), {k: v.detach() for k, v in dict_c.items()}))
++            y_pred = tuple(torch.cat([o[i] for o in outs]) for i in range(len(outs[0])))
++            loss_dict = _merge_loss_dicts(parts, ("loss_rot", "loss_width"))
+         for p in net.parameters():
+             if p.grad is not None:
+                 if torch.isnan(p.grad).any():
+diff --git a/train_equiigd.py b/train_equiigd.py
+index 4a765b8..98a1bda 100644
+--- a/train_equiigd.py
++++ b/train_equiigd.py
+@@ -1,4 +1,5 @@
+ import argparse
++import os
+ from pathlib import Path
+ from datetime import datetime
+ 
+@@ -68,6 +69,14 @@ def main(args):
+     # log training progress to the terminal and tensorboard
+     ProgressBar(persist=True, ascii=True, dynamic_ncols=True, disable=args.silence).attach(trainer)
+     ProgressBar(persist=True, ascii=True, dynamic_ncols=True, disable=args.silence).attach(evaluator)
++    # (patch) opt-in EQUI_SAVE_AT=N: also save the weights once after iteration N (logdir/early/iterN.pt),
++    # for the early output check on training samples; training itself is unchanged
++    save_at = int(os.environ.get("EQUI_SAVE_AT", "0"))
++    if save_at > 0:
++        @trainer.on(Events.ITERATION_COMPLETED(once=save_at))
++        def save_early(engine):
++            (Path(logdir) / "early").mkdir(parents=True, exist_ok=True)
++            torch.save(net.state_dict(), Path(logdir) / "early" / f"iter{save_at}.pt")
+ 
+     train_writer, val_writer = create_summary_writers(net, device, logdir)
+     
+@@ -164,6 +173,16 @@ def prepare_batch(batch, device):
+     return pc, (label, rotations, width, occ_value), pos, pos_occ
+ 
+ 
++def _merge_loss_dicts(parts, positive_keys):  # (patch) logging only: batch means from chunk means
++    out = {}
++    for k in parts[0][2]:
++        w = [(p if k in positive_keys else n, d[k]) for n, p, d in parts]
++        w = [(a, v) for a, v in w if a > 0 and torch.isfinite(v)]
++        tot = sum(a for a, _ in w)
++        out[k] = sum(a * v for a, v in w) / tot if tot > 0 else torch.tensor(float("nan"))
++    return out
++
++
+ def create_trainer(net, optimizer, loss_fn, metrics, device):
+     def _update(_, batch):
+         net.train()
+@@ -171,9 +190,32 @@ def create_trainer(net, optimizer, loss_fn, metrics, device):
+         # forward
+         x, y, pos, pos_occ = prepare_batch(batch, device)
+ 
+-        loss, loss_dict, y_pred = net.compute_loss(x, pos, p_tsdf=pos_occ, target=y)
+-
+-        loss.backward()
++        micro = int(os.environ.get("EQUI_MICRO_BATCH", "0"))  # (patch) gradient accumulation, off by default
++        if micro <= 0 or x.shape[0] <= micro:
++            loss, loss_dict, y_pred = net.compute_loss(x, pos, p_tsdf=pos_occ, target=y)
++
++            loss.backward()
++        else:
++            # TriEquiIGDInduce.compute_loss = qual + grasp + occ (means over all samples)
++            #                               + rot + 0.01 * width (means over the positive samples);
++            # rebuild the full-batch loss from chunk terms with those weights (no batch-norm layers)
++            n_all = x.shape[0]
++            p_all = int((y[0] == 1).sum())
++            outs, parts = [], []
++            for s0 in range(0, n_all, micro):
++                sl = slice(s0, s0 + micro)
++                y_c = tuple(t[sl] for t in y)
++                _, d, y_pred_c = net.compute_loss(x[sl], pos[sl], p_tsdf=pos_occ[sl], target=y_c)
++                n_c, p_c = y_c[0].shape[0], int((y_c[0] == 1).sum())
++                w_all, w_pos = n_c / n_all, (p_c / p_all if p_all > 0 else 0.0)
++                (w_all * (d["loss_qual"] + d["loss_grasp"] + d["loss_occ"])
++                 + w_pos * (d["loss_rot"] + 0.01 * d["loss_width"])).backward()
++                outs.append(tuple(t.detach() for t in y_pred_c))
++                parts.append((n_c, p_c, {k: v.detach() for k, v in d.items()}))
++            y_pred = tuple(torch.cat([o[i] for o in outs]) for i in range(len(outs[0])))
++            loss_dict = _merge_loss_dicts(parts, ("loss_rot", "loss_width"))
++            loss_dict["loss_all"] = (loss_dict["loss_qual"] + loss_dict["loss_grasp"] + loss_dict["loss_occ"]
++                                     + loss_dict["loss_rot"] + 0.01 * loss_dict["loss_width"])
+         for p in net.parameters():
+             if p.grad is not None:
+                 if torch.isnan(p.grad).any():

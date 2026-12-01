@@ -1,0 +1,27 @@
+diff --git a/dataset/config.py b/dataset/config.py
+index 5dcf553..d238044 100644
+--- a/dataset/config.py
++++ b/dataset/config.py
+@@ -1,9 +1,10 @@
+ import logging
++import os
+ 
+ import numpy as np
+ import open3d as o3d
+ 
+-camera = 'kinect'
++camera = os.environ.get('RNGNET_CAMERA', 'kinect')  # patch: pick camera without editing the file
+ logging.warn(f'Using {camera} camera now!')
+ 
+ 
+diff --git a/test_graspnet.py b/test_graspnet.py
+index 31b9853..a29fc10 100644
+--- a/test_graspnet.py
++++ b/test_graspnet.py
+@@ -456,4 +456,5 @@ if __name__ == '__main__':
+     logging.getLogger('').addHandler(console)
+ 
+     inference()
+-    evaluate(save_folder, multi_scale=args.multi_scale)
++    if not os.environ.get('RNGNET_SKIP_EVAL'):  # patch: scoring is done by GraspPanda's tools/compare_with_official.py
++        evaluate(save_folder, multi_scale=args.multi_scale)
