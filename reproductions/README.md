@@ -116,7 +116,7 @@ Reported values have the decimals of their source, and measured values the decim
 | [RNGNet, Kinect](parallel_jaw/rngnet/) | CoRL 2024 | released | test seen AP (%), Kinect, collision filter off | 72.23 | 73.29 |
 | [Scale-Balanced-Grasp, RealSense](parallel_jaw/scale-balanced-grasp/) | CoRL 2022 | released | test seen AP (%), RealSense, collision filter off | 58.95 | 57.84 |
 | [ZeroGrasp, released weights, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | released | test seen AP (%), RealSense, collision filter on | — | 35.35 |
-| [ZeroGrasp, retrained, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | retrained | — | — | pending |
+| [ZeroGrasp, retrained, RealSense](parallel_jaw/zerograsp/) | CVPR 2025 | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
 
 ### Clutter removal in simulation
 

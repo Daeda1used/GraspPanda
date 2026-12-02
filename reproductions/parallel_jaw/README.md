@@ -34,7 +34,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [RNGNet, Kinect](rngnet/) | CoRL 2024 | released | test seen AP (%), Kinect, collision filter off | 72.23 | 73.29 |
 | [Scale-Balanced-Grasp, RealSense](scale-balanced-grasp/) | CoRL 2022 | released | test seen AP (%), RealSense, collision filter off | 58.95 | 57.84 |
 | [ZeroGrasp, released weights, RealSense](zerograsp/) | CVPR 2025 | released | test seen AP (%), RealSense, collision filter on | — | 35.35 |
-| [ZeroGrasp, retrained, RealSense](zerograsp/) | CVPR 2025 | retrained | — | — | pending |
+| [ZeroGrasp, retrained, RealSense](zerograsp/) | CVPR 2025 | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
 - All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/)

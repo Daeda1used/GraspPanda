@@ -41,15 +41,24 @@ evaluated with the GraspPanda evaluator.
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| test seen, collision filter on | AP (%) | 70.53 | pending |
-| test seen, collision filter on | AP0.8 (%) | 82.28 | pending |
-| test seen, collision filter on | AP0.4 (%) | 64.26 | pending |
-| test similar, collision filter on | AP (%) | 62.51 | pending |
-| test similar, collision filter on | AP0.8 (%) | 74.26 | pending |
-| test similar, collision filter on | AP0.4 (%) | 54.97 | pending |
-| test novel, collision filter on | AP (%) | 26.46 | pending |
-| test novel, collision filter on | AP0.8 (%) | 33.13 | pending |
-| test novel, collision filter on | AP0.4 (%) | 15.11 | pending |
+| test seen, collision filter on | AP (%) | 70.53 | 70.04 |
+| test seen, collision filter on | AP0.8 (%) | 82.28 | 81.18 |
+| test seen, collision filter on | AP0.4 (%) | 64.26 | 63.25 |
+| test similar, collision filter on | AP (%) | 62.51 | 54.28 |
+| test similar, collision filter on | AP0.8 (%) | 74.26 | 64.53 |
+| test similar, collision filter on | AP0.4 (%) | 54.97 | 45.96 |
+| test novel, collision filter on | AP (%) | 26.46 | 23.92 |
+| test novel, collision filter on | AP0.8 (%) | 33.13 | 29.54 |
+| test novel, collision filter on | AP0.4 (%) | 15.11 | 11.81 |
+| test seen, NMS only | AP (%) | — | 50.49 |
+| test seen, NMS only | AP0.8 (%) | — | 58.53 |
+| test seen, NMS only | AP0.4 (%) | — | 46.02 |
+| test similar, NMS only | AP (%) | — | 40.03 |
+| test similar, NMS only | AP0.8 (%) | — | 47.12 |
+| test similar, NMS only | AP0.4 (%) | — | 34.83 |
+| test novel, NMS only | AP (%) | — | 18.52 |
+| test novel, NMS only | AP0.8 (%) | — | 22.83 |
+| test novel, NMS only | AP0.4 (%) | — | 9.20 |
 
 <!-- results:end -->
 

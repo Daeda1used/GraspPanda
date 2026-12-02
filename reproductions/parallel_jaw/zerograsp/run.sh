@@ -37,8 +37,8 @@
 #   scenes/ for dump, models/ and dex_models/ for score. cache and train read scenes/ (training
 #   scenes 0-99, RealSense), models/, grasp_label/ and collision_label/.
 #
-# Time (one RTX 3090): dump 4 to 6 s per frame, about 30 h for the 23,040 frames. score about
-#   6 min per set of predictions. train about 56 h.
+# Time (one RTX 3090): dump 4 to 6 s per frame, about 30 h for the 23,040 frames (23 h with four
+#   processes on one GPU). score about 6 min per set of predictions. train about 56 h.
 # GPU memory, allocated by PyTorch: dump 1.1 to 2.5 GiB. Training 2.88 GiB at batch size 1,
 #   5.41 GiB at batch size 2, about 11 to 13 GB at batch size 4.
 #

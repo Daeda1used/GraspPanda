@@ -48,7 +48,7 @@
         {"setting": "test similar, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 5.81},
         {"setting": "test similar, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.92},
         {"setting": "test novel, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 2.48},
-        {"setting": "test novel, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 3.00},
+        {"setting": "test novel, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 3.0},
         {"setting": "test novel, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 1.28}
       ]
     },
@@ -58,28 +58,42 @@
       "weights_source": null,
       "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter `g1b_dump.py`",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
-      "status": "pending",
+      "status": "measured",
       "status_note": null,
-      "measured_on": null,
+      "measured_on": "2026-12-02",
       "reported_source": "Table 3 of the paper, model trained on GraspNet-1Billion",
-      "headline": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter on",
+        "higher_is_better": true,
+        "reported": 70.53,
+        "measured": 70.04
+      },
       "results": [
-        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 70.53, "measured": null},
-        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 82.28, "measured": null},
-        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 64.26, "measured": null},
-        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.51, "measured": null},
-        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 74.26, "measured": null},
-        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 54.97, "measured": null},
-        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.46, "measured": null},
-        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 33.13, "measured": null},
-        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 15.11, "measured": null}
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 70.53, "measured": 70.04},
+        {"setting": "test seen, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 82.28, "measured": 81.18},
+        {"setting": "test seen, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 64.26, "measured": 63.25},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 62.51, "measured": 54.28},
+        {"setting": "test similar, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 74.26, "measured": 64.53},
+        {"setting": "test similar, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 54.97, "measured": 45.96},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 26.46, "measured": 23.92},
+        {"setting": "test novel, collision filter on", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": 33.13, "measured": 29.54},
+        {"setting": "test novel, collision filter on", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": 15.11, "measured": 11.81},
+        {"setting": "test seen, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 50.49},
+        {"setting": "test seen, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 58.53},
+        {"setting": "test seen, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 46.02},
+        {"setting": "test similar, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 40.03},
+        {"setting": "test similar, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 47.12},
+        {"setting": "test similar, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 34.83},
+        {"setting": "test novel, NMS only", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": null, "measured": 18.52},
+        {"setting": "test novel, NMS only", "metric": "AP0.8", "unit": "%", "higher_is_better": true, "reported": null, "measured": 22.83},
+        {"setting": "test novel, NMS only", "metric": "AP0.4", "unit": "%", "higher_is_better": true, "reported": null, "measured": 9.2}
       ]
     }
   ],
   "compute": {
     "gpu": "RTX 3090",
     "peak_gpu_memory_gb": 2.5,
-    "time": "predictions about 30 h at 4 to 6 s per frame, evaluation about 6 min per set of predictions on the CPU, training about 56 h"
+    "time": "predictions about 30 h at 4 to 6 s per frame, 23 h with four processes on one GPU, evaluation about 6 min per set of predictions on the CPU, training about 56 h"
   },
   "deviations": [
     "Released weights: trained on ZeroGrasp-11B only (paper, Table 3: models trained on GraspNet-1Billion).",

@@ -40,7 +40,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [RNGNet, Kinect](#rngnet) | <span class="gp-nowrap">CoRL 2024</span> | released | test seen AP (%), Kinect, collision filter off | 72.23 | 73.29 |
 | [Scale-Balanced-Grasp, RealSense](#scale-balanced-grasp) | <span class="gp-nowrap">CoRL 2022</span> | released | test seen AP (%), RealSense, collision filter off | 58.95 | 57.84 |
 | [ZeroGrasp, released weights, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | released | test seen AP (%), RealSense, collision filter on | — | 35.35 |
-| [ZeroGrasp, retrained, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [ZeroGrasp, retrained, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
 
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/parallel_jaw`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw)
@@ -926,17 +926,26 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | test seen, collision filter on | AP (%) | 70.53 | pending |
-    | test seen, collision filter on | AP0.8 (%) | 82.28 | pending |
-    | test seen, collision filter on | AP0.4 (%) | 64.26 | pending |
-    | test similar, collision filter on | AP (%) | 62.51 | pending |
-    | test similar, collision filter on | AP0.8 (%) | 74.26 | pending |
-    | test similar, collision filter on | AP0.4 (%) | 54.97 | pending |
-    | test novel, collision filter on | AP (%) | 26.46 | pending |
-    | test novel, collision filter on | AP0.8 (%) | 33.13 | pending |
-    | test novel, collision filter on | AP0.4 (%) | 15.11 | pending |
+    | test seen, collision filter on | AP (%) | 70.53 | 70.04 |
+    | test seen, collision filter on | AP0.8 (%) | 82.28 | 81.18 |
+    | test seen, collision filter on | AP0.4 (%) | 64.26 | 63.25 |
+    | test similar, collision filter on | AP (%) | 62.51 | 54.28 |
+    | test similar, collision filter on | AP0.8 (%) | 74.26 | 64.53 |
+    | test similar, collision filter on | AP0.4 (%) | 54.97 | 45.96 |
+    | test novel, collision filter on | AP (%) | 26.46 | 23.92 |
+    | test novel, collision filter on | AP0.8 (%) | 33.13 | 29.54 |
+    | test novel, collision filter on | AP0.4 (%) | 15.11 | 11.81 |
+    | test seen, NMS only | AP (%) | — | 50.49 |
+    | test seen, NMS only | AP0.8 (%) | — | 58.53 |
+    | test seen, NMS only | AP0.4 (%) | — | 46.02 |
+    | test similar, NMS only | AP (%) | — | 40.03 |
+    | test similar, NMS only | AP0.8 (%) | — | 47.12 |
+    | test similar, NMS only | AP0.4 (%) | — | 34.83 |
+    | test novel, NMS only | AP (%) | — | 18.52 |
+    | test novel, NMS only | AP0.8 (%) | — | 22.83 |
+    | test novel, NMS only | AP0.4 (%) | — | 9.20 |
 
-    GPU: RTX 3090 · peak GPU memory: 2.5 GB · run time: predictions about 30 h at 4 to 6 s per frame, evaluation about 6 min per set of predictions on the CPU, training about 56 h
+    GPU: RTX 3090 · peak GPU memory: 2.5 GB · run time: predictions about 30 h at 4 to 6 s per frame, 23 h with four processes on one GPU, evaluation about 6 min per set of predictions on the CPU, training about 56 h
 
 ??? note "Differences from the paper"
 
