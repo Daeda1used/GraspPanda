@@ -10,7 +10,8 @@ graspness score, samples seed points with high graspness, selects one of 300 app
 seed, and predicts grasp score and width over in-plane angles and depths along that view. This
 folder trains `graspnet/graspness_unofficial`, an unofficial implementation of the paper, on the
 RealSense training split of GraspNet-1Billion and evaluates the checkpoint of epoch 10 on the
-RealSense test split without the collision filter.
+RealSense test split, without and with the collision filter of `test.py` (`--collision_thresh
+0.01`).
 
 ## Results
 
@@ -21,10 +22,15 @@ RealSense test split without the collision filter.
 | test seen, collision filter off | AP (%) | 65.70 | 68.05 |
 | test similar, collision filter off | AP (%) | 53.75 | 58.67 |
 | test novel, collision filter off | AP (%) | 23.98 | 24.50 |
+| test seen, collision filter on | AP (%) | 67.12 | 70.45 |
+| test similar, collision filter on | AP (%) | 54.81 | 61.33 |
+| test novel, collision filter on | AP (%) | 24.31 | 25.97 |
 
 <!-- results:end -->
 
-Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter).
+Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter). The
+reported values with the collision filter are those of the paper in
+[`configs/gsnet/metafile.yaml`](../../../configs/gsnet/metafile.yaml).
 
 ## Usage
 
@@ -43,6 +49,8 @@ bash run.sh labels
 GSNET_NUM_WORKERS=4 bash run.sh train
 for split in test_seen test_similar test_novel; do bash run.sh infer-self "$split" -1; done
 bash run.sh score-self -1
+for split in test_seen test_similar test_novel; do bash run.sh infer-self "$split" 0.01; done
+bash run.sh score-self 0.01             # rows with the collision filter
 ```
 
 | Stage | Action |

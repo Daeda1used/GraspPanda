@@ -19,12 +19,12 @@
       "name": "GSNet, retrained, RealSense",
       "weights": "retrained",
       "weights_source": null,
-      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off",
+      "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
       "status": "measured",
       "status_note": null,
       "measured_on": "2026-12-02",
-      "reported_source": "Table 2 of the paper, row \"Ours\" (RealSense, without the collision filter)",
+      "reported_source": "Table 2 of the paper, row \"Ours\" (RealSense, without the collision filter); with the collision filter: the paper, as in configs/gsnet/metafile.yaml",
       "headline": {
         "label": "test seen AP (%), RealSense, collision filter off",
         "higher_is_better": true,
@@ -34,7 +34,10 @@
       "results": [
         {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.70, "measured": 68.05},
         {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 53.75, "measured": 58.67},
-        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 23.98, "measured": 24.5}
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 23.98, "measured": 24.5},
+        {"setting": "test seen, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 67.12, "measured": 70.45},
+        {"setting": "test similar, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 54.81, "measured": 61.33},
+        {"setting": "test novel, collision filter on", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 24.31, "measured": 25.97}
       ]
     }
   ],

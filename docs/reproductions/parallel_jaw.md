@@ -435,15 +435,18 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     **GSNet, retrained, RealSense**
 
     - Weights: retrained
-    - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off
+    - Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on
     - Evaluator: GraspPanda (equal to graspnetAPI)
-    - Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter)
+    - Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter); with the collision filter: the paper, as in configs/gsnet/metafile.yaml
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
     | test seen, collision filter off | AP (%) | 65.70 | 68.05 |
     | test similar, collision filter off | AP (%) | 53.75 | 58.67 |
     | test novel, collision filter off | AP (%) | 23.98 | 24.50 |
+    | test seen, collision filter on | AP (%) | 67.12 | 70.45 |
+    | test similar, collision filter on | AP (%) | 54.81 | 61.33 |
+    | test novel, collision filter on | AP (%) | 24.31 | 25.97 |
 
     GPU: RTX 3090 · peak GPU memory: 7.9 GB · run time: training 17.7 h (10 epochs), inference 35 min for the three test splits, scoring 9 min on the CPU
 
