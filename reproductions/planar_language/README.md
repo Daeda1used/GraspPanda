@@ -16,7 +16,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 | [GraspMamba, retrained](graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
 | [GraspMolmo](graspmolmo/) | CoRL 2025 | released | — | — | pending |
 | [GraspSAM-t, released weights](graspsam/) | ICRA 2025 | none | — | — | unavailable |
-| [GraspSAM-t, retrained](graspsam/) | ICRA 2025 | retrained | — | — | pending |
+| [GraspSAM-t, retrained](graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
 | [LGD](lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
 | [LGrasp6D](lgrasp6d/) | ECCV 2024 | none | — | — | unavailable |
 | [MapleGrasp](maplegrasp/) | WACV 2026 | none | — | — | unavailable |

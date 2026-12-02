@@ -27,9 +27,9 @@ Requires GraspSAM weights, which are not released.
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| Base (seen objects) | Success rate, top-1 | 0.83 | pending |
-| New (unseen objects) | Success rate, top-1 | 0.81 | pending |
-| Base and New | H, harmonic mean | 0.82 | pending |
+| Base (seen objects) | Success rate, top-1 | 0.83 | 0.832 |
+| New (unseen objects) | Success rate, top-1 | 0.81 | 0.745 |
+| Base and New | H, harmonic mean | 0.82 | 0.786 |
 
 <!-- results:end -->
 

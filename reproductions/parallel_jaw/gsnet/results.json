@@ -21,22 +21,27 @@
       "weights_source": null,
       "benchmark": "GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
-      "status": "pending",
+      "status": "measured",
       "status_note": null,
-      "measured_on": null,
+      "measured_on": "2026-12-02",
       "reported_source": "Table 2 of the paper, row \"Ours\" (RealSense, without the collision filter)",
-      "headline": null,
+      "headline": {
+        "label": "test seen AP (%), RealSense, collision filter off",
+        "higher_is_better": true,
+        "reported": 65.7,
+        "measured": 68.05
+      },
       "results": [
-        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.70, "measured": null},
-        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 53.75, "measured": null},
-        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 23.98, "measured": null}
+        {"setting": "test seen, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 65.70, "measured": 68.05},
+        {"setting": "test similar, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 53.75, "measured": 58.67},
+        {"setting": "test novel, collision filter off", "metric": "AP", "unit": "%", "higher_is_better": true, "reported": 23.98, "measured": 24.5}
       ]
     }
   ],
   "compute": {
     "gpu": "RTX 3090",
-    "peak_gpu_memory_gb": null,
-    "time": null
+    "peak_gpu_memory_gb": 7.9,
+    "time": "training 17.7 h (10 epochs), inference 35 min for the three test splits, scoring 9 min on the CPU"
   },
   "deviations": [
     "Implementation: graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation.",

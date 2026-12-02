@@ -59,11 +59,16 @@
       "weights_source": null,
       "benchmark": "Grasp-Anything, Base (seen) and New (unseen) objects (public release)",
       "evaluator": "official",
-      "status": "pending",
+      "status": "measured",
       "status_note": null,
-      "measured_on": null,
+      "measured_on": "2026-12-02",
       "reported_source": "Table I of the paper, row GraspSAM-t (EfficientSAM ViT-t)",
-      "headline": null,
+      "headline": {
+        "label": "H, harmonic mean of Base and New",
+        "higher_is_better": true,
+        "reported": 0.82,
+        "measured": 0.786
+      },
       "results": [
         {
           "setting": "Base (seen objects)",
@@ -71,7 +76,7 @@
           "unit": null,
           "higher_is_better": true,
           "reported": 0.83,
-          "measured": null
+          "measured": 0.832
         },
         {
           "setting": "New (unseen objects)",
@@ -79,7 +84,7 @@
           "unit": null,
           "higher_is_better": true,
           "reported": 0.81,
-          "measured": null
+          "measured": 0.745
         },
         {
           "setting": "Base and New",
@@ -87,7 +92,7 @@
           "unit": null,
           "higher_is_better": true,
           "reported": 0.82,
-          "measured": null
+          "measured": 0.786
         }
       ]
     }

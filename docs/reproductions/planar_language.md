@@ -22,7 +22,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 | [GraspMamba, retrained](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
 | [GraspMolmo](#graspmolmo) | <span class="gp-nowrap">CoRL 2025</span> | released | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
 | [GraspSAM-t, released weights](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
-| [GraspSAM-t, retrained](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [GraspSAM-t, retrained](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
 | [LGD](#lgd) | <span class="gp-nowrap">CVPR 2024</span> | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
 | [LGrasp6D](#lgrasp6d) | <span class="gp-nowrap">ECCV 2024</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [MapleGrasp](#maplegrasp) | <span class="gp-nowrap">WACV 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
@@ -298,9 +298,9 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | Base (seen objects) | Success rate, top-1 | 0.83 | pending |
-    | New (unseen objects) | Success rate, top-1 | 0.81 | pending |
-    | Base and New | H, harmonic mean | 0.82 | pending |
+    | Base (seen objects) | Success rate, top-1 | 0.83 | 0.832 |
+    | New (unseen objects) | Success rate, top-1 | 0.81 | 0.745 |
+    | Base and New | H, harmonic mean | 0.82 | 0.786 |
 
     GPU: RTX 3090 · peak GPU memory: 15.1 GB · run time: about 35 min per training epoch (50 epochs)
 

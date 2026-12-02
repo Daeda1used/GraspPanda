@@ -18,9 +18,9 @@ RealSense test split without the collision filter.
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| test seen, collision filter off | AP (%) | 65.70 | pending |
-| test similar, collision filter off | AP (%) | 53.75 | pending |
-| test novel, collision filter off | AP (%) | 23.98 | pending |
+| test seen, collision filter off | AP (%) | 65.70 | 68.05 |
+| test similar, collision filter off | AP (%) | 53.75 | 58.67 |
+| test novel, collision filter off | AP (%) | 23.98 | 24.50 |
 
 <!-- results:end -->
 
@@ -90,6 +90,8 @@ SHA-256.
 - GraspPanda: installed in the active environment for the score stages and `all`. Run
   `pip install -e .` from the repository root
   ([installation](../../../docs/get_started/installation.md)).
+- Time (one RTX 3090): `train` 17.7 h for 10 epochs, `infer-self` 35 min for the three test
+  splits, `score-self` 9 min on the CPU.
 - GPU memory: 7.9 GB (`train`, batch size 4).
 - Disk: about 122 GB in the GraspNet-1Billion folder for the labels. In
   `$GRASPPANDA_REPRO/gsnet/`: `code/` 6 MB, `weights/trained_rs/` about 1.8 GB for ten

@@ -46,6 +46,8 @@
 #   RealSense images of scenes 100-189 in scenes/, or the Kinect images for infer kinect. The
 #   score stages read models/ and dex_models/.
 #
+# Time (one RTX 3090): train 17.7 h for 10 epochs, infer-self 35 min for the three test splits,
+#   score-self 9 min on the CPU.
 # GPU memory: 7.9 GB (train, batch size 4).
 #
 # Options:

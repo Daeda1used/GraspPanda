@@ -19,7 +19,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [GraRe on RNGNet, RealSense](grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 |
 | [GraRe](grare/) · RNGNet detector, RealSense | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 |
 | [GraspNet-baseline, RealSense](graspnet-baseline/) | CVPR 2020 | released | test seen AP (%), RealSense, collision filter on | 47.47 | 47.84 |
-| [GSNet, retrained, RealSense](gsnet/) | ICCV 2021 | retrained | — | — | pending |
+| [GSNet, retrained, RealSense](gsnet/) | ICCV 2021 | retrained | test seen AP (%), RealSense, collision filter off | 65.70 | 68.05 |
 | [HGGD, RealSense](hggd/) | RA-L 2023 | released | test seen AP (%), RealSense, collision filter on | 64.45 | 63.77 |
 | [M2T2, RealSense](m2t2/) | CoRL 2023 | released | test seen AP (%), RealSense, width 0.08 m | — | 15.68 |
 | [PCR, RealSense](pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 |

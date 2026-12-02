@@ -101,7 +101,7 @@ Reported values have the decimals of their source, and measured values the decim
 | [GraRe on RNGNet, RealSense](parallel_jaw/grare/) | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 |
 | [GraRe](parallel_jaw/grare/) · RNGNet detector, RealSense | arXiv 2026 | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 |
 | [GraspNet-baseline, RealSense](parallel_jaw/graspnet-baseline/) | CVPR 2020 | released | test seen AP (%), RealSense, collision filter on | 47.47 | 47.84 |
-| [GSNet, retrained, RealSense](parallel_jaw/gsnet/) | ICCV 2021 | retrained | — | — | pending |
+| [GSNet, retrained, RealSense](parallel_jaw/gsnet/) | ICCV 2021 | retrained | test seen AP (%), RealSense, collision filter off | 65.70 | 68.05 |
 | [HGGD, RealSense](parallel_jaw/hggd/) | RA-L 2023 | released | test seen AP (%), RealSense, collision filter on | 64.45 | 63.77 |
 | [M2T2, RealSense](parallel_jaw/m2t2/) | CoRL 2023 | released | test seen AP (%), RealSense, width 0.08 m | — | 15.68 |
 | [PCR, RealSense](parallel_jaw/pcr/) | CVPR 2024 | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 |
@@ -203,7 +203,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 | [GraspMamba, retrained](planar_language/graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
 | [GraspMolmo](planar_language/graspmolmo/) | CoRL 2025 | released | — | — | pending |
 | [GraspSAM-t, released weights](planar_language/graspsam/) | ICRA 2025 | none | — | — | unavailable |
-| [GraspSAM-t, retrained](planar_language/graspsam/) | ICRA 2025 | retrained | — | — | pending |
+| [GraspSAM-t, retrained](planar_language/graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
 | [LGD](planar_language/lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
 | [LGrasp6D](planar_language/lgrasp6d/) | ECCV 2024 | none | — | — | unavailable |
 | [MapleGrasp](planar_language/maplegrasp/) | WACV 2026 | none | — | — | unavailable |

@@ -25,7 +25,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [GraRe on RNGNet, RealSense](#grare) | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 59.98 | 59.92 |
 | [GraRe](#grare) · RNGNet detector, RealSense | <span class="gp-nowrap">arXiv 2026</span> | released | mean AP of the three test splits (%), RealSense | 58.10 | 58.10 |
 | [GraspNet-baseline, RealSense](#graspnet-baseline) | <span class="gp-nowrap">CVPR 2020</span> | released | test seen AP (%), RealSense, collision filter on | 47.47 | 47.84 |
-| [GSNet, retrained, RealSense](#gsnet) | <span class="gp-nowrap">ICCV 2021</span> | retrained | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [GSNet, retrained, RealSense](#gsnet) | <span class="gp-nowrap">ICCV 2021</span> | retrained | test seen AP (%), RealSense, collision filter off | 65.70 | 68.05 |
 | [HGGD, RealSense](#hggd) | <span class="gp-nowrap">RA-L 2023</span> | released | test seen AP (%), RealSense, collision filter on | 64.45 | 63.77 |
 | [M2T2, RealSense](#m2t2) | <span class="gp-nowrap">CoRL 2023</span> | released | test seen AP (%), RealSense, width 0.08 m | — | 15.68 |
 | [PCR, RealSense](#pcr) | <span class="gp-nowrap">CVPR 2024</span> | released | test seen AP (%), RealSense, protocol of evaluate.py | 66.67 | 65.68 |
@@ -441,11 +441,11 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | test seen, collision filter off | AP (%) | 65.70 | pending |
-    | test similar, collision filter off | AP (%) | 53.75 | pending |
-    | test novel, collision filter off | AP (%) | 23.98 | pending |
+    | test seen, collision filter off | AP (%) | 65.70 | 68.05 |
+    | test similar, collision filter off | AP (%) | 53.75 | 58.67 |
+    | test novel, collision filter off | AP (%) | 23.98 | 24.50 |
 
-    GPU: RTX 3090
+    GPU: RTX 3090 · peak GPU memory: 7.9 GB · run time: training 17.7 h (10 epochs), inference 35 min for the three test splits, scoring 9 min on the CPU
 
 ??? note "Differences from the paper"
 
