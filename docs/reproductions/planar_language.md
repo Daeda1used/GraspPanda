@@ -20,7 +20,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 | [GR-ConvNet, Jacquard](#grconvnet) | <span class="gp-nowrap">IROS 2020</span> | released | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [GraspMamba, released weights](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [GraspMamba, retrained](#graspmamba) | <span class="gp-nowrap">IROS 2025</span> | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
-| [GraspMolmo](#graspmolmo) | <span class="gp-nowrap">CoRL 2025</span> | released | — | — | <span class="gp-chip gp-chip--warn">pending</span> |
+| [GraspMolmo](#graspmolmo) | <span class="gp-nowrap">CoRL 2025</span> | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 |
 | [GraspSAM-t, released weights](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 | [GraspSAM-t, retrained](#graspsam) | <span class="gp-nowrap">ICRA 2025</span> | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
 | [LGD](#lgd) | <span class="gp-nowrap">CVPR 2024</span> | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
@@ -250,7 +250,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
     | Setting | Metric | Reported | Measured |
     |---|---|---:|---:|
-    | PRISM-Test | Top-1 accuracy (%) | 62.5 | pending |
+    | PRISM-Test | Top-1 accuracy (%) | 62.5 | 63.54 |
 
     GPU: RTX 3090 · peak GPU memory: 15.2 GB · run time: about 56 h for all rows (6.0 s per row)
 
@@ -264,6 +264,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ??? note "Notes"
 
+    - All 33,456 rows of PRISM-Test are scored. A uniform random choice among the candidate grasps of a view has an expected top-1 accuracy of 29.3%.
     - Rows are scored in a fixed random order, set by SEED in prism_test_eval.py. The value over all rows does not depend on the order.
     - The eval stage skips rows that are already scored and can be stopped and restarted. PRISM_MAX_ROWS=&lt;n&gt; scores the next n rows.
     - The env stage installs tensorflow, which transformers requires to load the Molmo processor.

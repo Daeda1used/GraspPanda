@@ -21,11 +21,16 @@
       "weights_source": "https://huggingface.co/allenai/GraspMolmo (revision 9aa184d698ffc41382524875f0c585e7499c62f5)",
       "benchmark": "PRISM-Test (33,456 rows, 969 scenes, 5880 views)",
       "evaluator": "written from the rule stated in https://github.com/abhaybd/GraspMolmo/issues/4",
-      "status": "pending",
+      "status": "measured",
       "status_note": null,
-      "measured_on": null,
+      "measured_on": "2026-12-03",
       "reported_source": "Table 1 of the paper",
-      "headline": null,
+      "headline": {
+        "label": "PRISM-Test, top-1 accuracy (%)",
+        "higher_is_better": true,
+        "reported": 62.5,
+        "measured": 63.54
+      },
       "results": [
         {
           "setting": "PRISM-Test",
@@ -33,7 +38,7 @@
           "unit": "%",
           "higher_is_better": true,
           "reported": 62.5,
-          "measured": null
+          "measured": 63.54
         }
       ]
     }
@@ -51,6 +56,7 @@
     "prism_test_eval.py adds a batch dimension to the processor outputs with .unsqueeze(0), as in the allenai/GraspMolmo model card."
   ],
   "notes": [
+    "All 33,456 rows of PRISM-Test are scored. A uniform random choice among the candidate grasps of a view has an expected top-1 accuracy of 29.3%.",
     "Rows are scored in a fixed random order, set by SEED in prism_test_eval.py. The value over all rows does not depend on the order.",
     "The eval stage skips rows that are already scored and can be stopped and restarted. PRISM_MAX_ROWS=<n> scores the next n rows.",
     "The env stage installs tensorflow, which transformers requires to load the Molmo processor."

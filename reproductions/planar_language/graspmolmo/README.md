@@ -13,7 +13,7 @@ grasps. This folder evaluates the released weights on PRISM-Test with `prism_tes
 
 | Setting | Metric | Reported | Measured |
 |---|---|---:|---:|
-| PRISM-Test | Top-1 accuracy (%) | 62.5 | pending |
+| PRISM-Test | Top-1 accuracy (%) | 62.5 | 63.54 |
 
 <!-- results:end -->
 

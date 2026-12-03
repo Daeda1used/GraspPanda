@@ -201,7 +201,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 | [GR-ConvNet, Jacquard](planar_language/grconvnet/) | IROS 2020 | released | — | — | unavailable |
 | [GraspMamba, released weights](planar_language/graspmamba/) | IROS 2025 | none | — | — | unavailable |
 | [GraspMamba, retrained](planar_language/graspmamba/) | IROS 2025 | retrained | H, arithmetic mean of seen and unseen | 0.59 | 0.5061 |
-| [GraspMolmo](planar_language/graspmolmo/) | CoRL 2025 | released | — | — | pending |
+| [GraspMolmo](planar_language/graspmolmo/) | CoRL 2025 | released | PRISM-Test, top-1 accuracy (%) | 62.5 | 63.54 |
 | [GraspSAM-t, released weights](planar_language/graspsam/) | ICRA 2025 | none | — | — | unavailable |
 | [GraspSAM-t, retrained](planar_language/graspsam/) | ICRA 2025 | retrained | H, harmonic mean of Base and New | 0.82 | 0.786 |
 | [LGD](planar_language/lgd/) | CVPR 2024 | released | H, harmonic mean of seen and unseen | 0.45 | 0.3439 |
