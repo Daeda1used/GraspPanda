@@ -19,7 +19,7 @@
       "name": "DexGraspNet 2.0, parallel gripper, rendered depth",
       "weights": "released",
       "weights_source": "https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0",
-      "benchmark": "GraspNet-1Billion test split, RealSense views, rendered depth as input",
+      "benchmark": "GraspNet-1Billion test split, RealSense views, rendered depth as input, collision filter off",
       "evaluator": "GraspPanda (equal to graspnetAPI)",
       "status": "measured",
       "status_note": null,

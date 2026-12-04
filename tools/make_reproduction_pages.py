@@ -832,8 +832,10 @@ def index_readme() -> str:
         "```bash",
         "python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>",
         "python -m tools.make_reproduction_pages",
+        "python -m tools.make_benchmark_pages          # the GraspNet-1Billion page",
+        "python -m tools.make_readme",
         "python -m tools.render_reproduction_figure    # requires matplotlib and brotli",
-        "pytest tests/unit/test_reproductions.py",
+        "pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py",
         "```",
     ]
     return "\n".join(lines).rstrip() + "\n"
@@ -975,6 +977,14 @@ def family_page(family: str) -> str:
         "- Column definitions: [Table columns](index.md#table-columns)",
         f"- Scripts: [`reproductions/{family}`]({GITHUB}/tree/main/reproductions/{family})",
         "- Requirements and commands: [Running a reproduction](run.md)",
+        *(
+            [
+                "- Results of the library methods and of the official implementations: "
+                "[GraspNet-1Billion](../benchmarks/graspnet1b.md)"
+            ]
+            if "GraspNet-1Billion" in BENCHMARKS[family]
+            else []
+        ),
         "",
     ]
     for method in methods(family):
@@ -1038,7 +1048,9 @@ def index_page() -> str:
         "",
         "A reproduction runs the official implementation in its own conda environment. The "
         "[methods of the library](../methods/index.md) are implemented in GraspPanda, with "
-        "results in the [model zoo](../model_zoo.md).",
+        "results in the [model zoo](../model_zoo.md). The "
+        "[GraspNet-1Billion](../benchmarks/graspnet1b.md) page lists the results of the library "
+        "methods and of the official implementations.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 

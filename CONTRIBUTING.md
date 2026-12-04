@@ -94,8 +94,8 @@ the model zoo.
 
 6. State for every number in `metafile.yaml` its provenance and whether the collision filter
    was applied.
-7. Run `python -m tools.make_method_pages` and add the method page to the navigation in
-   `mkdocs.yml`.
+7. Run `python -m tools.make_method_pages`, `python -m tools.make_benchmark_pages` and
+   `python -m tools.make_readme`, and add the method page to the navigation in `mkdocs.yml`.
 
 Work that does not meet these requirements belongs in `projects/` with a support level stated
 in its README ([projects/README.md](projects/README.md)).
@@ -129,8 +129,10 @@ environment variables.
    ```bash
    python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>
    python -m tools.make_reproduction_pages
+   python -m tools.make_benchmark_pages
+   python -m tools.make_readme
    python -m tools.render_reproduction_figure
-   pytest tests/unit/test_reproductions.py
+   pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py
    ```
 
 ## Third-party code

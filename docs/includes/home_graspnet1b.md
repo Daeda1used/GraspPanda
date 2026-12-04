@@ -2,15 +2,34 @@
 
 <div class="gp-figures" markdown>
 
-| Method | Venue | Collision filter | Reported | Retrained |
-|---|---|:---:|:---:|:---:|
-| [GraspNet-baseline](methods/graspnet_baseline.md) | CVPR 2020 | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
-| [GSNet](methods/gsnet.md) | ICCV 2021 | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
-| [Scale-Balanced-Grasp](methods/scale_balanced_grasp.md) | CoRL 2022 | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
-| [EconomicGrasp](methods/economicgrasp.md) | ECCV 2024 | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
-| [FineGrasp](methods/finegrasp.md) | arXiv 2025 | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
-| [HGGD](methods/hggd.md) | RA-L 2023 | on | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
+| Method | Venue | Implementation | Weights | Collision filter | Reported | Measured |
+|---|---|---|---|:---:|:---:|:---:|
+| [DexGraspNet 2.0](reproductions/parallel_jaw.md#dexgraspnet2-gripper) ‡ | CoRL 2024 | official | released | off | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 |
+| [EconomicGrasp](methods/economicgrasp.md) | ECCV 2024 | GraspPanda | retrained | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
+| [EconomicGrasp](reproductions/parallel_jaw.md#economicgrasp) | ECCV 2024 | official | released | off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 |
+| [FGC-GraspNet](reproductions/parallel_jaw.md#fgc-graspnet) | ICRA 2022 | official | released | on | — | 56.33 / 50.69 / 21.60 |
+| [FineGrasp](methods/finegrasp.md) | arXiv 2025 | GraspPanda | retrained | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
+| [GraNet](reproductions/parallel_jaw.md#granet) | IROS 2023 | official | released | on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 |
+| [GraRe](reproductions/parallel_jaw.md#grare) ‡ | arXiv 2026 | official | released | off | 77.67 / 69.64 / 32.63 | 77.73 / 69.53 / 32.51 |
+| [GraspNet-baseline](methods/graspnet_baseline.md) | CVPR 2020 | GraspPanda | retrained | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
+| [GraspNet-baseline](reproductions/parallel_jaw.md#graspnet-baseline) | CVPR 2020 | official | released | on | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 |
+| [GSNet](methods/gsnet.md) | ICCV 2021 | GraspPanda | retrained | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
+| [GSNet](reproductions/parallel_jaw.md#gsnet) | ICCV 2021 | official | retrained | off | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 |
+| [HGGD](methods/hggd.md) | RA-L 2023 | GraspPanda | retrained | on | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
+| [HGGD](reproductions/parallel_jaw.md#hggd) | RA-L 2023 | official | released | on | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 |
+| [M2T2](reproductions/parallel_jaw.md#m2t2) ‡ | CoRL 2023 | official | released | off | — | 15.68 / 14.56 / 6.01 |
+| [PCR](reproductions/parallel_jaw.md#pcr) ‡ | CVPR 2024 | official | released | off | 66.67 / 65.55 / 35.58 | 65.68 / 64.99 / 35.77 |
+| [PointNetGPD](reproductions/parallel_jaw.md#pointnetgpd) | ICRA 2019 | official | released | on | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 |
+| [RGB Matters](reproductions/parallel_jaw.md#rgb-matters) ‡ | ICRA 2021 | official | released | FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 |
+| [RNGNet](reproductions/parallel_jaw.md#rngnet) | CoRL 2024 | official | released | off | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 |
+| [Scale-Balanced-Grasp](methods/scale_balanced_grasp.md) | CoRL 2022 | GraspPanda | retrained | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
+| [Scale-Balanced-Grasp](reproductions/parallel_jaw.md#scale-balanced-grasp) | CoRL 2022 | official | released | off | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 |
+| [ZeroGrasp](reproductions/parallel_jaw.md#zerograsp) ‡ | CVPR 2025 | official | retrained | on | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 |
 
 </div>
 
+The measured values of the GraspPanda rows are those of models retrained with the configs of the library.
+
 † The source does not state the collision-filter setting.
+
+‡ The [GraspNet-1Billion](benchmarks/graspnet1b.md) page gives the setting of the row, which differs from the default in input, protocol, frames or evaluator.

@@ -98,7 +98,7 @@ nav:
       - Training and evaluation: get_started/train_test.md
       - Replacing a component: get_started/swap.md
       - Configuration tour: get_started/quickstart.md
-  - Methods:
+  - Library methods:
       - methods/index.md
       - GraspNet-baseline: methods/graspnet_baseline.md
       - GSNet: methods/gsnet.md
@@ -117,6 +117,7 @@ nav:
       - Planar and language-conditioned grasping: reproductions/planar_language.md
       - Depth restoration for transparent objects: reproductions/depth_restoration.md
   - Benchmarks:
+      - GraspNet-1Billion: benchmarks/graspnet1b.md
       - Model zoo: model_zoo.md
       - Encoder verification: model_zoo_backbones.md
       - Component combinations:

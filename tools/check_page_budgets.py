@@ -33,17 +33,17 @@ DOCS = ROOT / "docs"
 #: Kind → (visible words, visible table rows, total words, total table rows); ``None``
 #: for a limit that does not apply.
 BUDGETS: dict[str, tuple[int | None, int | None, int | None, int | None]] = {
-    "home": (800, 20, 800, 20),
+    "home": (950, 30, 950, 30),
     "section": (700, 15, 2000, 60),
     "get-started": (700, 30, 2500, 60),
     "method": (700, 24, 3000, 250),
     "slot": (900, 30, 2800, 110),
     "guide": (2200, 90, 2400, 90),
-    "benchmark": (1200, 40, 12000, 400),
+    "benchmark": (1800, 100, 12000, 400),
     "reference": (1500, 40, 2500, 120),
     "long-reference": (1500, 40, None, None),
     "architecture": (3000, 170, 3000, 170),
-    "readme": (1300, 45, 3000, 80),
+    "readme": (1500, 46, 3000, 80),
     "config-readme": (750, 24, 750, 24),
     "project-readme": (900, 40, 900, 40),
     "exempt": (None, None, None, None),
@@ -103,6 +103,7 @@ KINDS: dict[str, str] = {
     "user_guides/combinations.md": "guide",
     "advanced_guides/add_component.md": "guide",
     "evidence/index.md": "benchmark",
+    "benchmarks/graspnet1b.md": "benchmark",  # tools/make_benchmark_pages.py
     "model_zoo.md": "benchmark",
     "advanced_guides/measured_combinations.md": "benchmark",
     "advanced_guides/learns_like_reference.md": "benchmark",

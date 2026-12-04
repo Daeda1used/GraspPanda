@@ -67,7 +67,7 @@ SECTIONS = (
 )
 #: Pictures of a README, in order: ``resources/<name>-light.png`` and ``-dark.png``.
 PICTURES = ("banner", "overview", "benchmark")
-MAX_LINES = 260
+MAX_LINES = 279
 #: Chinese words of the patterns below, as code points: the numerals 2 to 10 and 100, measure
 #: words, the nouns method, reproduction, paper, model and detector, and "seven task".
 ZH_NUMERALS = "\u4e8c\u4e24\u4e09\u56db\u4e94\u516d\u4e03\u516b\u4e5d\u5341\u767e"
@@ -349,28 +349,179 @@ def test_the_benchmark_row_of_a_method_pairs_results_of_one_collision_filter_set
     assert pair(result("reported", False, 1.0), result("author-ckpt", False, 5.0)) is None
 
 
-def test_the_graspnet1b_table_has_one_row_per_library_method():
-    """Rows in page order with the page and the venue of each method. The numbers are those
-    of a reported and of a retrained result of its metafile. A reported result without a
-    stated collision-filter setting carries the mark that the note below the table defines."""
+SPLITS = ("seen", "similar", "novel")
+
+
+def realsense_entries(method) -> list[dict]:
+    """Measured entries of a method folder on the GraspNet-1Billion test split, RealSense."""
+    found = []
+    for entry in method.entries:
+        camera = re.search(r"\b(RealSense|Kinect)\b", entry["benchmark"])
+        if (
+            entry["status"] == "measured"
+            and entry["benchmark"].startswith("GraspNet-1Billion test split")
+            and camera
+            and camera.group(1) == "RealSense"
+        ):
+            found.append(entry)
+    return found
+
+
+def measured_ap(entry: dict, pattern: str) -> list[dict[str, str]]:
+    """Measured AP of an entry on the three splits, one mapping per setting whose rows match
+    ``test <split>`` followed by ``pattern``."""
+    groups: dict[str, dict[str, str]] = {}
+    for row in entry["results"]:
+        found = re.fullmatch(rf"test (seen|similar|novel)({pattern})", row["setting"])
+        if found and row["metric"] == "AP" and row["measured"] is not None:
+            groups.setdefault(found.group(2), {})[found.group(1)] = PAGES.result_cells(entry, row)[
+                1
+            ]
+    return [group for group in groups.values() if set(group) == set(SPLITS)]
+
+
+def comparable_ap(entries: list[dict]) -> list[dict]:
+    """Settings with a measured and a reported AP on each split, in entry order, released
+    weights with only a collision-filter setting first: ``{"weights", "measured"}`` each."""
+    found, standard = [], []
+    for entry in entries:
+        groups: dict[str, dict[str, tuple]] = {}
+        for row in entry["results"]:
+            hit = re.fullmatch(r"test (seen|similar|novel)(.*)", row["setting"])
+            if hit and row["metric"] == "AP" and None not in (row["measured"], row["reported"]):
+                cell = PAGES.result_cells(entry, row)[1]
+                groups.setdefault(hit.group(2), {})[hit.group(1)] = cell
+        for suffix, group in groups.items():
+            if set(group) == set(SPLITS):
+                item = {"weights": entry["weights"], "measured": [group[s] for s in SPLITS]}
+                found.append(item)
+                if entry["weights"] == "released" and re.fullmatch(
+                    r"(?:, collision filter (?:on|off))?", suffix
+                ):
+                    standard.append(item)
+    return standard + [item for item in found if item not in standard]
+
+
+def split_values(entry: dict, split: str) -> list[str]:
+    """Measured AP of an entry on one split, with any setting."""
+    return [
+        PAGES.result_cells(entry, row)[1]
+        for row in entry["results"]
+        if row["metric"] == "AP"
+        and row["measured"] is not None
+        and re.match(rf"test {split}\b", row["setting"])
+    ]
+
+
+def test_the_graspnet1b_table_has_a_row_per_method_and_implementation():
+    """A library method has the row of ``benchmark_pair``: its reported result and its
+    retrained result as the measured value. A method with an official implementation has the
+    first measured RealSense entry with released weights and AP on the three splits without
+    a setting other than the collision filter, else the first measured RealSense entry with
+    AP on each split. Rows are sorted by method name, the library row first."""
     table = rows(block(ENGLISH, "graspnet1b"))
-    results = {
-        meta.method: [README.ap(found) for found in model.results]
-        for meta in load_metafiles()
-        for model in meta.models
-        if model.protocol == README.PROTOCOL and model.camera == README.CAMERA
-    }
-    assert len(table) == len(CHIPS.methods())
-    marked = False
-    for cells, info in zip(table, CHIPS.methods(), strict=True):
+    library = [cells for cells in table if cells[2] == "GraspPanda"]
+    official = [cells for cells in table if cells[2] == "official"]
+    assert len(library) + len(official) == len(table)
+    pairs = README.benchmark_pairs()
+    assert len(library) == len(pairs) == len(CHIPS.methods())
+    for info, pair in pairs:
         page = info.page.removesuffix(".md")
-        assert cells[:2] == [f"[{info.name}]({PAGES.SITE}{page}/)", info.venue]
-        assert cells[2] in ("on", "off")
-        marked |= cells[3].endswith(README.UNSTATED)
-        assert cells[3].removesuffix(README.UNSTATED).strip() in results[info.name], info.name
-        assert cells[4] in results[info.name], info.name
-    note = f"{README.UNSTATED} {README.TEXTS['en']['unstated']}"
-    assert (note in block(ENGLISH, "graspnet1b")) == marked
+        (cells,) = [cells for cells in library if cells[0] == f"[{info.name}]({PAGES.SITE}{page}/)"]
+        assert cells[1] == info.venue
+        assert cells[3] == "retrained"
+        assert cells[4] == ("on" if pair.collision_filter else "off")
+        assert cells[5] == README.ap(pair.reported) + ("" if pair.stated else f" {README.UNSTATED}")
+        assert cells[6] == README.ap(pair.retrained)
+    shown = {}
+    for cells in official:
+        target = re.search(r"\]\(([^)]+)\)", cells[0]).group(1)
+        assert target not in shown, f"{target}: two official rows"
+        shown[target] = cells
+    expected = set()
+    for method in PAGES.methods("parallel_jaw"):
+        entries = realsense_entries(method)
+        standard = [
+            (entry, measured_ap(entry, r"(?:, collision filter (?:on|off))?"))
+            for entry in entries
+            if entry["weights"] == "released"
+        ]
+        standard = [(entry, groups[0]) for entry, groups in standard if groups]
+        loose = [entry for entry in entries if all(split_values(entry, s) for s in SPLITS)]
+        comparable = comparable_ap(entries)
+        target = f"{PAGES.SITE}reproductions/{method.family}/#{method.id}"
+        if not standard and not loose:
+            assert target not in shown, method.id
+            continue
+        expected.add(target)
+        cells = shown[target]
+        assert cells[1] == method.data["paper"]["venue"], method.id
+        measured = cells[6].split(" / ")
+        if comparable:
+            assert cells[3] == comparable[0]["weights"], method.id
+            assert measured == comparable[0]["measured"], method.id
+        elif standard:
+            assert measured == [standard[0][1][split] for split in SPLITS], method.id
+        else:  # the first entry with a measured AP on each split, with any setting
+            for split, value in zip(SPLITS, measured, strict=True):
+                assert value in split_values(loose[0], split), (method.id, split)
+    assert set(shown) == expected
+    names = [re.match(r"\[([^\]]+)\]", cells[0]).group(1) for cells in table]
+    order = [(name.casefold(), cells[2] != "GraspPanda") for name, cells in zip(names, table)]
+    assert order == sorted(order)
+    notes = block(ENGLISH, "graspnet1b")
+    assert README.TEXTS["en"]["library_note"] in notes
+    marked = any(cells[5].endswith(README.UNSTATED) for cells in table)
+    assert (f"{README.UNSTATED} {README.TEXTS['en']['unstated']}" in notes) == marked
+    assert any(cells[0].endswith(f" {README.SETTING}") for cells in table)
+    assert (
+        f"{README.SETTING} "
+        + README.TEXTS["en"]["setting"].format(page=f"{PAGES.SITE}benchmarks/graspnet1b/")
+        in notes
+    )
+
+
+def test_the_official_row_of_a_method_follows_the_rule():
+    """Released weights with AP on the three splits and no setting of the splits first, then
+    the first row with AP on the three splits; other metrics and incomplete rows are not
+    chosen."""
+    bench = README.benchmark_pages()
+
+    def line(weights: str, measured: tuple, split_setting: str = "", metric: str = "AP"):
+        return bench.Line(
+            "realsense",
+            "m",
+            False,
+            "m",
+            "x.md#m",
+            "v",
+            "official",
+            weights,
+            "off",
+            split_setting,
+            split_setting,
+            metric,
+            ("1",) * 3,
+            measured,
+            "measured",
+            ("", ""),
+        )
+
+    triple, partial = ("1.00", "2.00", "3.00"), ("—", "—", "3.00")
+    hpm = line("released", triple, metric="HPM mAP")
+    retrained = line("retrained", triple)
+    restricted = line("released", triple, "test novel, 29 scenes")
+    released = line("released", triple)
+    assert README.official_headline([hpm, retrained, restricted, released]) is released
+    assert README.official_headline([hpm, retrained, restricted]) is retrained
+    assert README.official_headline([restricted, retrained]) is restricted
+    assert README.official_headline([hpm, line("released", partial)]) is None
+    # A row with a reported value on each split comes before one without.
+    unreported = bench.Line(
+        *[*released.__dict__.values()][:12], ("—",) * 3, triple, "measured", ("", "")
+    )
+    assert README.official_headline([unreported, retrained]) is retrained
+    assert README.official_headline([unreported]) is unreported
 
 
 def test_the_family_table_links_the_tables_of_each_family():
@@ -409,15 +560,19 @@ def test_the_result_links_of_a_family_stay_on_one_line(name):
 
 
 def test_the_collision_filter_settings_are_the_same_in_every_language():
-    """A row of the GraspNet-1Billion table has the collision-filter setting of the English
-    row, in the words of its language."""
+    """A row of the GraspNet-1Billion table has the implementation, the weights and the
+    collision-filter setting of the English row, in the words of its language. A filter named
+    by the setting of a row is not translated."""
     english = README.TEXTS["en"]
-    settings = [cells[2] for cells in rows(block(ENGLISH, "graspnet1b"))]
+    keys = ("GraspPanda", "official", "released", "retrained", "on", "off", "not stated")
+    table = rows(block(ENGLISH, "graspnet1b"))
     for texts in README.TEXTS.values():
-        assert texts["on"] != texts["off"], texts["file"]
-        word = {english["on"]: texts["on"], english["off"]: texts["off"]}
-        found = [cells[2] for cells in rows(block(texts["file"], "graspnet1b"))]
-        assert found == [word[setting] for setting in settings], texts["file"]
+        assert len({texts[key] for key in keys}) == len(keys), texts["file"]
+        word = {english[key]: texts[key] for key in keys}
+        found = rows(block(texts["file"], "graspnet1b"))
+        assert [cells[2:5] for cells in found] == [
+            [word[cells[2]], word[cells[3]], word.get(cells[4], cells[4])] for cells in table
+        ], texts["file"]
 
 
 def test_the_status_line_counts_the_methods_and_the_rows_of_the_family_tables():

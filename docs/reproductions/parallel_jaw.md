@@ -45,6 +45,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 - Column definitions: [Table columns](index.md#table-columns)
 - Scripts: [`reproductions/parallel_jaw`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw)
 - Requirements and commands: [Running a reproduction](run.md)
+- Results of the library methods and of the official implementations: [GraspNet-1Billion](../benchmarks/graspnet1b.md)
 
 ## Contact-GraspNet (GraspClutter6D port) {#contact-graspnet-gc6d}
 
@@ -106,7 +107,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
     **DexGraspNet 2.0, parallel gripper, rendered depth**
 
     - Weights: [released](https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0)
-    - Benchmark: GraspNet-1Billion test split, RealSense views, rendered depth as input
+    - Benchmark: GraspNet-1Billion test split, RealSense views, rendered depth as input, collision filter off
     - Evaluator: GraspPanda (equal to graspnetAPI)
     - Reported values: Table 2 of the paper, row 'Ours (render) #\*', RealSense
 

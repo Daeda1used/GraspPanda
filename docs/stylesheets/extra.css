@@ -273,6 +273,18 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .md-typeset .gp-figures table:not([class]) td { white-space: nowrap; }
 .md-typeset .gp-figures table:not([class]) td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
 
+/* Result tables with many columns (<div class="gp-results" markdown>, the GraspNet-1Billion
+ * page): a smaller font and narrow cells fit the content column, and the tables of a page
+ * share one width. The values of a cell stay on one line and line up. */
+.md-typeset .gp-results .md-typeset__table { min-width: 100%; }
+.md-typeset .gp-results table:not([class]) { display: table; font-size: 0.68rem; }
+.md-typeset .gp-results table:not([class]) th { min-width: 0; }
+.md-typeset .gp-results table:not([class]) th,
+.md-typeset .gp-results table:not([class]) td { padding: 0.5em; }
+.md-typeset .gp-results table:not([class]) td { font-variant-numeric: tabular-nums; }
+/* A page with result tables uses a wider layout. */
+body:has(.md-typeset .gp-results) .md-grid { max-width: 72rem; }
+
 /* A table whose first column is a short label (<div class="gp-keys" markdown>): the label
  * stays on one line. */
 .md-typeset .gp-keys table:not([class]) td:first-child { white-space: nowrap; }

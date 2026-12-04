@@ -7,8 +7,8 @@
 * ``home_methods.md``: one row per task family with its benchmarks and its methods. A method
   name links its section of the family page. A method of the library is in bold. A method and
   its venue stay on one line.
-* ``home_graspnet1b.md``: reported and retrained AP of the library methods on the test split of
-  GraspNet-1Billion. The rows are those of the README table (``tools/make_readme.py``).
+* ``home_graspnet1b.md``: reported and measured AP on the test split of GraspNet-1Billion, the
+  table and the notes of the README (``tools/make_readme.py``).
 * ``home_reproductions.md``: the benchmark figure of the README.
 
 The pictures are copies of ``resources/{overview,benchmark}-{light,dark}.png`` in
@@ -99,27 +99,12 @@ def methods() -> list[str]:
 
 
 def graspnet1b() -> list[str]:
-    """Table of the library methods on GraspNet-1Billion with the rows of the README table. A
-    method name links its page of the documentation."""
+    """Table of the methods on GraspNet-1Billion with the rows and notes of the README table
+    (``tools/make_readme.py``). A link names a page of the documentation."""
     readme = tool("make_readme")
-    texts = readme.TEXTS["en"]
-    pairs = readme.benchmark_pairs()
-    rows = [
-        [
-            f"[{info.name}]({info.page})",
-            info.venue,
-            texts["on" if pair.collision_filter else "off"],
-            readme.ap(pair.reported) + ("" if pair.stated else f" {readme.UNSTATED}"),
-            readme.ap(pair.retrained),
-        ]
-        for info, pair in pairs
-    ]
-    headers = [texts[key] for key in ("method", "venue", "filter", "reported", "retrained")]
-    lines = ['<div class="gp-figures" markdown>', "", *readme.table(headers, rows, "llccc")]
-    lines += ["", "</div>"]
-    if not all(pair.stated for _, pair in pairs):
-        lines += ["", f"{readme.UNSTATED} {texts['unstated']}"]
-    return lines
+    lines = readme.graspnet1b(readme.TEXTS["en"], docs=True)
+    end = next((index for index, line in enumerate(lines) if not line.startswith("|")), len(lines))
+    return ['<div class="gp-figures" markdown>', "", *lines[:end], "", "</div>", *lines[end:]]
 
 
 def expected() -> dict[Path, bytes]:

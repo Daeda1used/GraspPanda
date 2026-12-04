@@ -240,6 +240,8 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 ```bash
 python -m tools.make_reproduction_pages --validate reproductions/<family>/<method>
 python -m tools.make_reproduction_pages
+python -m tools.make_benchmark_pages          # the GraspNet-1Billion page
+python -m tools.make_readme
 python -m tools.render_reproduction_figure    # requires matplotlib and brotli
-pytest tests/unit/test_reproductions.py
+pytest tests/unit/test_reproductions.py tests/unit/test_benchmark_pages.py
 ```

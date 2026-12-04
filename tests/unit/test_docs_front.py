@@ -41,7 +41,7 @@ COMPOSE_EXAMPLES = ("README.md", "README_zh-CN.md", QUICK_START, COMPONENT)
 TABS = (
     "Home",
     "Getting started",
-    "Methods",
+    "Library methods",
     "Reproductions",
     "Benchmarks",
     "Components",
@@ -239,13 +239,29 @@ def test_the_methods_table_of_the_home_page_has_the_methods_of_the_readme():
 
 
 def test_the_graspnet1b_table_of_the_home_page_has_the_rows_of_the_readme():
-    """Same cells as the README table. A method name links its page of the documentation."""
-    header = "| Method | Venue | Collision filter | Reported | Retrained |"
-    home = table(text("docs/includes/home_graspnet1b.md"), header)
+    """Same cells and notes as the README table. A link names the page of the documentation
+    that the README links on the site."""
+    header = (
+        "| Method | Venue | Implementation | Weights | Collision filter | Reported | Measured |"
+    )
+    include = text("docs/includes/home_graspnet1b.md")
+    home = table(include, header)
     readme = readme_tests.rows(readme_tests.block("README.md", "graspnet1b"))
     assert [row[1:] for row in home] == [row[1:] for row in readme]
-    assert [row[0] for row in home] == [f"[{info.name}]({info.page})" for info in CHIPS.methods()]
-    assert all((DOCS / info.page).is_file() for info in CHIPS.methods())
+    link = re.compile(r"^\[([^\]]+)\]\(([^)]+)\)(.*)$")
+    for shown, listed in zip(home, readme, strict=True):
+        name, target, mark = link.match(shown[0]).groups()
+        assert link.match(listed[0]).groups()[::2] == (name, mark)
+        path, _, anchor = target.partition("#")
+        assert (DOCS / path).is_file(), target
+        site = f"{PAGES.SITE}{path.removesuffix('.md')}/" + (f"#{anchor}" if anchor else "")
+        assert link.match(listed[0]).group(2) == site
+    notes = readme_tests.block("README.md", "graspnet1b").split("\n\n")[1:]
+    for note in notes:
+        assert (
+            note.replace(f"{PAGES.SITE}benchmarks/graspnet1b/", "benchmarks/graspnet1b.md")
+            in include
+        )
 
 
 def test_the_pictures_of_the_home_page_are_those_of_the_readme():

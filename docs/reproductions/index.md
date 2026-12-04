@@ -98,4 +98,4 @@ Requirements, commands, environment variables, stages and licenses: [Running a r
 
 ## Library methods
 
-A reproduction runs the official implementation in its own conda environment. The [methods of the library](../methods/index.md) are implemented in GraspPanda, with results in the [model zoo](../model_zoo.md).
+A reproduction runs the official implementation in its own conda environment. The [methods of the library](../methods/index.md) are implemented in GraspPanda, with results in the [model zoo](../model_zoo.md). The [GraspNet-1Billion](../benchmarks/graspnet1b.md) page lists the results of the library methods and of the official implementations.

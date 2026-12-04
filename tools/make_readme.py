@@ -6,13 +6,15 @@ A README holds four generated blocks. Each block lies between the comments
 
 * ``supported-methods``: one row per task family with its methods and their venues. A method
   name links its folder under ``reproductions/``. A method of the library is in bold.
-* ``graspnet1b``: reported and retrained AP of the library methods on the test split of
-  GraspNet-1Billion (RealSense), one row per method (:func:`benchmark_pair`).
+* ``graspnet1b``: reported and measured AP on the test split of GraspNet-1Billion (RealSense),
+  one row per method of the library and one per method with an official implementation
+  (:func:`headlines`).
 * ``reproduction-families``: task family, benchmarks and links to the result tables.
 * ``status``: development status, number of methods and number of result entries by status.
 
 Inputs: ``reproductions/*/*/results.json`` (read by ``tools/make_reproduction_pages.py``),
-``configs/*/metafile.yaml`` (read by :mod:`grasppanda.hub`), the method list of
+``configs/*/metafile.yaml`` (read by :mod:`grasppanda.hub`), the rows of the GraspNet-1Billion
+page (``tools/make_benchmark_pages.py``), the method list of
 ``tools/docs_chips.py`` and the classifiers of ``pyproject.toml``. :data:`TEXTS` holds the file
 and the texts of each language. Method names, venues, benchmark names, links and numbers are
 the same in every language.
@@ -49,6 +51,10 @@ END = "<!-- {name}:end -->"
 PROTOCOL, CAMERA = "graspnet1b-sv-v1", "realsense"
 #: Mark of a reported result whose source does not state the collision-filter setting.
 UNSTATED = "†"
+#: Mark of a row with a setting of its own (the Setting of the GraspNet-1Billion page).
+SETTING = "‡"
+#: Page of the documentation that lists every result on GraspNet-1Billion.
+BENCHMARK_PAGE = "benchmarks/graspnet1b.md"
 
 #: Language → file and texts of the generated blocks. A further language adds one entry with
 #: the same keys. ``families`` maps a family folder to its title. A folder without an entry
@@ -61,12 +67,23 @@ TEXTS: dict[str, dict[str, Any]] = {
         "methods": "Methods",
         "method": "Method",
         "venue": "Venue",
+        "implementation": "Implementation",
+        "weights": "Weights",
+        "released": "released",
+        "retrained": "retrained",
         "filter": "Collision filter",
         "reported": "Reported",
-        "retrained": "Retrained",
+        "measured": "Measured",
+        "GraspPanda": "GraspPanda",
+        "official": "official",
         "on": "on",
         "off": "off",
+        "not stated": "not stated",
         "unstated": "The source does not state the collision-filter setting.",
+        "library_note": "The measured values of the GraspPanda rows are those of models retrained "
+        "with the configs of the library.",
+        "setting": "The [GraspNet-1Billion]({page}) page gives the setting of the row, which "
+        "differs from the default in input, protocol, frames or evaluator.",
         "benchmarks": "Benchmarks",
         "results": "Results",
         "table": "table",
@@ -95,12 +112,22 @@ TEXTS: dict[str, dict[str, Any]] = {
         "methods": "方法",
         "method": "方法",
         "venue": "出处",
+        "implementation": "实现",
+        "weights": "权重",
+        "released": "已发布权重",
+        "retrained": "重新训练",
         "filter": "碰撞过滤",
         "reported": "报告值",
-        "retrained": "重新训练",
+        "measured": "实测值",
+        "GraspPanda": "GraspPanda",
+        "official": "官方实现",
         "on": "开启",
         "off": "关闭",
+        "not stated": "未说明",
         "unstated": "报告值的来源未说明碰撞过滤设置。",
+        "library_note": "GraspPanda 行的实测值来自使用库中配置重新训练的模型。",
+        "setting": "该行在输入、协议、帧或评测器上不同于默认设置，具体设置见 "
+        "[GraspNet-1Billion]({page}) 页面。",
         "benchmarks": "基准测试",
         "results": "结果",
         "table": "表&NoBreak;格",
@@ -251,27 +278,151 @@ def ap(result: Result) -> str:
     return " / ".join(f"{result.ap[split]:.2f}" for split in PROTOCOL_SPLITS[PROTOCOL])
 
 
-def graspnet1b(texts: dict[str, Any]) -> list[str]:
-    """Table of the library methods on GraspNet-1Billion, and the note on reported results
-    without a stated collision-filter setting."""
-    site = reproductions().SITE
+def values(found: tuple[str, ...]) -> str:
+    """``a / b / c``, or a dash if every value is absent."""
+    dash = reproductions().DASH
+    return dash if all(value == dash for value in found) else " / ".join(found)
+
+
+def benchmark_pages() -> Any:
+    """``tools/make_benchmark_pages.py``: the rows of the GraspNet-1Billion page."""
+    return tool("make_benchmark_pages")
+
+
+def official_headline(lines: list[Any]) -> Any | None:
+    """The row of a method with an official implementation in the GraspNet-1Billion table.
+
+    ``lines`` are the official rows of one method on the RealSense table of the
+    GraspNet-1Billion page, in the order of its entries. Rows with a reported value on each
+    split come first. Among them, or among all rows if none has one, the row is the first
+    measured row with released weights, AP on the three splits and no setting of the splits;
+    without one, it is the first measured row with AP on the three splits. A method without
+    such a row has none.
+    """
+    dash = reproductions().DASH
+    measured = [line for line in lines if line.metric == "AP" and line.triple]
+    comparable = [
+        line for line in measured if len(line.reported) == 3 and dash not in line.reported
+    ]
+    found = comparable or measured
+    standard = [line for line in found if line.weights == "released" and not line.split_setting]
+    return (standard or found or [None])[0]
+
+
+@dataclass(frozen=True)
+class Headline:
+    """A row of the GraspNet-1Billion table.
+
+    Attributes:
+        name: Method name.
+        page: Target of the method link, relative to ``docs/``: the method page of the library
+            or the section of the method on the page of its family.
+        venue: Venue of the paper.
+        implementation: ``GraspPanda`` or ``official``.
+        weights: ``released`` or ``retrained``.
+        collision_filter: ``off``, ``on``, ``not stated`` or the filter of the row.
+        reported: Reported AP on the three splits, or a dash.
+        measured: Measured AP on the three splits.
+        stated: Whether the source of the reported value states the collision-filter setting.
+        setting: The setting of the row on the GraspNet-1Billion page, or ``""``.
+    """
+
+    name: str
+    page: str
+    venue: str
+    implementation: str
+    weights: str
+    collision_filter: str
+    reported: str
+    measured: str
+    stated: bool = True
+    setting: str = ""
+
+
+def headlines() -> list[Headline]:
+    """Rows of the GraspNet-1Billion table, sorted by method name, the library row first.
+
+    A library method has the row of :func:`benchmark_pair` with its retrained result as the
+    measured value. A method with an official implementation has the row of
+    :func:`official_headline`."""
+    bench = benchmark_pages()
+    found = [
+        Headline(
+            name=info.name,
+            page=info.page,
+            venue=info.venue,
+            implementation=bench.LIBRARY,
+            weights="retrained",
+            collision_filter="on" if pair.collision_filter else "off",
+            reported=ap(pair.reported),
+            measured=ap(pair.retrained),
+            stated=pair.stated,
+        )
+        for info, pair in benchmark_pairs()
+    ]
+    official: dict[str, list[Any]] = {}
+    for line in bench.official_lines():
+        if line.table == CAMERA:
+            official.setdefault(line.link, []).append(line)
+    for target, lines in official.items():
+        line = official_headline(lines)
+        if line is None:
+            continue
+        found.append(
+            Headline(
+                name=line.name,
+                page=target,
+                venue=line.venue,
+                implementation=bench.OFFICIAL,
+                weights=line.weights,
+                collision_filter=line.collision_filter,
+                reported=values(line.reported),
+                measured=" / ".join(line.measured),
+                setting=line.setting,
+            )
+        )
+    order = {id(row): index for index, row in enumerate(found)}
+    return sorted(
+        found,
+        key=lambda row: (row.name.casefold(), row.implementation != bench.LIBRARY, order[id(row)]),
+    )
+
+
+def graspnet1b(texts: dict[str, Any], docs: bool = False) -> list[str]:
+    """Table of the methods on GraspNet-1Billion with its notes. Links go to the site, or
+    with ``docs`` to the pages relative to ``docs/`` (the home page)."""
+
+    def link(page: str) -> str:
+        if docs:
+            return page
+        path, _, anchor = page.partition("#")
+        return f"{reproductions().SITE}{path.removesuffix('.md')}/" + (
+            f"#{anchor}" if anchor else ""
+        )
+
+    found = headlines()
     rows = []
-    pairs = benchmark_pairs()
-    for info, pair in pairs:
-        page = info.page.removesuffix(".md")
+    for row in found:
+        method = f"[{row.name}]({link(row.page)})" + (f" {SETTING}" if row.setting else "")
         rows.append(
             [
-                f"[{info.name}]({site}{page}/)",
-                info.venue,
-                texts["on" if pair.collision_filter else "off"],
-                ap(pair.reported) + ("" if pair.stated else f" {UNSTATED}"),
-                ap(pair.retrained),
+                method,
+                row.venue,
+                texts[row.implementation],
+                texts[row.weights],
+                texts.get(row.collision_filter) or reproductions().text(row.collision_filter, True),
+                row.reported + ("" if row.stated else f" {UNSTATED}"),
+                row.measured,
             ]
         )
-    headers = [texts[key] for key in ("method", "venue", "filter", "reported", "retrained")]
-    lines = table(headers, rows, "llccc")
-    if not all(pair.stated for _, pair in pairs):
+    keys = ("method", "venue", "implementation", "weights", "filter", "reported", "measured")
+    lines = table([texts[key] for key in keys], rows, "llllccc")
+    if any(row.implementation == benchmark_pages().LIBRARY for row in found):
+        lines += ["", texts["library_note"]]
+    if not all(row.stated for row in found):
         lines += ["", f"{UNSTATED} {texts['unstated']}"]
+    if any(row.setting for row in found):
+        lines += ["", f"{SETTING} " + texts["setting"].format(page=link(BENCHMARK_PAGE))]
     return lines
 
 

@@ -39,7 +39,7 @@ hide: [navigation, toc]
 ## Supported methods
 
 Each method links to its results on the page of its task family. A method in **bold** is also
-implemented in the library and has a page under [Methods](methods/index.md).
+implemented in the library and has a page under [Library methods](methods/index.md).
 
 --8<-- "docs/includes/home_methods.md"
 
@@ -51,9 +51,8 @@ AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense 
 
 --8<-- "docs/includes/home_graspnet1b.md"
 
-Reported values are taken from the papers and the official repositories. Retrained values are
-measured on models trained with the configs of the library. The [model zoo](model_zoo.md) lists
-both collision-filter settings, Kinect results and results with released weights.
+The [GraspNet-1Billion](benchmarks/graspnet1b.md) page defines the columns and lists every result
+with its weights, setting and source, for both cameras and for GraspClutter6D.
 
 ### Reproductions
 

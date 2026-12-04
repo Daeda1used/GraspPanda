@@ -1445,16 +1445,20 @@ def index_page(records: option_lists.Measured) -> str:
     ]
     lines = [
         "---",
-        "title: Methods",  # MkDocs takes no title from a heading below a comment
+        "title: Library methods",  # MkDocs takes no title from a heading below a comment
         "hide:",
         "  - toc",  # the tables use the width of the table of contents
         "---",
         "",
         GENERATED,
         "",
-        "# Methods",
+        "# Library methods",
         "",
-        "The library contains the following methods for 6-DoF grasp detection. "
+        "The library implements the following methods for 6-DoF grasp detection. "
+        f"{page_link('reproductions/index.md')} lists all supported methods, including those "
+        f"run with their official implementations, and the "
+        f"{page_link('benchmarks/graspnet1b.md')} page lists their results.",
+        "",
         f"{_names(seed)} use the seed-based detector and its component slots. "
         f"{_names(own)} {'is an image-based detector' if len(own) == 1 else 'are image-based'}"
         " with an image encoder slot.",

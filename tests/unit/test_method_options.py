@@ -360,7 +360,8 @@ def test_a_link_to_a_page_uses_its_navigation_label():
     assert labels["advanced_guides/learns_like_reference.md"] == "Training comparison"
     assert labels["slots/scene_encoders.md"] == "Scene encoders"
     assert labels["slots/recipe.md"] == "Training recipe"
-    assert labels["methods/index.md"] == "Methods"
+    assert labels["methods/index.md"] == "Library methods"
+    assert labels["benchmarks/graspnet1b.md"] == "GraspNet-1Billion"
     pages = [method_page(method) for method in ALL]
     pages.append((REPO / "docs" / "methods" / "index.md").read_text(encoding="utf-8"))
     pages += [
@@ -663,8 +664,8 @@ def test_the_methods_overview_and_the_requirements_table_are_computed():
     generator, chips = tool("make_method_pages"), tool("docs_chips")
     converter = tool("convert_checkpoint")
     index = (REPO / "docs" / "methods" / "index.md").read_text(encoding="utf-8")
-    assert index.startswith("---\ntitle: Methods\n") and generator.GENERATED in index
-    assert "\n# Methods\n" in index
+    assert index.startswith("---\ntitle: Library methods\n") and generator.GENERATED in index
+    assert "\n# Library methods\n" in index
     assert '--8<-- "docs/includes/choose_method.md"' in index
     assert "{: #what-each-method-ships }" in index  # the config READMEs link it
     # the methods in page order, each with its venue
