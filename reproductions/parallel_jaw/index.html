@@ -1,0 +1,6323 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An open-source toolbox and benchmark for robotic grasping">
+      
+      
+      
+        <link rel="canonical" href="https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/">
+      
+      
+        <link rel="prev" href="../run/">
+      
+      
+        <link rel="next" href="../clutter_removal/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Parallel-jaw grasp detection in clutter - GraspPanda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GraspPanda">
+  <meta property="og:title" content="Parallel-jaw grasp detection in clutter · GraspPanda">
+  <meta property="og:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta property="og:url" content="https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/">
+  <meta property="og:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Parallel-jaw grasp detection in clutter · GraspPanda">
+  <meta name="twitter:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#parallel-jaw-grasp-detection-in-clutter" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GraspPanda" class="md-header__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GraspPanda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Parallel-jaw grasp detection in clutter
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../methods/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Library methods
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reproductions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../benchmarks/graspnet1b/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../slots/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guides/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../explorer/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Explorer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../components/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GraspPanda" class="md-nav__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    GraspPanda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../get_started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/run_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference with released weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/swap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing a component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../methods/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library methods
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Library methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/graspnet_baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/gsnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GSNet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/scale_balanced_grasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale-Balanced-Grasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/economicgrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EconomicGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/finegrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FineGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/hggd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HGGD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproductions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reproductions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a reproduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel-jaw grasp detection in clutter
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel-jaw grasp detection in clutter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contact-graspnet-gc6d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contact-GraspNet (GraspClutter6D port)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dexgraspnet2-gripper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DexGraspNet 2.0 (parallel gripper)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#economicgrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EconomicGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fgc-graspnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FGC-GraspNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#finegrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FineGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#granet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraRe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#graspnet-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraspNet-baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gsnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GSNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hggd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HGGD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#m2t2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        M2T2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PCR (Generalizing-Grasp)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pointnetgpd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PointNetGPD (GraspNet-1Billion authors' revision)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REGNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rgb-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RGB Matters (RGBD-Grasp)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rngnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNGNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scale-balanced-grasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scale-Balanced-Grasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zerograsp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ZeroGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clutter_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clutter removal in simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grasp_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-level grasp generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../suction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suction grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dexterous/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dexterous grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../planar_language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planar and language-conditioned grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../depth_restoration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Depth restoration for transparent objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/graspnet1b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-1Billion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model zoo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo_backbones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encoder verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component combinations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component combinations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/measured_combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/learns_like_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/trained_swaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/swapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composition rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../slots/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene encoders
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scene encoders
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_point/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point-based networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_sparse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse-voxel networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers and sequence models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/image_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image encoders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    View
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/grouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/head_loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heads and assigners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Losses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/post/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/recipe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training recipe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../user_guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/cross_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-dataset evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/add_component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explorer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registered classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/data_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/data_loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators and backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contact-graspnet-gc6d" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contact-GraspNet (GraspClutter6D port)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dexgraspnet2-gripper" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DexGraspNet 2.0 (parallel gripper)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#economicgrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EconomicGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fgc-graspnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FGC-GraspNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#finegrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FineGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#granet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#grare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraRe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#graspnet-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GraspNet-baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gsnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GSNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hggd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HGGD
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#m2t2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        M2T2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pcr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PCR (Generalizing-Grasp)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pointnetgpd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PointNetGPD (GraspNet-1Billion authors' revision)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#regnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        REGNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rgb-matters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RGB Matters (RGBD-Grasp)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rngnet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RNGNet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scale-balanced-grasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scale-Balanced-Grasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zerograsp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ZeroGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+  
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Reproductions
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+  
+    <a href="https://github.com/Dr-SCV/GraspPanda/edit/main/docs/reproductions/parallel_jaw.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<!-- Generated by tools/make_reproduction_pages.py from reproductions/parallel_jaw/*/results.json.
+     Do not edit by hand. -->
+
+<h1 id="parallel-jaw-grasp-detection-in-clutter">Parallel-jaw grasp detection in clutter<a class="headerlink" href="#parallel-jaw-grasp-detection-in-clutter" title="Permanent link">&para;</a></h1>
+<p>Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or RGB-D images. The benchmarks are the test splits of GraspNet-1Billion (test seen, test similar, test novel) and GraspClutter6D. The metric is average precision (AP, %) as defined by GraspNet-1Billion.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Venue</th>
+<th>Weights</th>
+<th>Headline metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#contact-graspnet-gc6d">Contact-GraspNet, trained on GraspNet-1Billion</a></td>
+<td><span class="gp-nowrap">ICRA 2021</span></td>
+<td>released</td>
+<td>GraspClutter6D test AP (%), RealSense D435, collision filter on</td>
+<td style="text-align: right;">10.73</td>
+<td style="text-align: right;">9.90</td>
+</tr>
+<tr>
+<td><a href="#contact-graspnet-gc6d">Contact-GraspNet, trained on GraspClutter6D</a></td>
+<td><span class="gp-nowrap">ICRA 2021</span></td>
+<td>released</td>
+<td>GraspClutter6D test AP (%), RealSense D435, collision filter on</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">22.61</td>
+</tr>
+<tr>
+<td><a href="#dexgraspnet2-gripper">DexGraspNet 2.0, parallel gripper, rendered depth</a></td>
+<td><span class="gp-nowrap">CoRL 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, rendered depth</td>
+<td style="text-align: right;">77.4</td>
+<td style="text-align: right;">77.36</td>
+</tr>
+<tr>
+<td><a href="#economicgrasp">EconomicGrasp, RealSense</a></td>
+<td><span class="gp-nowrap">ECCV 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter off</td>
+<td style="text-align: right;">68.21</td>
+<td style="text-align: right;">69.23</td>
+</tr>
+<tr>
+<td><a href="#fgc-graspnet">FGC-GraspNet, RealSense, HPM</a></td>
+<td><span class="gp-nowrap">ICRA 2022</span></td>
+<td>released</td>
+<td>test seen HPM mAP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">49.68</td>
+<td style="text-align: right;">47.74</td>
+</tr>
+<tr>
+<td><a href="#fgc-graspnet">FGC-GraspNet, RealSense, AP</a></td>
+<td><span class="gp-nowrap">ICRA 2022</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">56.33</td>
+</tr>
+<tr>
+<td><a href="#finegrasp">FineGrasp, RealSense</a></td>
+<td><span class="gp-nowrap">arXiv 2025</span></td>
+<td>released</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#granet">GraNet, RealSense</a></td>
+<td><span class="gp-nowrap">IROS 2023</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">43.33</td>
+<td style="text-align: right;">43.15</td>
+</tr>
+<tr>
+<td><a href="#granet">GraNet, Kinect</a></td>
+<td><span class="gp-nowrap">IROS 2023</span></td>
+<td>released</td>
+<td>test seen AP (%), Kinect, collision filter on</td>
+<td style="text-align: right;">41.48</td>
+<td style="text-align: right;">41.35</td>
+</tr>
+<tr>
+<td><a href="#grare">GraRe on RNGNet, RealSense</a></td>
+<td><span class="gp-nowrap">arXiv 2026</span></td>
+<td>released</td>
+<td>mean AP of the three test splits (%), RealSense</td>
+<td style="text-align: right;">59.98</td>
+<td style="text-align: right;">59.92</td>
+</tr>
+<tr>
+<td><a href="#grare">GraRe</a> · RNGNet detector, RealSense</td>
+<td><span class="gp-nowrap">arXiv 2026</span></td>
+<td>released</td>
+<td>mean AP of the three test splits (%), RealSense</td>
+<td style="text-align: right;">58.10</td>
+<td style="text-align: right;">58.10</td>
+</tr>
+<tr>
+<td><a href="#graspnet-baseline">GraspNet-baseline, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2020</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">47.47</td>
+<td style="text-align: right;">47.84</td>
+</tr>
+<tr>
+<td><a href="#gsnet">GSNet, retrained, RealSense</a></td>
+<td><span class="gp-nowrap">ICCV 2021</span></td>
+<td>retrained</td>
+<td>test seen AP (%), RealSense, collision filter off</td>
+<td style="text-align: right;">65.70</td>
+<td style="text-align: right;">68.05</td>
+</tr>
+<tr>
+<td><a href="#hggd">HGGD, RealSense</a></td>
+<td><span class="gp-nowrap">RA-L 2023</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">64.45</td>
+<td style="text-align: right;">63.77</td>
+</tr>
+<tr>
+<td><a href="#m2t2">M2T2, RealSense</a></td>
+<td><span class="gp-nowrap">CoRL 2023</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, width 0.08 m</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.68</td>
+</tr>
+<tr>
+<td><a href="#pcr">PCR, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, protocol of evaluate.py</td>
+<td style="text-align: right;">66.67</td>
+<td style="text-align: right;">65.68</td>
+</tr>
+<tr>
+<td><a href="#pcr">PCR + C-SJO, ground-truth masks, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, protocol of evaluate.py</td>
+<td style="text-align: right;">66.69</td>
+<td style="text-align: right;">65.16</td>
+</tr>
+<tr>
+<td><a href="#pcr">PCR + C-SJO, SAM3D masks, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2024</span></td>
+<td>none</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#pointnetgpd">PointNetGPD, RealSense</a></td>
+<td><span class="gp-nowrap">ICRA 2019</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">25.96</td>
+<td style="text-align: right;">6.38</td>
+</tr>
+<tr>
+<td><a href="#pointnetgpd">PointNetGPD, Kinect</a></td>
+<td><span class="gp-nowrap">ICRA 2019</span></td>
+<td>released</td>
+<td>test seen AP (%), Kinect, collision filter on</td>
+<td style="text-align: right;">27.59</td>
+<td style="text-align: right;">7.93</td>
+</tr>
+<tr>
+<td><a href="#regnet">REGNet, RealSense</a></td>
+<td><span class="gp-nowrap">ICRA 2021</span></td>
+<td>none</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#rgb-matters">RGB Matters, RealSense, FAS of demo.py</a></td>
+<td><span class="gp-nowrap">ICRA 2021</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, FAS of demo.py</td>
+<td style="text-align: right;">26.65</td>
+<td style="text-align: right;">11.51</td>
+</tr>
+<tr>
+<td><a href="#rgb-matters">RGB Matters, RealSense, FAS defaults</a></td>
+<td><span class="gp-nowrap">ICRA 2021</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, FAS defaults</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.33</td>
+</tr>
+<tr>
+<td><a href="#rngnet">RNGNet, RealSense</a></td>
+<td><span class="gp-nowrap">CoRL 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter off</td>
+<td style="text-align: right;">75.20</td>
+<td style="text-align: right;">75.19</td>
+</tr>
+<tr>
+<td><a href="#rngnet">RNGNet, Kinect</a></td>
+<td><span class="gp-nowrap">CoRL 2024</span></td>
+<td>released</td>
+<td>test seen AP (%), Kinect, collision filter off</td>
+<td style="text-align: right;">72.23</td>
+<td style="text-align: right;">73.29</td>
+</tr>
+<tr>
+<td><a href="#scale-balanced-grasp">Scale-Balanced-Grasp, RealSense</a></td>
+<td><span class="gp-nowrap">CoRL 2022</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter off</td>
+<td style="text-align: right;">58.95</td>
+<td style="text-align: right;">57.84</td>
+</tr>
+<tr>
+<td><a href="#zerograsp">ZeroGrasp, released weights, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2025</span></td>
+<td>released</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">35.35</td>
+</tr>
+<tr>
+<td><a href="#zerograsp">ZeroGrasp, retrained, RealSense</a></td>
+<td><span class="gp-nowrap">CVPR 2025</span></td>
+<td>retrained</td>
+<td>test seen AP (%), RealSense, collision filter on</td>
+<td style="text-align: right;">70.53</td>
+<td style="text-align: right;">70.04</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Column definitions: <a href="../#table-columns">Table columns</a></li>
+<li>Scripts: <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw"><code class="gp-nowrap">reproductions/parallel_jaw</code></a></li>
+<li>Requirements and commands: <a href="../run/">Running a reproduction</a></li>
+<li>Results of the library methods and of the official implementations: <a href="../../benchmarks/graspnet1b/">GraspNet-1Billion</a></li>
+</ul>
+<h2 id="contact-graspnet-gc6d">Contact-GraspNet (GraspClutter6D port)<a class="headerlink" href="#contact-graspnet-gc6d" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2103.14127">Contact-GraspNet: Efficient 6-DoF Grasp Generation in Cluttered Scenes</a> (ICRA 2021) · <a href="https://github.com/SeungBack/gc6d-contact-graspnet">SeungBack/gc6d-contact-graspnet</a> at <code class="gp-nowrap">2caa95b</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/contact-graspnet-gc6d"><code>reproductions/parallel_jaw/contact-graspnet-gc6d</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>Contact-GraspNet, trained on GraspNet-1Billion</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1biNXRIZ6V--ivLIYGgjojXIzrCiJeZXl/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspClutter6D test split, RealSense D435 (235 scenes, 3,055 frames), top-50 AP of graspclutter6dAPI</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table IX of the GraspClutter6D paper (arXiv 2504.06866), Contact-GraspNet trained on GraspNet-1Billion</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">10.73</td>
+<td style="text-align: right;">9.90</td>
+</tr>
+<tr>
+<td>collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">13.18</td>
+<td style="text-align: right;">12.15</td>
+</tr>
+<tr>
+<td>collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">5.75</td>
+<td style="text-align: right;">5.44</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.34</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.79</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3.37</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Contact-GraspNet, trained on GraspClutter6D</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1-RTDg_1GlvOAMRIkd9aSXmLubaloFvsa/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspClutter6D test split, RealSense D435 (235 scenes, 3,055 frames), top-50 AP of graspclutter6dAPI</li>
+<li>Evaluator: official implementation</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">22.61</td>
+</tr>
+<tr>
+<td>collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">27.86</td>
+</tr>
+<tr>
+<td>collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12.88</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">20.02</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">24.60</td>
+</tr>
+<tr>
+<td>collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11.42</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 3.09 GB · run time: inference 1 h 42 min and 2 h 01 min for the two sets of weights, evaluation on the CPU per set of weights 20 to 35 min with collision filter off and 4.9 to 5.5 h with collision filter on</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>The collision filter of the <code class="gp-nowrap">eval</code> stage runs on the CPU with <code>--device cpu</code> (port: GPU).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>Collision filter on corresponds to <code>--collision_thresh 0.01</code>, the setting of the README of the port. The filter is <code class="gp-nowrap">ModelFreeCollisionDetectorGPU</code> of the port.</li>
+<li>The evaluator is graspclutter6dAPI at <code class="gp-nowrap">a7798be</code>. The GraspClutter6D evaluator of the GraspPanda library follows graspclutter6dAPI at <code class="gp-nowrap">ddb2ee7</code>. The evaluation code of the two commits differs in rectangle grasps and in the de-duplication of object ids.</li>
+<li>The port builds on elchun/contact_graspnet_pytorch, a PyTorch implementation of Contact-GraspNet.</li>
+<li>The repository of the port has no license file. The original Contact-GraspNet implementation (NVlabs/contact_graspnet) is released under an NVIDIA license for non-commercial use.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak of 3168 MiB that <code class="gp-nowrap">nvidia-smi</code> reports during inference. The evaluation uses no GPU.</li>
+</ul>
+</details>
+<h2 id="dexgraspnet2-gripper">DexGraspNet 2.0 (parallel gripper)<a class="headerlink" href="#dexgraspnet2-gripper" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2410.23004">DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes</a> (CoRL 2024) · <a href="https://github.com/PKU-EPIC/DexGraspNet2">PKU-EPIC/DexGraspNet2</a> at <code class="gp-nowrap">26ecd76</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/dexgraspnet2-gripper"><code>reproductions/parallel_jaw/dexgraspnet2-gripper</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>DexGraspNet 2.0, parallel gripper, rendered depth</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense views, rendered depth as input, collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 2 of the paper, row 'Ours (render) #*', RealSense</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">77.4</td>
+<td style="text-align: right;">77.36</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">72.5</td>
+<td style="text-align: right;">72.49</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP (%)</td>
+<td style="text-align: right;">39.1</td>
+<td style="text-align: right;">39.05</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · run time: inference 1 h 40 min to 3 h 40 min per test split, scoring 4 to 6 min per test split with 8 processes</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>). The official implementation calls graspnetAPI in <code class="gp-nowrap">eval_gripper.py</code>.</li>
+<li>NumPy 1.23.5 (repository README: 1.24.1).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The released configuration of <code class="gp-nowrap">OURS_gripper</code> sets <code>data.render: 1</code>, and <code class="gp-nowrap">eval_gripper.py</code> reads rendered depth from <code class="gp-nowrap">realsense/depth_gt</code>.</li>
+<li>Marks of Table 2: <code class="gp-nowrap">#</code> refined poses, <code class="gp-nowrap">*</code> training grasps with a score of at least 0.9, <code class="gp-nowrap">render</code> rendered depth.</li>
+<li><code class="gp-nowrap">eval_gripper.py</code> writes 1,024 grasps per view and applies no collision filter.</li>
+<li>The clone is shared with <code class="gp-nowrap">dexterous/dexgraspnet2</code>. The <code class="gp-nowrap">code.patch</code> of that folder changes the Isaac Gym simulation only.</li>
+<li>The repository has no license file. Its README states: "This work and the dataset are licensed under CC BY-NC 4.0.".</li>
+</ul>
+</details>
+<h2 id="economicgrasp">EconomicGrasp<a class="headerlink" href="#economicgrasp" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2407.08366">An Economic Framework for 6-DoF Grasp Detection</a> (ECCV 2024) · <a href="https://github.com/iSEE-Laboratory/EconomicGrasp">iSEE-Laboratory/EconomicGrasp</a> at <code class="gp-nowrap">7361bb6</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/economicgrasp/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/economicgrasp"><code>reproductions/parallel_jaw/economicgrasp</code></a> · library method: <a href="../../methods/economicgrasp/">EconomicGrasp</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>EconomicGrasp, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/iSEE-Laboratory/EconomicGrasp/releases/download/v1/economicgrasp_realsense.tar">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: README of the official implementation, results table (RealSense)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">68.21</td>
+<td style="text-align: right;">69.23</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">80.46</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">64.73</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">61.19</td>
+<td style="text-align: right;">61.47</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">73.99</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">54.24</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">25.48</td>
+<td style="text-align: right;">25.18</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">31.08</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">13.69</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 1.6 GB · run time: infer 3.1 h for the three splits, score 3 to 4 min per split (CPU, 8 workers)</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>MinkowskiEngine 0.5.4 built from <code class="gp-nowrap">libs/MinkowskiEngine</code> of the repository with the CUDA 12 step of its README. The README installs a clone of NVIDIA/MinkowskiEngine.</li>
+<li>graspnetAPI from the fork SeungBack/graspnetAPI at <code class="gp-nowrap">d71df90</code>, which the conda environment <code class="gp-nowrap">repro-cgnet</code> provides. <code class="gp-nowrap">test.py</code> writes the predictions with this package. The README installs graspnet/graspnetAPI.</li>
+<li>Evaluation with the GraspPanda evaluator. <code class="gp-nowrap">code.patch</code> adds <code class="gp-nowrap">EG_SKIP_EVAL</code>, which skips the graspnetAPI evaluation at the end of <code class="gp-nowrap">test.py</code>. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>License: MIT. <code class="gp-nowrap">libs/pointnet2</code> of the repository contains the cylinder-query operator of GraspNet-baseline (<code class="gp-nowrap">_ext_src/src/cylinder_query_gpu.cu</code>), whose license permits non-commercial research use only.</li>
+<li><code>EG_SKIP_EVAL= bash run.sh infer seen</code> also runs the graspnetAPI evaluation of <code class="gp-nowrap">test.py</code> (about 1.4 h on the CPU). With the graspnetAPI fork of the environment, the evaluation prints AP, AP0.8 and AP0.4, saves <code class="gp-nowrap">out/dump/ap_realsense_seen.npy</code> and exits with an <code class="gp-nowrap">IndexError</code> at line 113 of <code class="gp-nowrap">test.py</code>.</li>
+</ul>
+</details>
+<h2 id="fgc-graspnet">FGC-GraspNet<a class="headerlink" href="#fgc-graspnet" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2206.11141">Hybrid Physical Metric For 6-DoF Grasp Pose Detection</a> (ICRA 2022) · <a href="https://github.com/luyh20/FGC-GraspNet">luyh20/FGC-GraspNet</a> at <code class="gp-nowrap">dedc17c</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/fgc-graspnet/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/fgc-graspnet"><code>reproductions/parallel_jaw/fgc-graspnet</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>FGC-GraspNet, RealSense, HPM</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1Y-CWHr_eZDoZm3XJocrUJq1SA5tfrONX/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), hybrid physical metric (HPM) of <code class="gp-nowrap">test.py</code>, collision filter on</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Results table of the paper, RealSense, HPM</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>HPM mAP (%)</td>
+<td style="text-align: right;">49.68</td>
+<td style="text-align: right;">47.74</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>HPM AP0.3 (%)</td>
+<td style="text-align: right;">53.06</td>
+<td style="text-align: right;">50.08</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>HPM AP0.7 (%)</td>
+<td style="text-align: right;">33.73</td>
+<td style="text-align: right;">31.71</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>HPM mAP (%)</td>
+<td style="text-align: right;">40.09</td>
+<td style="text-align: right;">39.93</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>HPM AP0.3 (%)</td>
+<td style="text-align: right;">38.40</td>
+<td style="text-align: right;">38.17</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>HPM AP0.7 (%)</td>
+<td style="text-align: right;">23.31</td>
+<td style="text-align: right;">23.22</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>HPM mAP (%)</td>
+<td style="text-align: right;">26.01</td>
+<td style="text-align: right;">26.01</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>HPM AP0.3 (%)</td>
+<td style="text-align: right;">17.37</td>
+<td style="text-align: right;">17.30</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>HPM AP0.7 (%)</td>
+<td style="text-align: right;">5.03</td>
+<td style="text-align: right;">5.04</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FGC-GraspNet, RealSense, AP</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1Y-CWHr_eZDoZm3XJocrUJq1SA5tfrONX/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">56.33</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">68.46</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">45.58</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">50.69</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">62.62</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">39.36</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">21.60</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">27.01</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">10.00</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 2.08 GB · run time: test.py about 5 h per run with two runs, evaluation about 9 min per run on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>HPM values from <code>test.py --hpm_match_view</code>, an option added by <code class="gp-nowrap">code.patch</code>. The option calls <code class="gp-nowrap">match_grasp_view_and_label</code> before <code class="gp-nowrap">pred_decode</code> and leaves the predictions unchanged.</li>
+<li>Batch size 1 (<code class="gp-nowrap">test.sh</code>: 3).</li>
+<li>Python 3.8, PyTorch 1.13.1, Open3D 0.17 and NumPy 1.23 (repository README: Python 3.6.13, PyTorch 1.8.1, Open3D 0.8). <code class="gp-nowrap">code.patch</code> replaces <code class="gp-nowrap">torch._six.container_abcs</code> with <code class="gp-nowrap">collections.abc</code> and ports the <code class="gp-nowrap">knn</code> operator from the THC API to the CUDA caching allocator of PyTorch.</li>
+<li>The collision filter reads the workspace point cloud that the DataLoader worker returns. The official implementation reads the frame a second time in the main loop.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The AP entry is evaluated with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+<li>Without <code class="gp-nowrap">--hpm_match_view</code>, <code class="gp-nowrap">pred_decode</code> keeps four HPM labels per grasp. With the option, each grasp has one label.</li>
+<li>Both entries use the grasps that <code class="gp-nowrap">test.py</code> keeps after NMS (3 cm, 30°) and the collision filter (voxel size 0.01, approach distance 0.05, threshold 0.01).</li>
+<li><code class="gp-nowrap">code.patch</code> adds the option <code class="gp-nowrap">--dump_dir</code> to <code class="gp-nowrap">test.py</code>, which saves the grasps of each frame as a float32 array of shape (G, 17).</li>
+<li><code class="gp-nowrap">test.py</code> sets no seed.</li>
+<li>The repository has no license file. Its <code class="gp-nowrap">pointnet2</code> operators carry the MIT notice of votenet.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak memory allocated by PyTorch in GiB.</li>
+</ul>
+</details>
+<h2 id="finegrasp">FineGrasp<a class="headerlink" href="#finegrasp" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2507.05978">FineGrasp: Towards Robust Grasping for Delicate Objects</a> (arXiv 2025) · <a href="https://github.com/HorizonRobotics/robo_orchard_lab">HorizonRobotics/robo_orchard_lab</a> at <code class="gp-nowrap">221ec0e</code> · Apache-2.0 · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/finegrasp"><code>reproductions/parallel_jaw/finegrasp</code></a> · library method: <a href="../../methods/finegrasp/">FineGrasp</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>FineGrasp, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/HorizonRobotics/FineGrasp/blob/main/finegrasp_pipeline/model.safetensors">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table I of the paper (arXiv 2507.05978), rows "FineGrasp" and "FineGrasp + CD"</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">71.67</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">62.83</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">27.40</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">73.71</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">64.56</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">28.14</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires the per-frame normal maps read by the dataset loader of the official implementation, which are not released.</p>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The dataset loader of the official implementation (<code>robo_orchard_lab/dataset/graspnet1b/ecograsp1b_dataset.py</code>) reads one normal map per frame from <code class="gp-nowrap">normal/&lt;frame&gt;.npy</code>.</li>
+<li>The released weights are <code>finegrasp_pipeline/model.safetensors</code> of the model repository <a href="https://huggingface.co/HorizonRobotics/FineGrasp">https://huggingface.co/HorizonRobotics/FineGrasp</a>, SHA-256 <code>30c1f335567dcd726c11fb60249da65e26cc92c2f82928a4e4123ac235b38f79</code>.</li>
+<li>The library method FineGrasp runs the released weights with normal maps from the estimator of the paper (equation 5). The model zoo lists its results.</li>
+<li>License: Apache-2.0. The FineGrasp metafile of the library (<code class="gp-nowrap">configs/finegrasp/metafile.yaml</code>) records that the FineGrasp sources derive from EconomicGrasp and GraspNet-baseline. The license of GraspNet-baseline permits non-commercial research use only.</li>
+</ul>
+</details>
+<h2 id="granet">GraNet<a class="headerlink" href="#granet" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2312.03345">GraNet: A Multi-Level Graph Network for 6-DoF Grasp Pose Generation in Cluttered Scenes</a> (IROS 2023) · <a href="https://github.com/wang-h-w/GraNet">wang-h-w/GraNet</a> at <code class="gp-nowrap">d9992e1</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/granet/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/granet"><code class="gp-nowrap">reproductions/parallel_jaw/granet</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>GraNet, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://1drv.ms/u/s!An9egoqCQNjfkitDc51eUs_iFENG?e=yu2NvH">released</a> (GraNet-unsort.zip, logs/granet_realsense/checkpoint.tar)</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table I of the paper, RealSense</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">43.33</td>
+<td style="text-align: right;">43.15</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">52.56</td>
+<td style="text-align: right;">52.33</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">34.03</td>
+<td style="text-align: right;">33.88</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">39.98</td>
+<td style="text-align: right;">39.90</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">48.66</td>
+<td style="text-align: right;">48.47</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">32.00</td>
+<td style="text-align: right;">31.92</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">14.90</td>
+<td style="text-align: right;">14.84</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">18.66</td>
+<td style="text-align: right;">18.60</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">7.76</td>
+<td style="text-align: right;">6.66</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GraNet, Kinect</strong></p>
+<ul>
+<li>Weights: <a href="https://1drv.ms/u/s!An9egoqCQNjfkitDc51eUs_iFENG?e=yu2NvH">released</a> (GraNet-unsort.zip, logs/granet_kinect/checkpoint.tar)</li>
+<li>Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table I of the paper, Kinect</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">41.48</td>
+<td style="text-align: right;">41.35</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">49.84</td>
+<td style="text-align: right;">49.52</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">33.86</td>
+<td style="text-align: right;">33.73</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">35.29</td>
+<td style="text-align: right;">35.08</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">43.15</td>
+<td style="text-align: right;">42.87</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">26.89</td>
+<td style="text-align: right;">26.69</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">11.57</td>
+<td style="text-align: right;">11.43</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">14.31</td>
+<td style="text-align: right;">14.18</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">5.24</td>
+<td style="text-align: right;">5.24</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 1.45 GB · run time: inference about 8 h per camera, evaluation about 10 min per split on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Python 3.9, PyTorch 2.1.2 and DGL 1.1.3 (repository README: Python 3.7, PyTorch 1.7.1, DGL 0.7.2). <code class="gp-nowrap">code.patch</code> renames <code class="gp-nowrap">DGLHeteroGraph</code> to <code class="gp-nowrap">DGLGraph</code>, replaces <code class="gp-nowrap">torch._six.container_abcs</code> with <code class="gp-nowrap">collections.abc</code> and ports the <code class="gp-nowrap">knn</code> operator from the THC API to the CUDA caching allocator of PyTorch.</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>). The official implementation calls graspnetAPI at the end of <code class="gp-nowrap">test_granet.py</code>. <code class="gp-nowrap">code.patch</code> adds the variable <code class="gp-nowrap">GRANET_SKIP_EVAL</code>, which skips that call.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The released weights require the code of <code class="gp-nowrap">GraNet-unsort.zip</code>, the archive that the repository README links.</li>
+<li>The collision filter runs with threshold 0.01, the default of <code class="gp-nowrap">test_granet.py</code>. <code class="gp-nowrap">command_test.sh</code> passes no threshold.</li>
+<li><code class="gp-nowrap">code.patch</code> applies to the code of the archive. The clone of the repository is not executed.</li>
+<li>For each camera, <code>logs/granet_&lt;camera&gt;/checkpoint.tar</code> is identical to <code class="gp-nowrap">checkpoints/checkpoint9.tar</code> of the archive, the weights of epoch 10. The <code class="gp-nowrap">weights</code> stage verifies both files.</li>
+<li>The repository and the code of the archive each carry an MIT <code class="gp-nowrap">LICENSE</code>. The README of the archive is a copy of the graspnet-baseline README and keeps its statement that the code is free for non-commercial use.</li>
+<li><code>dataset/graspnet_dataset_objectness.py</code> derives from the dataset code of graspnet-baseline, which is licensed for non-commercial research use. The header of <code class="gp-nowrap">code.patch</code> carries this notice and the MIT notice of the archive.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak that <code class="gp-nowrap">nvidia-smi</code> reports during RealSense inference.</li>
+</ul>
+</details>
+<h2 id="grare">GraRe<a class="headerlink" href="#grare" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2608.00946">GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors</a> (arXiv 2026) · <a href="https://github.com/Minakanmi-Yuki/grare">Minakanmi-Yuki/grare</a> at <code class="gp-nowrap">86a2361</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/grare"><code class="gp-nowrap">reproductions/parallel_jaw/grare</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>GraRe on RNGNet, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/jibaoyuan/grare-graspnet/resolve/7716a85a61b999546cb110f42e3136f91f4af2a2/checkpoints/rngnet_realsense/best.pt">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), re-ranked RNGNet candidates, collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 1 of the paper, row RNGNet / RealSense, lambda 0.5</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mean of the three test splits</td>
+<td>AP (%)</td>
+<td style="text-align: right;">59.98</td>
+<td style="text-align: right;">59.92</td>
+</tr>
+<tr>
+<td>gain over the detector, mean of the three test splits</td>
+<td>AP (%)</td>
+<td style="text-align: right;">1.88</td>
+<td style="text-align: right;">1.82</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">77.67</td>
+<td style="text-align: right;">77.73</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">87.58</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">74.65</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">69.64</td>
+<td style="text-align: right;">69.53</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">81.80</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">62.89</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP (%)</td>
+<td style="text-align: right;">32.63</td>
+<td style="text-align: right;">32.51</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">40.32</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">20.10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RNGNet detector, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/THU-VCLab/RNGNet">released</a> at b3ad0f0, realsense.pth</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), RNGNet candidates of the GraRe runner, collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 1 of the paper, row RNGNet / RealSense, detector</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mean of the three test splits</td>
+<td>AP (%)</td>
+<td style="text-align: right;">58.10</td>
+<td style="text-align: right;">58.10</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">75.32</td>
+<td style="text-align: right;">75.32</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">84.81</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">72.26</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">66.95</td>
+<td style="text-align: right;">66.96</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">78.45</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">60.96</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP (%)</td>
+<td style="text-align: right;">32.03</td>
+<td style="text-align: right;">32.03</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">39.86</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">20.02</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · run time: detector candidates about 2 h per shard with two shards, labels 5.2 h and 7.4 h for two scene ranges in parallel on the CPU, MobileSAM about 9 h, Point-MAE about 1.7 h, rerank about 1.1 h, evaluation 10 to 35 min per set of predictions on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Point-MAE pooling with batch size 256 (GraRe default: 2048).</li>
+<li>MobileSAM object step with <code>--num-workers 1</code> (GraRe default: 1 to 4, by GPU memory).</li>
+<li>Label step with 6 processes by default (GraRe default: up to 20).</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>). The official implementation calls graspnetAPI in <code class="gp-nowrap">grare-run</code>.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The detector is RNGNet with the released RealSense weights of THU-VCLab/RNGNet at <code class="gp-nowrap">b3ad0f0</code>. The file has the same SHA-256 as the RealSense weights of the RNGNet reproduction.</li>
+<li>The <code class="gp-nowrap">dump</code> stage runs with seed 0.</li>
+<li>Model, weights and lambda 0.5 follow the paper.</li>
+<li>The detector candidates come from <code>scripts/detectors/run_rngnet_split.py</code> of GraRe: 48 centers, 10 grasps per center, NMS 3 cm / 30°, no collision filter.</li>
+<li>GPU memory: about 0.6 GB per <code class="gp-nowrap">dump</code> shard. Memory allocated by PyTorch: up to 3.5 GiB for MobileSAM, 2.6 GiB for Point-MAE with batch size 256 and 2 GiB for <code class="gp-nowrap">rerank</code>.</li>
+</ul>
+</details>
+<h2 id="graspnet-baseline">GraspNet-baseline<a class="headerlink" href="#graspnet-baseline" title="Permanent link">&para;</a></h2>
+<p><a href="https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html">GraspNet-1Billion: A Large-Scale Benchmark for General Object Grasping</a> (CVPR 2020) · <a href="https://github.com/graspnet/graspnet-baseline">graspnet/graspnet-baseline</a> at <code class="gp-nowrap">fb2f089</code> · LicenseRef-graspnet-baseline-noncommercial · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/graspnet-baseline/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/graspnet-baseline"><code>reproductions/parallel_jaw/graspnet-baseline</code></a> · library method: <a href="../../methods/graspnet_baseline/">GraspNet-baseline</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>GraspNet-baseline, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1hd0G8LN6tRpi4742XOTEisbTXNZ-1jmk/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (threshold 0.01)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: README of the official implementation, RealSense table, row "In repo" (collision filter, threshold 0.01)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">47.47</td>
+<td style="text-align: right;">47.84</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">55.90</td>
+<td style="text-align: right;">56.32</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">41.33</td>
+<td style="text-align: right;">41.66</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">42.27</td>
+<td style="text-align: right;">42.76</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">51.01</td>
+<td style="text-align: right;">51.67</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">35.40</td>
+<td style="text-align: right;">35.79</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">16.61</td>
+<td style="text-align: right;">16.94</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">20.84</td>
+<td style="text-align: right;">21.23</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">8.30</td>
+<td style="text-align: right;">8.66</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 1.71 GB · run time: infer 4.5 h, score 3 to 4 min per split (CPU, 4 workers)</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>PyTorch 1.13.1 with CUDA 11.7 (repository: PyTorch 1.6).</li>
+<li><code class="gp-nowrap">knn</code> operator on the CUDA caching allocator of PyTorch (<code class="gp-nowrap">code.patch</code>). The repository uses the THC API, which PyTorch 1.11 removed.</li>
+<li><code class="gp-nowrap">collections.abc</code> for <code class="gp-nowrap">torch._six.container_abcs</code> (<code class="gp-nowrap">code.patch</code>). PyTorch 1.13 removed <code class="gp-nowrap">torch._six</code>.</li>
+<li>Evaluation with the GraspPanda evaluator. <code class="gp-nowrap">code.patch</code> adds <code class="gp-nowrap">GP_SKIP_EVAL</code>, which skips the graspnetAPI evaluation at the end of <code class="gp-nowrap">test.py</code>. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>License: the official implementation is distributed under the GraspNet-baseline Software License Agreement of Shanghai Jiao Tong University, which permits academic and non-profit research use only. The license has no SPDX identifier.</li>
+<li>The README of the official implementation lists a second RealSense row, "In paper", with 27.56 / 26.11 / 10.55 AP on test seen / test similar / test novel.</li>
+</ul>
+</details>
+<h2 id="gsnet">GSNet<a class="headerlink" href="#gsnet" title="Permanent link">&para;</a></h2>
+<p><a href="https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html">Graspness Discovery in Clutters for Fast and Accurate Grasp Detection</a> (ICCV 2021) · <a href="https://github.com/graspnet/graspness_unofficial">graspnet/graspness_unofficial</a> at <code class="gp-nowrap">b5abf5a</code> · LicenseRef-graspnet-baseline-noncommercial · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/gsnet/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet"><code class="gp-nowrap">reproductions/parallel_jaw/gsnet</code></a> · library method: <a href="../../methods/gsnet/">GSNet</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>GSNet, retrained, RealSense</strong></p>
+<ul>
+<li>Weights: retrained</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off and on</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 2 of the paper, row "Ours" (RealSense, without the collision filter); with the collision filter: the paper, as in configs/gsnet/metafile.yaml</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">65.70</td>
+<td style="text-align: right;">68.05</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">53.75</td>
+<td style="text-align: right;">58.67</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">23.98</td>
+<td style="text-align: right;">24.50</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">67.12</td>
+<td style="text-align: right;">70.45</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">54.81</td>
+<td style="text-align: right;">61.33</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">24.31</td>
+<td style="text-align: right;">25.97</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 7.9 GB · run time: training 17.7 h (10 epochs), inference 35 min for the three test splits, scoring 9 min on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Implementation: graspnet/graspness_unofficial, a fork of rhett-chen/graspness_implementation.</li>
+<li>PyTorch 1.13.1 with CUDA 11.7 and MinkowskiEngine 0.5.4 (repository: PyTorch 1.8).</li>
+<li><code class="gp-nowrap">knn</code> operator on the CUDA caching allocator of PyTorch and an empty <code class="gp-nowrap">utils/__init__.py</code> (<code class="gp-nowrap">code.patch</code>). The repository uses the THC API, which PyTorch 1.11 removed.</li>
+<li><code class="gp-nowrap">--split</code> option of <code class="gp-nowrap">test.py</code> (<code class="gp-nowrap">code.patch</code>). <code class="gp-nowrap">test.py</code> of the repository runs test seen only.</li>
+<li>DataLoader with 4 workers, set with <code class="gp-nowrap">GSNET_NUM_WORKERS=4</code> (repository: 0).</li>
+<li>Evaluation with the GraspPanda evaluator (repository: graspnetAPI in <code>test.py --eval</code>). The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>License: the repository is distributed under the GraspNet-baseline Software License Agreement of Shanghai Jiao Tong University, which permits academic and non-profit research use only. The license has no SPDX identifier.</li>
+<li>The <code class="gp-nowrap">labels</code> stage writes about 110 GB to <code class="gp-nowrap">graspness/</code> and about 12 GB to <code class="gp-nowrap">grasp_label_simplified/</code> in the GraspNet-1Billion folder.</li>
+</ul>
+</details>
+<h2 id="hggd">HGGD<a class="headerlink" href="#hggd" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2403.18546">Efficient Heatmap-Guided 6-Dof Grasp Detection in Cluttered Scenes</a> (RA-L 2023) · <a href="https://github.com/THU-VCLab/HGGD">THU-VCLab/HGGD</a> at <code class="gp-nowrap">69580ff</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/hggd/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/hggd"><code class="gp-nowrap">reproductions/parallel_jaw/hggd</code></a> · library method: <a href="../../methods/hggd/">HGGD</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>HGGD, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://cloud.tsinghua.edu.cn/d/e3edfc2c8b114513b7eb/">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table II of the paper (arXiv 2403.18546), RealSense, equal to the row "In repo" in the README of the official implementation</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">64.45</td>
+<td style="text-align: right;">63.77</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">72.12</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">60.40</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">53.59</td>
+<td style="text-align: right;">52.97</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">63.41</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">45.25</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">24.59</td>
+<td style="text-align: right;">24.24</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">30.05</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.19</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 2.36 GB · run time: infer 4.2 h, score 3 min per split (CPU, 4 workers)</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Scenes 100-189 in one run (<code class="gp-nowrap">test_graspnet.sh</code>: scenes 100-129). The other arguments of <code class="gp-nowrap">test_graspnet.sh</code> are unchanged, except <code class="gp-nowrap">--description</code> and the added <code class="gp-nowrap">--logdir</code>, which name the log.</li>
+<li>Evaluation with the GraspPanda evaluator. <code class="gp-nowrap">code.patch</code> adds <code class="gp-nowrap">HGGD_SKIP_EVAL</code>, which skips the customgraspnetAPI evaluation at the end of <code class="gp-nowrap">test_graspnet.py</code>. The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li><code class="gp-nowrap">test_graspnet.py</code> applies its collision filter and NMS before it writes the predictions.</li>
+<li><code class="gp-nowrap">infer</code> reads the preprocessed labels of the official implementation: <code class="gp-nowrap">dataset_realsense.7z</code>, 1,208,634,206 bytes, SHA-256 <code>c311dde51510d448041af06e92a82ae6f5cade873287a95fbd23bd7d1d5c90ae</code>.</li>
+<li>The README of the official implementation lists a second RealSense row, "In paper", with 59.36 / 51.20 / 22.17 AP on test seen / test similar / test novel.</li>
+</ul>
+</details>
+<h2 id="m2t2">M2T2<a class="headerlink" href="#m2t2" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2311.00926">M2T2: Multi-Task Masked Transformer for Object-centric Pick and Place</a> (CoRL 2023) · <a href="https://github.com/NVlabs/M2T2">NVlabs/M2T2</a> at <code class="gp-nowrap">be2e5f6</code> · LicenseRef-NVIDIA-License-noncommercial · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/m2t2"><code class="gp-nowrap">reproductions/parallel_jaw/m2t2</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>M2T2, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/wentao-yuan/m2t2/resolve/a20325dcd19cd1b838274974d0ebe35bfe383796/m2t2.pth">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off, input adapter <code class="gp-nowrap">g1b_dump.py</code></li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, width 0.08 m</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.68</td>
+</tr>
+<tr>
+<td>test seen, width 0.08 m</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">18.82</td>
+</tr>
+<tr>
+<td>test seen, width 0.08 m</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11.79</td>
+</tr>
+<tr>
+<td>test similar, width 0.08 m</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">14.56</td>
+</tr>
+<tr>
+<td>test similar, width 0.08 m</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">17.39</td>
+</tr>
+<tr>
+<td>test similar, width 0.08 m</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11.33</td>
+</tr>
+<tr>
+<td>test novel, width 0.08 m</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.01</td>
+</tr>
+<tr>
+<td>test novel, width 0.08 m</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.56</td>
+</tr>
+<tr>
+<td>test novel, width 0.08 m</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.83</td>
+</tr>
+<tr>
+<td>test seen, predicted contact offset as width</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.08</td>
+</tr>
+<tr>
+<td>test seen, predicted contact offset as width</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.37</td>
+</tr>
+<tr>
+<td>test seen, predicted contact offset as width</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.80</td>
+</tr>
+<tr>
+<td>test similar, predicted contact offset as width</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.18</td>
+</tr>
+<tr>
+<td>test similar, predicted contact offset as width</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+<tr>
+<td>test similar, predicted contact offset as width</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.95</td>
+</tr>
+<tr>
+<td>test novel, predicted contact offset as width</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr>
+<td>test novel, predicted contact offset as width</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr>
+<td>test novel, predicted contact offset as width</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.27</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 0.9 GB · run time: predictions 9.9 h for 23,040 frames at 1.54 s per frame, evaluation about 5 min per split on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Input: <code class="gp-nowrap">g1b_dump.py</code> applies the data loading of <code class="gp-nowrap">demo.py</code> (<code class="gp-nowrap">load_rgb_xyz</code> in <code class="gp-nowrap">m2t2/dataset.py</code>) and the inference loop of <code class="gp-nowrap">load_and_predict</code> to each GraspNet-1Billion frame. Depth is converted to points in the table frame <code>cam0_wrt_table @ camera_poses[view]</code>, the points are cropped to the scene bounds, and points near the table are flattened.</li>
+<li>Scene bounds: x [-0.6, 0.6], y [-0.7, 0.5], z [-0.05, 0.5] m in the table frame.</li>
+<li>Output: each grasp is converted to the graspnetAPI convention. The approach is the z axis of the M2T2 pose and the closing direction its x axis. The closing line lies at the contact depth of M2T2 (0.1034 m), with depth 0.02 m and height 0.02 m. The score is the grasp confidence.</li>
+<li>Width: 0.08 m, the Panda aperture, for every grasp. The second set of predictions uses the predicted contact offset as width.</li>
+<li>One forward pass per frame, <code>eval.num_runs 1</code>, the default of <code class="gp-nowrap">config.yaml</code> (README demo command: 5).</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>In graspnetAPI, the width is the jaw opening before the gripper closes. The contact offset of M2T2 is the distance between the two contacts.</li>
+<li>Settings of <code class="gp-nowrap">config.yaml</code> as released: <code class="gp-nowrap">mask_thresh</code> 0.4, <code class="gp-nowrap">object_thresh</code> 0.4, 16,384 points. Seed 0. No collision filter.</li>
+<li>The simulated training data of the released weights is wentao-yuan/m2t2-data on Hugging Face, about 133 GiB.</li>
+<li>The NVIDIA License of the repository permits non-commercial use only. <code class="gp-nowrap">g1b_dump.py</code> adapts <code class="gp-nowrap">load_rgb_xyz</code> (<code class="gp-nowrap">m2t2/dataset.py</code>) and <code class="gp-nowrap">load_and_predict</code> (<code class="gp-nowrap">demo.py</code>) and is distributed under the NVIDIA License (<code class="gp-nowrap">LICENSE-NVIDIA</code>). The Apache-2.0 license of GraspPanda does not apply to this file.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak that <code class="gp-nowrap">nvidia-smi</code> reports during the <code class="gp-nowrap">dump</code> stage. PyTorch allocates 0.48 GiB.</li>
+</ul>
+</details>
+<h2 id="pcr">PCR (Generalizing-Grasp)<a class="headerlink" href="#pcr" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2404.01727">Generalizing 6-DoF Grasp Detection via Domain Prior Knowledge</a> (CVPR 2024) · <a href="https://github.com/mahaoxiang822/Generalizing-Grasp">mahaoxiang822/Generalizing-Grasp</a> at <code class="gp-nowrap">45fdb5f</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/pcr/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/pcr"><code class="gp-nowrap">reproductions/parallel_jaw/pcr</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>PCR, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1WJj54l7MxFO1kgXoXA9tF6FCfB2okKr3/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of <code class="gp-nowrap">evaluate.py</code> with the top 5 grasps per object, collision filter off</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 1 of the paper, row +PCR</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">66.67</td>
+<td style="text-align: right;">65.68</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">75.67</td>
+<td style="text-align: right;">74.84</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">61.84</td>
+<td style="text-align: right;">59.81</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">65.55</td>
+<td style="text-align: right;">64.99</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">74.42</td>
+<td style="text-align: right;">74.03</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">61.47</td>
+<td style="text-align: right;">61.86</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP (%)</td>
+<td style="text-align: right;">35.58</td>
+<td style="text-align: right;">35.77</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">43.49</td>
+<td style="text-align: right;">41.58</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">19.70</td>
+<td style="text-align: right;">21.83</td>
+</tr>
+<tr>
+<td>test novel, 30 scenes</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">34.58</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PCR + C-SJO, ground-truth masks, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1yMZ5rgloo0xbYvuR46t3sSKMvaVpOavx/view?usp=sharing">released</a> (contactnet) and <a href="https://drive.google.com/file/d/1didqsuweIbWb6UhL15IMhs2HrDhvC3EQ/view?usp=sharing">https://drive.google.com/file/d/1didqsuweIbWb6UhL15IMhs2HrDhvC3EQ/view?usp=sharing</a> (scorenet), on the predictions of log_phy</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense, one TSDF-fused point cloud per scene, protocol of <code class="gp-nowrap">evaluate.py</code> with the top 5 grasps per object, collision filter off</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 2 of the paper, row + C-S (GT Mask)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">66.69</td>
+<td style="text-align: right;">65.16</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">74.23</td>
+</tr>
+<tr>
+<td>test seen</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">58.92</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">65.50</td>
+<td style="text-align: right;">64.49</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">73.52</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">61.18</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP (%)</td>
+<td style="text-align: right;">36.61</td>
+<td style="text-align: right;">35.61</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">41.58</td>
+</tr>
+<tr>
+<td>test novel, 29 scenes (scene 187 excluded)</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">21.72</td>
+</tr>
+<tr>
+<td>test novel, 30 scenes</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">34.42</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PCR + C-SJO, SAM3D masks, RealSense</strong></p>
+<ul>
+<li>Weights: none</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense, protocol of the paper</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Tables 2 and 3 of the paper</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">66.61</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">65.37</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP (%)</td>
+<td style="text-align: right;">36.67</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires C-SJO with predicted SAM3D masks, which is not released.</p>
+<p>GPU: RTX 3090 · peak GPU memory: 1.21 GB · run time: inference about 0.3 s per scene, evaluation about 5 min on the CPU with 6 processes, C-SJO 9.4 h at about 6 min per scene</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Python 3.8, PyTorch 1.13.1 and MinkowskiEngine 0.5.4 (repository README: Python 3.7.9, PyTorch 1.8.0 or later). <code class="gp-nowrap">code.patch</code> ports the <code class="gp-nowrap">knn</code> operator from the THC API to the CUDA caching allocator of PyTorch and replaces <code class="gp-nowrap">torch._six.container_abcs</code> with <code class="gp-nowrap">collections.abc</code>.</li>
+<li><code class="gp-nowrap">code.patch</code> turns the dataset root, the dump folder, the camera and the process count of <code class="gp-nowrap">evaluate.py</code> into arguments.</li>
+<li>C-SJO runs with ground-truth masks, the released variant.</li>
+<li>C-SJO loss of <code class="gp-nowrap">optimization.py</code>: score term with weight 0.1 (paper, Sec. 4.1: 0.01) and a distance term with weight 1 (paper, Eq. 15: no distance term).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>Protocol of <code class="gp-nowrap">evaluate.py</code> (<code class="gp-nowrap">GraspNetEvalComplete</code>): one fused point cloud per scene, NMS, top 5 grasps per object, friction coefficients 0.2 to 1.2, table collision check. The values are not comparable with the top-50 AP of graspnetAPI.</li>
+<li><code class="gp-nowrap">test.py</code> runs with <code>--collision_thresh 0</code>, as in <code class="gp-nowrap">command_test.sh</code> (collision filter off).</li>
+<li><code class="gp-nowrap">evaluate.py</code> averages test novel over 29 scenes and excludes scene 187. The setting with 30 scenes includes scene 187.</li>
+<li>The repository has no license file.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak of the <code class="gp-nowrap">csjo</code> stage.</li>
+</ul>
+</details>
+<h2 id="pointnetgpd">PointNetGPD (GraspNet-1Billion authors' revision)<a class="headerlink" href="#pointnetgpd" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/1809.06267">PointNetGPD: Detecting Grasp Configurations from Point Sets</a> (ICRA 2019) · <a href="https://github.com/graspnet/PointNetGPD_revised">graspnet/PointNetGPD_revised</a> at <code class="gp-nowrap">d9d47f6</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/pointnetgpd/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/pointnetgpd"><code>reproductions/parallel_jaw/pointnetgpd</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>PointNetGPD, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/graspnet/PointNetGPD_revised/blob/d9d47f6315b44b8c3f87d42f43f798b51526006c/assets/learned_models/main_lr_5.model">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter on (model-free filter of <code class="gp-nowrap">inference.py</code>)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">25.96</td>
+<td style="text-align: right;">6.38</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">33.01</td>
+<td style="text-align: right;">8.68</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">15.37</td>
+<td style="text-align: right;">2.10</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">22.68</td>
+<td style="text-align: right;">8.40</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">29.15</td>
+<td style="text-align: right;">11.98</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">10.76</td>
+<td style="text-align: right;">1.68</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">9.23</td>
+<td style="text-align: right;">2.88</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">9.89</td>
+<td style="text-align: right;">3.56</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">2.74</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PointNetGPD, Kinect</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/graspnet/PointNetGPD_revised/blob/d9d47f6315b44b8c3f87d42f43f798b51526006c/assets/learned_models/main_lr_5.model">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter on (model-free filter of <code class="gp-nowrap">inference.py</code>)</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 3 of the GraspNet-1Billion paper (Fang et al., CVPR 2020), row Liang et al.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">27.59</td>
+<td style="text-align: right;">7.93</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">34.21</td>
+<td style="text-align: right;">10.31</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">17.83</td>
+<td style="text-align: right;">3.79</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">24.38</td>
+<td style="text-align: right;">9.15</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">30.84</td>
+<td style="text-align: right;">12.70</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">12.83</td>
+<td style="text-align: right;">2.74</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">10.66</td>
+<td style="text-align: right;">3.14</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">11.24</td>
+<td style="text-align: right;">3.82</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">3.21</td>
+<td style="text-align: right;">1.14</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · run time: inference with 5 processes 6.7 h for RealSense and about 9 h for Kinect, filter and evaluation about 15 min on the CPU</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li><code class="gp-nowrap">code.patch</code> turns the dataset root, the camera, the dump folder, the model, the GPU and the scene range of <code class="gp-nowrap">inference.py</code> into arguments with the original values as defaults. It adds frame shards and skips frames that exist.</li>
+<li>The network runs under <code class="gp-nowrap">no_grad</code> in chunks of 32 crops. The grasps are saved as float32 arrays of shape (G, 17).</li>
+<li><code class="gp-nowrap">code.patch</code> removes the unused import <code>from model.dataset import *</code>, which requires python-pcl.</li>
+<li>Grasps whose rotation columns deviate from unit length by more than 1e-5 are removed before the evaluation: 3.1e-4 of the RealSense grasps and 4.8e-5 of the Kinect grasps. graspnetAPI 1.2.11 and the GraspPanda evaluator reject such grasps.</li>
+<li>PyTorch 1.13.1, NumPy 1.23.5 and Open3D 0.17.0 (repository: versions not pinned).</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The code is graspnet/PointNetGPD_revised, the revision of PointNetGPD by the GraspNet-1Billion authors.</li>
+<li><code class="gp-nowrap">main_lr_5.model</code> is the classifier that <code class="gp-nowrap">inference.py</code> loads. The repository contains nine trained classifiers.</li>
+<li><code class="gp-nowrap">inference.py</code> samples 2,000 grasp candidates per frame in Darboux frames.</li>
+<li>The collision filter is the model-free filter of <code class="gp-nowrap">inference.py</code> with voxel size 0.005, approach distance 0.03 and threshold 0.01.</li>
+<li><code class="gp-nowrap">inference.py</code> writes the width 0.08 m for every grasp. The grasp score is <code>softmax[:, 1]</code> of the three-class output of the classifier.</li>
+<li>Point sampling in <code class="gp-nowrap">inference.py</code> is unseeded. Results vary between runs.</li>
+<li>The repository has no license file. The original PointNetGPD repository (lianghongzhuo/PointNetGPD) is under the MIT license.</li>
+<li>GPU memory: about 0.8 GB per inference process, of which PyTorch allocates 0.21 GiB with chunks of 32 crops.</li>
+</ul>
+</details>
+<h2 id="regnet">REGNet<a class="headerlink" href="#regnet" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2002.12647">REGNet: REgion-based Grasp Network for End-to-end Grasp Detection in Point Clouds</a> (ICRA 2021) · <a href="https://github.com/zhaobinglei/REGNet_for_3D_Grasping">zhaobinglei/REGNet_for_3D_Grasping</a> at <code class="gp-nowrap">cacfee5</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/regnet"><code class="gp-nowrap">reproductions/parallel_jaw/regnet</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>REGNet, RealSense</strong></p>
+<ul>
+<li>Weights: none</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table II of the HGGD paper (RA-L 2023, arXiv 2403.18546), row REGNet, RealSense</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen</td>
+<td>AP (%)</td>
+<td style="text-align: right;">37.00</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test similar</td>
+<td>AP (%)</td>
+<td style="text-align: right;">27.73</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>test novel</td>
+<td>AP (%)</td>
+<td style="text-align: right;">10.35</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires REGNet weights trained on GraspNet-1Billion, which are not released.</p>
+<p>run time: under 1 min (code and weights)</p>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The released weights are trained on the simulated dataset of REGNet with its gripper model.</li>
+<li>The tree at the pinned commit does not contain the weight files. <code class="gp-nowrap">run.sh</code> reads them from commit <code class="gp-nowrap">7fe0bf2</code>.</li>
+</ul>
+</details>
+<h2 id="rgb-matters">RGB Matters (RGBD-Grasp)<a class="headerlink" href="#rgb-matters" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2103.02184">RGB Matters: Learning 7-DoF Grasp Poses on Monocular RGBD Images</a> (ICRA 2021) · <a href="https://github.com/GouMinghao/rgb_matters">GouMinghao/rgb_matters</a> at <code class="gp-nowrap">2e17672</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/rgb-matters/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/rgb-matters"><code>reproductions/parallel_jaw/rgb-matters</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>RGB Matters, RealSense, FAS of demo.py</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1r3-4qLo17qrNjaAErqmtXxhbd38CLPLv">released</a> (kn_no_norm_76800.pth, README Google Drive folder)</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), weights trained on Kinect, collision and empty-grasp filters of FAS on</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table II of the paper, model trained on Kinect and tested on RealSense</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, FAS of demo.py</td>
+<td>AP (%)</td>
+<td style="text-align: right;">26.65</td>
+<td style="text-align: right;">11.51</td>
+</tr>
+<tr>
+<td>test seen, FAS of demo.py</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">14.21</td>
+</tr>
+<tr>
+<td>test seen, FAS of demo.py</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.68</td>
+</tr>
+<tr>
+<td>test similar, FAS of demo.py</td>
+<td>AP (%)</td>
+<td style="text-align: right;">27.81</td>
+<td style="text-align: right;">12.14</td>
+</tr>
+<tr>
+<td>test similar, FAS of demo.py</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.34</td>
+</tr>
+<tr>
+<td>test similar, FAS of demo.py</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">5.25</td>
+</tr>
+<tr>
+<td>test novel, FAS of demo.py</td>
+<td>AP (%)</td>
+<td style="text-align: right;">13.15</td>
+<td style="text-align: right;">5.56</td>
+</tr>
+<tr>
+<td>test novel, FAS of demo.py</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.75</td>
+</tr>
+<tr>
+<td>test novel, FAS of demo.py</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.08</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RGB Matters, RealSense, FAS defaults</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1r3-4qLo17qrNjaAErqmtXxhbd38CLPLv">released</a> (kn_no_norm_76800.pth, README Google Drive folder)</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), weights trained on Kinect, collision and empty-grasp filters of FAS on</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, FAS defaults</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">15.33</td>
+</tr>
+<tr>
+<td>test seen, FAS defaults</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">19.01</td>
+</tr>
+<tr>
+<td>test seen, FAS defaults</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">9.40</td>
+</tr>
+<tr>
+<td>test similar, FAS defaults</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">14.57</td>
+</tr>
+<tr>
+<td>test similar, FAS defaults</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">18.51</td>
+</tr>
+<tr>
+<td>test similar, FAS defaults</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">7.96</td>
+</tr>
+<tr>
+<td>test novel, FAS defaults</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.52</td>
+</tr>
+<tr>
+<td>test novel, FAS defaults</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.09</td>
+</tr>
+<tr>
+<td>test novel, FAS defaults</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.89</td>
+</tr>
+</tbody>
+</table>
+<p>run time: predictions on the CPU 3.6 h with 16 processes for the FAS of demo.py and about 12.5 h with 6 processes for the FAS defaults, evaluation on the CPU 16 min with 8 processes and about 21 min with 6 processes</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Weights trained on Kinect images, evaluated on RealSense images. The released RealSense weights <code class="gp-nowrap">rs_norm_56400.pth</code> require surface-normal images.</li>
+<li><code class="gp-nowrap">dump_graspnet.py</code>, added by <code class="gp-nowrap">code.patch</code>, runs the network call of <code class="gp-nowrap">demo.py</code> and <code class="gp-nowrap">convert_grasp()</code> on each frame and saves the grasps in the graspnetAPI layout. <code class="gp-nowrap">convert_grasp()</code> receives one graspnetAPI index for all frames.</li>
+<li>FAS with a single width of 0.10 m and depths of -2, 0 and +2 cm (<code class="gp-nowrap">FAS=demo</code>) or -1, 0 and +1 cm (<code class="gp-nowrap">FAS=default</code>). Paper, Sec. V-B: widths of 1 to 10 cm and depths of -2 to +2 cm in steps of 1 cm.</li>
+<li>Network and collision filter on the CPU with <code class="gp-nowrap">DEVICE=cpu</code> (<code class="gp-nowrap">demo.py</code>: <code class="gp-nowrap">cuda:0</code>).</li>
+<li>Training configuration of the released weights (<code class="gp-nowrap">config/kn_kn_no_norm.yaml</code>): batch size 8 (paper: 16), learning rate 4e-4 multiplied by 0.8 every 20,000 iterations (paper: 1e-3 divided by 10 every 20,000 batches), weights from iteration 76,800 of 120,000 (paper: 60,000 batches), no augmentation (paper: cropping and color jitter).</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The collision and empty-grasp filters of FAS are on in both settings.</li>
+<li>The AP ranks the top 50 grasps of a frame. <code class="gp-nowrap">FAS=demo</code> keeps at most 30 grasps per frame.</li>
+</ul>
+</details>
+<h2 id="rngnet">RNGNet<a class="headerlink" href="#rngnet" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2406.01767">Region-aware Grasp Framework with Normalized Grasp Space for Efficient 6-DoF Grasping</a> (CoRL 2024) · <a href="https://github.com/THU-VCLab/RegionNormalizedGrasp">THU-VCLab/RegionNormalizedGrasp</a> at <code class="gp-nowrap">25a60d0</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/rngnet/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/rngnet"><code class="gp-nowrap">reproductions/parallel_jaw/rngnet</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>RNGNet, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/THU-VCLab/RegionNormalizedGrasp/tree/25a60d0a4232e9e6061193200837dc4f8a18a508/checkpoints">released</a> (realsense)</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 1 of the paper, RealSense, without collision filter</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">75.20</td>
+<td style="text-align: right;">75.19</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">85.01</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">71.71</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">66.62</td>
+<td style="text-align: right;">66.62</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">78.51</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">59.22</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">32.38</td>
+<td style="text-align: right;">32.38</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">40.44</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">19.85</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RNGNet, Kinect</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/THU-VCLab/RegionNormalizedGrasp/tree/25a60d0a4232e9e6061193200837dc4f8a18a508/checkpoints">released</a> (kinect)</li>
+<li>Benchmark: GraspNet-1Billion test split, Kinect (scenes 100-189, 23,040 frames), collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 1 of the paper, Kinect, without collision filter</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">72.23</td>
+<td style="text-align: right;">73.29</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">83.28</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">69.06</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">58.43</td>
+<td style="text-align: right;">58.96</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">69.40</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">52.31</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">26.05</td>
+<td style="text-align: right;">26.41</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">32.66</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">16.43</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 2.29 GB · run time: inference 1 h 26 min per camera, evaluation 36 to 40 min per camera on the CPU with 4 processes</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>). The official implementation calls its <code class="gp-nowrap">customgraspnetAPI</code> in <code class="gp-nowrap">test_graspnet.py</code>. <code class="gp-nowrap">code.patch</code> adds the variable <code class="gp-nowrap">RNGNET_SKIP_EVAL</code>, which skips that call.</li>
+<li><code class="gp-nowrap">dataset/config.py</code> reads the camera from the variable <code class="gp-nowrap">RNGNET_CAMERA</code> with default <code class="gp-nowrap">kinect</code> (repository: a constant in the file).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The test loader opens the preprocessed label file of each frame. The model input consists of the images only.</li>
+<li>Each frame has at most 480 grasps: 48 centers with 10 grasps per region. The predictions are saved as float64 arrays.</li>
+<li>The weights in the repository have the same SHA-256 as <code class="gp-nowrap">realsense.pth</code> and <code class="gp-nowrap">kinect.pth</code> of THU-VCLab/RNGNet.</li>
+<li>The repository has no top-level license file. <code class="gp-nowrap">customgraspnetAPI/utils/dexnet</code> carries a license of the Regents of the University of California for educational, research and not-for-profit use. <code>customgraspnetAPI/utils/dexnet/grasping/meshpy</code> carries the Apache-2.0 license.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak of 2342 MiB that <code class="gp-nowrap">nvidia-smi</code> reports during RealSense inference. Kinect inference peaks at 2312 MiB.</li>
+</ul>
+</details>
+<h2 id="scale-balanced-grasp">Scale-Balanced-Grasp<a class="headerlink" href="#scale-balanced-grasp" title="Permanent link">&para;</a></h2>
+<p><a href="https://openreview.net/pdf?id=tiPHpS4eA4">Towards Scale Balanced 6-DoF Grasp Detection in Cluttered Scenes</a> (CoRL 2022) · <a href="https://github.com/mahaoxiang822/Scale-Balanced-Grasp">mahaoxiang822/Scale-Balanced-Grasp</a> at <code class="gp-nowrap">995d6f8</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/scale-balanced-grasp/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/scale-balanced-grasp"><code>reproductions/parallel_jaw/scale-balanced-grasp</code></a> · library method: <a href="../../methods/scale_balanced_grasp/">Scale-Balanced-Grasp</a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>Scale-Balanced-Grasp, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/drive/folders/1Y2o0uAbhS6-yZhPkKMAAnL0tCpbiJfk0">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), collision filter off</li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 2 of the paper (arXiv 2212.05275), row "Ours" (RealSense, without the collision filter)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">58.95</td>
+<td style="text-align: right;">57.84</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">67.00</td>
+</tr>
+<tr>
+<td>test seen, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">53.58</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">52.97</td>
+<td style="text-align: right;">51.58</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">61.76</td>
+</tr>
+<tr>
+<td>test similar, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">45.48</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP (%)</td>
+<td style="text-align: right;">22.63</td>
+<td style="text-align: right;">21.99</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">27.77</td>
+</tr>
+<tr>
+<td>test novel, collision filter off</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11.64</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · run time: infer 2.4 h, score 3 to 5 min per split (CPU, 4 workers)</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Inference with <code class="gp-nowrap">command_test.sh</code>, which does not apply object-balanced sampling. The repository provides object-balanced sampling as <code class="gp-nowrap">command_test_obs.sh</code>, with the segmentation weights <code class="gp-nowrap">log_insseg/checkpoint.tar</code>.</li>
+<li>PyTorch 1.13.1 with CUDA 11.7 (repository: PyTorch 1.6).</li>
+<li><code class="gp-nowrap">knn</code> operator on the CUDA caching allocator of PyTorch (<code class="gp-nowrap">code.patch</code>). The repository uses the THC API, which PyTorch 1.11 removed.</li>
+<li><code class="gp-nowrap">collections.abc</code> for <code class="gp-nowrap">torch._six.container_abcs</code> in <code class="gp-nowrap">dataset/graspnet_dataset.py</code> and <code class="gp-nowrap">dataset/instanceseg_dataset.py</code> (<code class="gp-nowrap">code.patch</code>). PyTorch 1.13 removed <code class="gp-nowrap">torch._six</code>.</li>
+<li>Evaluation with the GraspPanda evaluator (repository: <code class="gp-nowrap">evaluate.py</code>). The evaluator returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>License: MIT. The README of the official implementation states that the code is based on GraspNet-baseline, whose license permits non-commercial research use only.</li>
+<li>The Google Drive folder of the released weights (33 MB) includes <code class="gp-nowrap">log_insseg/checkpoint.tar</code>, the segmentation weights of object-balanced sampling. The <code class="gp-nowrap">weights</code> stage downloads the whole folder.</li>
+</ul>
+</details>
+<h2 id="zerograsp">ZeroGrasp<a class="headerlink" href="#zerograsp" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2504.10857">ZeroGrasp: Zero-Shot Shape Reconstruction Enabled Robotic Grasping</a> (CVPR 2025) · <a href="https://github.com/sh8/ZeroGrasp">sh8/ZeroGrasp</a> at <code class="gp-nowrap">152f67c</code> · CC-BY-NC-4.0 · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/zerograsp/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp"><code>reproductions/parallel_jaw/zerograsp</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>ZeroGrasp, released weights, RealSense</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1xUmFdgT_Ozu4zIPIsh_1SJMcegeQUWqQ/view?usp=sharing">released</a></li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter <code class="gp-nowrap">g1b_dump.py</code></li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">35.35</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">43.92</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">25.49</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">31.02</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">38.04</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">21.95</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">13.18</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">16.31</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.74</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">6.79</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8.68</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3.97</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">4.72</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">5.81</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.92</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2.48</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3.00</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.28</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ZeroGrasp, retrained, RealSense</strong></p>
+<ul>
+<li>Weights: retrained</li>
+<li>Benchmark: GraspNet-1Billion test split, RealSense (scenes 100-189, 23,040 frames), ground-truth instance masks, input adapter <code class="gp-nowrap">g1b_dump.py</code></li>
+<li>Evaluator: GraspPanda (equal to graspnetAPI)</li>
+<li>Reported values: Table 3 of the paper, model trained on GraspNet-1Billion</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">70.53</td>
+<td style="text-align: right;">70.04</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">82.28</td>
+<td style="text-align: right;">81.18</td>
+</tr>
+<tr>
+<td>test seen, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">64.26</td>
+<td style="text-align: right;">63.25</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">62.51</td>
+<td style="text-align: right;">54.28</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">74.26</td>
+<td style="text-align: right;">64.53</td>
+</tr>
+<tr>
+<td>test similar, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">54.97</td>
+<td style="text-align: right;">45.96</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP (%)</td>
+<td style="text-align: right;">26.46</td>
+<td style="text-align: right;">23.92</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">33.13</td>
+<td style="text-align: right;">29.54</td>
+</tr>
+<tr>
+<td>test novel, collision filter on</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">15.11</td>
+<td style="text-align: right;">11.81</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">50.49</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">58.53</td>
+</tr>
+<tr>
+<td>test seen, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">46.02</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">40.03</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">47.12</td>
+</tr>
+<tr>
+<td>test similar, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">34.83</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">18.52</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP0.8 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">22.83</td>
+</tr>
+<tr>
+<td>test novel, NMS only</td>
+<td>AP0.4 (%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">9.20</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 2.5 GB · run time: predictions about 30 h at 4 to 6 s per frame, 23 h with four processes on one GPU, evaluation about 6 min per set of predictions on the CPU, training about 56 h</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Released weights: trained on ZeroGrasp-11B only (paper, Table 3: models trained on GraspNet-1Billion).</li>
+<li><code class="gp-nowrap">g1b_dump.py</code>, added by <code class="gp-nowrap">code.patch</code>, runs the steps of <code class="gp-nowrap">demo.py</code> for each object of each frame and concatenates the grasps of all objects. The steps are reconstruction, grasp decoding, the reconstruction-based collision filter with its width and depth refinement, and NMS with 3 cm and 30°.</li>
+<li>Instance masks: ground-truth label images (paper: fine-tuned SAM 2 masks).</li>
+<li>Grasp score: graspness channel, as decoded by <code class="gp-nowrap">demo.py</code> (paper, Appendix B.1: graspness times quality).</li>
+<li>The collision filter runs per 4 cm cell of grasp centers against the points within 0.075 m and the first 16 points (<code class="gp-nowrap">demo.py</code>: all points at once).</li>
+<li>Seed of each frame: scene × 256 + frame. The CVAE samples its latent at inference.</li>
+<li>The NMS-only setting skips the collision filter together with its width and depth refinement.</li>
+<li><code class="gp-nowrap">octree_feature_extractor</code> at <code class="gp-nowrap">5e84aea</code> (submodule pointer: <code class="gp-nowrap">d602008</code>). ocnn 2.2.6 (<code class="gp-nowrap">requirements.txt</code>: version not pinned).</li>
+<li>Retrained weights: <code class="gp-nowrap">g1b_train_data.py</code> builds each training frame from the GraspNet-1Billion files in the format of <code class="gp-nowrap">make_sample()</code>. It computes the narrow-band SDF of the meshes on the 2.5 mm grid and per-point labels from the grasp and collision labels, with the graspness of GSNet and the highest-scoring grasp within 5 mm. The GraspNet-1Billion training set of the paper is not released.</li>
+<li>Retrained weights: batch size 4 with gradient accumulation over 4 steps (paper: batch size 16), 32,000 optimizer steps and the learning-rate schedule of the paper, no validation. BatchNorm statistics are computed on batches of 4.</li>
+<li>Evaluation with the GraspPanda evaluator, which returns the same result as graspnetAPI on 1,592 recorded frames (<code>tests/integration/test_eval_parity.py</code>).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The ZeroGrasp-11B dataset is not required.</li>
+<li>The <code class="gp-nowrap">dump-self</code> stage loads the weights of the last training step, <code class="gp-nowrap">epoch=19-step=32000.ckpt</code>.</li>
+<li><code class="gp-nowrap">code.patch</code> changes <code class="gp-nowrap">main.py</code> and <code class="gp-nowrap">zerograsp/utils/dataset.py</code> and adds <code class="gp-nowrap">g1b_dump.py</code>, <code class="gp-nowrap">g1b_train_data.py</code> and <code class="gp-nowrap">configs/g1b_train.yaml</code>. In <code class="gp-nowrap">fetch_data</code>, it changes an <code class="gp-nowrap">if</code> to an <code class="gp-nowrap">elif</code>, which enables <code class="gp-nowrap">.json</code> camera files.</li>
+<li>The repository is released under CC BY-NC 4.0, for non-commercial use. <code class="gp-nowrap">code.patch</code> contains material adapted from the repository and is distributed under CC BY-NC 4.0. The Apache-2.0 license of GraspPanda does not apply to this file.</li>
+<li><code class="gp-nowrap">peak_gpu_memory_gb</code> is the peak memory allocated by PyTorch in the <code class="gp-nowrap">dump</code> stage, in GiB.</li>
+</ul>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../run/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Running a reproduction">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Running a reproduction
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../clutter_removal/" class="md-footer__link md-footer__link--next" aria-label="Next: Clutter removal in simulation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Clutter removal in simulation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 The GraspPanda Contributors
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.footer", "navigation.top", "navigation.tracking", "toc.follow", "search.suggest", "search.highlight", "content.tabs.link", "content.tooltips", "content.code.copy", "content.code.annotate", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,3730 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An open-source toolbox and benchmark for robotic grasping">
+      
+      
+      
+        <link rel="canonical" href="https://dr-scv.github.io/GraspPanda/reproductions/dexterous/">
+      
+      
+        <link rel="prev" href="../suction/">
+      
+      
+        <link rel="next" href="../planar_language/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Dexterous grasping - GraspPanda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GraspPanda">
+  <meta property="og:title" content="Dexterous grasping · GraspPanda">
+  <meta property="og:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta property="og:url" content="https://dr-scv.github.io/GraspPanda/reproductions/dexterous/">
+  <meta property="og:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dexterous grasping · GraspPanda">
+  <meta name="twitter:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dexterous-grasping" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GraspPanda" class="md-header__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GraspPanda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Dexterous grasping
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../methods/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Library methods
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reproductions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../benchmarks/graspnet1b/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../slots/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guides/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../explorer/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Explorer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../components/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GraspPanda" class="md-nav__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    GraspPanda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../get_started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/run_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference with released weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/swap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing a component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../methods/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library methods
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Library methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/graspnet_baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/gsnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GSNet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/scale_balanced_grasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale-Balanced-Grasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/economicgrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EconomicGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/finegrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FineGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/hggd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HGGD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproductions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reproductions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a reproduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parallel_jaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel-jaw grasp detection in clutter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clutter_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clutter removal in simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grasp_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-level grasp generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../suction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suction grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dexterous grasping
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dexterous grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cadgrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CADGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dexgraspnet2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DexGraspNet 2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dgs-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DGS-Net
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tro-grasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T(R,O) Grasp++
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../planar_language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planar and language-conditioned grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../depth_restoration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Depth restoration for transparent objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/graspnet1b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-1Billion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model zoo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo_backbones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encoder verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component combinations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component combinations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/measured_combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/learns_like_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/trained_swaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/swapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composition rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../slots/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene encoders
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scene encoders
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_point/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point-based networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_sparse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse-voxel networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers and sequence models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/image_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image encoders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    View
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/grouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/head_loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heads and assigners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Losses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/post/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/recipe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training recipe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../user_guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/cross_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-dataset evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/add_component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explorer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registered classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/data_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/data_loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced_guides/operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators and backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#cadgrasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CADGrasp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dexgraspnet2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DexGraspNet 2.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dgs-net" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DGS-Net
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tro-grasp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        T(R,O) Grasp++
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+  
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Reproductions
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+  
+    <a href="https://github.com/Dr-SCV/GraspPanda/edit/main/docs/reproductions/dexterous.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<!-- Generated by tools/make_reproduction_pages.py from reproductions/dexterous/*/results.json.
+     Do not edit by hand. -->
+
+<h1 id="dexterous-grasping">Dexterous grasping<a class="headerlink" href="#dexterous-grasping" title="Permanent link">&para;</a></h1>
+<p>Methods that predict grasps for multi-fingered hands from an observation of a scene or an object. The metric is the success rate (%) of a lift test in a physics simulator. Scenes, hands and simulator follow each paper, for example the DexGraspNet 2.0 benchmark in Isaac Gym.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Venue</th>
+<th>Weights</th>
+<th>Headline metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#cadgrasp">CADGrasp, GraspNet-1Billion objects</a></td>
+<td><span class="gp-nowrap">NeurIPS 2025</span></td>
+<td>retrained</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--warn">pending</span></td>
+</tr>
+<tr>
+<td><a href="#cadgrasp">CADGrasp, ShapeNet objects</a></td>
+<td><span class="gp-nowrap">NeurIPS 2025</span></td>
+<td>retrained</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#dexgraspnet2">DexGraspNet 2.0, GraspNet-1Billion objects</a></td>
+<td><span class="gp-nowrap">CoRL 2024</span></td>
+<td>released</td>
+<td>GraspNet-1Billion objects, Dense, success rate (%)</td>
+<td style="text-align: right;">90.6</td>
+<td style="text-align: right;">87.7</td>
+</tr>
+<tr>
+<td><a href="#dexgraspnet2">DexGraspNet 2.0, ShapeNet objects</a></td>
+<td><span class="gp-nowrap">CoRL 2024</span></td>
+<td>released</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#dgs-net">DGS-Net</a></td>
+<td><span class="gp-nowrap">T-ASE 2026</span></td>
+<td>released</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><span class="gp-chip gp-chip--muted">unavailable</span></td>
+</tr>
+<tr>
+<td><a href="#tro-grasp">T(R,O) Grasp++, eight-hand weights</a></td>
+<td><span class="gp-nowrap">CoRL 2026</span></td>
+<td>released</td>
+<td>mean of the eight hands, success rate (%)</td>
+<td style="text-align: right;">87.96</td>
+<td style="text-align: right;">85.83</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Column definitions: <a href="../#table-columns">Table columns</a></li>
+<li>Scripts: <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous"><code class="gp-nowrap">reproductions/dexterous</code></a></li>
+<li>Requirements and commands: <a href="../run/">Running a reproduction</a></li>
+</ul>
+<h2 id="cadgrasp">CADGrasp<a class="headerlink" href="#cadgrasp" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2601.15039">CADGrasp: Learning Contact and Collision Aware General Dexterous Grasping in Cluttered Scenes</a> (NeurIPS 2025) · <a href="https://github.com/matthewmzy/CADGrasp">matthewmzy/CADGrasp</a> at <code class="gp-nowrap">ce234ac</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/cadgrasp/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/cadgrasp"><code class="gp-nowrap">reproductions/dexterous/cadgrasp</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>CADGrasp, GraspNet-1Billion objects</strong></p>
+<ul>
+<li>Weights: retrained</li>
+<li>Benchmark: DexGraspNet 2.0 benchmark, 1/1000 of the training grasps, GraspNet-1Billion objects, Dense, Random and Loose test scenes, Isaac Gym lift test</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 1 of the paper, 1/1000 setting</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraspNet-1Billion objects, Dense</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">86.5</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>GraspNet-1Billion objects, Random</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">85.5</td>
+<td style="text-align: right;">pending</td>
+</tr>
+<tr>
+<td>GraspNet-1Billion objects, Loose</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">80.1</td>
+<td style="text-align: right;">pending</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CADGrasp, ShapeNet objects</strong></p>
+<ul>
+<li>Weights: retrained</li>
+<li>Benchmark: DexGraspNet 2.0 benchmark, 1/1000 of the training grasps, ShapeNet objects, ACRONYM Dense, Random and Loose test scenes, Isaac Gym lift test</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 1 of the paper, 1/1000 setting</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ShapeNet objects, Dense</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">79.3</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>ShapeNet objects, Random</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">77.7</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>ShapeNet objects, Loose</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">75.7</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires the surface_points_1000.npy files of the ACRONYM objects, which the DexGraspNet 2.0 dataset does not include.</p>
+<p>GPU: RTX 3090 · peak GPU memory: 19.4 GB · run time: 1.70 s per 64-sample training step on one GPU; 130 epochs are 101,530 optimizer steps of 512 samples (view filter on), an estimated 4, 8 or 16 days on 4, 2 or 1 GPUs</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>cadgrasp/baseline/network/graspness_sample.py comes from the dev branch of the official repository at c556d46, with its imports renamed from src. to cadgrasp.baseline. The file is identical to src/network/graspness_sample.py of DexGraspNet 2.0 at 26ecd76. The main branch at ce234ac does not contain it.</li>
+<li>train.py resumes from recent/last.ckpt, the file that its checkpoint callback writes (code.patch; released: last.ckpt in the results folder).</li>
+<li>Optimizer step of 512 samples from c GPUs x k accumulated batches of 64 samples, c x k = 8 (code.patch; train.sh: 8 GPUs x 64 samples). The loss of a batch is divided by the number of batches in its group, which is smaller than k for the last group of an epoch. Random draws differ from an 8-GPU run.</li>
+<li>View filter on (use_view_filter=True). Each item uses 16 of the IBS visible from its camera view. Trainer default: off. train.sh: not set. The training set has 24,972 items with the filter and 25,088 without.</li>
+<li>The optional Isaac Gym success filter of the training grasps (README Step 3.2 (1)) is not applied. All grasps count as successful.</li>
+<li>FPS of the training grasps runs in NCPU CPU processes (--num_workers, default 16; README command: one process on the GPU).</li>
+<li>130 epochs (paper, App. A.1), 4 items x 16 IBS = 64 samples per GPU and learning rate 6e-5 (train.sh). README command: --batch_size 64 --training_epoch 200000.</li>
+<li>Environment of DexGraspNet 2.0 with torch 2.0.1+cu117, pytorch3d 0.7.4 and NVIDIA MinkowskiEngine 02fc608 built with CUDA 11.8. README: torch for CUDA 12.1, pytorch3d from conda or its stable branch, and the MinkowskiEngine fork at 6255974.</li>
+<li>Headless Isaac Gym simulation without a graphics device (code.patch; released: the index of the compute device). ISAACGYM_GRAPHICS_DEVICE=&lt;id&gt; sets a graphics device.</li>
+<li>code.patch also adds an mmap read of the sampled rows of each IBS file, a --num_workers option, a checkpoint at optimizer step 300 (sanity_step300.ckpt), the STOP file and the check of the training-set size.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The IBS diffusion model has no released weights. The grasp-point network of the 1/1000 setting (SCALING_GRASP_OURS_1000) is part of the released DexGraspNet 2.0 weights.</li>
+<li>The setup stage copies SCALING_GRASP_OURS_1000 (trained on 1/1000 of the grasps), the checkpoint that experiment_bashes/main_result.sh loads. README Step 2 copies the checkpoint OURS (trained on all grasps).</li>
+<li>Scenes 0-99 hold 5,982,372 training grasps, 413,435 after FPS.</li>
+<li>At ce234ac the launchers of README Steps 5 and 6 (predict_dexterous_all_cates.py, evaluate_dexterous_all_cates.py) call src/eval/predict_dexterous_all.py and src/eval/evaluate_dexterous_all.py. The repository holds these scripts under src/cadgrasp/baseline/eval/. The predict and isaac stages of run.sh exit with status 2.</li>
+<li>The train stage writes its checkpoints to weights/LASDiffusion/LEAP_dif/ in the work folder. predict_dexterous.py reads the IBS model from thirdparty/LASDiffusion/results/LEAP_dif/recent/last.ckpt unless --las_ckpt is set.</li>
+<li>The evaluation of ShapeNet objects reads data/acronym/meshes/pc/&lt;object&gt;/surface_points_1000.npy (src/cadgrasp/baseline/eval/evaluate_dexterous.py). The DexGraspNet 2.0 dataset contains no such file (issue #9 of PKU-EPIC/DexGraspNet2) and does not contain scene_random_42 (issue #12).</li>
+<li>The repository has no license file. Its README and pyproject.toml state MIT. The LASDiffusion submodule (matthewmzy/LASDiffusion at 8d1c278), which code.patch also modifies, has no license file.</li>
+</ul>
+</details>
+<h2 id="dexgraspnet2">DexGraspNet 2.0<a class="headerlink" href="#dexgraspnet2" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2410.23004">DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes</a> (CoRL 2024) · <a href="https://github.com/PKU-EPIC/DexGraspNet2">PKU-EPIC/DexGraspNet2</a> at <code class="gp-nowrap">26ecd76</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/dexgraspnet2/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/dexgraspnet2"><code>reproductions/dexterous/dexgraspnet2</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>DexGraspNet 2.0, GraspNet-1Billion objects</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0">released</a></li>
+<li>Benchmark: DexGraspNet 2.0 benchmark, GraspNet-1Billion objects, Dense, Random and Loose test scenes, Isaac Gym lift test of the top-scored grasp per view</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 1 of the paper</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GraspNet-1Billion objects, Dense</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">90.6</td>
+<td style="text-align: right;">87.7</td>
+</tr>
+<tr>
+<td>GraspNet-1Billion objects, Random</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">83.7</td>
+<td style="text-align: right;">77.2</td>
+</tr>
+<tr>
+<td>GraspNet-1Billion objects, Loose</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">73.2</td>
+<td style="text-align: right;">65.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DexGraspNet 2.0, ShapeNet objects</strong></p>
+<ul>
+<li>Weights: <a href="https://huggingface.co/datasets/lhrlhr/DexGraspNet2.0">released</a></li>
+<li>Benchmark: DexGraspNet 2.0 benchmark, ShapeNet objects, ACRONYM Dense, Random and Loose test scenes, Isaac Gym lift test of the top-scored grasp per view</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 1 of the paper</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ShapeNet objects, Dense</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">81.0</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>ShapeNet objects, Random</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">85.4</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>ShapeNet objects, Loose</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">74.2</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires the surface_points_1000.npy files of the ACRONYM objects, which the DexGraspNet 2.0 dataset does not include.</p>
+<p>GPU: RTX 3090 · run time: prediction 4.6 min per scene on average (3.0 to 6.5 min), Isaac Gym test about 50 s per scene with two evaluator processes</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Headless Isaac Gym simulation without a graphics device (released: the index of the compute device). code.patch changes src/utils/simulator/isaacgym_simulator.py.</li>
+<li>pytorch3d 0.7.4 (README: 0.7.5).</li>
+<li>MinkowskiEngine 0.5.4 built with CUDA 11.8 against torch 2.0.1+cu117 (README: CUDA 11.7).</li>
+<li>numpy 1.23.5 (README: 1.23.0).</li>
+<li>diffusers 0.27.2 (README: default branch of the diffusers repository).</li>
+<li>TorchSDF at 3f3f83d and torchprimitivesdf at c65aae4 (README: default branches).</li>
+<li>The README step 'compute edges' (src/preprocess/compute_edges.py --dataset graspnet) is not run for the GraspNet-1Billion test scenes. The network input is computed from the realsense/edge_gt maps of the released scenes (256 per scene).</li>
+<li>The predict stage calls src/eval/predict_dexterous.py once per scene (--scene_num 1) on the GPU in CUDA_VISIBLE_DEVICES, with the other arguments of predict_dexterous_all.py. That launcher gives each process 6 (Dense) or 12 (Random, Loose) scenes, by default two processes on each of eight GPUs. predict_dexterous.py seeds once per process, and the random draws differ from those of the launcher.</li>
+<li>The Dense, Random and Loose success rates average over 90, 177 and 172 scenes (paper, App. C.4, Table 10: 90, 180 and 180). 11 test scenes have no network input.</li>
+<li>The ACRONYM test scenes of the dataset contain 89 of the 90 Random scenes of the paper.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>11 of the 450 GraspNet-1Billion test scenes have no network input: 8 Loose scenes (0235, 0240, 0246, 0309, 0346, 0347, 0362, 0364) and 3 Random scenes (9540, 9745, 9760). Their object masks (realsense/label_gt) are empty in some views, and src/preprocess/compute_network_input.py stops at the first such view with 'ValueError: zero-size array to reduction operation minimum which has no identity'. predict_dexterous.py skips these scenes, and print_dexterous_results.py averages over the scenes with results.</li>
+<li>The evaluation of ShapeNet objects reads data/acronym/meshes/pc/&lt;object&gt;/surface_points_1000.npy for its collision check. acronym.tar.gz contains the object meshes under acronym/meshes/models and no such file (issue #9 of PKU-EPIC/DexGraspNet2).</li>
+<li>scene_random_42 of the ACRONYM test scenes is not part of the dataset (issue #12 of PKU-EPIC/DexGraspNet2).</li>
+<li>The repository has no license file. Its README states: 'This work and the dataset are licensed under CC BY-NC 4.0.'.</li>
+</ul>
+</details>
+<h2 id="dgs-net">DGS-Net<a class="headerlink" href="#dgs-net" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2603.15410">DGS-Net: Learning Dexterous Grasps from Single-View Point Clouds via a Multi-Object Scene Dataset</a> (T-ASE 2026) · <a href="https://github.com/4taotao8/DGS-Net">4taotao8/DGS-Net</a> at <code class="gp-nowrap">14b497c</code> · MIT · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/dgs-net"><code class="gp-nowrap">reproductions/dexterous/dgs-net</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>DGS-Net</strong></p>
+<ul>
+<li>Weights: <a href="https://github.com/4taotao8/DGS-Net/blob/14b497ca7b28fd39d2100e986f3c3531d88099d2/checkpoints/dgs_net_best.pth">released</a></li>
+<li>Benchmark: closed-loop grasping in simulated clutter, 240 test scenes of 10 objects</li>
+<li>Reported values: Table IV of the paper (arXiv v2)</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 objects per scene</td>
+<td>SR (%)</td>
+<td style="text-align: right;">79.80</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+<tr>
+<td>10 objects per scene</td>
+<td>CR (%)</td>
+<td style="text-align: right;">87.24</td>
+<td style="text-align: right;">unavailable</td>
+</tr>
+</tbody>
+</table>
+<p>Requires the closed-loop evaluation script and the 240 test scenes of the paper, which are not released.</p>
+<p>GPU: RTX 3090 · peak GPU memory: 1.7 GB · run time: 6 min for the README example and the 256 views of validation scene 200</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>torch 2.1.0+cu121 and spconv-cu120 (README: torch 2.0.1+cu117 and spconv-cu117 2.3.6).</li>
+<li>timm 1.0.15 (requirements.txt: 0.9.12).</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The benchmark of Table IV has 240 test scenes of 10 objects, generated with the simulator of the paper. Each trial takes one random view on a hemisphere of radius 1 m and executes the top-scored grasp with its pre-grasp and final joint values. A grasp succeeds if the object is lifted by at least 10 cm.</li>
+<li>SR is the grasp success rate and CR the scene clearance rate. An object is removed after a successful grasp or after 3 failures.</li>
+<li>The repository at 14b497c contains inference, training and the PyBullet data-generation simulator (simulation_data/). The closed-loop evaluation script and the list of test scenes are not released.</li>
+<li>arXiv v1 reports this experiment as Table III, with different values for 10 objects.</li>
+<li>Reference output of the infer stage: 126 grasps after NMS on the README example, and 232.99 grasps per view on average over the 256 views of validation scene 200 (1.16 s per view, model loading included).</li>
+</ul>
+</details>
+<h2 id="tro-grasp">T(R,O) Grasp++<a class="headerlink" href="#tro-grasp" title="Permanent link">&para;</a></h2>
+<p><a href="https://arxiv.org/abs/2610.25410">T(R,O) Grasp++: Cross-Embodiment Dexterous Grasping in Cluttered Environments at Scale</a> (CoRL 2026) · <a href="https://github.com/Barrybarry-Smith/TROGraspV2">Barrybarry-Smith/TROGraspV2</a> at <code class="gp-nowrap">449db5a</code> · no license file · <a href="https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/tro-grasp/code.patch"><code class="gp-nowrap">code.patch</code></a> · <a href="https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/tro-grasp"><code class="gp-nowrap">reproductions/dexterous/tro-grasp</code></a></p>
+<details class="note">
+<summary>Results</summary>
+<p><strong>T(R,O) Grasp++, eight-hand weights</strong></p>
+<ul>
+<li>Weights: <a href="https://drive.google.com/file/d/1mLTmTMilaS5hLyWo5OskxEn9P96CAVko">released</a></li>
+<li>Benchmark: T(R,O) Grasp++ benchmark, validation scenes (TRO-val-dataset) of eight hands, Isaac Gym lift test and collision check against the scene point cloud</li>
+<li>Evaluator: official implementation</li>
+<li>Reported values: Table 2 of the paper</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Metric</th>
+<th style="text-align: right;">Reported</th>
+<th style="text-align: right;">Measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Allegro</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">88.79</td>
+<td style="text-align: right;">87.53</td>
+</tr>
+<tr>
+<td>Ability</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">88.28</td>
+<td style="text-align: right;">81.92</td>
+</tr>
+<tr>
+<td>Barrett</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">87.24</td>
+<td style="text-align: right;">81.69</td>
+</tr>
+<tr>
+<td>DClaw</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">89.11</td>
+<td style="text-align: right;">86.47</td>
+</tr>
+<tr>
+<td>LEAP</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">85.93</td>
+<td style="text-align: right;">84.63</td>
+</tr>
+<tr>
+<td>Schunk</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">90.39</td>
+<td style="text-align: right;">91.35</td>
+</tr>
+<tr>
+<td>Shadow</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">87.87</td>
+<td style="text-align: right;">87.71</td>
+</tr>
+<tr>
+<td>XHand</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">86.03</td>
+<td style="text-align: right;">85.32</td>
+</tr>
+<tr>
+<td>mean of the eight hands</td>
+<td>Success rate (%)</td>
+<td style="text-align: right;">87.96</td>
+<td style="text-align: right;">85.83</td>
+</tr>
+</tbody>
+</table>
+<p>GPU: RTX 3090 · peak GPU memory: 4.7 GB · run time: inference 2.5 to 5.1 h per hand, about 31 h for the eight hands; conversion 46 min on CPU; Isaac Gym test and collision check 3.5 h for the eight hands</p>
+</details>
+<details class="note">
+<summary>Differences from the paper</summary>
+<ul>
+<li>Headless Isaac Gym simulation without a graphics device (released: the index of the compute device). code.patch changes both create_sim calls of validation/validation/isaac_validator_lift.py.</li>
+<li>val_lift.py runs its eight tasks in sequence on the GPU in CUDA_VISIBLE_DEVICES (code.patch; released: eight tasks on eight GPUs).</li>
+<li>Inference batch of 1 object file (config: 10) and 4 data-loader workers (config: 16).</li>
+<li>Data paths, experiment paths, steps and hand lists are read from environment variables (code.patch; released: set in the script code).</li>
+<li>jax 0.6.2, jaxlib 0.6.2, jaxlie 1.5.0 and jaxls at 50a58be (pyroki: jax 0.4.0 or newer, jaxls at its default branch).</li>
+<li>Ability is evaluated on the 4,000 released scenes of 200 object files (paper, Sec. 5.2: 20,000 test scenes per hand). The mean weights the eight hands equally, as in Table 2.</li>
+<li>The 740 scenes of the 37 object files that validation/convert_before_eval.py skips are excluded from the success rates, as in collision_check.py. With these scenes counted as failures, the mean of the eight hands is 85.43%.</li>
+</ul>
+</details>
+<details class="note">
+<summary>Notes</summary>
+<ul>
+<li>The evaluated scenes are the validation set of the dataset (TRO-val-dataset). Each hand except Ability has 1,000 object files of 20 scenes (20,000 scenes). The eight hands have 5,938 objects in total, the number of unseen test objects in the paper (Sec. 3.1).</li>
+<li>validation/convert_before_eval.py skips 37 object files (740 scenes) whose mesh simplification fails: 2 Allegro, 7 Barrett, 3 DClaw, 7 LEAP, 3 Schunk, 2 Shadow and 13 XHand files.</li>
+<li>The Isaac Gym lift test is not deterministic. On 480 scenes (24 object files, 3 per hand), the mean lift success rate of two runs is 89.58% and 89.17%.</li>
+<li>The repository has no license file, and its README states no license.</li>
+</ul>
+</details>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../suction/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Suction grasping">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Suction grasping
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../planar_language/" class="md-footer__link md-footer__link--next" aria-label="Next: Planar and language-conditioned grasping">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Planar and language-conditioned grasping
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 The GraspPanda Contributors
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.footer", "navigation.top", "navigation.tracking", "toc.follow", "search.suggest", "search.highlight", "content.tabs.link", "content.tooltips", "content.code.copy", "content.code.annotate", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

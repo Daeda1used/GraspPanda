@@ -1,0 +1,4956 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An open-source toolbox and benchmark for robotic grasping">
+      
+      
+      
+        <link rel="canonical" href="https://dr-scv.github.io/GraspPanda/advanced_guides/swapping/">
+      
+      
+        <link rel="prev" href="../trained_swaps/">
+      
+      
+        <link rel="next" href="../../slots/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Composition rules - GraspPanda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GraspPanda">
+  <meta property="og:title" content="Composition rules · GraspPanda">
+  <meta property="og:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta property="og:url" content="https://dr-scv.github.io/GraspPanda/advanced_guides/swapping/">
+  <meta property="og:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Composition rules · GraspPanda">
+  <meta name="twitter:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#composition-rules" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="GraspPanda" class="md-header__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GraspPanda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Composition rules
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../methods/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Library methods
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reproductions/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reproductions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../benchmarks/graspnet1b/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../slots/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user_guides/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../explorer/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Explorer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../components/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="GraspPanda" class="md-nav__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="logo">
+
+    </a>
+    GraspPanda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../get_started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/run_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference with released weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/swap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing a component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../methods/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library methods
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Library methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/graspnet_baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/gsnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GSNet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/scale_balanced_grasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale-Balanced-Grasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/economicgrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EconomicGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/finegrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FineGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/hggd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HGGD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reproductions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproductions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reproductions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a reproduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/parallel_jaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel-jaw grasp detection in clutter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/clutter_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clutter removal in simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/grasp_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-level grasp generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/suction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suction grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/dexterous/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dexterous grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/planar_language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planar and language-conditioned grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reproductions/depth_restoration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Depth restoration for transparent objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/graspnet1b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-1Billion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model zoo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../model_zoo_backbones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encoder verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component combinations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component combinations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../measured_combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../learns_like_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trained_swaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composition rules
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composition rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checked-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checked attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refusal-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusal kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encoders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoders
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Encoders">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adapters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encoder-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoder defaults
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stage-pairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage pairs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-legal-set-of-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal stage sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unchecked-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unchecked settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composed-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Composed configs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a component
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../slots/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene encoders
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scene encoders
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_point/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point-based networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_sparse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse-voxel networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/scene_encoders_transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers and sequence models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/image_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image encoders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    View
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/grouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/head_loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heads and assigners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Losses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/post/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../slots/recipe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training recipe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../user_guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/cross_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-dataset evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_guides/combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../add_component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../explorer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registered classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data_loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators and backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checked-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checked attributes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#refusal-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Refusal kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encoders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoders
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Encoders">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#adapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adapters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#encoder-defaults" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoder defaults
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stage-pairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stage pairs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-legal-set-of-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal stage sets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unchecked-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unchecked settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#composed-configs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Composed configs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-coverage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test coverage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-component" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a component
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../benchmarks/graspnet1b/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Benchmarks
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../evidence/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Component combinations
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Dr-SCV/GraspPanda/edit/main/docs/advanced_guides/swapping.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="composition-rules">Composition rules<a class="headerlink" href="#composition-rules" title="Permanent link">&para;</a></h1>
+<p><span class="gp-chip">Seed-based methods</span></p>
+<p>The contract rules state which stages of a seed-based detector can be combined.
+GraspNet-baseline, GSNet, Scale-Balanced-Grasp, EconomicGrasp and FineGrasp share the stages
+scene encoder, seed proposal, view, assigner, grouper and head bundle. HGGD has stages of its
+own and one slot, the <a href="../../slots/image_encoders/">image encoder</a>.</p>
+<p>The config check applies the rules to every config before a model is built.
+<code>grasppanda compose</code> applies them to a request and inserts the settings that resolve a
+<code class="gp-nowrap">fixed-by-compose</code> refusal (<a href="../../user_guides/combinations/">Config composition</a>). The tables
+of this page are generated from the rules by <code class="gp-nowrap">tools/make_component_docs.py</code>.</p>
+<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>grasppanda<span class="w"> </span>compose<span class="w"> </span>graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--set<span class="w"> </span><span class="nv">backbone</span><span class="o">=</span>ptv3<span class="w"> </span>-o<span class="w"> </span>baseline_ptv3.yaml
+grasppanda<span class="w"> </span>print-config<span class="w"> </span>baseline_ptv3.yaml<span class="w"> </span>--check
+</code></pre></div>
+<p><code class="gp-nowrap">compose</code> wraps PTv3 in <code class="gp-nowrap">FurthestPointSubsample</code>, because the proposal of GraspNet-baseline
+reads features on a subsample. The same encoder set by hand without the adapter fails the
+config check.</p>
+<details class="example">
+<summary>Config check of the encoder without the adapter</summary>
+<div class="highlight"><pre><span></span><code>$ grasppanda print-config \
+      graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --check \
+      --opts "model.backbone={type: PTv3, in_channels: 3, grid_size: 0.005}"
+✗ 1 config problem in configs/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e.yaml
+
+  model
+    SubsampledSeeds requires 'subsampled' scene features, but PTv3 returns 'dense' ones (one
+    feature per scene point). Choose a proposal that selects seeds from dense features
+    (GraspnessFPS, SampledSeeds, ScoredSeeds), or wrap the backbone in the explicit adapter
+    `{type: FurthestPointSubsample, backbone: {...}}`, which keeps the features of a
+    furthest-point subsample.
+    set in: configs/_base_/models/graspnet_baseline.yaml
+</code></pre></div>
+<p>A config file with the same encoder under EconomicGrasp passes the check:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">_base_</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">../economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml</span><span class="p p-Indicator">]</span>
+<span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">backbone</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="nv">PTv3</span><span class="p p-Indicator">,</span><span class="nt"> in_channels</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">,</span><span class="nt"> grid_size</span><span class="p">:</span><span class="w"> </span><span class="nv">0.005</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p>A node with another <code class="gp-nowrap">type</code> replaces the inherited node and drops its options.</p>
+</details>
+<h2 id="checked-attributes">Checked attributes<a class="headerlink" href="#checked-attributes" title="Permanent link">&para;</a></h2>
+<p>Each stage class declares its contract as class attributes
+(<a href="../../components/">Registered classes</a>). The rules compare the attributes with the
+constructor defaults resolved. The result is the same under every seed-based detector type,
+for a config file and for <code class="gp-nowrap">DETECTORS.build(...)</code> in Python.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Compares</th>
+<th>Kind of refusal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feature location</td>
+<td><code class="gp-nowrap">backbone.output</code> with <code class="gp-nowrap">proposal.requires</code></td>
+<td><code class="gp-nowrap">fixed-by-compose</code></td>
+</tr>
+<tr>
+<td>Feature axes</td>
+<td><code class="gp-nowrap">grouper.out_axes</code> with <code class="gp-nowrap">head.in_axes</code></td>
+<td><code class="gp-nowrap">fixed-by-compose</code>. <code class="gp-nowrap">structural</code> for an axis adapter under a head bundle with other axes. <code class="gp-nowrap">not-implemented</code> for a <code class="gp-nowrap">scene</code>-support crop without a depth axis under a head bundle with one.</td>
+</tr>
+<tr>
+<td>Label set</td>
+<td><code class="gp-nowrap">assigner.label_format</code> with <code class="gp-nowrap">head.label_format</code> and <code class="gp-nowrap">view.label_formats</code></td>
+<td><code class="gp-nowrap">structural</code></td>
+</tr>
+<tr>
+<td>Matched-label fields</td>
+<td><code class="gp-nowrap">view.needs_matched</code> and <code class="gp-nowrap">head.needs_matched</code> with <code class="gp-nowrap">assigner.optional_outputs</code></td>
+<td><code class="gp-nowrap">fixed-by-compose</code>. <code class="gp-nowrap">structural</code> for an assigner that does not return the field.</td>
+</tr>
+<tr>
+<td>Seed scores</td>
+<td><code class="gp-nowrap">seed_scores</code> of proposal and view with <code class="gp-nowrap">head.required_seed_scores</code></td>
+<td><code class="gp-nowrap">fixed-by-compose</code> for a stage with an option that drops the score, <code class="gp-nowrap">structural</code> otherwise</td>
+</tr>
+<tr>
+<td>Seed width</td>
+<td>output width of the encoder with <code class="gp-nowrap">grouper.required_seed_channels</code></td>
+<td><code class="gp-nowrap">fixed-by-compose</code> for a grouper with a projected variant, <code class="gp-nowrap">not-a-combination</code> otherwise</td>
+</tr>
+<tr>
+<td>Depth bins</td>
+<td><code class="gp-nowrap">len(grouper.hmax)</code> or <code class="gp-nowrap">grouper.num_depth</code> with <code class="gp-nowrap">head.num_depth</code></td>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+</tr>
+<tr>
+<td>Score definition</td>
+<td><code class="gp-nowrap">score_target</code> and <code class="gp-nowrap">max_friction</code> of view and head bundle</td>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+</tr>
+<tr>
+<td>Angle bins</td>
+<td><code class="gp-nowrap">view.num_angle</code> with <code class="gp-nowrap">head.num_angle</code></td>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+</tr>
+<tr>
+<td>Seed count</td>
+<td><code class="gp-nowrap">proposal.num_seeds</code> with the points per cloud of the encoder, for a proposal with <code class="gp-nowrap">seeds_from_backbone</code></td>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+</tr>
+<tr>
+<td>Option range</td>
+<td><code class="gp-nowrap">option_problems</code> of each stage</td>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+</tr>
+<tr>
+<td>Loss terms</td>
+<td><code class="gp-nowrap">loss_terms</code> of a stage with <code class="gp-nowrap">accepts</code> of its loss</td>
+<td><code class="gp-nowrap">structural</code></td>
+</tr>
+<tr>
+<td>Seed weights</td>
+<td><code>assigner.optional_outputs["weight"]</code> with <code class="gp-nowrap">applies_seed_weights</code> of view and head bundle</td>
+<td>No refusal. A warning in the report of <code>grasppanda compose</code> and when the model is built.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="refusal-kinds">Refusal kinds<a class="headerlink" href="#refusal-kinds" title="Permanent link">&para;</a></h2>
+<p>The config check and <code>grasppanda compose</code> print the kind of each refusal in brackets. The
+documentation pages and the <a href="../../explorer/">explorer</a> print the label.</p>
+<!-- generated:refusals:begin -->
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Label</th>
+<th>Meaning</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">structural</code></td>
+<td>incompatible by design</td>
+<td>The components do not work together with any options.</td>
+<td>Select another component for one of the two slots.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">not-implemented</code></td>
+<td>not supported</td>
+<td>No registered component joins the two stages.</td>
+<td>Select another component for one of the two slots.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">fixed-by-compose</code></td>
+<td>requires a setting that compose adds</td>
+<td>An adapter or an option that the config does not contain resolves the refusal.</td>
+<td>Compose the config with <code>grasppanda compose</code>, or add the adapter or option that the message names.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">not-a-combination</code></td>
+<td>requires the settings of a preset</td>
+<td>Two options of the config disagree, or an option is missing.</td>
+<td>Set the option that the message names, or select the preset of the component.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">policy</code></td>
+<td>requires consent</td>
+<td>The component runs model code from a hub repository.</td>
+<td>Set <code>accept_remote_code: true</code> in the node of the component.</td>
+</tr>
+</tbody>
+</table>
+<!-- generated:refusals:end -->
+
+<p>The settings that <code>grasppanda compose</code> inserts are listed in
+<a href="../../user_guides/combinations/#inserted-settings">Config composition</a>. The <code class="gp-nowrap">--json</code> report of
+<code class="gp-nowrap">compose</code> lists the kinds in <code class="gp-nowrap">refusal_kinds</code>.</p>
+<h2 id="encoders">Encoders<a class="headerlink" href="#encoders" title="Permanent link">&para;</a></h2>
+<!-- generated:encoders:begin -->
+<p>The registry holds 29 scene encoders besides adapters and wrappers: 23 return <code class="gp-nowrap">dense</code> features, 6 return <code class="gp-nowrap">subsampled</code> features. The rules accept each encoder under each seed-based method, alone or inside the adapter that <code>grasppanda compose</code> inserts.</p>
+<details class="note">
+<summary>Scene encoders under each method</summary>
+<div data-search-exclude markdown>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th><code class="gp-nowrap">output</code></th>
+<th>Width</th>
+<th>Status</th>
+<th>Extras</th>
+<th>GraspNet-baseline</th>
+<th>GSNet</th>
+<th>Scale-Balanced-Grasp</th>
+<th>EconomicGrasp</th>
+<th>FineGrasp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">ASSANet</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>64</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DGCNN</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>256 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DeLA</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>256</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>72</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">MinkUNet</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>96 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>20 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OctFormer</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>168 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">bridge</code></td>
+<td><code class="gp-nowrap">ocnn</code></td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>64</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>1232</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>1386</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointMLP</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>128 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointMamba</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>384 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">bridge</code></td>
+<td><code class="gp-nowrap">mamba-ssm</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointMetaBase</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>32</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>32</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>256</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>—</td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>128</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2MSG</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>256</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2MSGDense</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>128</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Transformer</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>256</td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>—</td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointTransformerV1</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>32 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointTransformerV2</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>48 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointVector</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>32</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointViT</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>384 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PyGPointEncoder</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>256 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">bridge</code></td>
+<td><code class="gp-nowrap">torch_geometric</code></td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">RandLANet</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>32 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>20 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>512 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td><code class="gp-nowrap">spconv-cu118</code> (or another <code class="gp-nowrap">spconv-*</code> build)</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">Uni3D</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>once built (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">bridge</code></td>
+<td><code class="gp-nowrap">timm</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+<td>in <code class="gp-nowrap">FeaturePropagation</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">Volt</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>256 (<code class="gp-nowrap">out_channels</code>)</td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>—</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>in <code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>✓: the encoder output is the kind of features that the proposal of the method reads.</li>
+<li>in <code class="gp-nowrap">&lt;adapter&gt;</code>: the rules refuse the encoder alone and accept <code>{type: &lt;adapter&gt;, backbone: {type: &lt;encoder&gt;}}</code>.</li>
+<li>Width: the output channels with the constructor defaults (<code class="gp-nowrap">Backbone.output_channels</code>). <code class="gp-nowrap">(out_channels)</code> marks an encoder with an option of that name. <code>once built</code>: the width is known after the encoder is built.</li>
+<li>Status: the verification level (<a href="../../components/#status">Registered classes</a>).</li>
+<li><code class="gp-nowrap">DepthCylinderGroup</code> of Scale-Balanced-Grasp adds the seed features to its crop features and requires an encoder width of 256 channels. <code>grasppanda compose</code> sets <code class="gp-nowrap">out_channels</code> of the encoder or selects the projected variant of the grouper.</li>
+</ul>
+</details>
+<!-- generated:encoders:end -->
+
+<h3 id="adapters">Adapters<a class="headerlink" href="#adapters" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>Input</th>
+<th>Output</th>
+<th>Operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">FeaturePropagation</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td>Inverse-distance interpolation over the three nearest points of the subsample, then a shared MLP. The features of every scene point have the resolution of the subsample.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>Furthest point sampling of the scene coordinates. The seeds spread over the whole cloud, table included. With the sampling options of <code class="gp-nowrap">PointNet2</code>, it keeps the points of <code class="gp-nowrap">PointNet2</code> in the same order.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="encoder-defaults">Encoder defaults<a class="headerlink" href="#encoder-defaults" title="Permanent link">&para;</a></h3>
+<p>The constructor defaults of each encoder apply to a node <code>{type: &lt;encoder&gt;}</code> without further
+options.</p>
+<details class="note">
+<summary>Unit of length, receptive field and settings to tune</summary>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th>Unit of length</th>
+<th>Receptive field</th>
+<th>Seeds under its method</th>
+<th>Settings to tune</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">voxel_size</code>, 5 mm</td>
+<td>Four stride-2 stages. The coarsest voxel is 16 times the grid, 8 cm at 5 mm.</td>
+<td>1024 by <code class="gp-nowrap">GraspnessFPS</code> from predicted graspness</td>
+<td>None. Encoder of GSNet, EconomicGrasp and FineGrasp.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td><code class="gp-nowrap">grid_size</code>, default 2 cm</td>
+<td>The four stride-2 stages of <code class="gp-nowrap">SparseUNet14</code> with 2, 3, 4 and 6 residual blocks per level</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">grid_size</code>; <code class="gp-nowrap">out_channels</code> (default 20); <code class="gp-nowrap">in_channels</code> (default 6); learning rate</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td><code class="gp-nowrap">grid_size</code>, default 2 cm</td>
+<td>Four stride-2 poolings and attention over patches of 1024 serialized voxels</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">grid_size</code> (5 mm in the presets); <code class="gp-nowrap">enc_patch_size</code> and <code class="gp-nowrap">dec_patch_size</code> for small clouds; learning rate and schedule</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code>, <code class="gp-nowrap">PTv3Utonia</code></td>
+<td><code class="gp-nowrap">grid_size</code>, default 2 cm and 1 cm</td>
+<td>As <code class="gp-nowrap">PTv3</code>, encoder only. The dense features are the pooled stages copied back, without a learned decoder.</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">grid_size</code>; input channels and weights (see <a href="#unchecked-settings">Unchecked settings</a>)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">grid_size</code>, default 2 cm</td>
+<td>3×3×3 sparse convolutions in the three finest stages, attention in the two coarsest. At 5 mm a tabletop frame has fewer voxels in these stages than one patch of 1024.</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">grid_size</code>; <code class="gp-nowrap">in_channels</code> (default 6); <code class="gp-nowrap">drop_path</code> (0.3); output width 72</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td><code class="gp-nowrap">grid_size</code>, default 2 cm</td>
+<td>Four stride-2 stages of 3×3×3 sparse convolutions and adaptive pooling grids counted in cells (<code class="gp-nowrap">point_grid_size</code>). The 8 to 16 cells of the first stage are 0.32 to 0.64 m at 2 cm and 0.08 to 0.16 m at 5 mm.</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">grid_size</code>; <code class="gp-nowrap">point_grid_size</code>; <code class="gp-nowrap">out_channels</code> (default 20); <code class="gp-nowrap">in_channels</code> (default 9); learning rate</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code></td>
+<td><code class="gp-nowrap">radius</code>, default 0.1 m, doubled per stage</td>
+<td>Ball radii per stage, stride 4 per stage</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">radius</code> (0.04 m in the GraspNet-baseline layout); <code class="gp-nowrap">in_channels</code> (default 4)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code></td>
+<td><code class="gp-nowrap">radii</code>, default 0.1, 0.2, 0.4 and 0.8 m</td>
+<td>Ball radii and the points kept per level: 1024, 256, 64, 16</td>
+<td>as <code class="gp-nowrap">SparseUNet14</code></td>
+<td><code class="gp-nowrap">npoints</code>, <code class="gp-nowrap">radii</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code></td>
+<td><code class="gp-nowrap">radii</code>, 0.04, 0.1, 0.2 and 0.3 m</td>
+<td>Ball radii, 2048, 1024, 512 and 256 points</td>
+<td>The 1024 points of the second level, by furthest point sampling of the scene</td>
+<td>None. Encoder of GraspNet-baseline.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Transformer</code></td>
+<td><code class="gp-nowrap">radii</code>, 0.04 and 0.1 m</td>
+<td>Two levels, each with attention over the 16 nearest points</td>
+<td>as <code class="gp-nowrap">PointNet2</code></td>
+<td>None. Encoder of Scale-Balanced-Grasp.</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="stage-pairs">Stage pairs<a class="headerlink" href="#stage-pairs" title="Permanent link">&para;</a></h2>
+<p>Each table pairs two stages with their default options. <code class="gp-nowrap">✓</code>: the rules accept the pair.
+<code>✗ (n)</code>: the rules refuse the pair. Item n under the table holds the kind of the refusal and
+the first sentence of its message. <code>grasppanda compose</code> accepts a <code class="gp-nowrap">fixed-by-compose</code> pair and
+inserts the setting that the message names.</p>
+<!-- generated:pairs:begin -->
+<details class="note">
+<summary>Encoder output and proposal: 5 of 10 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>backbone ↓ · proposal →</th>
+<th><code class="gp-nowrap">GraspnessFPS</code></th>
+<th><code class="gp-nowrap">SampledSeeds</code></th>
+<th><code class="gp-nowrap">ScoredSeeds</code></th>
+<th><code>ScoredSeeds (select_by: graspness_only)</code></th>
+<th><code class="gp-nowrap">SubsampledSeeds</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">dense</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (1)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td>✗ (2)</td>
+<td>✗ (3)</td>
+<td>✗ (4)</td>
+<td>✗ (4)</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>[fixed-by-compose] SubsampledSeeds requires 'subsampled' scene features, but a dense encoder returns 'dense' ones (one feature per scene point).</li>
+<li>[fixed-by-compose] GraspnessFPS requires 'dense' scene features, but a subsampled encoder returns 'subsampled' ones (features on a sub-sampled point set).</li>
+<li>[fixed-by-compose] SampledSeeds requires 'dense' scene features, but a subsampled encoder returns 'subsampled' ones (features on a sub-sampled point set).</li>
+<li>[fixed-by-compose] ScoredSeeds requires 'dense' scene features, but a subsampled encoder returns 'subsampled' ones (features on a sub-sampled point set).</li>
+</ol>
+</details>
+<details class="note">
+<summary>Proposal and view stage: 2 of 40 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>proposal ↓ · view →</th>
+<th><code class="gp-nowrap">DirectionViewStage</code></th>
+<th><code class="gp-nowrap">HealpixViewStage</code></th>
+<th><code class="gp-nowrap">IcosphereViewStage</code></th>
+<th><code class="gp-nowrap">LatticeViewStage</code></th>
+<th><code class="gp-nowrap">ObjectnessViewStage</code></th>
+<th><code class="gp-nowrap">RomaRotationViewStage</code></th>
+<th><code class="gp-nowrap">TemplateViewStage</code></th>
+<th><code class="gp-nowrap">TwoVectorViewStage</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">GraspnessFPS</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (1)</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SampledSeeds</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">ScoredSeeds</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (2)</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>ScoredSeeds (select_by: graspness_only)</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SubsampledSeeds</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>[fixed-by-compose] GraspnessFPS and ObjectnessViewStage both predict and supervise the 'objectness' of a seed; a detector needs exactly one owner for it.</li>
+<li>[fixed-by-compose] ScoredSeeds and ObjectnessViewStage both predict and supervise the 'objectness' of a seed; a detector needs exactly one owner for it.</li>
+</ol>
+</details>
+<details class="note">
+<summary>View stage and assigner: 2 of 32 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>view ↓ · assigner →</th>
+<th><code class="gp-nowrap">CompactLabelAssigner</code></th>
+<th><code class="gp-nowrap">NearestLabelAssigner</code></th>
+<th><code>NearestLabelAssigner (supervise: object_seeds, view_widths: true)</code></th>
+<th><code class="gp-nowrap">ScaleBalancedAssigner</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">DirectionViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">HealpixViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">IcosphereViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LatticeViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">ObjectnessViewStage</code></td>
+<td>✗ (1)</td>
+<td>✗ (2)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">RomaRotationViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">TemplateViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">TwoVectorViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>[structural] ObjectnessViewStage computes its targets from 'dense' matched labels, but CompactLabelAssigner returns 'compact' ones.</li>
+<li>[fixed-by-compose] ObjectnessViewStage reads 'on_object' and 'view_width' of the matched labels, which NearestLabelAssigner returns only with <code>supervise: object_seeds</code> and <code>view_widths: true</code>.</li>
+</ol>
+</details>
+<details class="note">
+<summary>Assigner and head bundle: 6 of 16 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>assigner ↓ · head →</th>
+<th><code class="gp-nowrap">DecoupledGridHead</code></th>
+<th><code class="gp-nowrap">EconomicHead</code></th>
+<th><code class="gp-nowrap">OperationHead</code></th>
+<th><code class="gp-nowrap">SWADHead</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">CompactLabelAssigner</code></td>
+<td>✗ (1)</td>
+<td>✓</td>
+<td>✗ (2)</td>
+<td>✗ (3)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">NearestLabelAssigner</code></td>
+<td>✓</td>
+<td>✗ (4)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>NearestLabelAssigner (supervise: object_seeds, view_widths: true)</code></td>
+<td>✓</td>
+<td>✗ (4)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">ScaleBalancedAssigner</code></td>
+<td>✓</td>
+<td>✗ (5)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>[structural] CompactLabelAssigner returns 'compact' matched labels, but DecoupledGridHead is supervised with 'dense' ones.</li>
+<li>[structural] CompactLabelAssigner returns 'compact' matched labels, but OperationHead is supervised with 'dense' ones.</li>
+<li>[structural] CompactLabelAssigner returns 'compact' matched labels, but SWADHead is supervised with 'dense' ones.</li>
+<li>[structural] NearestLabelAssigner returns 'dense' matched labels, but EconomicHead is supervised with 'compact' ones.</li>
+<li>[structural] ScaleBalancedAssigner returns 'dense' matched labels, but EconomicHead is supervised with 'compact' ones.</li>
+</ol>
+</details>
+<details class="note">
+<summary>Grouper and head bundle: 22 of 56 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>grouper ↓ · head →</th>
+<th><code class="gp-nowrap">DecoupledGridHead</code></th>
+<th><code class="gp-nowrap">EconomicHead</code></th>
+<th><code class="gp-nowrap">OperationHead</code></th>
+<th><code class="gp-nowrap">SWADHead</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">CylinderGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (1)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">CylinderInteractionGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (2)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DepthCylinderGroup</code></td>
+<td>✗ (3)</td>
+<td>✗ (4)</td>
+<td>✓</td>
+<td>✗ (5)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DepthCylinderProjectionGroup</code></td>
+<td>✗ (6)</td>
+<td>✗ (7)</td>
+<td>✓</td>
+<td>✗ (8)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DepthEmbedGroup</code></td>
+<td>✗ (9)</td>
+<td>✗ (10)</td>
+<td>✓</td>
+<td>✗ (11)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DepthLocalGroup</code></td>
+<td>✗ (12)</td>
+<td>✗ (13)</td>
+<td>✓</td>
+<td>✗ (14)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">DepthPoolGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (15)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LocalGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (16)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">MultiRadiusGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (17)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">MultiScaleGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (18)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PyGConvGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (19)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">RoIAwareGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (20)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">RoIGridGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (21)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">VoxelSetAbstractionGroup</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ (22)</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>[fixed-by-compose] CylinderGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] CylinderInteractionGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderGroup emits features with axes ('seed', 'depth', 'channel'), but DecoupledGridHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderGroup emits features with axes ('seed', 'depth', 'channel'), but EconomicHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderGroup emits features with axes ('seed', 'depth', 'channel'), but SWADHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderProjectionGroup emits features with axes ('seed', 'depth', 'channel'), but DecoupledGridHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderProjectionGroup emits features with axes ('seed', 'depth', 'channel'), but EconomicHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthCylinderProjectionGroup emits features with axes ('seed', 'depth', 'channel'), but SWADHead expects ('seed', 'channel').</li>
+<li>[structural] DepthEmbedGroup emits features with axes ('seed', 'depth', 'channel'), but DecoupledGridHead expects ('seed', 'channel').</li>
+<li>[structural] DepthEmbedGroup emits features with axes ('seed', 'depth', 'channel'), but EconomicHead expects ('seed', 'channel').</li>
+<li>[structural] DepthEmbedGroup emits features with axes ('seed', 'depth', 'channel'), but SWADHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthLocalGroup emits features with axes ('seed', 'depth', 'channel'), but DecoupledGridHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthLocalGroup emits features with axes ('seed', 'depth', 'channel'), but EconomicHead expects ('seed', 'channel').</li>
+<li>[fixed-by-compose] DepthLocalGroup emits features with axes ('seed', 'depth', 'channel'), but SWADHead expects ('seed', 'channel').</li>
+<li>[structural] DepthPoolGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] LocalGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] MultiRadiusGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] MultiScaleGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] PyGConvGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] RoIAwareGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[fixed-by-compose] RoIGridGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+<li>[not-implemented] VoxelSetAbstractionGroup emits features with axes ('seed', 'channel'), but OperationHead expects ('seed', 'depth', 'channel').</li>
+</ol>
+</details>
+<details class="note">
+<summary>View stage and head bundle: 0 of 32 pairs refused</summary>
+<table>
+<thead>
+<tr>
+<th>view ↓ · head →</th>
+<th><code class="gp-nowrap">DecoupledGridHead</code></th>
+<th><code class="gp-nowrap">EconomicHead</code></th>
+<th><code class="gp-nowrap">OperationHead</code></th>
+<th><code class="gp-nowrap">SWADHead</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">DirectionViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">HealpixViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">IcosphereViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LatticeViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">ObjectnessViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">RomaRotationViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">TemplateViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">TwoVectorViewStage</code></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+</details>
+<!-- generated:pairs:end -->
+
+<details class="note">
+<summary>Properties of the stages in the tables</summary>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">GraspnessFPS</code></td>
+<td>Scores every scene point. Requires the graspness asset of the dataset (<code>grasppanda prepare graspnet1b --graspness</code>).</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SubsampledSeeds</code></td>
+<td>Takes every point of the encoder subsample as a seed and scores none. Without <code class="gp-nowrap">ObjectnessViewStage</code>, a grasp is decoded for object seeds and for table seeds.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">TemplateViewStage</code></td>
+<td>Samples the training view from its scores (<code>train_selection: multinomial</code>). Reads dense and compact labels.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">ObjectnessViewStage</code></td>
+<td>Takes the view with the highest score in training and in inference, predicts objectness and reads two optional fields of dense labels.</td>
+</tr>
+<tr>
+<td>Grouper with <code class="gp-nowrap">seeds</code> support</td>
+<td>Gathers the other seeds of the frame with their learned features. No depth axis.</td>
+</tr>
+<tr>
+<td>Grouper with <code class="gp-nowrap">scene</code> support</td>
+<td>Gathers the raw coordinates of the whole cloud without learned features. Has a depth axis.</td>
+</tr>
+<tr>
+<td>Head bundle</td>
+<td>Prediction layers, target encoder, loss and decoder share one grasp parameterization.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SWADHead</code>, <code class="gp-nowrap">OperationHead</code></td>
+<td>Read dense label grids. <code class="gp-nowrap">OperationHead</code> also reads the tolerance asset.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">EconomicHead</code></td>
+<td>Reads compact labels: <code class="gp-nowrap">compact_labels:</code> in the dataset config, built by <code>grasppanda prepare graspnet1b --compact-labels</code>.</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="every-legal-set-of-stages">Legal stage sets<a class="headerlink" href="#every-legal-set-of-stages" title="Permanent link">&para;</a></h2>
+<!-- generated:stage-sets:begin -->
+<p>The rules accept <strong>3014 of 17920</strong> combinations of the registered stage classes. An assigner with options that enable optional fields counts as two variants. A proposal with an option that leaves a seed score to the view stage counts as two variants.</p>
+<table>
+<thead>
+<tr>
+<th>Head bundle</th>
+<th><code class="gp-nowrap">dense</code> encoder</th>
+<th><code class="gp-nowrap">subsampled</code> encoder</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">DecoupledGridHead</code></td>
+<td>880</td>
+<td>230</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">EconomicHead</code></td>
+<td>280</td>
+<td>70</td>
+<td>EconomicGrasp, FineGrasp</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OperationHead</code></td>
+<td>352</td>
+<td>92</td>
+<td>GraspNet-baseline, Scale-Balanced-Grasp</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SWADHead</code></td>
+<td>880</td>
+<td>230</td>
+<td>GSNet</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../stage_sets.json">stage_sets.json</a> lists every set, one per line, as indices into <code class="gp-nowrap">variants</code>. <code class="gp-nowrap">methods</code> holds the set of each method config. <a href="../measured_combinations/#sets-of-stages">Sets of stages</a> lists the probe results of a sample of the sets.</p>
+<!-- generated:stage-sets:end -->
+
+<p>The detector <code class="gp-nowrap">type</code> does not change the result of the rules.</p>
+<p>HGGD proposes grasps from an image heat map and has no view stage and no grouper. Its image
+encoder is a slot (<a href="../../slots/image_encoders/">Image encoders</a>). Its other parts are options
+of the detector (<code>grasppanda components HGGD</code>).</p>
+<h2 id="check-stages">Check stages<a class="headerlink" href="#check-stages" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Checks</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grasppanda print-config &lt;config&gt; --check</code>, start of <code class="gp-nowrap">train</code> and <code class="gp-nowrap">test</code></td>
+<td>Unknown keys and types. The contract rules with the constructor defaults resolved.</td>
+<td><code class="gp-nowrap">ConfigError</code> with every problem, its config path and the file that sets it</td>
+</tr>
+<tr>
+<td>Model construction</td>
+<td>The contract rules on the built stages. Channel widths. Values that a constructor validates.</td>
+<td><code class="gp-nowrap">ContractError</code>, <code class="gp-nowrap">ValueError</code> or <code class="gp-nowrap">BuildError</code> with the component and the values</td>
+</tr>
+<tr>
+<td>First batch</td>
+<td>Shapes that depend on the data: seeds per frame against the encoder subsample, label views against the view template, missing label assets</td>
+<td><code class="gp-nowrap">ContractError</code> with both sides</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unchecked-settings">Unchecked settings<a class="headerlink" href="#unchecked-settings" title="Permanent link">&para;</a></h2>
+<p>The rules compare the kinds of features and labels. The settings below pass every check.</p>
+<details class="note">
+<summary>Settings that the rules do not compare</summary>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid size, radii</td>
+<td>The grid is the unit of length of an encoder. A layer covers a region four times as wide at 2 cm as at 5 mm. The defaults of room-scale encoders are 2 cm. Pretrained weights belong to the grid of their training.</td>
+<td>Set <code class="gp-nowrap">grid_size</code>, <code class="gp-nowrap">voxel_size</code> or <code class="gp-nowrap">radii</code> (<a href="#encoder-defaults">Encoder defaults</a>).</td>
+</tr>
+<tr>
+<td>Object-level encoders (<code class="gp-nowrap">PointViT</code>, <code class="gp-nowrap">PointMamba</code>, <code class="gp-nowrap">Uni3D</code>)</td>
+<td>Registered as subsampling scene encoders over patch tokens, with random weights. The features lie on the token centers. Their released weights come from pretraining on single normalized objects. A scene scaled to object size changes the units of the crop radii and depth bins.</td>
+<td>Each preset states its scale.</td>
+</tr>
+<tr>
+<td>Sonata, Concerto and Utonia weights</td>
+<td>The checkpoints are encoder-only, have other depths and widths, read nine input channels (coordinates, color, normal) and were trained on a 2 cm or rescaled grid. They load into <code class="gp-nowrap">PTv3Sonata</code> and <code class="gp-nowrap">PTv3Utonia</code>. Loading into <code class="gp-nowrap">PTv3</code> fails with the key report.</td>
+<td>Select the presets <code class="gp-nowrap">ptv3-sonata</code>, <code class="gp-nowrap">ptv3-sonata-small</code> or <code class="gp-nowrap">ptv3-utonia</code>.</td>
+</tr>
+<tr>
+<td>PointNet++ implementations</td>
+<td>Furthest point sampling and ball queries differ in start index, tie rule and fill order between implementations.</td>
+<td>Set <code class="gp-nowrap">fps_tie_break</code> and <code class="gp-nowrap">fps_skip_near_origin</code>. Released weights require the values of their implementation.</td>
+</tr>
+<tr>
+<td>Label statistics</td>
+<td>The targets depend on the seeds that reach the head. GSNet normalizes score targets with the extrema of the batch (<code>head.score_target: log_friction_batch_norm</code>). EconomicGrasp supervises seeds within 5 mm of a label point (<code class="gp-nowrap">assigner.max_match_distance</code>), logged as <code class="gp-nowrap">metric/supervised_seeds</code>. Scale-Balanced-Grasp weights seeds by a width histogram of the training labels.</td>
+<td>Retrain the head after a change of encoder or proposal. Recompute priors such as the width histogram.</td>
+</tr>
+<tr>
+<td>Training recipe</td>
+<td>Learning rate, schedule, batch size and number of points in <code class="gp-nowrap">configs/_base_/schedules/</code> are the values of the official implementation for its encoder.</td>
+<td>Tune them for the new encoder.</td>
+</tr>
+<tr>
+<td>View regression</td>
+<td>The label files are indexed by the 300 template views. <code class="gp-nowrap">direction-regression</code> and <code class="gp-nowrap">direction-vmf</code> snap the regressed direction to this lattice for the label lookup. Training crops use the snapped view, inference uses the regressed one, up to 9 degrees apart.</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Seed weights</td>
+<td>Each view stage and head bundle of the library applies <code class="gp-nowrap">MatchedLabels.weight</code> as a weighted mean over its supervised entries.</td>
+<td>A stage without <code class="gp-nowrap">applies_seed_weights</code> gives a warning.</td>
+</tr>
+<tr>
+<td>Scores across head bundles</td>
+<td>GSNet decodes an unbounded regressed score, EconomicGrasp a weighted sum of logits, <code class="gp-nowrap">OperationHead</code> a product with a tolerance (<code class="gp-nowrap">score_kind</code>, <a href="../../components/#head-bundles">Registered classes</a>).</td>
+<td>Fit thresholds and score fusion per head bundle.</td>
+</tr>
+<tr>
+<td>Checkpoints</td>
+<td><code class="gp-nowrap">runtime.load_from</code> stops on missing, unexpected or mis-shaped keys and prints the key report. <code class="gp-nowrap">allow_weight_mismatch</code> loads the matching keys. The weights of the other stages were trained on the features of the former encoder.</td>
+<td>Retrain after a change of stage.</td>
+</tr>
+<tr>
+<td>Weight licenses</td>
+<td>Sonata-family weights are CC BY-NC 4.0 under Apache-2.0 code. A model trained from them is non-commercial.</td>
+<td><a href="../../model_zoo_backbones/">Encoder verification</a> lists the license of each file.</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="composed-configs">Composed configs<a class="headerlink" href="#composed-configs" title="Permanent link">&para;</a></h2>
+<p><code class="gp-nowrap">configs/experimental/</code> holds configs written by <code>grasppanda compose</code>. The model zoo holds no
+result for them
+(<a href="https://github.com/Dr-SCV/GraspPanda/blob/main/configs/experimental/README.md"><code class="gp-nowrap">configs/experimental/README.md</code></a>).</p>
+<!-- generated:configs:begin -->
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Config</th>
+<th><code class="gp-nowrap">--set</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EconomicGrasp</td>
+<td><code>experimental/economicgrasp_ptv3_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=ptv3</code></td>
+</tr>
+<tr>
+<td>FineGrasp</td>
+<td><code>experimental/finegrasp_ptv3_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=ptv3</code></td>
+</tr>
+<tr>
+<td>GraspNet-baseline</td>
+<td><code>experimental/graspnet-baseline_sunet14-fps_g1b-realsense_18e</code></td>
+<td><code class="gp-nowrap">backbone=sparse-unet14</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_litept_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=litept</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_oacnns_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=oacnns</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_pointnet2-fp_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=pointnet2</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_pointnext_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=pointnext</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_ptv3_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=ptv3</code></td>
+</tr>
+<tr>
+<td>GSNet</td>
+<td><code>experimental/gsnet_spunet_g1b-realsense_10e</code></td>
+<td><code class="gp-nowrap">backbone=spunet</code></td>
+</tr>
+<tr>
+<td>HGGD</td>
+<td><code>experimental/hggd_dinov2-small-reg-depth-stem_g1b-realsense_15e</code></td>
+<td><code>image_encoder=dinov2-small-reg-depth-stem</code></td>
+</tr>
+<tr>
+<td>Scale-Balanced-Grasp</td>
+<td><code>experimental/sbg_ptv3_g1b-realsense_18e</code></td>
+<td><code class="gp-nowrap">backbone=ptv3</code></td>
+</tr>
+</tbody>
+</table>
+<!-- generated:configs:end -->
+
+<h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
+<p><code class="gp-nowrap">tests/unit/test_swap_matrix.py</code> runs on the CPU on two synthetic frames of 96 points with
+random dense and compact labels and a width histogram, with one small configuration per
+registered component. A synthetic probe of a composed config
+(<code>grasppanda probe &lt;config&gt; --synthetic</code>) runs the same check at the sizes of the config.</p>
+<details class="note">
+<summary>Combinations and checks of the matrix test</summary>
+<table>
+<thead>
+<tr>
+<th>Combinations</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each registered scene encoder under each seed-based detector type</td>
+<td>The detector builds, trains one step with a gradient to the encoder and predicts. A refused encoder is refused with the adapter by name, and the adapted model passes.</td>
+</tr>
+<tr>
+<td>Each grouper under each head bundle</td>
+<td>Pairs with equal axes pass. A refused grouper passes inside its axis adapter. A pair without an adapter is refused as <code class="gp-nowrap">structural</code> or <code class="gp-nowrap">not-implemented</code>.</td>
+</tr>
+<tr>
+<td>Each proposal under both kinds of encoder output</td>
+<td>As for the encoders</td>
+</tr>
+<tr>
+<td>The product of proposals, view stages, assigners, groupers and head bundles under both kinds of encoder output</td>
+<td>Each accepted set trains one step and predicts under the detector type with the fewest and with the most checks. Each refused set is refused by the built detector.</td>
+</tr>
+<tr>
+<td>Each head bundle</td>
+<td>The per-seed weight is applied as a weighted mean. Uniform weights give the unweighted losses.</td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>The test runs no dataset frame. <a href="../measured_combinations/">Measured combinations</a> lists the
+probe results on dataset frames.</p>
+<h2 id="adding-a-component">Adding a component<a class="headerlink" href="#adding-a-component" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Declare the contract attributes of the slot, <code class="gp-nowrap">status</code>, <code class="gp-nowrap">source</code> and, if needed, <code class="gp-nowrap">extras</code>
+   (<a href="../../components/">Registered classes</a>, <a href="../add_component/">Custom components</a>).</li>
+<li>Add one small configuration of the component to the tables of
+   <code class="gp-nowrap">tests/unit/test_swap_matrix.py</code>. The test fails for a registered stage without one.</li>
+<li>Run <code>python -m tools.make_component_docs</code> to regenerate this page and
+   <a href="../../components/">Registered classes</a>.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../trained_swaps/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Trained combinations">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Trained combinations
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../slots/" class="md-footer__link md-footer__link--next" aria-label="Next: Components">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Components
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 The GraspPanda Contributors
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.footer", "navigation.top", "navigation.tracking", "toc.follow", "search.suggest", "search.highlight", "content.tabs.link", "content.tooltips", "content.code.copy", "content.code.annotate", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,4500 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An open-source toolbox and benchmark for robotic grasping">
+      
+      
+      
+        <link rel="canonical" href="https://dr-scv.github.io/GraspPanda/model_zoo_backbones/">
+      
+      
+        <link rel="prev" href="../model_zoo/">
+      
+      
+        <link rel="next" href="../evidence/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Encoder verification - GraspPanda</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="GraspPanda">
+  <meta property="og:title" content="Encoder verification · GraspPanda">
+  <meta property="og:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta property="og:url" content="https://dr-scv.github.io/GraspPanda/model_zoo_backbones/">
+  <meta property="og:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="GraspPanda: An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Encoder verification · GraspPanda">
+  <meta name="twitter:description" content="An open-source toolbox and benchmark for robotic grasping">
+  <meta name="twitter:image" content="https://dr-scv.github.io/GraspPanda/assets/social-card.png">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#encoder-verification" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="GraspPanda" class="md-header__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            GraspPanda
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Encoder verification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../get_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../methods/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Library methods
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reproductions/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reproductions
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../benchmarks/graspnet1b/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Benchmarks
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../slots/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../user_guides/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../explorer/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Explorer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../components/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="GraspPanda" class="md-nav__button md-logo" aria-label="GraspPanda" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="logo">
+
+    </a>
+    GraspPanda
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Dr-SCV/GraspPanda" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Dr-SCV/GraspPanda
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../get_started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/run_a_method/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference with released weights
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/swap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Replacing a component
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get_started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration tour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../methods/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Library methods
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Library methods
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/graspnet_baseline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/gsnet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GSNet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/scale_balanced_grasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale-Balanced-Grasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/economicgrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EconomicGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/finegrasp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FineGrasp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../methods/hggd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HGGD
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reproductions/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproductions
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reproductions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running a reproduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/parallel_jaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parallel-jaw grasp detection in clutter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/clutter_removal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clutter removal in simulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/grasp_generation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Object-level grasp generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/suction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suction grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/dexterous/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dexterous grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/planar_language/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planar and language-conditioned grasping
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproductions/depth_restoration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Depth restoration for transparent objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmarks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/graspnet1b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GraspNet-1Billion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model_zoo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model zoo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encoder verification
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encoder verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#verification-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification levels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encoders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoders
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#official-implementations-and-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official implementations and configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output-differences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output differences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#forward-time-and-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forward time and memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#released-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Released weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differences-from-the-official-implementations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Differences from the official implementations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the comparisons
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../evidence/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component combinations
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Component combinations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/measured_combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Measured combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/learns_like_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/trained_swaps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trained combinations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/swapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Composition rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../slots/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scene encoders
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scene encoders
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/scene_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/scene_encoders_point/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Point-based networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/scene_encoders_sparse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparse-voxel networks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/scene_encoders_transformer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transformers and sequence models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/image_encoders/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image encoders
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/proposal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Seed proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/view/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    View
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/grouper/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grouper
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/head_loss/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Heads and assigners
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/losses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Losses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/post/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-processing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slots/recipe/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training recipe
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../user_guides/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/train_test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Training and evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/cross_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-dataset evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/inference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user_guides/combinations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/add_component/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explorer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explorer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registered classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/data_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/data_loading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data loading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced_guides/operators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators and backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_5" id="__nav_9_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/ops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#verification-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification levels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#encoders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encoders
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#official-implementations-and-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official implementations and configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#output-differences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output differences
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#forward-time-and-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Forward time and memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#released-weights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Released weights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#differences-from-the-official-implementations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Differences from the official implementations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-comparisons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running the comparisons
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../benchmarks/graspnet1b/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Benchmarks
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Dr-SCV/GraspPanda/edit/main/docs/model_zoo_backbones.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="encoder-verification">Encoder verification<a class="headerlink" href="#encoder-verification" title="Permanent link">&para;</a></h1>
+<p>Scene encoders are verified against their official implementations at one of three levels.
+The tables give the level of each encoder, the measured output differences, forward time and
+memory, and the released weights that load into each class. Grasp-detection results are in the
+<a href="../model_zoo/">model zoo</a>. <a href="../components/#scene-encoders">Registered classes</a> lists every
+registered scene encoder, and
+<a href="../advanced_guides/measured_combinations/#scene-encoders">Measured combinations</a> lists the
+encoders under each method.</p>
+<h2 id="verification-levels">Verification levels<a class="headerlink" href="#verification-levels" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>What it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">tested</code></td>
+<td>Unit tests on CPU: output shape and channels, binding to the correct point set, gradients on every parameter, deterministic evaluation, batch independence, batches of variable size, rejection of invalid input.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">tested</code> + parity</td>
+<td>The unit tests, and a comparison of the outputs with the official implementation on the same analytic or hashed weights. No released weights are loaded.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>The unit tests, and a comparison of the outputs with the official implementation on the same input, with released weights that load with no missing and no unexpected key.</td>
+</tr>
+</tbody>
+</table>
+<p>Measurement settings of the comparisons:</p>
+<ul>
+<li>Precision: float32, TF32 disabled.</li>
+<li>Input: one fixed tabletop scene of 20,000 points.</li>
+<li>Devices: CPU and one RTX A6000.</li>
+</ul>
+<p><a href="#running-the-comparisons">Running the comparisons</a> names the tests, the fixtures and the
+required files.</p>
+<h2 id="encoders">Encoders<a class="headerlink" href="#encoders" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th>Paper</th>
+<th><code class="gp-nowrap">output</code></th>
+<th>Status</th>
+<th>Optional dependency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code></td>
+<td>Qi et al., NeurIPS 2017</td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code></td>
+<td>Qi et al., NeurIPS 2017</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FeaturePropagation</code></td>
+<td>Qi et al., NeurIPS 2017, §3.4</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>Qi et al., NeurIPS 2017, §3.2</td>
+<td><code class="gp-nowrap">subsampled</code></td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td>Wu et al., CVPR 2024</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td>Wu et al., CVPR 2025 (Sonata); Zhang et al., NeurIPS 2025 (Concerto)</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code></td>
+<td>Zhang et al., ICML 2026</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td>Yue et al., CVPR 2026</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">weights-verified</code></td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code></td>
+<td>Qian et al., NeurIPS 2022</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code> + parity</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td>Peng et al., CVPR 2024</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code> + parity</td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">MinkUNet</code></td>
+<td>Choy et al., CVPR 2019</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code></td>
+<td>spconv</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td>Choy et al., CVPR 2019</td>
+<td><code class="gp-nowrap">dense</code></td>
+<td><code class="gp-nowrap">tested</code> + parity</td>
+<td>spconv</td>
+</tr>
+</tbody>
+</table>
+<p><code class="gp-nowrap">FeaturePropagation</code> and <code class="gp-nowrap">FurthestPointSubsample</code> are adapters that wrap another encoder.
+<code>grasppanda compose</code> inserts them.</p>
+<h2 id="official-implementations-and-configurations">Official implementations and configurations<a class="headerlink" href="#official-implementations-and-configurations" title="Permanent link">&para;</a></h2>
+<p>Parameter counts are those of the default configuration of each class.</p>
+<details class="note">
+<summary>Official implementation, default configuration and parameter count</summary>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th>Official implementation, license</th>
+<th>Default configuration</th>
+<th>Parameters, GraspPanda / official</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code></td>
+<td><a href="https://github.com/charlesq34/pointnet2">charlesq34/pointnet2</a> (MIT); PyTorch versions <a href="https://github.com/erikwijmans/Pointnet2_PyTorch">Pointnet2_PyTorch</a> (Unlicense) and <a href="https://github.com/facebookresearch/votenet">VoteNet</a> (MIT)</td>
+<td>GraspNet-baseline backbone: SA 2048/1024/512/256 points, radii 0.04/0.1/0.2/0.3 m, 64/32/16/16 neighbors, 2 FP levels, 1024 seeds × 256 ch, xyz only</td>
+<td>641,856 / 641,856</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code></td>
+<td>as <code class="gp-nowrap">PointNet2</code></td>
+<td>Semantic-segmentation network of the paper (<code class="gp-nowrap">pointnet2_sem_seg</code>): SA 1024/256/64/16 points, radii 0.1/0.2/0.4/0.8 m, 32 neighbors, 4 FP levels, 128 ch</td>
+<td>945,824 / 945,824 from the published layer list; 949,536 with the conv biases of the TensorFlow code</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FeaturePropagation</code></td>
+<td>as <code class="gp-nowrap">PointNet2</code></td>
+<td>One propagation level as in GraspNet-baseline: 3 neighbors, inverse distance, MLP 256-256</td>
+<td>132,096 in addition to <code class="gp-nowrap">PointNet2</code> / —</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FurthestPointSubsample</code></td>
+<td>as <code class="gp-nowrap">PointNet2</code></td>
+<td>The 1024 seeds of GraspNet-baseline, sampled over the scene coordinates with the rules of <code class="gp-nowrap">PointNet2</code>; features of the wrapped encoder at those points</td>
+<td>0 in addition to the wrapped encoder / —</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td><a href="https://github.com/Pointcept/Pointcept">Pointcept</a>, <a href="https://github.com/Pointcept/PointTransformerV3">PointTransformerV3</a> (MIT)</td>
+<td>ScanNet <code class="gp-nowrap">semseg-pt-v3m1-0-base</code>: enc 2-2-2-6-2 blocks, 32 to 512 ch, dec 2-2-2-2, patch 1024, 4 curves, grid 0.02 m, 6 in, 64 out</td>
+<td>46,166,272 / 46,166,272; paper: 46.2 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><a href="https://github.com/facebookresearch/sonata">sonata</a>, <a href="https://github.com/Pointcept/Concerto">Concerto</a> (code Apache-2.0)</td>
+<td>Released base encoder (<code class="gp-nowrap">sonata</code>, <code class="gp-nowrap">concerto_base</code>): encoder only, 3-3-3-12-3 blocks, 48 to 512 ch, grid 0.02 m, 9 in, five stages concatenated, 1232 out</td>
+<td>108,461,376 / 108,461,376 tensor elements of <code class="gp-nowrap">concerto_base.pth</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code></td>
+<td><a href="https://github.com/Pointcept/Utonia">Utonia</a> (code Apache-2.0)</td>
+<td>Released <code class="gp-nowrap">utonia</code> encoder: as <code class="gp-nowrap">PTv3Sonata</code> with 54 to 576 ch and rotary embedding (base 10), grid 0.01 m, 1386 out</td>
+<td>137,253,744 / 137,253,744</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><a href="https://github.com/prs-eth/LitePT">LitePT</a> (MIT); also in Pointcept</td>
+<td>ScanNet <code class="gp-nowrap">semseg-litept-small-v1m1</code> (LitePT-S): enc 2-2-2-6-2 blocks, 36 to 504 ch, sparse convolution in stages 0 to 2, attention with PointROPE in stages 3 and 4, decoder of unpooling steps only, patch 1024, 4 curves, grid 0.02 m, 6 in, 72 out</td>
+<td>12,712,932 / 12,712,932; paper: 12.7 M. LitePT-S*: 15,988,716 (16.0 M). LitePT-B: 45,112,788 (45.1 M). LitePT-L: 85,880,448 (85.9 M)</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code></td>
+<td><a href="https://github.com/guochengqian/PointNeXt">PointNeXt</a>, <a href="https://github.com/guochengqian/openpoints">openpoints</a> (MIT)</td>
+<td>PointNeXt-S for S3DIS: width 32, stride 4 × 4 stages, radius 0.1 m × 2 per stage, 32 neighbors, 4 in, 32 out</td>
+<td>790,720 / 790,720 for the official <code class="gp-nowrap">BaseSeg</code> without head. With the official head: S 0.792 M, B 3.828 M, L 7.125 M, XL 41.576 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td><a href="https://github.com/Pointcept/Pointcept">Pointcept</a> <code class="gp-nowrap">oacnns-v1m1</code> (MIT)</td>
+<td>ScanNet <code class="gp-nowrap">semseg-oacnns-v1m1-0-base</code>, OA-CNN (L) of the paper: stem 64 ch, enc 3-3-9-8 blocks with 64-64-128-256 ch, dec 256 ch, 4 pooling grids per stage (8-12-16-16, 6-9-12-12, 4-6-8-8, 3-4-6-6 cells), grid 0.02 m, 9 in, 20 out</td>
+<td>51,494,484 / 51,494,484</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">MinkUNet</code></td>
+<td><a href="https://github.com/NVIDIA/MinkowskiEngine">MinkowskiEngine</a> <code class="gp-nowrap">examples/minkunet.py</code> at <code class="gp-nowrap">02fc608</code> (MIT), adapted to <code class="gp-nowrap">grasppanda.ops.sparse</code></td>
+<td>MinkUNet34C / Res16UNet34C: 3³ stem, enc 2-3-4-6 blocks with 32-64-128-256 ch, dec 2-2-2-2 with 256-128-96-96 ch, grid 0.02 m, 3 in, 96 out without the final layer. <code class="gp-nowrap">layers</code>, <code class="gp-nowrap">planes</code> and <code class="gp-nowrap">block</code> select MinkUNet 14A to 14D, 18A, 18B, 18D, 34A to 34C, 50 and 101</td>
+<td>37,847,808 with a 32-channel final layer, equal to the tensor elements of the released PointContrast Res16UNet34C without batch-norm counters</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td><a href="https://github.com/Pointcept/Pointcept">Pointcept</a> <code class="gp-nowrap">SpUNet-v1m1</code> (MIT)</td>
+<td>ScanNet <code class="gp-nowrap">semseg-spunet-v1m1-0-base</code>: 5³ stem 32 ch, enc 2-3-4-6 blocks with 32-64-128-256 ch, dec 2-2-2-2 blocks with 256-128-96-96 ch, grid 0.02 m, 6 in, 20 out. <code>out_channels: null</code> returns the 96 decoder channels</td>
+<td>39,157,844 / 39,157,844; 39,155,904 without the final layer</td>
+</tr>
+</tbody>
+</table>
+<p>Loads without an output comparison (<code>tests/integration/test_backbone_released_weights.py</code>):</p>
+<ul>
+<li><code class="gp-nowrap">sonata.pth</code>, <code class="gp-nowrap">sonata_small.pth</code> and <code class="gp-nowrap">concerto_base_origin.pth</code> load into <code class="gp-nowrap">PTv3Sonata</code> with no
+  missing and no unexpected key.</li>
+<li>The PointContrast and Mask3D backbones load into <code class="gp-nowrap">MinkUNet</code> with no missing and no
+  unexpected key.</li>
+</ul>
+<p>A unit test compares the point indices of <code class="gp-nowrap">FurthestPointSubsample</code> with those of <code class="gp-nowrap">PointNet2</code>
+for 4 rule combinations and for the full GraspNet-baseline configuration. The indices are
+equal.</p>
+</details>
+<h2 id="output-differences">Output differences<a class="headerlink" href="#output-differences" title="Permanent link">&para;</a></h2>
+<p>Each row gives the largest absolute difference between the features of GraspPanda and of the
+official implementation over the stored rows of a fixture, on CPU and on CUDA. The per-channel
+mean and standard deviation over the 20,000 points agree within 2e-5 in every row.</p>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>released</td>
+<td>A released checkpoint, loaded with no missing and no unexpected key.</td>
+</tr>
+<tr>
+<td>analytic</td>
+<td>Both implementations fill every tensor of their state dict with the same closed-form function of the tensor name and shape.</td>
+</tr>
+<tr>
+<td>hashed, batch norm calibrated</td>
+<td>Every value is a 32-bit integer hash of the tensor name and flat index. Each implementation then sets the batch-norm statistics with one training-mode pass over the input.</td>
+</tr>
+</tbody>
+</table>
+<p>A comparison on analytic or hashed weights fails when the two state dicts differ in a key or
+a shape.</p>
+<details class="note">
+<summary>Largest output difference per encoder and weight file</summary>
+<table>
+<thead>
+<tr>
+<th>Encoder</th>
+<th>Official implementation</th>
+<th>Weights</th>
+<th>Load</th>
+<th>Max. difference, CPU / CUDA</th>
+<th>Largest feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code></td>
+<td>GraspNet-baseline <code class="gp-nowrap">Pointnet2Backbone</code> with its CUDA extension</td>
+<td><code class="gp-nowrap">checkpoint-rs.tar</code>, released</td>
+<td>strict</td>
+<td>5.2e-6 / 9.5e-7; all 1024 seed indices and coordinates identical</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td><code class="gp-nowrap">PointTransformerV3/model.py</code> at <code class="gp-nowrap">3229e9b</code></td>
+<td>Pointcept <code class="gp-nowrap">scannet-semseg-pt-v3m1-0-base</code>, released, MIT</td>
+<td>strict</td>
+<td>2.1e-5 / 1.3e-5</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code></td>
+<td><code class="gp-nowrap">PointTransformerV3/model.py</code> at <code class="gp-nowrap">3229e9b</code></td>
+<td>analytic, with relative position bias, post-norm and patch sizes 64/64/48/16</td>
+<td>same keys and shapes</td>
+<td>4.8e-7 / 4.8e-7</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">concerto</code> package at <code class="gp-nowrap">5b41117</code></td>
+<td><code class="gp-nowrap">concerto_tiny.pth</code></td>
+<td>strict</td>
+<td>2.5e-6 / 2.9e-6</td>
+<td>3.6</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">concerto</code> package at <code class="gp-nowrap">5b41117</code></td>
+<td><code class="gp-nowrap">concerto_small.pth</code></td>
+<td>strict</td>
+<td>7.6e-6 / 1.4e-6</td>
+<td>5.5</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">concerto</code> package at <code class="gp-nowrap">5b41117</code></td>
+<td><code class="gp-nowrap">concerto_base.pth</code></td>
+<td>strict</td>
+<td>6.4e-6 / 2.9e-6</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">concerto</code> package at <code class="gp-nowrap">5b41117</code></td>
+<td><code class="gp-nowrap">concerto_large.pth</code></td>
+<td>strict</td>
+<td>9.1e-6 / 3.8e-6</td>
+<td>8.7</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td><code class="gp-nowrap">sonata</code> at <code class="gp-nowrap">18c09ff</code> and <code class="gp-nowrap">concerto</code> packages</td>
+<td>analytic, with decoder and layer scale</td>
+<td>same keys and shapes</td>
+<td>1.1e-5 / 1.2e-5</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code></td>
+<td><code class="gp-nowrap">utonia</code> package at <code class="gp-nowrap">da776a0</code></td>
+<td><code class="gp-nowrap">utonia.pth</code></td>
+<td>strict</td>
+<td>9.5e-6 / 2.5e-6</td>
+<td>7.7</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code></td>
+<td><code class="gp-nowrap">utonia</code> package at <code class="gp-nowrap">da776a0</code></td>
+<td>analytic, with decoder and layer scale</td>
+<td>same keys and shapes</td>
+<td>1.1e-5 / 5.5e-6</td>
+<td>4.7</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td><code class="gp-nowrap">scannet-semseg-litept-small-v1m1</code>, released, MIT: LitePT-S</td>
+<td>strict</td>
+<td>1.0e-5 / 1.7e-6</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td><code class="gp-nowrap">scannet-insseg-litept-small-v1m2</code>: LitePT-S*, with decoder blocks</td>
+<td>strict</td>
+<td>1.7e-5 / 4.1e-6</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td><code>structured3d-semseg-litept-base-v1m1</code>: LitePT-B</td>
+<td>strict</td>
+<td>2.6e-5 / 1.7e-6</td>
+<td>4.3</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td><code>structured3d-semseg-litept-large-v1m1</code>: LitePT-L</td>
+<td>strict</td>
+<td>1.2e-5 / 2.6e-6</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td>analytic: a stage with convolution and attention, decoder blocks of both kinds, a stride of 3, PointROPE bases from 10 to 100</td>
+<td>same keys and shapes</td>
+<td>5.6e-6 / 1.9e-6</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td><code class="gp-nowrap">LitePT/litept/model.py</code> at <code class="gp-nowrap">436d048</code>, float32 attention</td>
+<td>analytic: attention from the input level, two curves, post-norm, no query, key or value bias, fixed attention scale</td>
+<td>same keys and shapes</td>
+<td>2.2e-5 / 1.4e-5</td>
+<td>2.4</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code> (S and B)</td>
+<td>openpoints <code class="gp-nowrap">BaseSeg</code> at <code class="gp-nowrap">bc778ec</code> with its CUDA extension, built from the published YAML</td>
+<td>analytic</td>
+<td>same keys and shapes</td>
+<td>1.3e-7 / 1.2e-7</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>Serialization codes</td>
+<td><code class="gp-nowrap">PointTransformerV3/serialization</code></td>
+<td>—</td>
+<td>—</td>
+<td>equal for all 4 orders at depths 1/3/7/10/16</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td>Pointcept <code class="gp-nowrap">oacnns_v1m1_base.py</code> at <code class="gp-nowrap">1342eda</code>, built from the published config file</td>
+<td>hashed, batch norm calibrated</td>
+<td>same keys and shapes</td>
+<td>3.2e-5 / 4.2e-5; CUDA: largest of 60 runs, smallest 2.5e-5</td>
+<td>10.6</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td>Pointcept <code class="gp-nowrap">oacnns_v1m1_base.py</code> at <code class="gp-nowrap">1342eda</code>; three stages, a different width at every level, one to three pooling grids per stage</td>
+<td>analytic</td>
+<td>same keys and shapes</td>
+<td>1.5e-7 / 1.5e-7</td>
+<td>0.21</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code></td>
+<td>the model of the row above, on a synthetic cloud of 2,583 voxels whose second level does not start at cell 0</td>
+<td>hashed, batch norm calibrated</td>
+<td>same keys and shapes</td>
+<td>3.9e-5 / 3.5e-5; CUDA: largest of 60 runs</td>
+<td>7.4</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td>Pointcept <code class="gp-nowrap">spconv_unet_v1m1_base.py</code> at <code class="gp-nowrap">1342eda</code>, built from the published config file</td>
+<td>hashed, batch norm calibrated</td>
+<td>same keys; same shapes except the 1×1 kernels, which load through <code class="gp-nowrap">convert_pointcept_state</code></td>
+<td>3.2e-5 / 3.7e-5; CUDA: largest of 20 runs</td>
+<td>13.9</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code></td>
+<td>Pointcept <code class="gp-nowrap">spconv_unet_v1m1_base.py</code> at <code class="gp-nowrap">1342eda</code>; three stages, all widths different, one to three blocks per stage, no final layer</td>
+<td>analytic</td>
+<td>same keys; same shapes except the 1×1 kernels</td>
+<td>3.0e-7 / 0</td>
+<td>0.90</td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>The official LitePT attention casts queries, keys and values to float16 and calls
+flash-attention. The fixtures hold two outputs of the official implementation. One uses
+float32 attention, with the cast disabled and a softmax attention in place of flash-attention.
+The other is the released model with flash-attention 2.6.3 and the official CUDA PointROPE
+extension. The main table compares with the float32 output.</p>
+<details class="note">
+<summary>LitePT with float16 and float32 attention</summary>
+<table>
+<thead>
+<tr>
+<th>Weights</th>
+<th>Official implementation, float16 against float32 attention, all points</th>
+<th><code class="gp-nowrap">LitePT</code> against the official implementation as released, stored rows, CPU / CUDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LitePT-S, ScanNet</td>
+<td>7.5e-4</td>
+<td>5.1e-4 / 5.1e-4</td>
+</tr>
+<tr>
+<td>LitePT-S*, ScanNet instances</td>
+<td>2.0e-3</td>
+<td>9.2e-4 / 9.2e-4</td>
+</tr>
+<tr>
+<td>LitePT-B, Structured3D</td>
+<td>7.4e-4</td>
+<td>5.4e-4 / 5.3e-4</td>
+</tr>
+<tr>
+<td>LitePT-L, Structured3D</td>
+<td>6.4e-4</td>
+<td>4.7e-4 / 4.7e-4</td>
+</tr>
+</tbody>
+</table>
+<p>The fixtures with released weights use 1.25 mm voxels. At that grid the two attention
+stages hold 4,265 and 1,215 voxels of the scene. With the official PyTorch PointROPE and a
+softmax attention under PyTorch 2.7.1, the difference of <code class="gp-nowrap">LitePT</code> to the six official
+outputs is at most 2.7e-5.</p>
+</details>
+<p>Unit tests that need no official implementation:</p>
+<ul>
+<li><code class="gp-nowrap">PointNet2</code> and <code class="gp-nowrap">PointNet2Dense</code> equal a NumPy implementation of the definition in the paper,
+  in float64 within 1e-10, for five configurations.</li>
+<li>The Hilbert code equals the algorithm of Skilling.</li>
+<li>The first block of a small <code class="gp-nowrap">OACNNs</code> network equals the adaptive aggregation computed cell
+  by cell on a batch of two clouds.</li>
+<li>A converted 1×1 kernel of <code class="gp-nowrap">SpUNet</code> equals the 1×1 convolution of spconv.</li>
+</ul>
+<p>PyTorch enables TF32 for cuDNN convolutions by default. With TF32 on one RTX A6000, the
+<code class="gp-nowrap">PointNet2</code> features of the official implementation change by 4.6e-3. A run disables TF32
+unless its config sets <code>runtime.tf32: true</code>
+(<a href="../user_guides/train_test/#reproducibility">Training and evaluation</a>).</p>
+<h2 id="forward-time-and-memory">Forward time and memory<a class="headerlink" href="#forward-time-and-memory" title="Permanent link">&para;</a></h2>
+<p>Settings: one RTX A6000, PyTorch 2.7.1 + cu118, spconv 2.3.8, float32, evaluation mode, default
+CUDA settings. The input is the 20,000-point scene. Batch 4 holds the scene and three mirrored
+or shifted copies. Time is the minimum and the median of 12 runs after warm-up. Memory is the
+peak allocated by PyTorch. Forward time varies by up to ±40 % between repeated measurements.</p>
+<details class="note">
+<summary>Forward time and peak memory per encoder</summary>
+<table>
+<thead>
+<tr>
+<th>Encoder, configuration</th>
+<th>Batch 1: ms (min / median)</th>
+<th>Batch 1: GiB</th>
+<th>Batch 4: ms (min / median)</th>
+<th>Batch 4: GiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">PointNet2</code>, default</td>
+<td>306 / 427</td>
+<td>0.16</td>
+<td>270 / 294</td>
+<td>0.64</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code>, default</td>
+<td>111 / 181</td>
+<td>0.19</td>
+<td>125 / 144</td>
+<td>0.73</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNet2Dense</code>, GraspNet-baseline points and radii</td>
+<td>209 / 280</td>
+<td>0.36</td>
+<td>251 / 357</td>
+<td>1.43</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">FeaturePropagation</code> around <code class="gp-nowrap">PointNet2</code></td>
+<td>262 / 328</td>
+<td>0.20</td>
+<td>292 / 347</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code>, grid 0.02 m (1,227 voxels)</td>
+<td>29 / 40</td>
+<td>0.19</td>
+<td>33 / 34</td>
+<td>0.23</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3</code>, grid 0.005 m (10,993 voxels)</td>
+<td>35 / 35</td>
+<td>0.24</td>
+<td>69 / 74</td>
+<td>0.41</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code> base, grid 0.02 m</td>
+<td>87 / 103</td>
+<td>0.73</td>
+<td>56 / 75</td>
+<td>1.29</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code> base, grid 0.005 m</td>
+<td>62 / 128</td>
+<td>0.82</td>
+<td>107 / 134</td>
+<td>1.52</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Sonata</code> tiny, grid 0.005 m</td>
+<td>44 / 44</td>
+<td>0.56</td>
+<td>51 / 68</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code>, grid 0.01 m (4,266 voxels)</td>
+<td>63 / 95</td>
+<td>1.21</td>
+<td>90 / 126</td>
+<td>1.95</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PTv3Utonia</code>, grid 0.005 m</td>
+<td>79 / 108</td>
+<td>1.40</td>
+<td>162 / 227</td>
+<td>2.67</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code> S, grid 0.02 m</td>
+<td>23 / 34</td>
+<td>0.19</td>
+<td>27 / 33</td>
+<td>0.22</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code> S, grid 0.005 m</td>
+<td>28 / 37</td>
+<td>0.21</td>
+<td>36 / 43</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code> S* (decoder blocks), grid 0.005 m</td>
+<td>32 / 43</td>
+<td>0.23</td>
+<td>45 / 48</td>
+<td>0.33</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code> B, grid 0.005 m</td>
+<td>37 / 49</td>
+<td>0.37</td>
+<td>52 / 56</td>
+<td>0.48</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code> L, grid 0.005 m</td>
+<td>39 / 53</td>
+<td>0.53</td>
+<td>63 / 95</td>
+<td>0.66</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code> S</td>
+<td>540 / 617</td>
+<td>1.70</td>
+<td>677 / 724</td>
+<td>4.36</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">PointNeXt</code> B</td>
+<td>536 / 678</td>
+<td>1.71</td>
+<td>794 / 978</td>
+<td>4.37</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code>, grid 0.005 m, 3 in, 512 out</td>
+<td>82 / 113</td>
+<td>0.30</td>
+<td>88 / 123</td>
+<td>0.60</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code>, grid 0.005 m, 3 in, 512 out</td>
+<td>20 / 24</td>
+<td>0.27</td>
+<td>31 / 40</td>
+<td>0.61</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">SpUNet</code>, grid 0.02 m, 3 in, 512 out</td>
+<td>19 / 19</td>
+<td>0.24</td>
+<td>22 / 23</td>
+<td>0.48</td>
+</tr>
+</tbody>
+</table>
+</details>
+<p>The PointNet++ classes run furthest point sampling with the PyTorch reference operator, one
+Python step per sample.</p>
+<h2 id="released-weights">Released weights<a class="headerlink" href="#released-weights" title="Permanent link">&para;</a></h2>
+<p>GraspPanda does not distribute these files. <a href="../slots/scene_encoders_sparse/">Sparse-voxel networks</a>
+lists the released weights that load by <code class="gp-nowrap">pretrained:</code> name.</p>
+<details class="note">
+<summary>Sonata, Concerto and Utonia</summary>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+<th>Source</th>
+<th>Loads into</th>
+<th>Configuration stored in the file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">concerto_tiny.pth</code> (SHA-256 <code class="gp-nowrap">2d5ac74f…</code>)</td>
+<td>Concerto: PTv3 encoder pre-trained by joint 2D and 3D self-supervised learning</td>
+<td><a href="https://huggingface.co/Pointcept/Concerto">Pointcept/Concerto</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td>enc 1-1-1-3-1, 16 to 256 ch, heads 1-2-4-8-16; 4.86 M parameters</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">concerto_small.pth</code> (<code class="gp-nowrap">251441d9…</code>)</td>
+<td>Concerto</td>
+<td><a href="https://huggingface.co/Pointcept/Concerto">Pointcept/Concerto</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td>enc 2-2-2-6-2, 32 to 512 ch, heads 2-4-8-16-32; 38.65 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">concerto_base.pth</code> (<code class="gp-nowrap">845ec7de…</code>)</td>
+<td>Concerto</td>
+<td><a href="https://huggingface.co/Pointcept/Concerto">Pointcept/Concerto</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code>, default configuration</td>
+<td>enc 3-3-3-12-3, 48 to 512 ch, heads 3-6-12-24-32; 108.46 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">concerto_large.pth</code> (<code class="gp-nowrap">04de4954…</code>)</td>
+<td>Concerto</td>
+<td><a href="https://huggingface.co/Pointcept/Concerto">Pointcept/Concerto</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code></td>
+<td>enc 3-3-3-12-3, 64 to 768 ch, heads 4-8-16-32-48; 207.67 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">utonia.pth</code> (<code class="gp-nowrap">a0a2e5e2…</code>)</td>
+<td>Utonia: one PTv3 encoder pre-trained across domains, with rotary position embedding</td>
+<td><a href="https://huggingface.co/Pointcept/Utonia">Pointcept/Utonia</a></td>
+<td><code class="gp-nowrap">PTv3Utonia</code>, default configuration</td>
+<td>enc 3-3-3-12-3, 54 to 576 ch, heads 3-6-12-24-32, <code class="gp-nowrap">rope_base</code> 10; 137.25 M</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">sonata.pth</code>, <code class="gp-nowrap">sonata_small.pth</code></td>
+<td>Sonata: self-supervised PTv3 encoder</td>
+<td><a href="https://huggingface.co/facebook/sonata">facebook/sonata</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code> with <code>pretrained: sonata</code> or <code class="gp-nowrap">sonata-small</code></td>
+<td>as <code class="gp-nowrap">concerto_base</code> and <code class="gp-nowrap">concerto_small</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">concerto_base_origin.pth</code></td>
+<td>The Concerto model of the paper</td>
+<td><a href="https://huggingface.co/Pointcept/Concerto">Pointcept/Concerto</a></td>
+<td><code class="gp-nowrap">PTv3Sonata</code> with <code>pretrained: concerto-base-origin</code></td>
+<td>as <code class="gp-nowrap">concerto_base</code></td>
+</tr>
+</tbody>
+</table>
+<p>Licenses:</p>
+<ul>
+<li>Concerto and Utonia: code Apache-2.0. The repository README states CC BY-NC 4.0 for the
+  weights. The model card metadata states Apache-2.0.</li>
+<li>Sonata: code Apache-2.0. The repository README states CC BY-NC 4.0 for the weights. The
+  model card states no license.</li>
+<li><code class="gp-nowrap">concerto_base_origin.pth</code>: CC BY-NC 4.0 according to the model card.</li>
+</ul>
+<p>According to the model card of <code class="gp-nowrap">Pointcept/Concerto</code>, the default files
+<code>concerto_{tiny,small,base,large}.pth</code> are pre-release versions of Utonia, and
+<code class="gp-nowrap">concerto_base_origin.pth</code> is the model of the Concerto paper. The fixtures use the default
+files.</p>
+<p>Facts for loading:</p>
+<ul>
+<li>The files hold an encoder without a decoder (<code>enc_mode: true</code>). The state dict has
+  <code class="gp-nowrap">embedding.*</code> and <code class="gp-nowrap">enc.*</code>. Dense features are the encoder stages concatenated through the
+  pooling maps (<code class="gp-nowrap">concat_stages</code>). <code>enc_mode: false</code> adds a decoder with random weights.</li>
+<li>The encoders expect 9 input channels: coordinates, color and normal. The model card
+  advises zeros for a missing modality. The encoder does not apply the coordinate
+  preprocessing of the official data pipeline.</li>
+<li>The files contain a <code class="gp-nowrap">mask_token</code>. Keep <code>mask_token: true</code> to load with no unexpected key.</li>
+<li>The stored <code>enable_flash: true</code> selects an attention backend. flash-attention is not
+  required.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">backbone</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PTv3Sonata</span><span class="w">              </span><span class="c1"># concerto_small</span>
+<span class="w">    </span><span class="nt">grid_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.005</span>
+<span class="w">    </span><span class="nt">enc_depths</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">6</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">enc_channels</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">32</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">64</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">128</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">256</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">512</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">enc_num_head</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">16</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">32</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+</details>
+<details class="note">
+<summary>LitePT, PTv3, GraspNet-baseline and SpUNet</summary>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+<th>Loads into</th>
+<th>Backbone parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scannet-semseg-litept-small-v1m1.pth</code> (SHA-256 <code class="gp-nowrap">4fc1c778…</code>)</td>
+<td>LitePT-S trained for ScanNet semantic segmentation</td>
+<td><code class="gp-nowrap">LitePT</code>, default configuration</td>
+<td>12.71 M</td>
+</tr>
+<tr>
+<td><code>scannet-insseg-litept-small-v1m2.pth</code> (<code class="gp-nowrap">86408c63…</code>)</td>
+<td>LitePT-S* trained for ScanNet instance segmentation (PointGroup)</td>
+<td><code class="gp-nowrap">LitePT</code> with <code>dec_depths: [2, 2, 2, 2]</code>, <code>dec_conv: [true, true, true, false]</code>, <code>dec_attn: [false, false, false, true]</code></td>
+<td>15.99 M</td>
+</tr>
+<tr>
+<td><code>structured3d-semseg-litept-base-v1m1.pth</code> (<code class="gp-nowrap">53b18ba6…</code>)</td>
+<td>LitePT-B trained for Structured3D semantic segmentation</td>
+<td><code class="gp-nowrap">LitePT</code> with enc 3-3-3-12-3, 54 to 576 ch, heads 3-6-12-24-32, <code>dec_channels: [72, 108, 216, 432]</code>, <code>dec_num_head: [4, 6, 12, 24]</code></td>
+<td>45.11 M</td>
+</tr>
+<tr>
+<td><code>structured3d-semseg-litept-large-v1m1.pth</code> (<code class="gp-nowrap">e50bd216…</code>)</td>
+<td>LitePT-L trained for Structured3D semantic segmentation</td>
+<td><code class="gp-nowrap">LitePT</code> with enc 3-3-3-12-3, 72 to 864 ch, heads 4-8-16-32-48, <code>dec_channels: [72, 144, 288, 576]</code>, <code>dec_num_head: [4, 8, 16, 32]</code></td>
+<td>85.88 M</td>
+</tr>
+</tbody>
+</table>
+<p>Source of the LitePT files: <a href="https://huggingface.co/prs-eth/LitePT">prs-eth/LitePT</a> at
+revision <code class="gp-nowrap">a8e76e9</code>, file <code class="gp-nowrap">&lt;name&gt;/model/model_best.pth</code>. Code and weights are MIT. The files
+are Pointcept training checkpoints with the backbone in <code class="gp-nowrap">state_dict</code> under the prefix
+<code class="gp-nowrap">module.backbone.</code>.</p>
+<ul>
+<li>The LitePT weights expect 6 input channels, color and normal. A backbone with another
+  <code class="gp-nowrap">in_channels</code> has a stem convolution that these weights do not fit.</li>
+<li>The models are trained at 0.02 m voxels with float16 attention.</li>
+<li>Attention runs in the two coarsest stages, on voxels of 8 and 16 grid cells. At a 5 mm
+  grid the 20,000-point scene has 308 and 80 voxels in these stages, fewer than one patch
+  of 1024.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nt">model</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">backbone</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LitePT</span><span class="w">                  </span><span class="c1"># LitePT-S with random weights, 5 mm grid</span>
+<span class="w">    </span><span class="nt">in_channels</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">    </span><span class="nt">grid_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.005</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Source</th>
+<th>License</th>
+<th>Backbone keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scannet-semseg-pt-v3m1-0-base/model/model_best.pth</code> (SHA-256 <code class="gp-nowrap">40206376…</code>)</td>
+<td><a href="https://huggingface.co/Pointcept/PointTransformerV3">Pointcept/PointTransformerV3</a></td>
+<td>MIT</td>
+<td><code class="gp-nowrap">module.backbone.</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">checkpoint-rs.tar</code></td>
+<td>GraspNet-baseline, RealSense</td>
+<td>non-commercial research license</td>
+<td><code class="gp-nowrap">view_estimator.backbone.</code></td>
+</tr>
+</tbody>
+</table>
+<p>Released <code class="gp-nowrap">SpUNet-v1m1</code> checkpoints load into <code class="gp-nowrap">SpUNet</code> with no missing and no unexpected key
+after <code class="gp-nowrap">convert_pointcept_state</code> (<code>tests/integration/test_backbone_released_weights.py</code>).
+Their outputs are not compared.</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Files</th>
+<th>License</th>
+<th><code class="gp-nowrap">SpUNet</code> options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/RayYoh/GaussianCross">RayYoh/GaussianCross</a> (GaussianCross, ACM MM 2025)</td>
+<td><code class="gp-nowrap">scannet/semseg-spunet-base-lin</code> (157 MB), <code class="gp-nowrap">scannet/semseg-spunet-base</code> (470 MB)</td>
+<td>MIT (model card)</td>
+<td><code>out_channels: null</code> for the linear-probing file, defaults for the fine-tuned file</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/KadirYilmaz/Volt">KadirYilmaz/Volt</a> <code class="gp-nowrap">teacher_weights/</code> (Volt, ECCV 2026)</td>
+<td><code class="gp-nowrap">scannet_unet_teacher.pth</code> (470 MB)</td>
+<td>MIT (model card)</td>
+<td>defaults</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h2 id="differences-from-the-official-implementations">Differences from the official implementations<a class="headerlink" href="#differences-from-the-official-implementations" title="Permanent link">&para;</a></h2>
+<p>Each row names a behavior of the official implementation that the GraspPanda class replaces,
+and the effect on the output.</p>
+<details class="note">
+<summary>Differences per encoder</summary>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Official implementation</th>
+<th>GraspPanda</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PTv3 attention backend</td>
+<td>flash-attention in half precision; without flash-attention, the patch size shrinks to the smallest cloud of the batch</td>
+<td><code class="gp-nowrap">scaled_dot_product_attention</code> in the input precision with the fixed-patch layout of the flash-attention path</td>
+<td>No dependency on flash-attention. The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>PTv3 serialization depth</td>
+<td>one depth for the batch, from its largest cloud; the Hilbert curve depends on it</td>
+<td>one depth per cloud</td>
+<td>The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>PTv3 order shuffling</td>
+<td>on every forward pass, also in evaluation mode</td>
+<td>training mode only</td>
+<td>Evaluation is deterministic.</td>
+</tr>
+<tr>
+<td>PTv3 voxel representative</td>
+<td>a random point of each voxel (training transform)</td>
+<td>the first point of each voxel</td>
+<td>Deterministic. Features map back to the points of the voxel.</td>
+</tr>
+<tr>
+<td>PTv3 multi-dataset norms (<code class="gp-nowrap">pdnorm_*</code>, PPT)</td>
+<td>one set of normalization layers per training dataset, selected per sample by a <code class="gp-nowrap">condition</code></td>
+<td>one set, selected when the weights are loaded (<code class="gp-nowrap">pretrained_condition</code>)</td>
+<td>The released <code class="gp-nowrap">ppt</code> checkpoints load with the statistics of the selected dataset. The other sets are dropped.</td>
+</tr>
+<tr>
+<td>PTv3 <code class="gp-nowrap">cls_mode</code> (encoder without decoder)</td>
+<td>returns the coarsest level</td>
+<td><code>enc_mode: true</code> returns the deepest <code class="gp-nowrap">concat_stages</code> encoder stages concatenated on every input voxel</td>
+<td>One feature per point. Encoder-only checkpoints load with no missing and no unexpected key.</td>
+</tr>
+<tr>
+<td>LitePT attention backend</td>
+<td>flash-attention on float16 queries, keys and values</td>
+<td><code class="gp-nowrap">scaled_dot_product_attention</code> in the input precision, on the same patches</td>
+<td>No dependency on flash-attention. With the released weights, the official output changes by 6e-4 to 2e-3 between float16 and float32 attention.</td>
+</tr>
+<tr>
+<td>LitePT PointROPE</td>
+<td>a CUDA extension, or a PyTorch fallback with a lookup table</td>
+<td>computed in PyTorch from the grid coordinates</td>
+<td>No compiled code. The fixtures cover both official variants.</td>
+</tr>
+<tr>
+<td>LitePT serialization depth</td>
+<td>one depth for the batch, from its largest cloud</td>
+<td>one depth per cloud</td>
+<td>The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>LitePT order shuffling</td>
+<td>at every pooling, on every forward pass, also in evaluation mode; <code class="gp-nowrap">shuffle_orders</code> applies to the input level only</td>
+<td>training mode only, at every level, controlled by <code class="gp-nowrap">shuffle_orders</code></td>
+<td>Evaluation is deterministic.</td>
+</tr>
+<tr>
+<td>LitePT patch size of a decoder stage with attention</td>
+<td>ignored; the level keeps the layout of its encoder stage</td>
+<td>must equal the patch size of the encoder stage; another value raises an error</td>
+<td>The config holds no patch size without effect.</td>
+</tr>
+<tr>
+<td>LitePT voxel representative</td>
+<td>a random point of each voxel (training transform)</td>
+<td>the first point of each voxel</td>
+<td>Deterministic. Features map back to the points of the voxel.</td>
+</tr>
+<tr>
+<td>LitePT <code class="gp-nowrap">enc_mode</code> (encoder without decoder)</td>
+<td>supported</td>
+<td>not implemented</td>
+<td>The released LitePT checkpoints listed above do not use it.</td>
+</tr>
+<tr>
+<td>PointNet++ sampling below the first level</td>
+<td>runs furthest point sampling again</td>
+<td>takes the first rows of the previous sample</td>
+<td>Identical result, about half the sampling time.</td>
+</tr>
+<tr>
+<td>OA-CNNs sparse grid</td>
+<td>the bounding box of the batch</td>
+<td>the bounding box of each cloud</td>
+<td>The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>OA-CNNs voting weights</td>
+<td><code>exp(logit - m) / (sum + 1e-6)</code> with <code class="gp-nowrap">m</code> the largest logit of the batch</td>
+<td><code class="gp-nowrap">m</code> is the largest logit of the cloud</td>
+<td>The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>OA-CNNs pooling grids</td>
+<td>anchored at the lowest occupied cell of the batch at each level</td>
+<td>anchored at the lowest occupied cell of the cloud</td>
+<td>The output of a cloud does not depend on the other clouds of the batch.</td>
+</tr>
+<tr>
+<td>OA-CNNs voxel representative</td>
+<td>a random point of each voxel (training transform)</td>
+<td>the first point of each voxel</td>
+<td>Deterministic. Features map back to the points of the voxel.</td>
+</tr>
+<tr>
+<td>OA-CNNs arguments <code class="gp-nowrap">groups</code>, <code class="gp-nowrap">enc_num_ref</code>, <code class="gp-nowrap">dec_depth</code>, <code class="gp-nowrap">down_ratio</code></td>
+<td>accepted; none enters the computation</td>
+<td>not parameters</td>
+<td>The config holds no key without effect.</td>
+</tr>
+<tr>
+<td>SpUNet 1×1 convolutions (final layer, projected shortcuts)</td>
+<td>spconv convolutions of kernel size 1, stored as <code>(out, 1, 1, 1, in)</code> and applied as that memory viewed as <code>(in, out)</code></td>
+<td><code class="gp-nowrap">Linear</code> layers with an <code>(out, in)</code> weight</td>
+<td><code class="gp-nowrap">convert_pointcept_state</code> rearranges an official state dict without changing a value.</td>
+</tr>
+<tr>
+<td>SpUNet <code class="gp-nowrap">enc_mode</code> (no decoder, one pooled vector per cloud)</td>
+<td>supported</td>
+<td>not implemented</td>
+<td>A scene encoder returns one feature per point.</td>
+</tr>
+<tr>
+<td>SpUNet voxel representative</td>
+<td>a random point of each voxel (training transform)</td>
+<td>the first point of each voxel</td>
+<td>Deterministic. Features map back to the points of the voxel.</td>
+</tr>
+</tbody>
+</table>
+<p>In the official <code class="gp-nowrap">OACNNs</code>, batching the scene with its left half changes the features of both
+clouds by up to 1.1 at a largest feature of 10.6. In GraspPanda, the batched and the
+single-cloud outputs agree within 2e-5.</p>
+</details>
+<p>Behaviors of the official implementations that are kept:</p>
+<ul>
+<li><code class="gp-nowrap">PointNet2.fps_skip_near_origin</code>: the sampling kernel does not select a point within 3.2 cm
+  of the frame origin.</li>
+<li><code class="gp-nowrap">PTv3.fuse_before_decoder_cpe</code>: the first positional convolution of each decoder stage reads
+  the skip features only, as in PT-v3m1.</li>
+<li><code>OACNNs.crop_odd_extent: true</code>: the sparse grid is the bounding box of the voxels. Voxels in
+  the last cell of an axis with an odd number of cells are excluded from down-sampling and
+  receive zeros from up-sampling. A cloud needs at least 16 voxels along every axis.
+  <code>crop_odd_extent: false</code> keeps every voxel. The two settings agree when every extent is a
+  multiple of 16.</li>
+<li><code class="gp-nowrap">PTv3</code> uses the serialization-depth rule of the original release. Pointcept 1.6 and later
+  add one to the largest coordinate first. The results differ only when that coordinate plus
+  one is a power of two.</li>
+</ul>
+<p>Settings for a tabletop scene:</p>
+<ul>
+<li>The 20,000-point scene is 15 voxels deep at the published 0.02 m grid of <code class="gp-nowrap">OACNNs</code>. Use a
+  finer grid or <code>crop_odd_extent: false</code>.</li>
+<li><code class="gp-nowrap">OACNNs.point_grid_size</code> is counted in cells. The published 8 to 16 cells of the first stage
+  cover 0.32 to 0.64 m at a 0.02 m grid and 0.08 to 0.16 m at a 5 mm grid.</li>
+</ul>
+<h2 id="running-the-comparisons">Running the comparisons<a class="headerlink" href="#running-the-comparisons" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># unit tests of the encoders and operators, CPU, no files required</span>
+pytest<span class="w"> </span>tests/unit<span class="w"> </span>-k<span class="w"> </span><span class="s2">"backbone or ops"</span>
+
+<span class="c1"># comparisons with the official implementations</span>
+<span class="nv">GRASPPANDA_WEIGHTS</span><span class="o">=</span>/path/to/weights<span class="w"> </span>pytest<span class="w"> </span>tests/integration/test_backbone_oracle.py<span class="w"> </span>-rs
+<span class="nv">GRASPPANDA_WEIGHTS</span><span class="o">=</span>/path/to/weights<span class="w"> </span>pytest<span class="w"> </span>tests/integration/test_backbone_litept_oracle.py<span class="w"> </span>-rs
+pytest<span class="w"> </span>tests/integration/test_backbone_sparse_cnn_oracle.py<span class="w"> </span>-rs
+</code></pre></div>
+<p>A test is skipped when its file is absent and fails when the SHA-256 of the file differs from
+the recorded one. The comparisons on analytic and hashed weights need no file.</p>
+<table>
+<thead>
+<tr>
+<th>Test file</th>
+<th>Files under <code class="gp-nowrap">$GRASPPANDA_WEIGHTS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="gp-nowrap">test_backbone_oracle.py</code></td>
+<td><code>graspnet_baseline/checkpoint-rs.tar</code>, <code>components/concerto_{tiny,small,base,large}.pth</code>, <code class="gp-nowrap">components/utonia.pth</code>, <code>components/scannet-semseg-pt-v3m1-0-base.pth</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">test_backbone_litept_oracle.py</code></td>
+<td><code>components/{scannet-semseg-litept-small-v1m1,scannet-insseg-litept-small-v1m2}.pth</code>, <code>components/structured3d-semseg-litept-{base,large}-v1m1.pth</code></td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">test_backbone_sparse_cnn_oracle.py</code></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code class="gp-nowrap">tools/make_backbone_fixtures.py</code> records the fixtures from the official implementations. It
+does not import <code class="gp-nowrap">grasppanda</code>. Its docstring lists the commands.</p>
+<table>
+<thead>
+<tr>
+<th>Fixtures</th>
+<th>Environment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Other encoders</td>
+<td>torch_scatter, timm, addict, and the compiled extensions of graspnet-baseline and openpoints</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">LitePT</code></td>
+<td>PyTorch 2.4.1 + cu118, flash-attention 2.6.3, spconv 2.3.8, torch_scatter, timm, addict, colorhash, NumPy 1.26, and the official PointROPE extension. Without flash-attention and the extension, <code>make_backbone_fixtures.py litept</code> uses the official PyTorch PointROPE and a softmax attention and records the backend in the fixture.</td>
+</tr>
+<tr>
+<td><code class="gp-nowrap">OACNNs</code>, <code class="gp-nowrap">SpUNet</code></td>
+<td>Pointcept at <code class="gp-nowrap">1342eda</code> (MIT), spconv 2.3.8, timm, torch_geometric 2.6.1, torch_cluster 1.6.3</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../model_zoo/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Model zoo">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Model zoo
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../evidence/" class="md-footer__link md-footer__link--next" aria-label="Next: Component combinations">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Component combinations
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 The GraspPanda Contributors
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.path", "navigation.footer", "navigation.top", "navigation.tracking", "toc.follow", "search.suggest", "search.highlight", "content.tabs.link", "content.tooltips", "content.code.copy", "content.code.annotate", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
