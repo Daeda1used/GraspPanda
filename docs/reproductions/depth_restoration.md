@@ -24,12 +24,12 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 | [SwinDRNet](#swindrnet) | <span class="gp-nowrap">ECCV 2022</span> | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/depth_restoration`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration)
+- Scripts: [`reproductions/depth_restoration`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## CDM {#cdm}
 
-[Manipulation as in Simulation: Enabling Accurate Geometry Perception in Robots](https://arxiv.org/abs/2509.02530) (ICLR 2026) · [ByteDance-Seed/manip-as-in-sim-suite](https://github.com/ByteDance-Seed/manip-as-in-sim-suite) at `757b2ea` · Apache-2.0 · [`reproductions/depth_restoration/cdm`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration/cdm)
+[Manipulation as in Simulation: Enabling Accurate Geometry Perception in Robots](https://arxiv.org/abs/2509.02530) (ICLR 2026) · [ByteDance-Seed/manip-as-in-sim-suite](https://github.com/ByteDance-Seed/manip-as-in-sim-suite) at `757b2ea` · Apache-2.0 · [`reproductions/depth_restoration/cdm`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration/cdm)
 
 ??? note "Results"
 
@@ -85,7 +85,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 
 ## ClearGrasp {#cleargrasp}
 
-[ClearGrasp: 3D Shape Estimation of Transparent Objects for Manipulation](https://arxiv.org/abs/1910.02550) (ICRA 2020) · [Shreeyak/cleargrasp](https://github.com/Shreeyak/cleargrasp) at `0688647` · Apache-2.0 · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/depth_restoration/cleargrasp/code.patch) · [`reproductions/depth_restoration/cleargrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration/cleargrasp)
+[ClearGrasp: 3D Shape Estimation of Transparent Objects for Manipulation](https://arxiv.org/abs/1910.02550) (ICRA 2020) · [Shreeyak/cleargrasp](https://github.com/Shreeyak/cleargrasp) at `0688647` · Apache-2.0 · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/depth_restoration/cleargrasp/code.patch) · [`reproductions/depth_restoration/cleargrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration/cleargrasp)
 
 ??? note "Results"
 
@@ -144,7 +144,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 
 ## D3RoMa {#d3roma}
 
-[D3RoMa: Disparity Diffusion-based Depth Sensing for Material-Agnostic Robotic Manipulation](https://arxiv.org/abs/2409.14365) (CoRL 2024) · [songlin/d3roma](https://github.com/songlin/d3roma) at `e120688` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/depth_restoration/d3roma/code.patch) · [`reproductions/depth_restoration/d3roma`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration/d3roma)
+[D3RoMa: Disparity Diffusion-based Depth Sensing for Material-Agnostic Robotic Manipulation](https://arxiv.org/abs/2409.14365) (CoRL 2024) · [songlin/d3roma](https://github.com/songlin/d3roma) at `e120688` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/depth_restoration/d3roma/code.patch) · [`reproductions/depth_restoration/d3roma`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration/d3roma)
 
 ??? note "Results"
 
@@ -229,7 +229,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 
 ## DFNet {#dfnet}
 
-[TransCG: A Large-Scale Real-World Dataset for Transparent Object Depth Completion and a Grasping Baseline](https://arxiv.org/abs/2202.08471) (RA-L 2022) · [Galaxies99/TransCG](https://github.com/Galaxies99/TransCG) at `f80708a` · CC-BY-NC-SA-4.0 · [`reproductions/depth_restoration/dfnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration/dfnet)
+[TransCG: A Large-Scale Real-World Dataset for Transparent Object Depth Completion and a Grasping Baseline](https://arxiv.org/abs/2202.08471) (RA-L 2022) · [Galaxies99/TransCG](https://github.com/Galaxies99/TransCG) at `f80708a` · CC-BY-NC-SA-4.0 · [`reproductions/depth_restoration/dfnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration/dfnet)
 
 ??? note "Results"
 
@@ -283,7 +283,7 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 
 ## SwinDRNet {#swindrnet}
 
-[Domain Randomization-Enhanced Depth Simulation and Restoration for Perceiving and Grasping Specular and Transparent Objects](https://arxiv.org/abs/2208.03792) (ECCV 2022) · [PKU-EPIC/DREDS](https://github.com/PKU-EPIC/DREDS) at `1b0ac30` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/depth_restoration/swindrnet/code.patch) · [`reproductions/depth_restoration/swindrnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/depth_restoration/swindrnet)
+[Domain Randomization-Enhanced Depth Simulation and Restoration for Perceiving and Grasping Specular and Transparent Objects](https://arxiv.org/abs/2208.03792) (ECCV 2022) · [PKU-EPIC/DREDS](https://github.com/PKU-EPIC/DREDS) at `1b0ac30` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/depth_restoration/swindrnet/code.patch) · [`reproductions/depth_restoration/swindrnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/depth_restoration/swindrnet)
 
 ??? note "Results"
 

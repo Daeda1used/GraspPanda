@@ -7,7 +7,7 @@ bundles, post-processors, transforms, hooks and evaluators are registered in thi
 ## Prerequisites
 
 GraspPanda is installed ([Installation](../get_started/installation.md)). The
-[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project)
+[example project](https://github.com/Dr-SCV/GraspPanda/tree/main/projects/example_project)
 holds a complete example with a detector, a dataset and an evaluator.
 
 ## Registration
@@ -211,6 +211,6 @@ tests check:
 ## Distribution
 
 A project folder `projects/<name>/` holds components, configs and a README
-([projects](https://github.com/Daeda1used/GraspPanda/blob/main/projects/README.md)). An
+([projects](https://github.com/Dr-SCV/GraspPanda/blob/main/projects/README.md)). An
 installed package with an entry point in the group `grasppanda.plugins` is imported
 automatically.

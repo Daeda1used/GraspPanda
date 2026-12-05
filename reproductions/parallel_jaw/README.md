@@ -37,4 +37,4 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [ZeroGrasp, retrained, RealSense](zerograsp/) | CVPR 2025 | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/)

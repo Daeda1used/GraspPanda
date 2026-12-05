@@ -7,7 +7,7 @@ title: Running a reproduction
 
 # Running a reproduction
 
-Each method folder under [`reproductions/`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions) contains a `run.sh` that runs the method with the settings of its recorded results. The scripts run from a clone of this repository.
+Each method folder under [`reproductions/`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions) contains a `run.sh` that runs the method with the settings of its recorded results. The scripts run from a clone of this repository.
 
 ## Requirements
 

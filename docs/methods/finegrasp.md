@@ -8,7 +8,7 @@ hide: [toc]
 
 FineGrasp (arXiv 2025) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image and its surface normals. The architecture follows EconomicGrasp, with graspness normalized per object and crops at four radii fused by attention.
 
-[Paper](https://arxiv.org/abs/2507.05978) · [Official implementation](https://github.com/HorizonRobotics/robo_orchard_lab/tree/221ec0e1030b1fa0a57a3d92c22e8603f4419c93) at `221ec0e` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/finegrasp)
+[Paper](https://arxiv.org/abs/2507.05978) · [Official implementation](https://github.com/HorizonRobotics/robo_orchard_lab/tree/221ec0e1030b1fa0a57a3d92c22e8603f4419c93) at `221ec0e` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/finegrasp)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -92,18 +92,18 @@ grasppanda test finegrasp/finegrasp_sunet14_g1b-realsense_10e \
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `finegrasp_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `finegrasp_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | off | Reported | — | 71.67 | 62.83 | 27.40 | Paper (arXiv 2507.05978), Table I, 'FineGrasp' |
-| off | Measured | released | 71.56 | 62.80 | 27.42 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test_raw.json) |
-| off | Measured | retrained | 69.77 | 59.72 | 25.77 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
+| off | Measured | released | 71.56 | 62.80 | 27.42 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test_raw.json) |
+| off | Measured | retrained | 69.77 | 59.72 | 25.77 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
 | on | Reported | — | 73.71 | 64.56 | 28.14 | Paper (arXiv 2507.05978), Table I, 'FineGrasp + CD' |
-| on | Measured | released | 73.69 | 64.62 | 28.18 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json) |
-| on | Measured | retrained | 72.43 | 61.87 | 26.94 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
+| on | Measured | released | 73.69 | 64.62 | 28.18 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json) |
+| on | Measured | retrained | 72.43 | 61.87 | 26.94 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/records/finegrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
 
 </div>
 
@@ -115,8 +115,8 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`finegrasp_sunet14_g1b-realsense_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/finegrasp_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`finegrasp_sunet14_g1b-realsense_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/finegrasp_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/finegrasp_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -560,7 +560,7 @@ grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e \
 
 - The retrained weights are not released.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
-- [`tests/integration/test_finegrasp_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_finegrasp_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
+- [`tests/integration/test_finegrasp_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_finegrasp_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 
 ## Related pages
 
@@ -570,4 +570,4 @@ grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e \
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=FineGrasp">Explorer</a>
-- [`configs/finegrasp/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/finegrasp/README.md)
+- [`configs/finegrasp/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/finegrasp/README.md)

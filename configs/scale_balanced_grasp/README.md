@@ -9,8 +9,8 @@ small scale. The backbone adds point-transformer layers to PointNet++. Each seed
 radii, and the crop features are fused with a gated residual of the seed feature. The objectness
 target requires more than 10 graspable views, and the loss weights grow for rare grasp widths.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/scale_balanced_grasp/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/scale_balanced_grasp/#the-slots)
 
 ## Results and models
 
@@ -86,7 +86,7 @@ grasppanda test scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e
 `prepare` builds the label assets of the config under `$GRASPPANDA_CACHE`. `test` evaluates the
 variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 ## Notes
 

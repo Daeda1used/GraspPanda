@@ -33,12 +33,12 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 | [VN-EdgeGraspNet, 32 approach points](#vn-edgegrasp) | <span class="gp-nowrap">ICRA 2023</span> | released | Grasp success rate on packed scenes (%) | 91.4 | 91.2 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/clutter_removal`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal)
+- Scripts: [`reproductions/clutter_removal`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## EdgeGraspNet {#edgegrasp}
 
-[Edge Grasp Network: A Graph-Based SE(3)-invariant Approach to Grasp Detection](https://arxiv.org/abs/2211.00191) (ICRA 2023) · [HaojHuang/Edge-Grasp-Network](https://github.com/HaojHuang/Edge-Grasp-Network) at `4a38e4a` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/edgegrasp/code.patch) · [`reproductions/clutter_removal/edgegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/edgegrasp)
+[Edge Grasp Network: A Graph-Based SE(3)-invariant Approach to Grasp Detection](https://arxiv.org/abs/2211.00191) (ICRA 2023) · [HaojHuang/Edge-Grasp-Network](https://github.com/HaojHuang/Edge-Grasp-Network) at `4a38e4a` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/edgegrasp/code.patch) · [`reproductions/clutter_removal/edgegrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/edgegrasp)
 
 ??? note "Results"
 
@@ -89,7 +89,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## EquiGIGA {#equigiga}
 
-[Equivariant Volumetric Grasping](https://arxiv.org/abs/2507.18847) (arXiv 2025) · [mousecpn/Equivariant-Volumetric-Grasping](https://github.com/mousecpn/Equivariant-Volumetric-Grasping) at `08b2e77` · Apache-2.0 · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/equigiga/code.patch) · [`reproductions/clutter_removal/equigiga`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/equigiga)
+[Equivariant Volumetric Grasping](https://arxiv.org/abs/2507.18847) (arXiv 2025) · [mousecpn/Equivariant-Volumetric-Grasping](https://github.com/mousecpn/Equivariant-Volumetric-Grasping) at `08b2e77` · Apache-2.0 · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/equigiga/code.patch) · [`reproductions/clutter_removal/equigiga`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/equigiga)
 
 ??? note "Results"
 
@@ -152,7 +152,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## EquiIGD {#equiigd}
 
-[Equivariant Volumetric Grasping](https://arxiv.org/abs/2507.18847) (arXiv 2025) · [mousecpn/Equivariant-Volumetric-Grasping](https://github.com/mousecpn/Equivariant-Volumetric-Grasping) at `08b2e77` · Apache-2.0 · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/equigiga/code.patch) · [`reproductions/clutter_removal/equiigd`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/equiigd)
+[Equivariant Volumetric Grasping](https://arxiv.org/abs/2507.18847) (arXiv 2025) · [mousecpn/Equivariant-Volumetric-Grasping](https://github.com/mousecpn/Equivariant-Volumetric-Grasping) at `08b2e77` · Apache-2.0 · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/equigiga/code.patch) · [`reproductions/clutter_removal/equiigd`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/equiigd)
 
 ??? note "Results"
 
@@ -203,7 +203,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## GIGA {#giga}
 
-[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/giga`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/giga)
+[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/giga`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/giga)
 
 ??? note "Results"
 
@@ -238,7 +238,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## GIGA (retrained) {#giga-self}
 
-[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/giga-self/code.patch) · [`reproductions/clutter_removal/giga-self`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/giga-self)
+[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/giga-self/code.patch) · [`reproductions/clutter_removal/giga-self`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/giga-self)
 
 ??? note "Results"
 
@@ -275,7 +275,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## GIGA-Aff {#giga-aff}
 
-[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/giga-aff`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/giga-aff)
+[Synergies Between Affordance and Geometry: 6-DoF Grasp Detection via Implicit Representations](https://arxiv.org/abs/2104.01542) (RSS 2021) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/giga-aff`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/giga-aff)
 
 ??? note "Results"
 
@@ -311,7 +311,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## ICGNet {#icgnet}
 
-[ICGNet: A Unified Approach for Instance-Centric Grasping](https://arxiv.org/abs/2401.09939) (ICRA 2024) · [renezurbruegg/icg_benchmark](https://github.com/renezurbruegg/icg_benchmark) at `b0f0bcc` · MIT · [`reproductions/clutter_removal/icgnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/icgnet)
+[ICGNet: A Unified Approach for Instance-Centric Grasping](https://arxiv.org/abs/2401.09939) (ICRA 2024) · [renezurbruegg/icg_benchmark](https://github.com/renezurbruegg/icg_benchmark) at `b0f0bcc` · MIT · [`reproductions/clutter_removal/icgnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/icgnet)
 
 ??? note "Results"
 
@@ -347,7 +347,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## IGD {#igd}
 
-[Implicit Grasp Diffusion: Bridging the Gap between Dense Prediction and Sampling-based Grasping](https://proceedings.mlr.press/v270/song25b.html) (CoRL 2024) · [mousecpn/Implicit-Grasp-Diffusion](https://github.com/mousecpn/Implicit-Grasp-Diffusion) at `4495e02` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/igd/code.patch) · [`reproductions/clutter_removal/igd`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/igd)
+[Implicit Grasp Diffusion: Bridging the Gap between Dense Prediction and Sampling-based Grasping](https://proceedings.mlr.press/v270/song25b.html) (CoRL 2024) · [mousecpn/Implicit-Grasp-Diffusion](https://github.com/mousecpn/Implicit-Grasp-Diffusion) at `4495e02` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/igd/code.patch) · [`reproductions/clutter_removal/igd`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/igd)
 
 ??? note "Results"
 
@@ -384,7 +384,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## OrbitGrasp {#orbitgrasp}
 
-[OrbitGrasp: SE(3)-Equivariant Grasp Learning](https://arxiv.org/abs/2407.03531) (CoRL 2024) · [BoceHu/orbitgrasp](https://github.com/BoceHu/orbitgrasp) at `42ddb02` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/orbitgrasp/code.patch) · [`reproductions/clutter_removal/orbitgrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/orbitgrasp)
+[OrbitGrasp: SE(3)-Equivariant Grasp Learning](https://arxiv.org/abs/2407.03531) (CoRL 2024) · [BoceHu/orbitgrasp](https://github.com/BoceHu/orbitgrasp) at `42ddb02` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/orbitgrasp/code.patch) · [`reproductions/clutter_removal/orbitgrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/orbitgrasp)
 
 ??? note "Results"
 
@@ -422,7 +422,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## TARGO-Net {#targo}
 
-[TARGO and TARGO-Net: Benchmarking Target-Driven Object Grasping Under Occlusions](https://arxiv.org/abs/2407.06168) (IJCV 2026) · [targo-benchmark/targo](https://github.com/targo-benchmark/targo) at `52374aa` · MIT · [`reproductions/clutter_removal/targo`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/targo)
+[TARGO and TARGO-Net: Benchmarking Target-Driven Object Grasping Under Occlusions](https://arxiv.org/abs/2407.06168) (IJCV 2026) · [targo-benchmark/targo](https://github.com/targo-benchmark/targo) at `52374aa` · MIT · [`reproductions/clutter_removal/targo`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/targo)
 
 ??? note "Results"
 
@@ -458,7 +458,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## VGN (GIGA protocol) {#vgn}
 
-[Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter](https://arxiv.org/abs/2101.01132) (CoRL 2020) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/vgn`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/vgn)
+[Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter](https://arxiv.org/abs/2101.01132) (CoRL 2020) · [UT-Austin-RPL/GIGA](https://github.com/UT-Austin-RPL/GIGA) at `c7a98b4` · MIT · [`reproductions/clutter_removal/vgn`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/vgn)
 
 ??? note "Results"
 
@@ -495,7 +495,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## VGN {#vgn-pvgn}
 
-[Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter](https://arxiv.org/abs/2101.01132) (CoRL 2020) · [ethz-asl/vgn](https://github.com/ethz-asl/vgn) at `d7af062` · BSD-3-Clause · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/vgn-pvgn/code.patch) · [`reproductions/clutter_removal/vgn-pvgn`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/vgn-pvgn)
+[Volumetric Grasping Network: Real-time 6 DOF Grasp Detection in Clutter](https://arxiv.org/abs/2101.01132) (CoRL 2020) · [ethz-asl/vgn](https://github.com/ethz-asl/vgn) at `d7af062` · BSD-3-Clause · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/vgn-pvgn/code.patch) · [`reproductions/clutter_removal/vgn-pvgn`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/vgn-pvgn)
 
 ??? note "Results"
 
@@ -530,7 +530,7 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 
 ## VN-EdgeGraspNet {#vn-edgegrasp}
 
-[Edge Grasp Network: A Graph-Based SE(3)-invariant Approach to Grasp Detection](https://arxiv.org/abs/2211.00191) (ICRA 2023) · [HaojHuang/Edge-Grasp-Network](https://github.com/HaojHuang/Edge-Grasp-Network) at `4a38e4a` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/clutter_removal/vn-edgegrasp/code.patch) · [`reproductions/clutter_removal/vn-edgegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/clutter_removal/vn-edgegrasp)
+[Edge Grasp Network: A Graph-Based SE(3)-invariant Approach to Grasp Detection](https://arxiv.org/abs/2211.00191) (ICRA 2023) · [HaojHuang/Edge-Grasp-Network](https://github.com/HaojHuang/Edge-Grasp-Network) at `4a38e4a` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/clutter_removal/vn-edgegrasp/code.patch) · [`reproductions/clutter_removal/vn-edgegrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/clutter_removal/vn-edgegrasp)
 
 ??? note "Results"
 

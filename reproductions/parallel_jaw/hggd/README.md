@@ -105,7 +105,7 @@ Variables common to all scripts:
 - The README of the official implementation lists a second RealSense row, "In paper", with
   59.36 / 51.20 / 22.17 AP on test seen / test similar / test novel.
 - Library method: [HGGD](../../../configs/hggd/README.md). The
-  [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists its results with the
+  [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) lists its results with the
   same weights.
 
 ## Citation

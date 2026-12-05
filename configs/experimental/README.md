@@ -7,12 +7,12 @@ are written by `grasppanda compose`. The model zoo holds no result for these con
 
 | Method | Config | Replaced component | Probe record |
 |---|---|---|---|
-| GraspNet-baseline | `graspnet-baseline_sunet14-fps_g1b-realsense_18e` | scene encoder `sparse-unet14` in the adapter `FurthestPointSubsample` | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=GraspNet-baseline&backbone=sparse-unet14) · `encoder/GraspNet-baseline/SparseUNet14` |
-| GSNet | `gsnet_ptv3_g1b-realsense_10e` | scene encoder `ptv3` | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=GSNet&backbone=ptv3) · `encoder/GSNet/PTv3@ptv3` |
-| Scale-Balanced-Grasp | `sbg_ptv3_g1b-realsense_18e` | scene encoder `ptv3` in the adapter `FurthestPointSubsample` | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=Scale-Balanced-Grasp&backbone=ptv3) · `encoder/Scale-Balanced-Grasp/PTv3@ptv3` |
-| EconomicGrasp | `economicgrasp_ptv3_g1b-realsense_10e` | scene encoder `ptv3` | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=EconomicGrasp&backbone=ptv3) · `encoder/EconomicGrasp/PTv3@ptv3` |
-| FineGrasp | `finegrasp_ptv3_g1b-realsense_10e` | scene encoder `ptv3` with the 6 point features of FineGrasp | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=FineGrasp&backbone=ptv3) · `encoder/FineGrasp/PTv3@ptv3` |
-| HGGD | `hggd_dinov2-small-reg-depth-stem_g1b-realsense_15e` | image encoder `dinov2-small-reg-depth-stem` | [`runs`](https://daeda1used.github.io/GraspPanda/explorer/#m=HGGD&image_encoder=dinov2-small-reg-depth-stem) · `family-slot/HGGD/image_encoder/dinov2-small-reg-depth-stem` |
+| GraspNet-baseline | `graspnet-baseline_sunet14-fps_g1b-realsense_18e` | scene encoder `sparse-unet14` in the adapter `FurthestPointSubsample` | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=GraspNet-baseline&backbone=sparse-unet14) · `encoder/GraspNet-baseline/SparseUNet14` |
+| GSNet | `gsnet_ptv3_g1b-realsense_10e` | scene encoder `ptv3` | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=GSNet&backbone=ptv3) · `encoder/GSNet/PTv3@ptv3` |
+| Scale-Balanced-Grasp | `sbg_ptv3_g1b-realsense_18e` | scene encoder `ptv3` in the adapter `FurthestPointSubsample` | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=Scale-Balanced-Grasp&backbone=ptv3) · `encoder/Scale-Balanced-Grasp/PTv3@ptv3` |
+| EconomicGrasp | `economicgrasp_ptv3_g1b-realsense_10e` | scene encoder `ptv3` | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=EconomicGrasp&backbone=ptv3) · `encoder/EconomicGrasp/PTv3@ptv3` |
+| FineGrasp | `finegrasp_ptv3_g1b-realsense_10e` | scene encoder `ptv3` with the 6 point features of FineGrasp | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=FineGrasp&backbone=ptv3) · `encoder/FineGrasp/PTv3@ptv3` |
+| HGGD | `hggd_dinov2-small-reg-depth-stem_g1b-realsense_15e` | image encoder `dinov2-small-reg-depth-stem` | [`runs`](https://dr-scv.github.io/GraspPanda/explorer/#m=HGGD&image_encoder=dinov2-small-reg-depth-stem) · `family-slot/HGGD/image_encoder/dinov2-small-reg-depth-stem` |
 
 Further scene encoders for GSNet:
 
@@ -26,7 +26,7 @@ Further scene encoders for GSNet:
 
 A probe is 20 training iterations on 8 RealSense frames of one GraspNet-1Billion scene, followed
 by a prediction. The config hash of each file equals the config hash of its probe record. The
-[explorer](https://daeda1used.github.io/GraspPanda/explorer/) shows the records.
+[explorer](https://dr-scv.github.io/GraspPanda/explorer/) shows the records.
 
 | Probe result | Meaning |
 |---|---|
@@ -55,5 +55,5 @@ The values of a replaced component come from the presets in `grasppanda/presets/
 - [`projects/encoder_comparison`](../../projects/encoder_comparison/) holds results of trainings
   of `gsnet_ptv3_g1b-realsense_10e` and `gsnet_spunet_g1b-realsense_10e` on the complete test
   split.
-- [Config composition](https://daeda1used.github.io/GraspPanda/user_guides/combinations/)
+- [Config composition](https://dr-scv.github.io/GraspPanda/user_guides/combinations/)
   describes `compose` and `probe`.

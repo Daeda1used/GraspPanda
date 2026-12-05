@@ -39,7 +39,7 @@ def _epilog() -> str:
         lines += ["planned commands:"]
         lines += [f"  {name:<14}{summary} ({version})" for name, summary, version in PLANNED]
         lines += [""]
-    lines += ["documentation: https://daeda1used.github.io/GraspPanda"]
+    lines += ["documentation: https://dr-scv.github.io/GraspPanda"]
     return "\n".join(lines)
 
 

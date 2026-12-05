@@ -21,12 +21,12 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 | [UISN, UOIS-Net masks](#uisn) | <span class="gp-nowrap">RA-L 2024</span> | released | test seen, top-50 AP (%) | 37.98 | 37.03 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/suction`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/suction)
+- Scripts: [`reproductions/suction`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## Diffusion-Suction {#diffusion-suction}
 
-[Diffusion Suction Grasping with Large-Scale Parcel Dataset](https://arxiv.org/abs/2502.07238) (IROS 2025) · [TAO-TAO-TAO-TAO-TAO/Diffusion_Suction](https://github.com/TAO-TAO-TAO-TAO-TAO/Diffusion_Suction) at `c91f0c7` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/suction/diffusion-suction/code.patch) · [`reproductions/suction/diffusion-suction`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/suction/diffusion-suction)
+[Diffusion Suction Grasping with Large-Scale Parcel Dataset](https://arxiv.org/abs/2502.07238) (IROS 2025) · [TAO-TAO-TAO-TAO-TAO/Diffusion_Suction](https://github.com/TAO-TAO-TAO-TAO-TAO/Diffusion_Suction) at `c91f0c7` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/suction/diffusion-suction/code.patch) · [`reproductions/suction/diffusion-suction`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction/diffusion-suction)
 
 ??? note "Results"
 
@@ -85,7 +85,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 
 ## Normal-STD {#normal-std}
 
-[SuctionNet-1Billion: A Large-Scale Benchmark for Suction Grasping](https://arxiv.org/abs/2103.12311) (RA-L 2021) · [graspnet/suctionnet-baseline](https://github.com/graspnet/suctionnet-baseline) at `93d604d` · no license file · [`reproductions/suction/normal-std`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/suction/normal-std)
+[SuctionNet-1Billion: A Large-Scale Benchmark for Suction Grasping](https://arxiv.org/abs/2103.12311) (RA-L 2021) · [graspnet/suctionnet-baseline](https://github.com/graspnet/suctionnet-baseline) at `93d604d` · no license file · [`reproductions/suction/normal-std`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction/normal-std)
 
 ??? note "Results"
 
@@ -134,7 +134,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 
 ## SuctionNet-1Billion baseline {#suctionnet-baseline}
 
-[SuctionNet-1Billion: A Large-Scale Benchmark for Suction Grasping](https://arxiv.org/abs/2103.12311) (RA-L 2021) · [graspnet/suctionnet-baseline](https://github.com/graspnet/suctionnet-baseline) at `93d604d` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/suction/suctionnet-baseline/code.patch) · [`reproductions/suction/suctionnet-baseline`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/suction/suctionnet-baseline)
+[SuctionNet-1Billion: A Large-Scale Benchmark for Suction Grasping](https://arxiv.org/abs/2103.12311) (RA-L 2021) · [graspnet/suctionnet-baseline](https://github.com/graspnet/suctionnet-baseline) at `93d604d` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/suction/suctionnet-baseline/code.patch) · [`reproductions/suction/suctionnet-baseline`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction/suctionnet-baseline)
 
 ??? note "Results"
 
@@ -239,7 +239,7 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 
 ## UISN {#uisn}
 
-[Uncertainty-Aware Suction Grasping for Cluttered Scenes](https://doi.org/10.1109/LRA.2024.3385609) (RA-L 2024) · [rcao-hk/UISN](https://github.com/rcao-hk/UISN) at `4ad50bf` · Apache-2.0 · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/suction/uisn/code.patch) · [`reproductions/suction/uisn`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/suction/uisn)
+[Uncertainty-Aware Suction Grasping for Cluttered Scenes](https://doi.org/10.1109/LRA.2024.3385609) (RA-L 2024) · [rcao-hk/UISN](https://github.com/rcao-hk/UISN) at `4ad50bf` · Apache-2.0 · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/suction/uisn/code.patch) · [`reproductions/suction/uisn`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/suction/uisn)
 
 ??? note "Results"
 

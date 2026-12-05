@@ -324,7 +324,7 @@ def test_a_config_page_has_its_sections_and_names_the_weights_of_its_metafile(me
     assert readme.startswith(f"# {meta.method}\n")
     head = readme.split("\n## ")[0]
     assert f"({meta.venue})" in " ".join(head.split())
-    assert "](https://daeda1used.github.io/GraspPanda/methods/" in head
+    assert "](https://dr-scv.github.io/GraspPanda/methods/" in head
     assert [line for line in readme.splitlines() if line.startswith("## ")] == README_SECTIONS
     unreleased = False
     for model in meta.models:

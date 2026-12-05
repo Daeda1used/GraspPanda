@@ -9,8 +9,8 @@ PointNet++ encoder keeps 1024 seed points, and one head predicts objectness and 
 approach views per seed. The scene points are cropped in a cylinder at 4 depths along the selected
 view, and two networks predict score, in-plane angle class, width and grasp tolerance per depth.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/graspnet_baseline/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/graspnet_baseline/#the-slots)
 
 ## Results and models
 
@@ -81,7 +81,7 @@ grasppanda test graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e 
 `prepare` builds the label assets of the config under `$GRASPPANDA_CACHE`. `test` evaluates the
 variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 ## Notes
 

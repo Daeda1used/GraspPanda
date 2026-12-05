@@ -10,8 +10,8 @@ attention. The encoder reads the coordinates and the surface normal of each poin
 the EconomicGrasp detector with the grouper `MultiScaleGroup`, the label option
 `graspness.normalization: instance` and the transforms `DepthNormals` and `CoordinateFeatures`.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/finegrasp/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/finegrasp/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/finegrasp/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/finegrasp/#the-slots)
 
 ## Results and models
 
@@ -97,7 +97,7 @@ grasppanda test  finegrasp/finegrasp_sunet14_g1b-realsense_10e --weights finegra
 `prepare` builds the label assets of the config under `$GRASPPANDA_CACHE`. `test` evaluates the
 variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose finegrasp/finegrasp_sunet14_g1b-realsense_10e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 The config trains one process with a batch size of 32, which requires a GPU with 48 GB. A frame
 takes about 1.5 GB of GPU memory. The commands below keep 32 frames per optimizer step on GPUs

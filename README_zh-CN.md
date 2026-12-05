@@ -7,14 +7,14 @@
 
 ### 面向机器人抓取的开源工具箱与基准测试
 
-[![tests](https://img.shields.io/github/actions/workflow/status/Daeda1used/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Daeda1used/GraspPanda/actions/workflows/test.yml)
-[![docs](https://img.shields.io/badge/docs-online-0969da)](https://daeda1used.github.io/GraspPanda)
+[![tests](https://img.shields.io/github/actions/workflow/status/Dr-SCV/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
+[![docs](https://img.shields.io/badge/docs-online-0969da)](https://dr-scv.github.io/GraspPanda)
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![python](https://img.shields.io/badge/python-%E2%89%A53.10-0969da)](pyproject.toml)
 [![pytorch](https://img.shields.io/badge/pytorch-%E2%89%A52.1-0969da)](https://pytorch.org/get-started/locally/)
 
-[文档](https://daeda1used.github.io/GraspPanda) · [安装](#安装) ·
-[快速开始](#快速开始) · [模型库](https://daeda1used.github.io/GraspPanda/model_zoo/) ·
+[文档](https://dr-scv.github.io/GraspPanda) · [安装](#安装) ·
+[快速开始](#快速开始) · [模型库](https://dr-scv.github.io/GraspPanda/model_zoo/) ·
 [复现](reproductions/) · [English](README.md)
 
 <picture>
@@ -69,37 +69,37 @@ GraspNet-1Billion（RealSense 相机）在 test seen / test similar / test novel
 
 | 方法 | 出处 | 实现 | 权重 | 碰撞过滤 | 报告值 | 实测值 |
 |---|---|---|---|:---:|:---:|:---:|
-| [DexGraspNet 2.0](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#dexgraspnet2-gripper) ‡ | CoRL 2024 | 官方实现 | 已发布权重 | 关闭 | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 |
-| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | GraspPanda | 重新训练 | 关闭 | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
-| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#economicgrasp) | ECCV 2024 | 官方实现 | 已发布权重 | 关闭 | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 |
-| [FGC-GraspNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#fgc-graspnet) | ICRA 2022 | 官方实现 | 已发布权重 | 开启 | — | 56.33 / 50.69 / 21.60 |
-| [FineGrasp](https://daeda1used.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | GraspPanda | 重新训练 | 关闭 | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
-| [GraNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#granet) | IROS 2023 | 官方实现 | 已发布权重 | 开启 | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 |
-| [GraRe](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#grare) ‡ | arXiv 2026 | 官方实现 | 已发布权重 | 关闭 | 77.67 / 69.64 / 32.63 | 77.73 / 69.53 / 32.51 |
-| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | GraspPanda | 重新训练 | 开启 | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
-| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#graspnet-baseline) | CVPR 2020 | 官方实现 | 已发布权重 | 开启 | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 |
-| [GSNet](https://daeda1used.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | GraspPanda | 重新训练 | 关闭 | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
-| [GSNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#gsnet) | ICCV 2021 | 官方实现 | 重新训练 | 关闭 | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 |
-| [HGGD](https://daeda1used.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | GraspPanda | 重新训练 | 开启 | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
-| [HGGD](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#hggd) | RA-L 2023 | 官方实现 | 已发布权重 | 开启 | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 |
-| [M2T2](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#m2t2) ‡ | CoRL 2023 | 官方实现 | 已发布权重 | 关闭 | — | 15.68 / 14.56 / 6.01 |
-| [PCR](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#pcr) ‡ | CVPR 2024 | 官方实现 | 已发布权重 | 关闭 | 66.67 / 65.55 / 35.58 | 65.68 / 64.99 / 35.77 |
-| [PointNetGPD](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#pointnetgpd) | ICRA 2019 | 官方实现 | 已发布权重 | 开启 | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 |
-| [RGB Matters](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#rgb-matters) ‡ | ICRA 2021 | 官方实现 | 已发布权重 | FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 |
-| [RNGNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#rngnet) | CoRL 2024 | 官方实现 | 已发布权重 | 关闭 | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 |
-| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | GraspPanda | 重新训练 | 关闭 | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
-| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#scale-balanced-grasp) | CoRL 2022 | 官方实现 | 已发布权重 | 关闭 | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 |
-| [ZeroGrasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#zerograsp) ‡ | CVPR 2025 | 官方实现 | 重新训练 | 开启 | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 |
+| [DexGraspNet 2.0](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#dexgraspnet2-gripper) ‡ | CoRL 2024 | 官方实现 | 已发布权重 | 关闭 | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 |
+| [EconomicGrasp](https://dr-scv.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | GraspPanda | 重新训练 | 关闭 | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
+| [EconomicGrasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#economicgrasp) | ECCV 2024 | 官方实现 | 已发布权重 | 关闭 | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 |
+| [FGC-GraspNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#fgc-graspnet) | ICRA 2022 | 官方实现 | 已发布权重 | 开启 | — | 56.33 / 50.69 / 21.60 |
+| [FineGrasp](https://dr-scv.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | GraspPanda | 重新训练 | 关闭 | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
+| [GraNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#granet) | IROS 2023 | 官方实现 | 已发布权重 | 开启 | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 |
+| [GraRe](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#grare) ‡ | arXiv 2026 | 官方实现 | 已发布权重 | 关闭 | 77.67 / 69.64 / 32.63 | 77.73 / 69.53 / 32.51 |
+| [GraspNet-baseline](https://dr-scv.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | GraspPanda | 重新训练 | 开启 | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
+| [GraspNet-baseline](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#graspnet-baseline) | CVPR 2020 | 官方实现 | 已发布权重 | 开启 | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 |
+| [GSNet](https://dr-scv.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | GraspPanda | 重新训练 | 关闭 | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
+| [GSNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#gsnet) | ICCV 2021 | 官方实现 | 重新训练 | 关闭 | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 |
+| [HGGD](https://dr-scv.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | GraspPanda | 重新训练 | 开启 | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
+| [HGGD](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#hggd) | RA-L 2023 | 官方实现 | 已发布权重 | 开启 | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 |
+| [M2T2](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#m2t2) ‡ | CoRL 2023 | 官方实现 | 已发布权重 | 关闭 | — | 15.68 / 14.56 / 6.01 |
+| [PCR](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#pcr) ‡ | CVPR 2024 | 官方实现 | 已发布权重 | 关闭 | 66.67 / 65.55 / 35.58 | 65.68 / 64.99 / 35.77 |
+| [PointNetGPD](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#pointnetgpd) | ICRA 2019 | 官方实现 | 已发布权重 | 开启 | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 |
+| [RGB Matters](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#rgb-matters) ‡ | ICRA 2021 | 官方实现 | 已发布权重 | FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 |
+| [RNGNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#rngnet) | CoRL 2024 | 官方实现 | 已发布权重 | 关闭 | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 |
+| [Scale-Balanced-Grasp](https://dr-scv.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | GraspPanda | 重新训练 | 关闭 | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
+| [Scale-Balanced-Grasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#scale-balanced-grasp) | CoRL 2022 | 官方实现 | 已发布权重 | 关闭 | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 |
+| [ZeroGrasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#zerograsp) ‡ | CVPR 2025 | 官方实现 | 重新训练 | 开启 | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 |
 
 GraspPanda 行的实测值来自使用库中配置重新训练的模型。
 
 † 报告值的来源未说明碰撞过滤设置。
 
-‡ 该行在输入、协议、帧或评测器上不同于默认设置，具体设置见 [GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) 页面。
+‡ 该行在输入、协议、帧或评测器上不同于默认设置，具体设置见 [GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) 页面。
 
 <!-- graspnet1b:end -->
 
-[GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) 页面给出各列的定义，并列出每个结果的权重、设置和来源，涵盖两种相机和 GraspClutter6D。
+[GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) 页面给出各列的定义，并列出每个结果的权重、设置和来源，涵盖两种相机和 GraspClutter6D。
 
 ### 复现
 
@@ -114,13 +114,13 @@ GraspPanda 行的实测值来自使用库中配置重新训练的模型。
 
 | 任&NoBreak;务&NoBreak;类&NoBreak;别 | 基准测试 | 结果 |
 |---|---|---|
-| 杂乱场景平行夹爪抓取检测 | GraspNet-1Billion, GraspClutter6D | [表&NoBreak;格](reproductions/parallel_jaw/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/) |
-| 仿真环境杂乱场景清理 | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [表&NoBreak;格](reproductions/clutter_removal/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/) |
-| 物体级抓取生成 | ACRONYM, DA2 | [表&NoBreak;格](reproductions/grasp_generation/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/) |
-| 吸盘抓取 | SuctionNet-1Billion | [表&NoBreak;格](reproductions/suction/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/suction/) |
-| 灵巧手抓取 | DexGraspNet 2.0, T(R,O) Grasp++ | [表&NoBreak;格](reproductions/dexterous/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/) |
-| 平面抓取与语言引导抓取 | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [表&NoBreak;格](reproductions/planar_language/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/) |
-| 透明物体深度修复 | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [表&NoBreak;格](reproductions/depth_restoration/)&nbsp;·&nbsp;[文&NoBreak;档](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/) |
+| 杂乱场景平行夹爪抓取检测 | GraspNet-1Billion, GraspClutter6D | [表&NoBreak;格](reproductions/parallel_jaw/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/) |
+| 仿真环境杂乱场景清理 | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [表&NoBreak;格](reproductions/clutter_removal/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/) |
+| 物体级抓取生成 | ACRONYM, DA2 | [表&NoBreak;格](reproductions/grasp_generation/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/) |
+| 吸盘抓取 | SuctionNet-1Billion | [表&NoBreak;格](reproductions/suction/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/suction/) |
+| 灵巧手抓取 | DexGraspNet 2.0, T(R,O) Grasp++ | [表&NoBreak;格](reproductions/dexterous/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/) |
+| 平面抓取与语言引导抓取 | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [表&NoBreak;格](reproductions/planar_language/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/) |
+| 透明物体深度修复 | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [表&NoBreak;格](reproductions/depth_restoration/)&nbsp;·&nbsp;[文&NoBreak;档](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/) |
 
 <!-- reproduction-families:end -->
 
@@ -134,13 +134,13 @@ GraspPanda 需要 Linux、Python 3.10 及以上版本和 PyTorch 2.1 及以上�
 conda create -n grasppanda python=3.12 -y
 conda activate grasppanda
 pip install torch --index-url https://download.pytorch.org/whl/cu126
-git clone https://github.com/Daeda1used/GraspPanda.git
+git clone https://github.com/Dr-SCV/GraspPanda.git
 cd GraspPanda
 pip install -e ".[spconv-cu126]"
 grasppanda env    # 已安装的版本、可见的 GPU、可选后端
 ```
 
-`spconv-*` 可选依赖用于安装稀疏卷积库，GSNet、EconomicGrasp 和 FineGrasp 需要该库。选择与 PyTorch 的 CUDA 版本对应的一项，CPU 版 PyTorch 选择 `spconv-cpu`。全部可选依赖见[安装](https://daeda1used.github.io/GraspPanda/get_started/installation/)页面。
+`spconv-*` 可选依赖用于安装稀疏卷积库，GSNet、EconomicGrasp 和 FineGrasp 需要该库。选择与 PyTorch 的 CUDA 版本对应的一项，CPU 版 PyTorch 选择 `spconv-cpu`。全部可选依赖见[安装](https://dr-scv.github.io/GraspPanda/get_started/installation/)页面。
 
 ## 快速开始
 
@@ -199,17 +199,17 @@ grasppanda probe baseline_ptv3.yaml --synthetic
 
 | 页面 | 内容 |
 |---|---|
-| [安装](https://daeda1used.github.io/GraspPanda/get_started/installation/) | 环境要求、可选依赖、CPU 版本 |
-| [数据集](https://daeda1used.github.io/GraspPanda/user_guides/datasets/) | GraspNet-1Billion 和 GraspClutter6D 的目录结构，各方法的标签数据 |
-| [配置](https://daeda1used.github.io/GraspPanda/user_guides/config/) | 配置文件、继承、覆盖 |
-| [训练与评测](https://daeda1used.github.io/GraspPanda/user_guides/train_test/) | `train`、`test`、恢复训练、多 GPU |
-| [推理](https://daeda1used.github.io/GraspPanda/user_guides/inference/) | 深度图、点云、Python API |
-| [库中的方法](https://daeda1used.github.io/GraspPanda/methods/) | 库中各方法的配置、权重和结果 |
-| [组件](https://daeda1used.github.io/GraspPanda/slots/) | 各组件槽位的可选项 |
-| [模型库](https://daeda1used.github.io/GraspPanda/model_zoo/) | GraspNet-1Billion 和 GraspClutter6D 上的 AP |
-| [GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) | 库中方法和官方实现的 AP |
-| [复现](https://daeda1used.github.io/GraspPanda/reproductions/) | 各任务类别的结果表，与论文的差异 |
-| [运行复现](https://daeda1used.github.io/GraspPanda/reproductions/run/) | 脚本的环境要求、环境变量、阶段和许可证 |
+| [安装](https://dr-scv.github.io/GraspPanda/get_started/installation/) | 环境要求、可选依赖、CPU 版本 |
+| [数据集](https://dr-scv.github.io/GraspPanda/user_guides/datasets/) | GraspNet-1Billion 和 GraspClutter6D 的目录结构，各方法的标签数据 |
+| [配置](https://dr-scv.github.io/GraspPanda/user_guides/config/) | 配置文件、继承、覆盖 |
+| [训练与评测](https://dr-scv.github.io/GraspPanda/user_guides/train_test/) | `train`、`test`、恢复训练、多 GPU |
+| [推理](https://dr-scv.github.io/GraspPanda/user_guides/inference/) | 深度图、点云、Python API |
+| [库中的方法](https://dr-scv.github.io/GraspPanda/methods/) | 库中各方法的配置、权重和结果 |
+| [组件](https://dr-scv.github.io/GraspPanda/slots/) | 各组件槽位的可选项 |
+| [模型库](https://dr-scv.github.io/GraspPanda/model_zoo/) | GraspNet-1Billion 和 GraspClutter6D 上的 AP |
+| [GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) | 库中方法和官方实现的 AP |
+| [复现](https://dr-scv.github.io/GraspPanda/reproductions/) | 各任务类别的结果表，与论文的差异 |
+| [运行复现](https://dr-scv.github.io/GraspPanda/reproductions/run/) | 脚本的环境要求、环境变量、阶段和许可证 |
 
 ## 项目状态
 
@@ -230,7 +230,7 @@ grasppanda probe baseline_ptv3.yaml --synthetic
   title  = {GraspPanda: An open-source toolbox and benchmark for robotic grasping},
   author = {{GraspPanda Contributors}},
   year   = {2026},
-  url    = {https://github.com/Daeda1used/GraspPanda}
+  url    = {https://github.com/Dr-SCV/GraspPanda}
 }
 ```
 

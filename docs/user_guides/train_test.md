@@ -222,7 +222,7 @@ grasppanda sweep encoders.yaml --gpus 0,1,2,3
 </div>
 
 `overrides` in the sweep file and `--opts` on the command line apply to each cell. The
-[FineGrasp ablation](https://github.com/Daeda1used/GraspPanda/tree/main/projects/finegrasp_ablation)
+[FineGrasp ablation](https://github.com/Dr-SCV/GraspPanda/tree/main/projects/finegrasp_ablation)
 is a sweep file with several axes.
 
 ## Run directory {#run-directory}
@@ -266,7 +266,7 @@ camera, use `grasppanda demo` or `GraspInferencer`
 
 ## Example project
 
-The [example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project)
+The [example project](https://github.com/Dr-SCV/GraspPanda/tree/main/projects/example_project)
 trains a toy detector on synthetic scenes on the CPU with the commands of a method.
 
 ```bash

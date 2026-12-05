@@ -171,6 +171,6 @@ python -m tools.bench_data gsnet/gsnet_sunet14_g1b-realsense_10e \
     | Iteration, s | 0.48 / 0.53 | 0.31 / 0.31 |
     | Wait for the loader within an iteration, s | 0.20 / 0.22 | 0.02 / 0.03 |
 
-[`tools/bench_data.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tools/bench_data.py)
+[`tools/bench_data.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tools/bench_data.py)
 measures the loader alone (`loader`), an iteration part by part (`stages`) and the
 training loop without added synchronization (`iteration`).

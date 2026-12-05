@@ -8,10 +8,10 @@ GraspPanda has no tagged release. Security fixes are applied to the `main` branc
 
 Report a vulnerability through GitHub private vulnerability reporting.
 
-1. Open the [Security tab](https://github.com/Daeda1used/GraspPanda/security) of the
+1. Open the [Security tab](https://github.com/Dr-SCV/GraspPanda/security) of the
    repository.
 2. Select **Report a vulnerability**. The form is also available at
-   <https://github.com/Daeda1used/GraspPanda/security/advisories/new>.
+   <https://github.com/Dr-SCV/GraspPanda/security/advisories/new>.
 3. State the affected file or command, the commit, the steps to reproduce and the impact.
 
 Do not report a vulnerability in a public issue, pull request or discussion. A private report

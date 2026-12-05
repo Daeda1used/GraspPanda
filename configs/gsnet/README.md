@@ -10,8 +10,8 @@ graspness score for each point, samples 1024 seed points with high graspness and
 300 approach views per seed. A cylinder is cropped along the view, and the head regresses grasp
 score and width over a grid of in-plane angles and depths.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/gsnet/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/gsnet/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/gsnet/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/gsnet/#the-slots)
 
 ## Results and models
 
@@ -93,7 +93,7 @@ grasppanda test  gsnet/gsnet_sunet14_g1b-realsense_10e --weights <checkpoint>
 `prepare` builds the label assets of the config under `$GRASPPANDA_CACHE`. `test` evaluates the
 variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 ## Notes
 

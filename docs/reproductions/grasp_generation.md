@@ -25,12 +25,12 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 | [SE(3)-DiffusionFields, mugs](#se3dif) | <span class="gp-nowrap">ICRA 2023</span> | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/grasp_generation`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation)
+- Scripts: [`reproductions/grasp_generation`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## 6-DoF GraspNet {#6dof-graspnet}
 
-[6-DOF GraspNet: Variational Grasp Generation for Object Manipulation](https://arxiv.org/abs/1905.10520) (ICCV 2019) · [NVlabs/6dof-graspnet](https://github.com/NVlabs/6dof-graspnet) at `cd08b6c` · MIT · [`reproductions/grasp_generation/6dof-graspnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/6dof-graspnet)
+[6-DOF GraspNet: Variational Grasp Generation for Object Manipulation](https://arxiv.org/abs/1905.10520) (ICCV 2019) · [NVlabs/6dof-graspnet](https://github.com/NVlabs/6dof-graspnet) at `cd08b6c` · MIT · [`reproductions/grasp_generation/6dof-graspnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/6dof-graspnet)
 
 ??? note "Results"
 
@@ -88,7 +88,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## CGDF {#cgdf}
 
-[Constrained 6-DoF Grasp Generation on Complex Shapes for Improved Dual-Arm Manipulation](https://arxiv.org/abs/2404.04643) (IROS 2024) · [constrained-grasp-diffusion/constrained-grasp-diffusion](https://github.com/constrained-grasp-diffusion/constrained-grasp-diffusion) at `57d0a3c` · MIT · [`reproductions/grasp_generation/cgdf`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/cgdf)
+[Constrained 6-DoF Grasp Generation on Complex Shapes for Improved Dual-Arm Manipulation](https://arxiv.org/abs/2404.04643) (IROS 2024) · [constrained-grasp-diffusion/constrained-grasp-diffusion](https://github.com/constrained-grasp-diffusion/constrained-grasp-diffusion) at `57d0a3c` · MIT · [`reproductions/grasp_generation/cgdf`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/cgdf)
 
 ??? note "Results"
 
@@ -120,7 +120,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## EquiGraspFlow {#equigraspflow}
 
-[EquiGraspFlow: SE(3)-Equivariant 6-DoF Grasp Pose Generative Flows](https://proceedings.mlr.press/v270/lim25a.html) (CoRL 2024) · [bdlim99/EquiGraspFlow](https://github.com/bdlim99/EquiGraspFlow) at `514035e` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/grasp_generation/equigraspflow/code.patch) · [`reproductions/grasp_generation/equigraspflow`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/equigraspflow)
+[EquiGraspFlow: SE(3)-Equivariant 6-DoF Grasp Pose Generative Flows](https://proceedings.mlr.press/v270/lim25a.html) (CoRL 2024) · [bdlim99/EquiGraspFlow](https://github.com/bdlim99/EquiGraspFlow) at `514035e` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/grasp_generation/equigraspflow/code.patch) · [`reproductions/grasp_generation/equigraspflow`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/equigraspflow)
 
 ??? note "Results"
 
@@ -183,7 +183,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## GraspGen {#graspgen}
 
-[GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training](https://arxiv.org/abs/2507.13097) (ICRA 2026) · [NVlabs/GraspGen](https://github.com/NVlabs/GraspGen) at `2dd8852` · LicenseRef-NVIDIA-License-noncommercial · [`reproductions/grasp_generation/graspgen`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/graspgen)
+[GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training](https://arxiv.org/abs/2507.13097) (ICRA 2026) · [NVlabs/GraspGen](https://github.com/NVlabs/GraspGen) at `2dd8852` · LicenseRef-NVIDIA-License-noncommercial · [`reproductions/grasp_generation/graspgen`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/graspgen)
 
 ??? note "Results"
 
@@ -217,7 +217,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## GraspGen-X {#graspgen-x}
 
-[GraspGen-X: Cross-Embodiment 6-DOF Diffusion-based Grasping](https://arxiv.org/abs/2606.00998) (CVPR 2026) · [NVlabs/GraspGenX](https://github.com/NVlabs/GraspGenX) at `16349a5` · Apache-2.0 · [`reproductions/grasp_generation/graspgen-x`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/graspgen-x)
+[GraspGen-X: Cross-Embodiment 6-DOF Diffusion-based Grasping](https://arxiv.org/abs/2606.00998) (CVPR 2026) · [NVlabs/GraspGenX](https://github.com/NVlabs/GraspGenX) at `16349a5` · Apache-2.0 · [`reproductions/grasp_generation/graspgen-x`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/graspgen-x)
 
 ??? note "Results"
 
@@ -252,7 +252,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## GraspLDM {#graspldm}
 
-[GraspLDM: Generative 6-DoF Grasp Synthesis using Latent Diffusion Models](https://arxiv.org/abs/2312.11243) (IEEE Access 2024) · [kuldeepbrd1/graspLDM](https://github.com/kuldeepbrd1/graspLDM) at `7476874` · Apache-2.0 · [`reproductions/grasp_generation/graspldm`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/graspldm)
+[GraspLDM: Generative 6-DoF Grasp Synthesis using Latent Diffusion Models](https://arxiv.org/abs/2312.11243) (IEEE Access 2024) · [kuldeepbrd1/graspLDM](https://github.com/kuldeepbrd1/graspLDM) at `7476874` · Apache-2.0 · [`reproductions/grasp_generation/graspldm`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/graspldm)
 
 ??? note "Results"
 
@@ -292,7 +292,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## NGDF {#ngdf}
 
-[Neural Grasp Distance Fields for Robot Manipulation](https://arxiv.org/abs/2211.02647) (ICRA 2023) · [facebookresearch/NGDF](https://github.com/facebookresearch/NGDF) at `1687f92` · MIT · [`reproductions/grasp_generation/ngdf`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/ngdf)
+[Neural Grasp Distance Fields for Robot Manipulation](https://arxiv.org/abs/2211.02647) (ICRA 2023) · [facebookresearch/NGDF](https://github.com/facebookresearch/NGDF) at `1687f92` · MIT · [`reproductions/grasp_generation/ngdf`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/ngdf)
 
 ??? note "Results"
 
@@ -329,7 +329,7 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 
 ## SE(3)-DiffusionFields {#se3dif}
 
-[SE(3)-DiffusionFields: Learning smooth cost functions for joint grasp and motion optimization through diffusion](https://arxiv.org/abs/2209.03855) (ICRA 2023) · [robotgradient/grasp_diffusion](https://github.com/robotgradient/grasp_diffusion) at `59b633c` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/grasp_generation/se3dif/code.patch) · [`reproductions/grasp_generation/se3dif`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/grasp_generation/se3dif)
+[SE(3)-DiffusionFields: Learning smooth cost functions for joint grasp and motion optimization through diffusion](https://arxiv.org/abs/2209.03855) (ICRA 2023) · [robotgradient/grasp_diffusion](https://github.com/robotgradient/grasp_diffusion) at `59b633c` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/grasp_generation/se3dif/code.patch) · [`reproductions/grasp_generation/se3dif`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/grasp_generation/se3dif)
 
 ??? note "Results"
 

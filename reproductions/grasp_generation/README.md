@@ -19,4 +19,4 @@ Generative models that sample grasps for a single object. The benchmarks use obj
 | [SE(3)-DiffusionFields, mugs](se3dif/) | ICRA 2023 | released | ACRONYM mugs, success rate, median over mugs | 0.84 | 0.93 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/)

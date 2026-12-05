@@ -41,7 +41,7 @@ The format follows
 
 #### Documentation and project files
 
-- Documentation site at <https://daeda1used.github.io/GraspPanda>: installation, quick start, guides, method pages, component pages, model zoo, reproduction tables and API reference.
+- Documentation site at <https://dr-scv.github.io/GraspPanda>: installation, quick start, guides, method pages, component pages, model zoo, reproduction tables and API reference.
 - `README_zh-CN.md`, the Chinese counterpart of `README.md`.
 - `CONTRIBUTING.md`, `SECURITY.md`, issue forms and a pull-request template.
 - `NOTICE` and `THIRD_PARTY_NOTICES.md` with the license, commit and copyright line of adapted code and of every repository cloned by a reproduction.

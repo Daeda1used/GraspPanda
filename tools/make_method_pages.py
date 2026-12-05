@@ -51,7 +51,7 @@ INDEX = PAGES / "index.md"
 CHOOSER = REPO / "docs" / "includes" / "choose_method.md"
 MKDOCS = REPO / "mkdocs.yml"
 #: Prefix of a link to a file of the repository.
-GITHUB = "https://github.com/Daeda1used/GraspPanda/blob/main"
+GITHUB = "https://github.com/Dr-SCV/GraspPanda/blob/main"
 #: The explorer, from a page one level below ``docs/``. Raw HTML, because MkDocs does not
 #: resolve a fragment of the application.
 EXPLORER = "../../explorer/"

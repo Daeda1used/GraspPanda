@@ -9,8 +9,8 @@ labels are reduced once per scene to one grasp per point and view, and each seed
 one grasp. The points of a cylinder crop interact through attention. The head classifies angle,
 depth and score and regresses the width.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/economicgrasp/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/economicgrasp/#the-slots)
 
 ## Results and models
 
@@ -115,7 +115,7 @@ grasppanda test  economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
 `prepare` builds the label assets of the config under `$GRASPPANDA_CACHE`. `test` evaluates the
 variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 ## Notes
 

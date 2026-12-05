@@ -149,7 +149,7 @@ Variables common to all scripts:
 - License: the repository is distributed under the GraspNet-baseline Software License Agreement
   of Shanghai Jiao Tong University, which permits academic and non-profit research use only.
 - Library method: [GSNet](../../../configs/gsnet/README.md), with results in the
-  [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/).
+  [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/).
 
 ## Citation
 

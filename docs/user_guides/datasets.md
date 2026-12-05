@@ -127,7 +127,7 @@ The commands build the assets of the RealSense configs.
     ```
 
     `--scale-statistic` reads 3200 training frames. The
-    [config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/scale_balanced_grasp)
+    [config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/scale_balanced_grasp)
     describes the import of the statistic file of the official implementation.
 
 === "EconomicGrasp"

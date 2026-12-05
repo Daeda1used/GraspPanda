@@ -95,7 +95,7 @@ Variables common to all scripts:
 - License: MIT. The README of the official implementation states that the code is based on
   GraspNet-baseline, whose license permits non-commercial research use only.
 - Library method: [Scale-Balanced-Grasp](../../../configs/scale_balanced_grasp/README.md). The
-  [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists its results with the
+  [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) lists its results with the
   same weights.
 
 ## Citation

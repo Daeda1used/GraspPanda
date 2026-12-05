@@ -22,7 +22,7 @@ GraspPanda is installed from a clone of the repository.
 conda create -n grasppanda python=3.12 -y
 conda activate grasppanda
 pip install torch --index-url https://download.pytorch.org/whl/cu126
-git clone https://github.com/Daeda1used/GraspPanda.git
+git clone https://github.com/Dr-SCV/GraspPanda.git
 cd GraspPanda
 pip install -e .
 ```

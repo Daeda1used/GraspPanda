@@ -106,7 +106,7 @@ combination, with the recipe of EconomicGrasp. The row `all` has the model and d
 ## Usage {#run}
 
 Each comparison is a sweep file under
-[`projects/`](https://github.com/Daeda1used/GraspPanda/tree/main/projects):
+[`projects/`](https://github.com/Dr-SCV/GraspPanda/tree/main/projects):
 
 ```bash
 grasppanda sweep projects/encoder_comparison/gsnet_encoders.yaml --gpus 0,1,2,3 \

@@ -430,6 +430,6 @@ component.
 | [Measured combinations](../advanced_guides/measured_combinations.md) | Probe results of each option under each method |
 | [Training comparison](../advanced_guides/learns_like_reference.md) | Losses of an option and of the shipped component over a longer training |
 | [Trained combinations](../advanced_guides/trained_swaps.md) | AP of trained combinations |
-| [`configs/experimental/`](https://github.com/Daeda1used/GraspPanda/tree/main/configs/experimental) | Composed configs of the repository |
+| [`configs/experimental/`](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/experimental) | Composed configs of the repository |
 
 </div>

@@ -64,7 +64,7 @@ grasppanda test finegrasp/finegrasp_sunet14_g1b-realsense_10e --weights "$D/fine
 - The dataset loader of the official implementation
   (`robo_orchard_lab/dataset/graspnet1b/ecograsp1b_dataset.py`) reads one normal map per frame
   from `normal/<frame>.npy`.
-- The [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists the results of the
+- The [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) lists the results of the
   released weights with the library method.
 
 ## Citation

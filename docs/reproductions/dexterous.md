@@ -21,12 +21,12 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 | [T(R,O) Grasp++, eight-hand weights](#tro-grasp) | <span class="gp-nowrap">CoRL 2026</span> | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/dexterous`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/dexterous)
+- Scripts: [`reproductions/dexterous`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## CADGrasp {#cadgrasp}
 
-[CADGrasp: Learning Contact and Collision Aware General Dexterous Grasping in Cluttered Scenes](https://arxiv.org/abs/2601.15039) (NeurIPS 2025) · [matthewmzy/CADGrasp](https://github.com/matthewmzy/CADGrasp) at `ce234ac` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/dexterous/cadgrasp/code.patch) · [`reproductions/dexterous/cadgrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/dexterous/cadgrasp)
+[CADGrasp: Learning Contact and Collision Aware General Dexterous Grasping in Cluttered Scenes](https://arxiv.org/abs/2601.15039) (NeurIPS 2025) · [matthewmzy/CADGrasp](https://github.com/matthewmzy/CADGrasp) at `ce234ac` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/cadgrasp/code.patch) · [`reproductions/dexterous/cadgrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/cadgrasp)
 
 ??? note "Results"
 
@@ -85,7 +85,7 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 
 ## DexGraspNet 2.0 {#dexgraspnet2}
 
-[DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes](https://arxiv.org/abs/2410.23004) (CoRL 2024) · [PKU-EPIC/DexGraspNet2](https://github.com/PKU-EPIC/DexGraspNet2) at `26ecd76` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/dexterous/dexgraspnet2/code.patch) · [`reproductions/dexterous/dexgraspnet2`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/dexterous/dexgraspnet2)
+[DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes](https://arxiv.org/abs/2410.23004) (CoRL 2024) · [PKU-EPIC/DexGraspNet2](https://github.com/PKU-EPIC/DexGraspNet2) at `26ecd76` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/dexgraspnet2/code.patch) · [`reproductions/dexterous/dexgraspnet2`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/dexgraspnet2)
 
 ??? note "Results"
 
@@ -141,7 +141,7 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 
 ## DGS-Net {#dgs-net}
 
-[DGS-Net: Learning Dexterous Grasps from Single-View Point Clouds via a Multi-Object Scene Dataset](https://arxiv.org/abs/2603.15410) (T-ASE 2026) · [4taotao8/DGS-Net](https://github.com/4taotao8/DGS-Net) at `14b497c` · MIT · [`reproductions/dexterous/dgs-net`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/dexterous/dgs-net)
+[DGS-Net: Learning Dexterous Grasps from Single-View Point Clouds via a Multi-Object Scene Dataset](https://arxiv.org/abs/2603.15410) (T-ASE 2026) · [4taotao8/DGS-Net](https://github.com/4taotao8/DGS-Net) at `14b497c` · MIT · [`reproductions/dexterous/dgs-net`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/dgs-net)
 
 ??? note "Results"
 
@@ -175,7 +175,7 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 
 ## T(R,O) Grasp++ {#tro-grasp}
 
-[T(R,O) Grasp++: Cross-Embodiment Dexterous Grasping in Cluttered Environments at Scale](https://arxiv.org/abs/2610.25410) (CoRL 2026) · [Barrybarry-Smith/TROGraspV2](https://github.com/Barrybarry-Smith/TROGraspV2) at `449db5a` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/dexterous/tro-grasp/code.patch) · [`reproductions/dexterous/tro-grasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/dexterous/tro-grasp)
+[T(R,O) Grasp++: Cross-Embodiment Dexterous Grasping in Cluttered Environments at Scale](https://arxiv.org/abs/2610.25410) (CoRL 2026) · [Barrybarry-Smith/TROGraspV2](https://github.com/Barrybarry-Smith/TROGraspV2) at `449db5a` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/dexterous/tro-grasp/code.patch) · [`reproductions/dexterous/tro-grasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/dexterous/tro-grasp)
 
 ??? note "Results"
 

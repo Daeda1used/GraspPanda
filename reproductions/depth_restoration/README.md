@@ -18,4 +18,4 @@ Methods that restore the depth of transparent and specular objects from RGB-D or
 | [SwinDRNet](swindrnet/) | ECCV 2022 | released | STD-CatKnown, RMSE (m) | 0.015 | 0.015 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/)

@@ -10,8 +10,8 @@ type: software
 authors:
   - name: "GraspPanda Contributors"
 license: Apache-2.0
-repository-code: "https://github.com/Daeda1used/GraspPanda"
-url: "https://daeda1used.github.io/GraspPanda"
+repository-code: "https://github.com/Dr-SCV/GraspPanda"
+url: "https://dr-scv.github.io/GraspPanda"
 keywords:
   - robotic grasping
   - grasp detection

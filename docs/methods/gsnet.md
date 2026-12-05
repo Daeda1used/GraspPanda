@@ -8,7 +8,7 @@ hide: [toc]
 
 GSNet (ICCV 2021) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. It predicts a graspness score for every point, samples 1024 seed points with high graspness, selects one of 300 approach views per seed and regresses grasp score and width over a grid of in-plane angles and depths.
 
-[Paper](https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html) · [Unofficial implementation](https://github.com/graspnet/graspness_unofficial/tree/b5abf5a) at `b5abf5a` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/gsnet)
+[Paper](https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html) · [Unofficial implementation](https://github.com/graspnet/graspness_unofficial/tree/b5abf5a) at `b5abf5a` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/gsnet)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -90,16 +90,16 @@ grasppanda test gsnet/gsnet_sunet14_g1b-realsense_10e \
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `gsnet_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `gsnet_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | off | Reported | — | 65.70 | 53.75 | 23.98 | Paper |
-| off | Measured | retrained | 68.83 | 60.35 | 25.20 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
+| off | Measured | retrained | 68.83 | 60.35 | 25.20 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
 | on | Reported | — | 67.12 | 54.81 | 24.31 | Paper |
-| on | Measured | retrained | 71.23 | 62.29 | 26.42 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
+| on | Measured | retrained | 71.23 | 62.29 | 26.42 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/records/gsnet_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
 
 </div>
 
@@ -111,9 +111,9 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`gsnet_sunet14_g1b-realsense_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
-| [`gsnet_sunet14_gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_gc6d-d435_10e.yaml) | GraspClutter6D, RealSense D435 | GraspClutter6D, RealSense D435 |
+| [`gsnet_sunet14_g1b-realsense_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`gsnet_sunet14_gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/gsnet_sunet14_gc6d-d435_10e.yaml) | GraspClutter6D, RealSense D435 | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -558,7 +558,7 @@ grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e \
 - The retrained weights are not released.
 - `graspnet/graspness_unofficial` is a third-party implementation.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
-- [`tests/integration/test_gsnet_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_gsnet_parity.py) compares the output of each stage with `graspnet/graspness_unofficial`, with the same weights loaded into both.
+- [`tests/integration/test_gsnet_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_gsnet_parity.py) compares the output of each stage with `graspnet/graspness_unofficial`, with the same weights loaded into both.
 
 ## Related pages
 
@@ -568,4 +568,4 @@ grasppanda compose gsnet/gsnet_sunet14_g1b-realsense_10e \
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=GSNet">Explorer</a>
-- [`configs/gsnet/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/gsnet/README.md)
+- [`configs/gsnet/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/gsnet/README.md)

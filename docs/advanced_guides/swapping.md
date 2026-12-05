@@ -357,7 +357,7 @@ The rules compare the kinds of features and labels. The settings below pass ever
 
 `configs/experimental/` holds configs written by `grasppanda compose`. The model zoo holds no
 result for them
-([`configs/experimental/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/experimental/README.md)).
+([`configs/experimental/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/experimental/README.md)).
 
 <!-- generated:configs:begin -->
 | Method | Config | `--set` |

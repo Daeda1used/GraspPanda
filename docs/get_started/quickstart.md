@@ -2,7 +2,7 @@
 
 A config is a YAML file that names the components of a run and their parameters.
 `grasppanda print-config` validates a config and prints it. The examples use the config of the
-[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project),
+[example project](https://github.com/Dr-SCV/GraspPanda/tree/main/projects/example_project),
 a toy detector that requires no dataset.
 
 ## Validation

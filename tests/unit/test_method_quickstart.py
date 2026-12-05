@@ -307,7 +307,7 @@ def test_every_conversion_command_of_a_metafile_is_in_the_method_readme():
 
 
 #: The documentation site. Files that GitHub renders link the pages of the site.
-SITE = "https://daeda1used.github.io/GraspPanda"
+SITE = "https://dr-scv.github.io/GraspPanda"
 
 
 def test_the_method_pages_are_linked_from_the_guides_and_the_config_readmes():

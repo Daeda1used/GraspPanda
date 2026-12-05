@@ -44,8 +44,8 @@ INDEX = REPRO / "README.md"
 DOCS = REPO / "docs" / "reproductions"
 #: Pages of the library methods, linked from the section of the method with the same name.
 METHOD_PAGES = REPO / "docs" / "methods"
-GITHUB = "https://github.com/Daeda1used/GraspPanda"
-SITE = "https://daeda1used.github.io/GraspPanda/"
+GITHUB = "https://github.com/Dr-SCV/GraspPanda"
+SITE = "https://dr-scv.github.io/GraspPanda/"
 #: Markers of the generated block of a method README.
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 #: Figure of tools/render_reproduction_figure.py, shown in the README and on the overview page.

@@ -9,7 +9,7 @@ the options and the commands of each method.
 conda create -n grasppanda python=3.12 -y
 conda activate grasppanda
 pip install torch --index-url https://download.pytorch.org/whl/cu126
-git clone https://github.com/Daeda1used/GraspPanda.git
+git clone https://github.com/Dr-SCV/GraspPanda.git
 cd GraspPanda
 pip install -e ".[spconv-cu126]"
 grasppanda env    # installed versions, visible GPUs, optional backends

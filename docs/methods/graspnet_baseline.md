@@ -8,7 +8,7 @@ hide: [toc]
 
 GraspNet-baseline (CVPR 2020) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. PointNet++ extracts features for 1024 seed points. For each seed the network scores 300 approach views and predicts grasp score, in-plane angle, width and tolerance at four depths along the selected view.
 
-[Paper](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) · [Official implementation](https://github.com/graspnet/graspnet-baseline/tree/fb2f089a9515d2a5e433b28b53827c1c914437f2) at `fb2f089` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/graspnet_baseline)
+[Paper](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) · [Official implementation](https://github.com/graspnet/graspnet-baseline/tree/fb2f089a9515d2a5e433b28b53827c1c914437f2) at `fb2f089` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/graspnet_baseline)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -89,18 +89,18 @@ grasppanda test graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e 
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `graspnet-baseline_pointnet2_g1b-realsense_18e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `graspnet-baseline_pointnet2_g1b-realsense_18e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | not stated | Reported | — | 27.56 | 26.11 | 10.55 | Paper, as quoted in the README of the official implementation ("In paper") |
-| off | Measured | released | 32.63 | 27.48 | 10.42 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_raw.json) |
-| off | Measured | retrained | 31.76 | 26.18 | 10.19 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_reproduced_test_raw.json) |
+| off | Measured | released | 32.63 | 27.48 | 10.42 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_raw.json) |
+| off | Measured | retrained | 31.76 | 26.18 | 10.19 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_reproduced_test_raw.json) |
 | on | Reported | — | 47.47 | 42.27 | 16.61 | README of the official implementation, "In repo" (collision threshold 0.01) |
-| on | Measured | released | 47.90 | 42.70 | 16.97 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_cd.json) |
-| on | Measured | retrained | 46.81 | 41.90 | 16.74 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_reproduced_test_cd.json) |
+| on | Measured | released | 47.90 | 42.70 | 16.97 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_author-ckpt_test_cd.json) |
+| on | Measured | retrained | 46.81 | 41.90 | 16.74 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/records/graspnet-baseline_pointnet2_g1b-realsense_18e_reproduced_test_cd.json) |
 
 </div>
 
@@ -112,8 +112,8 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`graspnet-baseline_pointnet2_g1b-realsense_18e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`graspnet-baseline_pointnet2_g1b-realsense-to-gc6d-d435_18e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense-to-gc6d-d435_18e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`graspnet-baseline_pointnet2_g1b-realsense_18e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_18e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`graspnet-baseline_pointnet2_g1b-realsense-to-gc6d-d435_18e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense-to-gc6d-d435_18e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -556,7 +556,7 @@ grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_1
 
 - The retrained weights are not released.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
-- [`tests/integration/test_baseline_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_baseline_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
+- [`tests/integration/test_baseline_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_baseline_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 
 ## Related pages
 
@@ -566,4 +566,4 @@ grasppanda compose graspnet_baseline/graspnet-baseline_pointnet2_g1b-realsense_1
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=GraspNet-baseline">Explorer</a>
-- [`configs/graspnet_baseline/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/graspnet_baseline/README.md)
+- [`configs/graspnet_baseline/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/graspnet_baseline/README.md)

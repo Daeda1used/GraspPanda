@@ -40,7 +40,7 @@ from grasppanda.combine.grid import FAMILIES, METHODS
 from .conftest import REPO
 
 DOCS = REPO / "docs"
-SITE = "https://daeda1used.github.io/GraspPanda/"
+SITE = "https://dr-scv.github.io/GraspPanda/"
 
 #: Page (relative to ``docs/``) → anchors that are linked from outside the site.
 FROZEN: dict[str, tuple[str, ...]] = {

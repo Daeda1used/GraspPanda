@@ -7,14 +7,14 @@
 
 ### An open-source toolbox and benchmark for robotic grasping
 
-[![tests](https://img.shields.io/github/actions/workflow/status/Daeda1used/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Daeda1used/GraspPanda/actions/workflows/test.yml)
-[![docs](https://img.shields.io/badge/docs-online-0969da)](https://daeda1used.github.io/GraspPanda)
+[![tests](https://img.shields.io/github/actions/workflow/status/Dr-SCV/GraspPanda/test.yml?branch=main&label=tests)](https://github.com/Dr-SCV/GraspPanda/actions/workflows/test.yml)
+[![docs](https://img.shields.io/badge/docs-online-0969da)](https://dr-scv.github.io/GraspPanda)
 [![license](https://img.shields.io/badge/license-Apache--2.0-0969da)](LICENSE)
 [![python](https://img.shields.io/badge/python-%E2%89%A53.10-0969da)](pyproject.toml)
 [![pytorch](https://img.shields.io/badge/pytorch-%E2%89%A52.1-0969da)](https://pytorch.org/get-started/locally/)
 
-[Documentation](https://daeda1used.github.io/GraspPanda) · [Installation](#installation) ·
-[Quick start](#quick-start) · [Model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) ·
+[Documentation](https://dr-scv.github.io/GraspPanda) · [Installation](#installation) ·
+[Quick start](#quick-start) · [Model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) ·
 [Reproductions](reproductions/) · [简体中文](README_zh-CN.md)
 
 <picture>
@@ -81,37 +81,37 @@ AP (%) on test seen / test similar / test novel of GraspNet-1Billion, RealSense 
 
 | Method | Venue | Implementation | Weights | Collision filter | Reported | Measured |
 |---|---|---|---|:---:|:---:|:---:|
-| [DexGraspNet 2.0](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#dexgraspnet2-gripper) ‡ | CoRL 2024 | official | released | off | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 |
-| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | GraspPanda | retrained | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
-| [EconomicGrasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#economicgrasp) | ECCV 2024 | official | released | off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 |
-| [FGC-GraspNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#fgc-graspnet) | ICRA 2022 | official | released | on | — | 56.33 / 50.69 / 21.60 |
-| [FineGrasp](https://daeda1used.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | GraspPanda | retrained | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
-| [GraNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#granet) | IROS 2023 | official | released | on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 |
-| [GraRe](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#grare) ‡ | arXiv 2026 | official | released | off | 77.67 / 69.64 / 32.63 | 77.73 / 69.53 / 32.51 |
-| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | GraspPanda | retrained | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
-| [GraspNet-baseline](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#graspnet-baseline) | CVPR 2020 | official | released | on | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 |
-| [GSNet](https://daeda1used.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | GraspPanda | retrained | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
-| [GSNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#gsnet) | ICCV 2021 | official | retrained | off | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 |
-| [HGGD](https://daeda1used.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | GraspPanda | retrained | on | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
-| [HGGD](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#hggd) | RA-L 2023 | official | released | on | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 |
-| [M2T2](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#m2t2) ‡ | CoRL 2023 | official | released | off | — | 15.68 / 14.56 / 6.01 |
-| [PCR](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#pcr) ‡ | CVPR 2024 | official | released | off | 66.67 / 65.55 / 35.58 | 65.68 / 64.99 / 35.77 |
-| [PointNetGPD](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#pointnetgpd) | ICRA 2019 | official | released | on | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 |
-| [RGB Matters](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#rgb-matters) ‡ | ICRA 2021 | official | released | FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 |
-| [RNGNet](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#rngnet) | CoRL 2024 | official | released | off | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 |
-| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | GraspPanda | retrained | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
-| [Scale-Balanced-Grasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#scale-balanced-grasp) | CoRL 2022 | official | released | off | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 |
-| [ZeroGrasp](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/#zerograsp) ‡ | CVPR 2025 | official | retrained | on | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 |
+| [DexGraspNet 2.0](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#dexgraspnet2-gripper) ‡ | CoRL 2024 | official | released | off | 77.4 / 72.5 / 39.1 | 77.36 / 72.49 / 39.05 |
+| [EconomicGrasp](https://dr-scv.github.io/GraspPanda/methods/economicgrasp/) | ECCV 2024 | GraspPanda | retrained | off | 68.21 / 61.19 / 25.48 | 69.34 / 61.41 / 26.21 |
+| [EconomicGrasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#economicgrasp) | ECCV 2024 | official | released | off | 68.21 / 61.19 / 25.48 | 69.23 / 61.47 / 25.18 |
+| [FGC-GraspNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#fgc-graspnet) | ICRA 2022 | official | released | on | — | 56.33 / 50.69 / 21.60 |
+| [FineGrasp](https://dr-scv.github.io/GraspPanda/methods/finegrasp/) | arXiv 2025 | GraspPanda | retrained | off | 71.67 / 62.83 / 27.40 | 69.77 / 59.72 / 25.77 |
+| [GraNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#granet) | IROS 2023 | official | released | on | 43.33 / 39.98 / 14.90 | 43.15 / 39.90 / 14.84 |
+| [GraRe](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#grare) ‡ | arXiv 2026 | official | released | off | 77.67 / 69.64 / 32.63 | 77.73 / 69.53 / 32.51 |
+| [GraspNet-baseline](https://dr-scv.github.io/GraspPanda/methods/graspnet_baseline/) | CVPR 2020 | GraspPanda | retrained | on | 47.47 / 42.27 / 16.61 | 46.81 / 41.90 / 16.74 |
+| [GraspNet-baseline](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#graspnet-baseline) | CVPR 2020 | official | released | on | 47.47 / 42.27 / 16.61 | 47.84 / 42.76 / 16.94 |
+| [GSNet](https://dr-scv.github.io/GraspPanda/methods/gsnet/) | ICCV 2021 | GraspPanda | retrained | off | 65.70 / 53.75 / 23.98 | 68.83 / 60.35 / 25.20 |
+| [GSNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#gsnet) | ICCV 2021 | official | retrained | off | 65.70 / 53.75 / 23.98 | 68.05 / 58.67 / 24.50 |
+| [HGGD](https://dr-scv.github.io/GraspPanda/methods/hggd/) | RA-L 2023 | GraspPanda | retrained | on | 64.45 / 53.59 / 24.59 † | 63.61 / 54.31 / 24.95 |
+| [HGGD](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#hggd) | RA-L 2023 | official | released | on | 64.45 / 53.59 / 24.59 | 63.77 / 52.97 / 24.24 |
+| [M2T2](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#m2t2) ‡ | CoRL 2023 | official | released | off | — | 15.68 / 14.56 / 6.01 |
+| [PCR](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#pcr) ‡ | CVPR 2024 | official | released | off | 66.67 / 65.55 / 35.58 | 65.68 / 64.99 / 35.77 |
+| [PointNetGPD](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#pointnetgpd) | ICRA 2019 | official | released | on | 25.96 / 22.68 / 9.23 | 6.38 / 8.40 / 2.88 |
+| [RGB Matters](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#rgb-matters) ‡ | ICRA 2021 | official | released | FAS of demo.py | 26.65 / 27.81 / 13.15 | 11.51 / 12.14 / 5.56 |
+| [RNGNet](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#rngnet) | CoRL 2024 | official | released | off | 75.20 / 66.62 / 32.38 | 75.19 / 66.62 / 32.38 |
+| [Scale-Balanced-Grasp](https://dr-scv.github.io/GraspPanda/methods/scale_balanced_grasp/) | CoRL 2022 | GraspPanda | retrained | off | 58.95 / 52.97 / 22.63 | 57.23 / 51.13 / 21.98 |
+| [Scale-Balanced-Grasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#scale-balanced-grasp) | CoRL 2022 | official | released | off | 58.95 / 52.97 / 22.63 | 57.84 / 51.58 / 21.99 |
+| [ZeroGrasp](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/#zerograsp) ‡ | CVPR 2025 | official | retrained | on | 70.53 / 62.51 / 26.46 | 70.04 / 54.28 / 23.92 |
 
 The measured values of the GraspPanda rows are those of models retrained with the configs of the library.
 
 † The source does not state the collision-filter setting.
 
-‡ The [GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) page gives the setting of the row, which differs from the default in input, protocol, frames or evaluator.
+‡ The [GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) page gives the setting of the row, which differs from the default in input, protocol, frames or evaluator.
 
 <!-- graspnet1b:end -->
 
-The [GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) page
+The [GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) page
 defines the columns and lists every result with its weights, setting and source, for both
 cameras and for GraspClutter6D.
 
@@ -129,13 +129,13 @@ figure shows the difference between the two values for the headline metric of ea
 
 | Task family | Benchmarks | Results |
 |---|---|---|
-| Parallel-jaw grasp detection in clutter | GraspNet-1Billion, GraspClutter6D | [table](reproductions/parallel_jaw/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/) |
-| Clutter removal in simulation | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [table](reproductions/clutter_removal/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/) |
-| Object-level grasp generation | ACRONYM, DA2 | [table](reproductions/grasp_generation/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/) |
-| Suction grasping | SuctionNet-1Billion | [table](reproductions/suction/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/suction/) |
-| Dexterous grasping | DexGraspNet 2.0, T(R,O) Grasp++ | [table](reproductions/dexterous/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/) |
-| Planar and language-conditioned grasping | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [table](reproductions/planar_language/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/) |
-| Depth restoration for transparent objects | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [table](reproductions/depth_restoration/)&nbsp;·&nbsp;[documentation](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/) |
+| Parallel-jaw grasp detection in clutter | GraspNet-1Billion, GraspClutter6D | [table](reproductions/parallel_jaw/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/) |
+| Clutter removal in simulation | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [table](reproductions/clutter_removal/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/) |
+| Object-level grasp generation | ACRONYM, DA2 | [table](reproductions/grasp_generation/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/) |
+| Suction grasping | SuctionNet-1Billion | [table](reproductions/suction/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/) |
+| Dexterous grasping | DexGraspNet 2.0, T(R,O) Grasp++ | [table](reproductions/dexterous/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/) |
+| Planar and language-conditioned grasping | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [table](reproductions/planar_language/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/) |
+| Depth restoration for transparent objects | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [table](reproductions/depth_restoration/)&nbsp;·&nbsp;[documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/) |
 
 <!-- reproduction-families:end -->
 
@@ -150,7 +150,7 @@ GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later.
 conda create -n grasppanda python=3.12 -y
 conda activate grasppanda
 pip install torch --index-url https://download.pytorch.org/whl/cu126
-git clone https://github.com/Daeda1used/GraspPanda.git
+git clone https://github.com/Dr-SCV/GraspPanda.git
 cd GraspPanda
 pip install -e ".[spconv-cu126]"
 grasppanda env    # installed versions, visible GPUs, optional backends
@@ -158,7 +158,7 @@ grasppanda env    # installed versions, visible GPUs, optional backends
 
 The `spconv-*` extra installs sparse convolution, which GSNet, EconomicGrasp and FineGrasp
 require. Select the extra that matches the CUDA version of the PyTorch build, or `spconv-cpu` for
-a CPU build. [Installation](https://daeda1used.github.io/GraspPanda/get_started/installation/)
+a CPU build. [Installation](https://dr-scv.github.io/GraspPanda/get_started/installation/)
 lists all optional extras.
 
 ## Quick start
@@ -227,17 +227,17 @@ few iterations on a synthetic scene and reports whether the stages connect. With
 
 | Page | Content |
 |---|---|
-| [Installation](https://daeda1used.github.io/GraspPanda/get_started/installation/) | Requirements, optional extras, CPU build |
-| [Datasets](https://daeda1used.github.io/GraspPanda/user_guides/datasets/) | Folder layout of GraspNet-1Billion and GraspClutter6D, label assets of each method |
-| [Configuration](https://daeda1used.github.io/GraspPanda/user_guides/config/) | Config files, inheritance, overrides |
-| [Training and evaluation](https://daeda1used.github.io/GraspPanda/user_guides/train_test/) | `train`, `test`, resuming a run, several GPUs |
-| [Inference](https://daeda1used.github.io/GraspPanda/user_guides/inference/) | Depth images, point clouds, Python API |
-| [Library methods](https://daeda1used.github.io/GraspPanda/methods/) | Configs, weights and results of each method of the library |
-| [Components](https://daeda1used.github.io/GraspPanda/slots/) | Options of each slot of a detector |
-| [Model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) | AP on GraspNet-1Billion and GraspClutter6D |
-| [GraspNet-1Billion](https://daeda1used.github.io/GraspPanda/benchmarks/graspnet1b/) | AP of the library methods and of the official implementations |
-| [Reproductions](https://daeda1used.github.io/GraspPanda/reproductions/) | Result tables per task family, differences from the papers |
-| [Running a reproduction](https://daeda1used.github.io/GraspPanda/reproductions/run/) | Requirements, environment variables, stages and licenses of the scripts |
+| [Installation](https://dr-scv.github.io/GraspPanda/get_started/installation/) | Requirements, optional extras, CPU build |
+| [Datasets](https://dr-scv.github.io/GraspPanda/user_guides/datasets/) | Folder layout of GraspNet-1Billion and GraspClutter6D, label assets of each method |
+| [Configuration](https://dr-scv.github.io/GraspPanda/user_guides/config/) | Config files, inheritance, overrides |
+| [Training and evaluation](https://dr-scv.github.io/GraspPanda/user_guides/train_test/) | `train`, `test`, resuming a run, several GPUs |
+| [Inference](https://dr-scv.github.io/GraspPanda/user_guides/inference/) | Depth images, point clouds, Python API |
+| [Library methods](https://dr-scv.github.io/GraspPanda/methods/) | Configs, weights and results of each method of the library |
+| [Components](https://dr-scv.github.io/GraspPanda/slots/) | Options of each slot of a detector |
+| [Model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) | AP on GraspNet-1Billion and GraspClutter6D |
+| [GraspNet-1Billion](https://dr-scv.github.io/GraspPanda/benchmarks/graspnet1b/) | AP of the library methods and of the official implementations |
+| [Reproductions](https://dr-scv.github.io/GraspPanda/reproductions/) | Result tables per task family, differences from the papers |
+| [Running a reproduction](https://dr-scv.github.io/GraspPanda/reproductions/run/) | Requirements, environment variables, stages and licenses of the scripts |
 
 ## Status
 
@@ -260,7 +260,7 @@ and [SECURITY.md](SECURITY.md) describes how to report a vulnerability.
   title  = {GraspPanda: An open-source toolbox and benchmark for robotic grasping},
   author = {{GraspPanda Contributors}},
   year   = {2026},
-  url    = {https://github.com/Daeda1used/GraspPanda}
+  url    = {https://github.com/Dr-SCV/GraspPanda}
 }
 ```
 

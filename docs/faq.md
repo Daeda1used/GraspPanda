@@ -55,7 +55,7 @@ converts them to a GraspPanda checkpoint
 ### Which license does GraspPanda have?
 
 GraspPanda is released under the Apache License 2.0.
-[THIRD_PARTY_NOTICES.md](https://github.com/Daeda1used/GraspPanda/blob/main/THIRD_PARTY_NOTICES.md)
+[THIRD_PARTY_NOTICES.md](https://github.com/Dr-SCV/GraspPanda/blob/main/THIRD_PARTY_NOTICES.md)
 gives the license of each adapted file and of each repository that a reproduction clones.
 
 ### Which licenses do the datasets and the released weights have?
@@ -78,7 +78,7 @@ grasps are in the camera frame, in meters.
 
 The GraspNet-1Billion evaluator returns the same result as `graspnetAPI` on 1,592 recorded
 frames
-([test](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_eval_parity.py)).
+([test](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_eval_parity.py)).
 
 ### Which settings control the reproducibility of a run?
 
@@ -101,6 +101,6 @@ The command prints the removed keys ([Configuration](user_guides/config.md#merge
 
 ### How is a bug reported?
 
-Open an [issue](https://github.com/Daeda1used/GraspPanda/issues) with the output of
+Open an [issue](https://github.com/Dr-SCV/GraspPanda/issues) with the output of
 `grasppanda env`. For a config error, add the output of
 `grasppanda print-config <config> --check`.

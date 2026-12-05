@@ -8,8 +8,8 @@ of grasp centers with the in-plane angle, the width and the depth offset at each
 peaks of the heatmap are lifted to 3D, and a ball of scene points is cropped around each. A
 PointNet classifies 7 × 7 rotation anchors with a center offset per anchor.
 
-Documentation: [quick start](https://daeda1used.github.io/GraspPanda/methods/hggd/#run-in-five-minutes) ·
-[component options](https://daeda1used.github.io/GraspPanda/methods/hggd/#the-slots)
+Documentation: [quick start](https://dr-scv.github.io/GraspPanda/methods/hggd/#run-in-five-minutes) ·
+[component options](https://dr-scv.github.io/GraspPanda/methods/hggd/#the-slots)
 
 ## Results and models
 
@@ -91,7 +91,7 @@ grasppanda test  hggd/hggd_r34w8_g1b-kinect_15e --weights hggd_kinect.pth
 `prepare` builds the per-view grasp labels of the config under `$GRASPPANDA_CACHE`. `test`
 evaluates the variants `raw` and `cd` and writes one result record per variant.
 `grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e --list` lists the options of each slot.
-[Cross-dataset evaluation](https://daeda1used.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
+[Cross-dataset evaluation](https://dr-scv.github.io/GraspPanda/user_guides/cross_dataset/) lists the commands for GraspClutter6D.
 
 ## Notes
 

@@ -44,7 +44,7 @@ DESCRIPTION = (
     "A PyTorch library for 6-DoF grasp detection in clutter, a model zoo, "
     "and reproductions of published methods."
 )
-ADDRESS = "github.com/Daeda1used/GraspPanda"
+ADDRESS = "github.com/Dr-SCV/GraspPanda"
 DIGEST = "Data-SHA256"  # PNG text chunk that holds :func:`digest`
 
 #: Layout in pixels.

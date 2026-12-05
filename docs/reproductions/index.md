@@ -9,7 +9,7 @@ title: Reproductions
 
 Scripts that run the official implementation of published grasping methods at a pinned commit. Each script creates its environment, downloads the released weights or trains the model, and runs the evaluation. The measured results are recorded next to the reported ones.
 
-Each method has a folder under [`reproductions/`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions) with `run.sh`, `README.md` and `results.json`.
+Each method has a folder under [`reproductions/`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions) with `run.sh`, `README.md` and `results.json`.
 
 ## Task families
 

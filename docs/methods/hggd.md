@@ -8,7 +8,7 @@ hide: [toc]
 
 HGGD (RA-L 2023) predicts 6-DoF parallel-jaw grasps from an RGB-D image. A 2-D network predicts a heatmap of grasp centers. Each peak is lifted to 3-D, and a PointNet over a ball of scene points completes the grasp.
 
-[Paper](https://arxiv.org/abs/2403.18546) · [Official implementation](https://github.com/THU-VCLab/HGGD/tree/69580ff) at `69580ff` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/hggd)
+[Paper](https://arxiv.org/abs/2403.18546) · [Official implementation](https://github.com/THU-VCLab/HGGD/tree/69580ff) at `69580ff` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/hggd)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -88,7 +88,7 @@ grasppanda test hggd/hggd_r34w8_g1b-realsense_15e \
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `hggd_r34w8_g1b-realsense_15e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `hggd_r34w8_g1b-realsense_15e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
@@ -96,10 +96,10 @@ AP (%) on the test split of GraspNet-1Billion, RealSense, for `hggd_r34w8_g1b-re
 |---|---|---|---|---|---|---|
 | not stated | Reported | — | 59.36 | 51.20 | 22.17 | Paper |
 | not stated | Reported | — | 64.45 | 53.59 | 24.59 | Repository README, row 'In repo' (also the arXiv version) |
-| off | Measured | released | 58.36 | 47.95 | 22.08 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_raw.json) |
-| off | Measured | retrained | 57.83 | 48.53 | 22.71 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_raw.json) |
-| on | Measured | released | 63.72 | 52.91 | 24.16 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_cd.json) |
-| on | Measured | retrained | 63.61 | 54.31 | 24.95 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_cd.json) |
+| off | Measured | released | 58.36 | 47.95 | 22.08 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_raw.json) |
+| off | Measured | retrained | 57.83 | 48.53 | 22.71 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_raw.json) |
+| on | Measured | released | 63.72 | 52.91 | 24.16 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_author-ckpt_test_cd.json) |
+| on | Measured | retrained | 63.61 | 54.31 | 24.95 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/records/hggd_r34w8_g1b-realsense_15e_reproduced_test_cd.json) |
 
 </div>
 
@@ -111,9 +111,9 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`hggd_r34w8_g1b-realsense_15e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-realsense_15e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`hggd_r34w8_g1b-kinect_15e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-kinect_15e.yaml) | GraspNet-1Billion, Kinect | GraspNet-1Billion, Kinect |
-| [`hggd_r34w8_g1b-realsense-to-gc6d-d435_15e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-realsense-to-gc6d-d435_15e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`hggd_r34w8_g1b-realsense_15e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-realsense_15e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`hggd_r34w8_g1b-kinect_15e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-kinect_15e.yaml) | GraspNet-1Billion, Kinect | GraspNet-1Billion, Kinect |
+| [`hggd_r34w8_g1b-realsense-to-gc6d-d435_15e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/hggd_r34w8_g1b-realsense-to-gc6d-d435_15e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -338,7 +338,7 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
 
 - The retrained weights are not released.
 - The test pipeline reads no ground-truth input (`gt_assisted: none`).
-- [`tests/integration/test_hggd_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_hggd_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
+- [`tests/integration/test_hggd_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_hggd_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 
 ## Related pages
 
@@ -348,4 +348,4 @@ grasppanda compose hggd/hggd_r34w8_g1b-realsense_15e \
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=HGGD">Explorer</a>
-- [`configs/hggd/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/hggd/README.md)
+- [`configs/hggd/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/hggd/README.md)

@@ -26,7 +26,7 @@ model:
 ```
 
 The example is an excerpt of the toy detector config of the
-[example project](https://github.com/Daeda1used/GraspPanda/tree/main/projects/example_project).
+[example project](https://github.com/Dr-SCV/GraspPanda/tree/main/projects/example_project).
 `grasppanda components` lists the registered classes with their contracts
 ([Registered classes](../components.md)). The set of [top-level keys](#top-level-keys) is
 closed, and an unknown key is an error.

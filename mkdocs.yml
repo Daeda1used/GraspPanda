@@ -1,8 +1,8 @@
 site_name: GraspPanda
 site_description: "An open-source toolbox and benchmark for robotic grasping"
-site_url: https://daeda1used.github.io/GraspPanda
-repo_url: https://github.com/Daeda1used/GraspPanda
-repo_name: Daeda1used/GraspPanda
+site_url: https://dr-scv.github.io/GraspPanda
+repo_url: https://github.com/Dr-SCV/GraspPanda
+repo_name: Dr-SCV/GraspPanda
 edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 The GraspPanda Contributors
 

@@ -111,7 +111,7 @@ RealSense D435.
   collision filter followed by grasp NMS.
 - The FineGrasp rows use the input features of its config. Results with a depth offset of
   the features are listed in
-  [`configs/finegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/configs/finegrasp#results-and-models).
+  [`configs/finegrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/finegrasp#results-and-models).
 - Each measured value is one evaluation with seed 0.
 - Evaluation commands: [Cross-dataset evaluation](user_guides/cross_dataset.md).
 

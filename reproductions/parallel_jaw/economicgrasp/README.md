@@ -100,7 +100,7 @@ Variables common to all scripts:
   AP, AP0.8 and AP0.4, saves `out/dump/ap_realsense_seen.npy` and exits with an `IndexError` at
   line 113 of `test.py`.
 - Library method: [EconomicGrasp](../../../configs/economicgrasp/README.md). The
-  [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists its results with the
+  [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) lists its results with the
   same weights.
 
 ## Citation

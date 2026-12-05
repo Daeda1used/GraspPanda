@@ -15,4 +15,4 @@ Methods that predict suction grasps (contact point, direction and score) from RG
 | [UISN, UOIS-Net masks](uisn/) | RA-L 2024 | released | test seen, top-50 AP (%) | 37.98 | 37.03 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/suction/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/)

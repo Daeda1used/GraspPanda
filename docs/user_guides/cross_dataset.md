@@ -176,7 +176,7 @@ AP on the `test` split, RealSense D435, without and with the override:
 | retrained | 16.12 | 23.90 | 17.00 | 25.18 |
 
 The override also applies to `demo`, `infer` and `GraspInferencer`. The records are in
-[configs/finegrasp/variants](https://github.com/Daeda1used/GraspPanda/tree/main/configs/finegrasp/variants).
+[configs/finegrasp/variants](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/finegrasp/variants).
 
 ## Evaluation with the official tool
 

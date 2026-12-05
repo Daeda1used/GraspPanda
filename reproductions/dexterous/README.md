@@ -15,4 +15,4 @@ Methods that predict grasps for multi-fingered hands from an observation of a sc
 | [T(R,O) Grasp++, eight-hand weights](tro-grasp/) | CoRL 2026 | released | mean of the eight hands, success rate (%) | 87.96 | 85.83 |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/)

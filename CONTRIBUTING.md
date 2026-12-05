@@ -2,7 +2,7 @@
 
 Contributions are made through GitHub pull requests against the `main` branch. Bug reports,
 feature requests and reproduction results are filed with the
-[issue forms](https://github.com/Daeda1used/GraspPanda/issues/new/choose). Contributions are
+[issue forms](https://github.com/Dr-SCV/GraspPanda/issues/new/choose). Contributions are
 licensed under the Apache License, Version 2.0, as stated in Section 5 of the
 [license](LICENSE).
 
@@ -11,7 +11,7 @@ licensed under the Apache License, Version 2.0, as stated in Section 5 of the
 GraspPanda requires Linux, Python 3.10 or later and PyTorch 2.1 or later.
 
 ```bash
-git clone https://github.com/Daeda1used/GraspPanda.git
+git clone https://github.com/Dr-SCV/GraspPanda.git
 cd GraspPanda
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -e ".[dev,spconv-cpu]"

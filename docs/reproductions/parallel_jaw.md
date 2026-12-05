@@ -43,13 +43,13 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 | [ZeroGrasp, retrained, RealSense](#zerograsp) | <span class="gp-nowrap">CVPR 2025</span> | retrained | test seen AP (%), RealSense, collision filter on | 70.53 | 70.04 |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/parallel_jaw`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw)
+- Scripts: [`reproductions/parallel_jaw`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw)
 - Requirements and commands: [Running a reproduction](run.md)
 - Results of the library methods and of the official implementations: [GraspNet-1Billion](../benchmarks/graspnet1b.md)
 
 ## Contact-GraspNet (GraspClutter6D port) {#contact-graspnet-gc6d}
 
-[Contact-GraspNet: Efficient 6-DoF Grasp Generation in Cluttered Scenes](https://arxiv.org/abs/2103.14127) (ICRA 2021) · [SeungBack/gc6d-contact-graspnet](https://github.com/SeungBack/gc6d-contact-graspnet) at `2caa95b` · no license file · [`reproductions/parallel_jaw/contact-graspnet-gc6d`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/contact-graspnet-gc6d)
+[Contact-GraspNet: Efficient 6-DoF Grasp Generation in Cluttered Scenes](https://arxiv.org/abs/2103.14127) (ICRA 2021) · [SeungBack/gc6d-contact-graspnet](https://github.com/SeungBack/gc6d-contact-graspnet) at `2caa95b` · no license file · [`reproductions/parallel_jaw/contact-graspnet-gc6d`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/contact-graspnet-gc6d)
 
 ??? note "Results"
 
@@ -100,7 +100,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## DexGraspNet 2.0 (parallel gripper) {#dexgraspnet2-gripper}
 
-[DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes](https://arxiv.org/abs/2410.23004) (CoRL 2024) · [PKU-EPIC/DexGraspNet2](https://github.com/PKU-EPIC/DexGraspNet2) at `26ecd76` · no license file · [`reproductions/parallel_jaw/dexgraspnet2-gripper`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/dexgraspnet2-gripper)
+[DexGraspNet 2.0: Learning Generative Dexterous Grasping in Large-scale Synthetic Cluttered Scenes](https://arxiv.org/abs/2410.23004) (CoRL 2024) · [PKU-EPIC/DexGraspNet2](https://github.com/PKU-EPIC/DexGraspNet2) at `26ecd76` · no license file · [`reproductions/parallel_jaw/dexgraspnet2-gripper`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/dexgraspnet2-gripper)
 
 ??? note "Results"
 
@@ -134,7 +134,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## EconomicGrasp {#economicgrasp}
 
-[An Economic Framework for 6-DoF Grasp Detection](https://arxiv.org/abs/2407.08366) (ECCV 2024) · [iSEE-Laboratory/EconomicGrasp](https://github.com/iSEE-Laboratory/EconomicGrasp) at `7361bb6` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/economicgrasp/code.patch) · [`reproductions/parallel_jaw/economicgrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/economicgrasp) · library method: [EconomicGrasp](../methods/economicgrasp.md)
+[An Economic Framework for 6-DoF Grasp Detection](https://arxiv.org/abs/2407.08366) (ECCV 2024) · [iSEE-Laboratory/EconomicGrasp](https://github.com/iSEE-Laboratory/EconomicGrasp) at `7361bb6` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/economicgrasp/code.patch) · [`reproductions/parallel_jaw/economicgrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/economicgrasp) · library method: [EconomicGrasp](../methods/economicgrasp.md)
 
 ??? note "Results"
 
@@ -172,7 +172,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## FGC-GraspNet {#fgc-graspnet}
 
-[Hybrid Physical Metric For 6-DoF Grasp Pose Detection](https://arxiv.org/abs/2206.11141) (ICRA 2022) · [luyh20/FGC-GraspNet](https://github.com/luyh20/FGC-GraspNet) at `dedc17c` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/fgc-graspnet/code.patch) · [`reproductions/parallel_jaw/fgc-graspnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/fgc-graspnet)
+[Hybrid Physical Metric For 6-DoF Grasp Pose Detection](https://arxiv.org/abs/2206.11141) (ICRA 2022) · [luyh20/FGC-GraspNet](https://github.com/luyh20/FGC-GraspNet) at `dedc17c` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/fgc-graspnet/code.patch) · [`reproductions/parallel_jaw/fgc-graspnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/fgc-graspnet)
 
 ??? note "Results"
 
@@ -234,7 +234,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## FineGrasp {#finegrasp}
 
-[FineGrasp: Towards Robust Grasping for Delicate Objects](https://arxiv.org/abs/2507.05978) (arXiv 2025) · [HorizonRobotics/robo_orchard_lab](https://github.com/HorizonRobotics/robo_orchard_lab) at `221ec0e` · Apache-2.0 · [`reproductions/parallel_jaw/finegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/finegrasp) · library method: [FineGrasp](../methods/finegrasp.md)
+[FineGrasp: Towards Robust Grasping for Delicate Objects](https://arxiv.org/abs/2507.05978) (arXiv 2025) · [HorizonRobotics/robo_orchard_lab](https://github.com/HorizonRobotics/robo_orchard_lab) at `221ec0e` · Apache-2.0 · [`reproductions/parallel_jaw/finegrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/finegrasp) · library method: [FineGrasp](../methods/finegrasp.md)
 
 ??? note "Results"
 
@@ -265,7 +265,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## GraNet {#granet}
 
-[GraNet: A Multi-Level Graph Network for 6-DoF Grasp Pose Generation in Cluttered Scenes](https://arxiv.org/abs/2312.03345) (IROS 2023) · [wang-h-w/GraNet](https://github.com/wang-h-w/GraNet) at `d9992e1` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/granet/code.patch) · [`reproductions/parallel_jaw/granet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/granet)
+[GraNet: A Multi-Level Graph Network for 6-DoF Grasp Pose Generation in Cluttered Scenes](https://arxiv.org/abs/2312.03345) (IROS 2023) · [wang-h-w/GraNet](https://github.com/wang-h-w/GraNet) at `d9992e1` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/granet/code.patch) · [`reproductions/parallel_jaw/granet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/granet)
 
 ??? note "Results"
 
@@ -326,7 +326,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## GraRe {#grare}
 
-[GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors](https://arxiv.org/abs/2608.00946) (arXiv 2026) · [Minakanmi-Yuki/grare](https://github.com/Minakanmi-Yuki/grare) at `86a2361` · MIT · [`reproductions/parallel_jaw/grare`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/grare)
+[GraRe: Grasp Candidate Re-Ranking for Frozen 6-DoF Grasp Detectors](https://arxiv.org/abs/2608.00946) (arXiv 2026) · [Minakanmi-Yuki/grare](https://github.com/Minakanmi-Yuki/grare) at `86a2361` · MIT · [`reproductions/parallel_jaw/grare`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/grare)
 
 ??? note "Results"
 
@@ -390,7 +390,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## GraspNet-baseline {#graspnet-baseline}
 
-[GraspNet-1Billion: A Large-Scale Benchmark for General Object Grasping](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) (CVPR 2020) · [graspnet/graspnet-baseline](https://github.com/graspnet/graspnet-baseline) at `fb2f089` · LicenseRef-graspnet-baseline-noncommercial · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/graspnet-baseline/code.patch) · [`reproductions/parallel_jaw/graspnet-baseline`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/graspnet-baseline) · library method: [GraspNet-baseline](../methods/graspnet_baseline.md)
+[GraspNet-1Billion: A Large-Scale Benchmark for General Object Grasping](https://openaccess.thecvf.com/content_CVPR_2020/html/Fang_GraspNet-1Billion_A_Large-Scale_Benchmark_for_General_Object_Grasping_CVPR_2020_paper.html) (CVPR 2020) · [graspnet/graspnet-baseline](https://github.com/graspnet/graspnet-baseline) at `fb2f089` · LicenseRef-graspnet-baseline-noncommercial · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/graspnet-baseline/code.patch) · [`reproductions/parallel_jaw/graspnet-baseline`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/graspnet-baseline) · library method: [GraspNet-baseline](../methods/graspnet_baseline.md)
 
 ??? note "Results"
 
@@ -429,7 +429,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## GSNet {#gsnet}
 
-[Graspness Discovery in Clutters for Fast and Accurate Grasp Detection](https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html) (ICCV 2021) · [graspnet/graspness_unofficial](https://github.com/graspnet/graspness_unofficial) at `b5abf5a` · LicenseRef-graspnet-baseline-noncommercial · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/gsnet/code.patch) · [`reproductions/parallel_jaw/gsnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet) · library method: [GSNet](../methods/gsnet.md)
+[Graspness Discovery in Clutters for Fast and Accurate Grasp Detection](https://openaccess.thecvf.com/content/ICCV2021/html/Wang_Graspness_Discovery_in_Clutters_for_Fast_and_Accurate_Grasp_Detection_ICCV_2021_paper.html) (ICCV 2021) · [graspnet/graspness_unofficial](https://github.com/graspnet/graspness_unofficial) at `b5abf5a` · LicenseRef-graspnet-baseline-noncommercial · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/gsnet/code.patch) · [`reproductions/parallel_jaw/gsnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/gsnet) · library method: [GSNet](../methods/gsnet.md)
 
 ??? note "Results"
 
@@ -467,7 +467,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## HGGD {#hggd}
 
-[Efficient Heatmap-Guided 6-Dof Grasp Detection in Cluttered Scenes](https://arxiv.org/abs/2403.18546) (RA-L 2023) · [THU-VCLab/HGGD](https://github.com/THU-VCLab/HGGD) at `69580ff` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/hggd/code.patch) · [`reproductions/parallel_jaw/hggd`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/hggd) · library method: [HGGD](../methods/hggd.md)
+[Efficient Heatmap-Guided 6-Dof Grasp Detection in Cluttered Scenes](https://arxiv.org/abs/2403.18546) (RA-L 2023) · [THU-VCLab/HGGD](https://github.com/THU-VCLab/HGGD) at `69580ff` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/hggd/code.patch) · [`reproductions/parallel_jaw/hggd`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/hggd) · library method: [HGGD](../methods/hggd.md)
 
 ??? note "Results"
 
@@ -505,7 +505,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## M2T2 {#m2t2}
 
-[M2T2: Multi-Task Masked Transformer for Object-centric Pick and Place](https://arxiv.org/abs/2311.00926) (CoRL 2023) · [NVlabs/M2T2](https://github.com/NVlabs/M2T2) at `be2e5f6` · LicenseRef-NVIDIA-License-noncommercial · [`reproductions/parallel_jaw/m2t2`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/m2t2)
+[M2T2: Multi-Task Masked Transformer for Object-centric Pick and Place](https://arxiv.org/abs/2311.00926) (CoRL 2023) · [NVlabs/M2T2](https://github.com/NVlabs/M2T2) at `be2e5f6` · LicenseRef-NVIDIA-License-noncommercial · [`reproductions/parallel_jaw/m2t2`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/m2t2)
 
 ??? note "Results"
 
@@ -557,7 +557,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## PCR (Generalizing-Grasp) {#pcr}
 
-[Generalizing 6-DoF Grasp Detection via Domain Prior Knowledge](https://arxiv.org/abs/2404.01727) (CVPR 2024) · [mahaoxiang822/Generalizing-Grasp](https://github.com/mahaoxiang822/Generalizing-Grasp) at `45fdb5f` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/pcr/code.patch) · [`reproductions/parallel_jaw/pcr`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/pcr)
+[Generalizing 6-DoF Grasp Detection via Domain Prior Knowledge](https://arxiv.org/abs/2404.01727) (CVPR 2024) · [mahaoxiang822/Generalizing-Grasp](https://github.com/mahaoxiang822/Generalizing-Grasp) at `45fdb5f` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/pcr/code.patch) · [`reproductions/parallel_jaw/pcr`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/pcr)
 
 ??? note "Results"
 
@@ -635,7 +635,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## PointNetGPD (GraspNet-1Billion authors' revision) {#pointnetgpd}
 
-[PointNetGPD: Detecting Grasp Configurations from Point Sets](https://arxiv.org/abs/1809.06267) (ICRA 2019) · [graspnet/PointNetGPD_revised](https://github.com/graspnet/PointNetGPD_revised) at `d9d47f6` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/pointnetgpd/code.patch) · [`reproductions/parallel_jaw/pointnetgpd`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/pointnetgpd)
+[PointNetGPD: Detecting Grasp Configurations from Point Sets](https://arxiv.org/abs/1809.06267) (ICRA 2019) · [graspnet/PointNetGPD_revised](https://github.com/graspnet/PointNetGPD_revised) at `d9d47f6` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/pointnetgpd/code.patch) · [`reproductions/parallel_jaw/pointnetgpd`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/pointnetgpd)
 
 ??? note "Results"
 
@@ -701,7 +701,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## REGNet {#regnet}
 
-[REGNet: REgion-based Grasp Network for End-to-end Grasp Detection in Point Clouds](https://arxiv.org/abs/2002.12647) (ICRA 2021) · [zhaobinglei/REGNet_for_3D_Grasping](https://github.com/zhaobinglei/REGNet_for_3D_Grasping) at `cacfee5` · MIT · [`reproductions/parallel_jaw/regnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/regnet)
+[REGNet: REgion-based Grasp Network for End-to-end Grasp Detection in Point Clouds](https://arxiv.org/abs/2002.12647) (ICRA 2021) · [zhaobinglei/REGNet_for_3D_Grasping](https://github.com/zhaobinglei/REGNet_for_3D_Grasping) at `cacfee5` · MIT · [`reproductions/parallel_jaw/regnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/regnet)
 
 ??? note "Results"
 
@@ -729,7 +729,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## RGB Matters (RGBD-Grasp) {#rgb-matters}
 
-[RGB Matters: Learning 7-DoF Grasp Poses on Monocular RGBD Images](https://arxiv.org/abs/2103.02184) (ICRA 2021) · [GouMinghao/rgb_matters](https://github.com/GouMinghao/rgb_matters) at `2e17672` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/rgb-matters/code.patch) · [`reproductions/parallel_jaw/rgb-matters`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/rgb-matters)
+[RGB Matters: Learning 7-DoF Grasp Poses on Monocular RGBD Images](https://arxiv.org/abs/2103.02184) (ICRA 2021) · [GouMinghao/rgb_matters](https://github.com/GouMinghao/rgb_matters) at `2e17672` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/rgb-matters/code.patch) · [`reproductions/parallel_jaw/rgb-matters`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/rgb-matters)
 
 ??? note "Results"
 
@@ -788,7 +788,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## RNGNet {#rngnet}
 
-[Region-aware Grasp Framework with Normalized Grasp Space for Efficient 6-DoF Grasping](https://arxiv.org/abs/2406.01767) (CoRL 2024) · [THU-VCLab/RegionNormalizedGrasp](https://github.com/THU-VCLab/RegionNormalizedGrasp) at `25a60d0` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/rngnet/code.patch) · [`reproductions/parallel_jaw/rngnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/rngnet)
+[Region-aware Grasp Framework with Normalized Grasp Space for Efficient 6-DoF Grasping](https://arxiv.org/abs/2406.01767) (CoRL 2024) · [THU-VCLab/RegionNormalizedGrasp](https://github.com/THU-VCLab/RegionNormalizedGrasp) at `25a60d0` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/rngnet/code.patch) · [`reproductions/parallel_jaw/rngnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/rngnet)
 
 ??? note "Results"
 
@@ -847,7 +847,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## Scale-Balanced-Grasp {#scale-balanced-grasp}
 
-[Towards Scale Balanced 6-DoF Grasp Detection in Cluttered Scenes](https://openreview.net/pdf?id=tiPHpS4eA4) (CoRL 2022) · [mahaoxiang822/Scale-Balanced-Grasp](https://github.com/mahaoxiang822/Scale-Balanced-Grasp) at `995d6f8` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/scale-balanced-grasp/code.patch) · [`reproductions/parallel_jaw/scale-balanced-grasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/scale-balanced-grasp) · library method: [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md)
+[Towards Scale Balanced 6-DoF Grasp Detection in Cluttered Scenes](https://openreview.net/pdf?id=tiPHpS4eA4) (CoRL 2022) · [mahaoxiang822/Scale-Balanced-Grasp](https://github.com/mahaoxiang822/Scale-Balanced-Grasp) at `995d6f8` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/scale-balanced-grasp/code.patch) · [`reproductions/parallel_jaw/scale-balanced-grasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/scale-balanced-grasp) · library method: [Scale-Balanced-Grasp](../methods/scale_balanced_grasp.md)
 
 ??? note "Results"
 
@@ -887,7 +887,7 @@ Methods that predict 6-DoF parallel-jaw grasps in cluttered scenes from depth or
 
 ## ZeroGrasp {#zerograsp}
 
-[ZeroGrasp: Zero-Shot Shape Reconstruction Enabled Robotic Grasping](https://arxiv.org/abs/2504.10857) (CVPR 2025) · [sh8/ZeroGrasp](https://github.com/sh8/ZeroGrasp) at `152f67c` · CC-BY-NC-4.0 · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/parallel_jaw/zerograsp/code.patch) · [`reproductions/parallel_jaw/zerograsp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp)
+[ZeroGrasp: Zero-Shot Shape Reconstruction Enabled Robotic Grasping](https://arxiv.org/abs/2504.10857) (CVPR 2025) · [sh8/ZeroGrasp](https://github.com/sh8/ZeroGrasp) at `152f67c` · CC-BY-NC-4.0 · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/parallel_jaw/zerograsp/code.patch) · [`reproductions/parallel_jaw/zerograsp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/parallel_jaw/zerograsp)
 
 ??? note "Results"
 

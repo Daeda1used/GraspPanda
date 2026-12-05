@@ -29,4 +29,4 @@ Methods that plan grasps from depth observations and remove objects one at a tim
 Shared data: [GIGA training data](giga-data/).
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/)

@@ -8,7 +8,7 @@ hide: [toc]
 
 EconomicGrasp (ECCV 2024) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. It samples seed points by graspness, selects one of 300 approach views per seed and classifies in-plane angle, depth and grasp quality with a head of interacting task tokens. Training uses one compact label per point and view.
 
-[Paper](https://arxiv.org/abs/2407.08366) · [Official implementation](https://github.com/iSEE-Laboratory/EconomicGrasp/tree/7361bb6) at `7361bb6` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/economicgrasp)
+[Paper](https://arxiv.org/abs/2407.08366) · [Official implementation](https://github.com/iSEE-Laboratory/EconomicGrasp/tree/7361bb6) at `7361bb6` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/economicgrasp)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -90,17 +90,17 @@ grasppanda test economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `economicgrasp_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `economicgrasp_sunet14_g1b-realsense_10e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | off | Reported | — | 68.21 | 61.19 | 25.48 | README of the official implementation, Results table |
-| off | Measured | released | 69.28 | 61.50 | 25.17 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test_raw.json) |
-| off | Measured | retrained | 69.34 | 61.41 | 26.21 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
-| on | Measured | released | 70.83 | 62.56 | 25.80 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json) |
-| on | Measured | retrained | 71.05 | 62.54 | 26.81 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
+| off | Measured | released | 69.28 | 61.50 | 25.17 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test_raw.json) |
+| off | Measured | retrained | 69.34 | 61.41 | 26.21 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_reproduced_test_raw.json) |
+| on | Measured | released | 70.83 | 62.56 | 25.80 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_author-ckpt_test_cd.json) |
+| on | Measured | retrained | 71.05 | 62.54 | 26.81 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/records/economicgrasp_sunet14_g1b-realsense_10e_reproduced_test_cd.json) |
 
 </div>
 
@@ -112,11 +112,11 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`economicgrasp_sunet14_g1b-realsense_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`economicgrasp_sunet14_g1b-kinect-to-gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-kinect-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, Kinect | GraspClutter6D, RealSense D435 |
-| [`economicgrasp_sunet14_g1b-kinect_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-kinect_10e.yaml) | GraspNet-1Billion, Kinect | GraspNet-1Billion, Kinect |
-| [`economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
-| [`economicgrasp_sunet14_gc6d-d435_10e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_gc6d-d435_10e.yaml) | GraspClutter6D, RealSense D435 | GraspClutter6D, RealSense D435 |
+| [`economicgrasp_sunet14_g1b-realsense_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-realsense_10e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`economicgrasp_sunet14_g1b-kinect-to-gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-kinect-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, Kinect | GraspClutter6D, RealSense D435 |
+| [`economicgrasp_sunet14_g1b-kinect_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-kinect_10e.yaml) | GraspNet-1Billion, Kinect | GraspNet-1Billion, Kinect |
+| [`economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_g1b-realsense-to-gc6d-d435_10e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`economicgrasp_sunet14_gc6d-d435_10e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/economicgrasp_sunet14_gc6d-d435_10e.yaml) | GraspClutter6D, RealSense D435 | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -560,7 +560,7 @@ grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
 
 - The retrained weights are not released.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
-- [`tests/integration/test_economicgrasp_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_economicgrasp_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
+- [`tests/integration/test_economicgrasp_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_economicgrasp_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 
 ## Related pages
 
@@ -570,4 +570,4 @@ grasppanda compose economicgrasp/economicgrasp_sunet14_g1b-realsense_10e \
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=EconomicGrasp">Explorer</a>
-- [`configs/economicgrasp/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/economicgrasp/README.md)
+- [`configs/economicgrasp/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/economicgrasp/README.md)

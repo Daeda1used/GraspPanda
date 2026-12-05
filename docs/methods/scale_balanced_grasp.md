@@ -8,7 +8,7 @@ hide: [toc]
 
 Scale-Balanced-Grasp (CoRL 2022) predicts 6-DoF parallel-jaw grasps from the point cloud of a depth image. The architecture follows GraspNet-baseline and adds point-transformer layers to the encoder, crops at four radii and loss weights that increase for rare grasp widths.
 
-[Paper](https://openreview.net/pdf?id=tiPHpS4eA4) · [Official implementation](https://github.com/mahaoxiang822/Scale-Balanced-Grasp/tree/995d6f892474c91fbfcdf58f7d79589be4cbb41c) at `995d6f8` · [Config folder](https://github.com/Daeda1used/GraspPanda/tree/main/configs/scale_balanced_grasp)
+[Paper](https://openreview.net/pdf?id=tiPHpS4eA4) · [Official implementation](https://github.com/mahaoxiang822/Scale-Balanced-Grasp/tree/995d6f892474c91fbfcdf58f7d79589be4cbb41c) at `995d6f8` · [Config folder](https://github.com/Dr-SCV/GraspPanda/tree/main/configs/scale_balanced_grasp)
 
 ## Quick start {#run-in-five-minutes}
 
@@ -91,18 +91,18 @@ grasppanda test scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e
 
 ## Results
 
-AP (%) on the test split of GraspNet-1Billion, RealSense, for `sbg_pointnet2-transformer_g1b-realsense_18e`. The values are read from [`metafile.yaml`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/metafile.yaml).
+AP (%) on the test split of GraspNet-1Billion, RealSense, for `sbg_pointnet2-transformer_g1b-realsense_18e`. The values are read from [`metafile.yaml`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/metafile.yaml).
 
 <div class="gp-matrix" markdown>
 
 | Collision filter | Result | Weights | Test seen | Test similar | Test novel | Source |
 |---|---|---|---|---|---|---|
 | off | Reported | — | 58.95 | 52.97 | 22.63 | Paper (arXiv 2212.05275), Table 2, "Ours" |
-| off | Measured | released | 57.78 | 51.67 | 22.12 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_author-ckpt_test_raw.json) |
-| off | Measured | retrained | 57.23 | 51.13 | 21.98 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_reproduced_test_raw.json) |
+| off | Measured | released | 57.78 | 51.67 | 22.12 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_author-ckpt_test_raw.json) |
+| off | Measured | retrained | 57.23 | 51.13 | 21.98 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_reproduced_test_raw.json) |
 | on | Reported | — | 63.83 | 58.46 | 24.63 | Paper (arXiv 2212.05275), Table 2, "Ours + CD" |
-| on | Measured | released | 62.29 | 56.81 | 23.99 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_author-ckpt_test_cd.json) |
-| on | Measured | retrained | 62.00 | 56.28 | 23.74 | [record](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_reproduced_test_cd.json) |
+| on | Measured | released | 62.29 | 56.81 | 23.99 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_author-ckpt_test_cd.json) |
+| on | Measured | retrained | 62.00 | 56.28 | 23.74 | [record](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/records/sbg_pointnet2-transformer_g1b-realsense_18e_reproduced_test_cd.json) |
 
 </div>
 
@@ -114,8 +114,8 @@ Results of the other configs: [Model zoo](../model_zoo.md).
 
 | Config | Training data | Test data |
 |---|---|---|
-| [`sbg_pointnet2-transformer_g1b-realsense_18e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
-| [`sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
+| [`sbg_pointnet2-transformer_g1b-realsense_18e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense_18e.yaml) | GraspNet-1Billion, RealSense | GraspNet-1Billion, RealSense |
+| [`sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/sbg_pointnet2-transformer_g1b-realsense-to-gc6d-d435_18e.yaml) | GraspNet-1Billion, RealSense | GraspClutter6D, RealSense D435 |
 
 </div>
 
@@ -558,7 +558,7 @@ grasppanda compose \
 
 - The retrained weights are not released.
 - The test pipeline crops the point cloud to the workspace with the segmentation masks of the dataset (`gt_assisted: workspace`).
-- [`tests/integration/test_sbg_parity.py`](https://github.com/Daeda1used/GraspPanda/blob/main/tests/integration/test_sbg_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
+- [`tests/integration/test_sbg_parity.py`](https://github.com/Dr-SCV/GraspPanda/blob/main/tests/integration/test_sbg_parity.py) compares the output of each stage with the official implementation, with the same weights loaded into both.
 
 ## Related pages
 
@@ -568,4 +568,4 @@ grasppanda compose \
 - [Model zoo](../model_zoo.md)
 - [Component combinations](../evidence/index.md)
 - <a href="../../explorer/#m=Scale-Balanced-Grasp">Explorer</a>
-- [`configs/scale_balanced_grasp/README.md`](https://github.com/Daeda1used/GraspPanda/blob/main/configs/scale_balanced_grasp/README.md)
+- [`configs/scale_balanced_grasp/README.md`](https://github.com/Dr-SCV/GraspPanda/blob/main/configs/scale_balanced_grasp/README.md)

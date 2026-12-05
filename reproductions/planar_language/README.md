@@ -27,4 +27,4 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 | [VCoT-Grasp, LM head, new token](vcot-grasp/) | IROS 2026 | none | — | — | unavailable |
 
 - Usage, requirements and table columns: [`reproductions/README.md`](../README.md)
-- All metrics, differences from the paper and notes of each method: [documentation](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/)
+- All metrics, differences from the paper and notes of each method: [documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/)

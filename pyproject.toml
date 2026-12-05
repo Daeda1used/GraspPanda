@@ -87,11 +87,11 @@ dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "codespell", "pre-commit", "build
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
 
 [project.urls]
-Homepage = "https://github.com/Daeda1used/GraspPanda"
-Documentation = "https://daeda1used.github.io/GraspPanda"
-Repository = "https://github.com/Daeda1used/GraspPanda"
-Issues = "https://github.com/Daeda1used/GraspPanda/issues"
-Changelog = "https://github.com/Daeda1used/GraspPanda/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Dr-SCV/GraspPanda"
+Documentation = "https://dr-scv.github.io/GraspPanda"
+Repository = "https://github.com/Dr-SCV/GraspPanda"
+Issues = "https://github.com/Dr-SCV/GraspPanda/issues"
+Changelog = "https://github.com/Dr-SCV/GraspPanda/blob/main/CHANGELOG.md"
 
 [project.scripts]
 grasppanda = "grasppanda.cli.main:main"

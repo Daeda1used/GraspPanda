@@ -99,7 +99,7 @@ Variables common to all scripts:
 - The README of the official implementation lists a second RealSense row, "In paper", with
   27.56 / 26.11 / 10.55 AP on test seen / test similar / test novel.
 - Library method: [GraspNet-baseline](../../../configs/graspnet_baseline/README.md). The
-  [model zoo](https://daeda1used.github.io/GraspPanda/model_zoo/) lists its results with the
+  [model zoo](https://dr-scv.github.io/GraspPanda/model_zoo/) lists its results with the
   same weights.
 
 ## Citation

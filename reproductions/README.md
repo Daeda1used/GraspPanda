@@ -14,13 +14,13 @@ Scripts that run the official implementation of published grasping methods at a 
 
 | Family | Benchmarks | Results |
 |---|---|---|
-| [Parallel-jaw grasp detection in clutter](parallel_jaw/) | GraspNet-1Billion, GraspClutter6D | [table](#parallel-jaw-grasp-detection-in-clutter) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/) |
-| [Clutter removal in simulation](clutter_removal/) | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [table](#clutter-removal-in-simulation) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/) |
-| [Object-level grasp generation](grasp_generation/) | ACRONYM, DA2 | [table](#object-level-grasp-generation) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/) |
-| [Suction grasping](suction/) | SuctionNet-1Billion | [table](#suction-grasping) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/suction/) |
-| [Dexterous grasping](dexterous/) | DexGraspNet 2.0, T(R,O) Grasp++ | [table](#dexterous-grasping) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/) |
-| [Planar and language-conditioned grasping](planar_language/) | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [table](#planar-and-language-conditioned-grasping) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/) |
-| [Depth restoration for transparent objects](depth_restoration/) | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [table](#depth-restoration-for-transparent-objects) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/) |
+| [Parallel-jaw grasp detection in clutter](parallel_jaw/) | GraspNet-1Billion, GraspClutter6D | [table](#parallel-jaw-grasp-detection-in-clutter) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/) |
+| [Clutter removal in simulation](clutter_removal/) | VGN, GIGA, EdgeGrasp, OrbitGrasp, TARGO | [table](#clutter-removal-in-simulation) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/) |
+| [Object-level grasp generation](grasp_generation/) | ACRONYM, DA2 | [table](#object-level-grasp-generation) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/) |
+| [Suction grasping](suction/) | SuctionNet-1Billion | [table](#suction-grasping) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/) |
+| [Dexterous grasping](dexterous/) | DexGraspNet 2.0, T(R,O) Grasp++ | [table](#dexterous-grasping) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/) |
+| [Planar and language-conditioned grasping](planar_language/) | Cornell, Jacquard, OCID-Grasp, OCID-VLG, Grasp-Anything, Grasp-Anything++, Grasp-Anything-6D, VCoT-GraspSet, PRISM | [table](#planar-and-language-conditioned-grasping) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/) |
+| [Depth restoration for transparent objects](depth_restoration/) | ClearGrasp, TransCG, STD, DREDS, HISS, HAMMER | [table](#depth-restoration-for-transparent-objects) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/) |
 
 ## Method folders
 
@@ -43,7 +43,7 @@ bash run.sh all        # all stages in order
 bash run.sh <stage>    # one stage
 ```
 
-Stages, outputs, Isaac Gym and licenses: [Running a reproduction](https://daeda1used.github.io/GraspPanda/reproductions/run/).
+Stages, outputs, Isaac Gym and licenses: [Running a reproduction](https://dr-scv.github.io/GraspPanda/reproductions/run/).
 
 ## Requirements
 
@@ -52,7 +52,7 @@ Stages, outputs, Isaac Gym and licenses: [Running a reproduction](https://daeda1
 - A CUDA toolkit for the scripts that compile CUDA extensions. `bash run.sh help` names the version, and `CUDA_HOME` selects the toolkit.
 - The datasets listed in the method README, one folder per dataset under `GRASPPANDA_DATA`.
 - GraspPanda installed in the active environment with `pip install -e .` from the repository root, for the methods evaluated with the GraspPanda evaluator.
-- Isaac Gym Preview 4 for the methods listed under [Isaac Gym](https://daeda1used.github.io/GraspPanda/reproductions/run/#isaac-gym).
+- Isaac Gym Preview 4 for the methods listed under [Isaac Gym](https://dr-scv.github.io/GraspPanda/reproductions/run/#isaac-gym).
 
 ## Environment variables
 
@@ -85,7 +85,7 @@ Reported values have the decimals of their source, and measured values the decim
 
 ### Parallel-jaw grasp detection in clutter
 
-[`parallel_jaw/`](parallel_jaw/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/parallel_jaw/)
+[`parallel_jaw/`](parallel_jaw/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/parallel_jaw/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -120,7 +120,7 @@ Reported values have the decimals of their source, and measured values the decim
 
 ### Clutter removal in simulation
 
-[`clutter_removal/`](clutter_removal/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/clutter_removal/)
+[`clutter_removal/`](clutter_removal/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/clutter_removal/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -147,7 +147,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 ### Object-level grasp generation
 
-[`grasp_generation/`](grasp_generation/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/grasp_generation/)
+[`grasp_generation/`](grasp_generation/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/grasp_generation/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -164,7 +164,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 ### Suction grasping
 
-[`suction/`](suction/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/suction/)
+[`suction/`](suction/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/suction/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -177,7 +177,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 ### Dexterous grasping
 
-[`dexterous/`](dexterous/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/dexterous/)
+[`dexterous/`](dexterous/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/dexterous/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -190,7 +190,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 ### Planar and language-conditioned grasping
 
-[`planar_language/`](planar_language/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/planar_language/)
+[`planar_language/`](planar_language/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/planar_language/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -215,7 +215,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 
 ### Depth restoration for transparent objects
 
-[`depth_restoration/`](depth_restoration/) · [documentation](https://daeda1used.github.io/GraspPanda/reproductions/depth_restoration/)
+[`depth_restoration/`](depth_restoration/) · [documentation](https://dr-scv.github.io/GraspPanda/reproductions/depth_restoration/)
 
 | Method | Venue | Weights | Headline metric | Reported | Measured |
 |---|---|---|---|---:|---:|
@@ -234,7 +234,7 @@ Shared data: [GIGA training data](clutter_removal/giga-data/).
 1. Create `reproductions/<family>/<method>/` with `run.sh`, `README.md` and `results.json`. Add `code.patch` if the implementation requires changes.
 2. In `run.sh`, source `../../common.sh`, call `repro_init <method> "$@"`, set `STAGES` to the stage names, call `repro_common_stages`, and name conda environments with `repro_env`. [`common.sh`](common.sh) documents the functions and the environment variables.
 3. In `README.md`, place the markers `<!-- results:start -->` and `<!-- results:end -->` at the position of the results table.
-4. Fill `results.json`. Its fields are listed in [Results format](https://daeda1used.github.io/GraspPanda/reproductions/run/#results-format).
+4. Fill `results.json`. Its fields are listed in [Results format](https://dr-scv.github.io/GraspPanda/reproductions/run/#results-format).
 5. From the repository root, validate the folder, regenerate the pages and the figure, and run the tests:
 
 ```bash

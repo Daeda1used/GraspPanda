@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 #: The only address the server binds to.
 HOST = "127.0.0.1"
-DOCS = "https://daeda1used.github.io/GraspPanda/"
+DOCS = "https://dr-scv.github.io/GraspPanda/"
 #: Files of the explorer the server hands out, with their content types.
 STATIC = {
     "explorer.css": "text/css; charset=utf-8",

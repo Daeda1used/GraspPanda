@@ -33,12 +33,12 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 | [VCoT-Grasp, LM head, new token](#vcot-grasp) | <span class="gp-nowrap">IROS 2026</span> | none | — | — | <span class="gp-chip gp-chip--muted">unavailable</span> |
 
 - Column definitions: [Table columns](index.md#table-columns)
-- Scripts: [`reproductions/planar_language`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language)
+- Scripts: [`reproductions/planar_language`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language)
 - Requirements and commands: [Running a reproduction](run.md)
 
 ## CROG {#crog}
 
-[Language-guided Robot Grasping: CLIP-based Referring Grasp Synthesis in Clutter](https://arxiv.org/abs/2311.05779) (CoRL 2023) · [HilbertXu/CROG](https://github.com/HilbertXu/CROG) at `1eeee85` · MIT · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/planar_language/crog/code.patch) · [`reproductions/planar_language/crog`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/crog)
+[Language-guided Robot Grasping: CLIP-based Referring Grasp Synthesis in Clutter](https://arxiv.org/abs/2311.05779) (CoRL 2023) · [HilbertXu/CROG](https://github.com/HilbertXu/CROG) at `1eeee85` · MIT · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/planar_language/crog/code.patch) · [`reproductions/planar_language/crog`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/crog)
 
 ??? note "Results"
 
@@ -96,7 +96,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## Det-Seg-Refine {#det-seg-refine}
 
-[End-to-end Trainable Deep Neural Network for Robotic Grasp Detection and Semantic Segmentation from RGB](https://arxiv.org/abs/2107.05287) (ICRA 2021) · [stefan-ainetter/grasp_det_seg_cnn](https://github.com/stefan-ainetter/grasp_det_seg_cnn) at `48aeb67` · BSD-3-Clause · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/planar_language/det-seg-refine/code.patch) · [`reproductions/planar_language/det-seg-refine`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/det-seg-refine)
+[End-to-end Trainable Deep Neural Network for Robotic Grasp Detection and Semantic Segmentation from RGB](https://arxiv.org/abs/2107.05287) (ICRA 2021) · [stefan-ainetter/grasp_det_seg_cnn](https://github.com/stefan-ainetter/grasp_det_seg_cnn) at `48aeb67` · BSD-3-Clause · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/planar_language/det-seg-refine/code.patch) · [`reproductions/planar_language/det-seg-refine`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/det-seg-refine)
 
 ??? note "Results"
 
@@ -129,7 +129,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## GR-ConvNet {#grconvnet}
 
-[Antipodal Robotic Grasping using Generative Residual Convolutional Neural Network](https://arxiv.org/abs/1909.04810) (IROS 2020) · [skumra/robotic-grasping](https://github.com/skumra/robotic-grasping) at `183c6f6` · BSD-3-Clause · [`reproductions/planar_language/grconvnet`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/grconvnet)
+[Antipodal Robotic Grasping using Generative Residual Convolutional Neural Network](https://arxiv.org/abs/1909.04810) (IROS 2020) · [skumra/robotic-grasping](https://github.com/skumra/robotic-grasping) at `183c6f6` · BSD-3-Clause · [`reproductions/planar_language/grconvnet`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/grconvnet)
 
 ??? note "Results"
 
@@ -177,7 +177,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## GraspMamba {#graspmamba}
 
-[GraspMamba: A Mamba-based Language-driven Grasp Detection Framework with Hierarchical Feature Learning](https://arxiv.org/abs/2409.14403) (IROS 2025) · [Eric-nguyen1402/Grasp_Mamba](https://github.com/Eric-nguyen1402/Grasp_Mamba) at `3b62f66` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/planar_language/graspmamba/code.patch) · [`reproductions/planar_language/graspmamba`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/graspmamba)
+[GraspMamba: A Mamba-based Language-driven Grasp Detection Framework with Hierarchical Feature Learning](https://arxiv.org/abs/2409.14403) (IROS 2025) · [Eric-nguyen1402/Grasp_Mamba](https://github.com/Eric-nguyen1402/Grasp_Mamba) at `3b62f66` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/planar_language/graspmamba/code.patch) · [`reproductions/planar_language/graspmamba`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/graspmamba)
 
 ??? note "Results"
 
@@ -237,7 +237,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## GraspMolmo {#graspmolmo}
 
-[GraspMolmo: Generalizable Task-Oriented Grasping via Large-Scale Synthetic Data Generation](https://arxiv.org/abs/2505.13441) (CoRL 2025) · [abhaybd/GraspMolmo](https://github.com/abhaybd/GraspMolmo) at `73990b5` · MIT · [`reproductions/planar_language/graspmolmo`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/graspmolmo)
+[GraspMolmo: Generalizable Task-Oriented Grasping via Large-Scale Synthetic Data Generation](https://arxiv.org/abs/2505.13441) (CoRL 2025) · [abhaybd/GraspMolmo](https://github.com/abhaybd/GraspMolmo) at `73990b5` · MIT · [`reproductions/planar_language/graspmolmo`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/graspmolmo)
 
 ??? note "Results"
 
@@ -271,7 +271,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## GraspSAM {#graspsam}
 
-[GraspSAM: When Segment Anything Model Meets Grasp Detection](https://arxiv.org/abs/2409.12521) (ICRA 2025) · [gist-ailab/GraspSAM](https://github.com/gist-ailab/GraspSAM) at `bce5a1d` · no license file · [`code.patch`](https://github.com/Daeda1used/GraspPanda/blob/main/reproductions/planar_language/graspsam/code.patch) · [`reproductions/planar_language/graspsam`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/graspsam)
+[GraspSAM: When Segment Anything Model Meets Grasp Detection](https://arxiv.org/abs/2409.12521) (ICRA 2025) · [gist-ailab/GraspSAM](https://github.com/gist-ailab/GraspSAM) at `bce5a1d` · no license file · [`code.patch`](https://github.com/Dr-SCV/GraspPanda/blob/main/reproductions/planar_language/graspsam/code.patch) · [`reproductions/planar_language/graspsam`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/graspsam)
 
 ??? note "Results"
 
@@ -323,7 +323,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## LGD {#lgd}
 
-[Language-driven Grasp Detection](https://arxiv.org/abs/2406.09489) (CVPR 2024) · [Fsoft-AIC/LGD](https://github.com/Fsoft-AIC/LGD) at `501904d` · MIT · [`reproductions/planar_language/lgd`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/lgd)
+[Language-driven Grasp Detection](https://arxiv.org/abs/2406.09489) (CVPR 2024) · [Fsoft-AIC/LGD](https://github.com/Fsoft-AIC/LGD) at `501904d` · MIT · [`reproductions/planar_language/lgd`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/lgd)
 
 ??? note "Results"
 
@@ -358,7 +358,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## LGrasp6D {#lgrasp6d}
 
-[Language-Driven 6-DoF Grasp Detection Using Negative Prompt Guidance](https://arxiv.org/abs/2407.13842) (ECCV 2024) · [Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance](https://github.com/Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance) at `ed31348` · no license file · [`reproductions/planar_language/lgrasp6d`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/lgrasp6d)
+[Language-Driven 6-DoF Grasp Detection Using Negative Prompt Guidance](https://arxiv.org/abs/2407.13842) (ECCV 2024) · [Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance](https://github.com/Fsoft-AIC/Language-Driven-6-DoF-Grasp-Detection-Using-Negative-Prompt-Guidance) at `ed31348` · no license file · [`reproductions/planar_language/lgrasp6d`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/lgrasp6d)
 
 ??? note "Results"
 
@@ -384,7 +384,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## MapleGrasp {#maplegrasp}
 
-[MapleGrasp: Mask-guided Feature Pooling for Language-driven Efficient Robotic Grasping](https://arxiv.org/abs/2506.06535) (WACV 2026) · [vineet2104/MapleGrasp](https://github.com/vineet2104/MapleGrasp) at `c1b1f48` · no license file · [`reproductions/planar_language/maplegrasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/maplegrasp)
+[MapleGrasp: Mask-guided Feature Pooling for Language-driven Efficient Robotic Grasping](https://arxiv.org/abs/2506.06535) (WACV 2026) · [vineet2104/MapleGrasp](https://github.com/vineet2104/MapleGrasp) at `c1b1f48` · no license file · [`reproductions/planar_language/maplegrasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/maplegrasp)
 
 ??? note "Results"
 
@@ -411,7 +411,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## SSG {#ssg}
 
-[Instance-wise Grasp Synthesis for Robotic Grasping](https://arxiv.org/abs/2302.07824) (ICRA 2023) · [HilbertXu/CROG](https://github.com/HilbertXu/CROG) at `1eeee85` · MIT · [`reproductions/planar_language/ssg`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/ssg)
+[Instance-wise Grasp Synthesis for Robotic Grasping](https://arxiv.org/abs/2302.07824) (ICRA 2023) · [HilbertXu/CROG](https://github.com/HilbertXu/CROG) at `1eeee85` · MIT · [`reproductions/planar_language/ssg`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/ssg)
 
 ??? note "Results"
 
@@ -438,7 +438,7 @@ Methods that predict planar grasps (oriented rectangles in the image) from RGB o
 
 ## VCoT-Grasp {#vcot-grasp}
 
-[VCoT-Grasp: Grasp Foundation Models with Visual Chain-of-Thought Reasoning for Language-driven Grasp Generation](https://arxiv.org/abs/2510.05827) (IROS 2026) · [zhanghr2001/VCoT-Grasp](https://github.com/zhanghr2001/VCoT-Grasp) at `8fea4b3` · MIT · [`reproductions/planar_language/vcot-grasp`](https://github.com/Daeda1used/GraspPanda/tree/main/reproductions/planar_language/vcot-grasp)
+[VCoT-Grasp: Grasp Foundation Models with Visual Chain-of-Thought Reasoning for Language-driven Grasp Generation](https://arxiv.org/abs/2510.05827) (IROS 2026) · [zhanghr2001/VCoT-Grasp](https://github.com/zhanghr2001/VCoT-Grasp) at `8fea4b3` · MIT · [`reproductions/planar_language/vcot-grasp`](https://github.com/Dr-SCV/GraspPanda/tree/main/reproductions/planar_language/vcot-grasp)
 
 ??? note "Results"
 
